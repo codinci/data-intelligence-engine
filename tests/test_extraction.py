@@ -70,6 +70,14 @@ def test_finds_the_delimiter(tmp_path, content, expected):
         (b"1,5;2,5\n3,5;4,5\n5,5\n", None),
         # As semicolons, a quote is never closed. As commas, it is just text.
         (b'1,5;"x\n2,5;3\n', None),
+        # One uneven row makes the commas fit better, but not the header.
+        (b"site;amount;note\nA;1,50\nB;2,50\nC;3,50\nD;4,50\nE;5,50;ok\n", None),
+        (b"site, name;amount;note\nA;1,50\nB;2,50\nC;3,50;ok\n", None),
+        # A title above the table is not its header.
+        (b"Table 1\n1,5;2,3\n4,5;5,3\n", [["Table 1"], ["1,5", "2,3"], ["4,5", "5,3"]]),
+        # One column of decimal numbers, or two columns.
+        (b"value\n1,50\n2,50\n", None),
+        (b"1,5\n2,5\n", None),
     ],
 )
 def test_says_when_two_readings_are_possible(tmp_path, content, expected):
@@ -80,10 +88,19 @@ def test_says_when_two_readings_are_possible(tmp_path, content, expected):
         assert rows(sections[0]) == expected
 
 
-def test_punctuation_in_text_is_not_a_delimiter(tmp_path):
-    source = b'"country","note"\n"A","x; y"\n"B","z; w"\n'
+@pytest.mark.parametrize(
+    ("source", "second_row"),
+    [
+        (b'"country","note"\n"A","x; y"\n"B","z; w"\n', ["A", "x; y"]),
+        (b"name;tags\nA;x, y\nB;z, w\n", ["A", "x, y"]),
+        # Read with semicolons, the quote would never be closed.
+        (b'id,notes\n1,see;"draft\n2,ok\n', ["1", 'see;"draft']),
+        (b"a,b\n1,2\n3,4\n", ["1", "2"]),
+    ],
+)
+def test_punctuation_in_text_is_not_a_delimiter(tmp_path, source, second_row):
     [section], result = run(tmp_path, source)
-    assert rows(section)[1] == ["A", "x; y"]
+    assert rows(section)[1] == second_row
     assert not result.needs_review
 
 
@@ -120,6 +137,8 @@ def test_reads_encodings_and_says_when_it_guessed(tmp_path, encoding, warnings):
         (b"a,b\n\x81,1\n", "a.csv", "malformed_file"),
         (b'a;b\n1;"never closed\n2;3\n', "a.csv", "malformed_file"),
         (b'a;"never closed\n1;2\n', "a.csv", "malformed_file"),
+        # Damage does not make another delimiter look better.
+        (b'a;b\n1,0;"x"oops\n2,0;3\n', "a.csv", "malformed_file"),
         (b"%PDF-1.7\n", "a.pdf", "unsupported_format"),
         (b"a,b\n", "no-extension", "unsupported_format"),
     ],

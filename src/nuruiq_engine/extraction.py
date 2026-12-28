@@ -1,8 +1,10 @@
 """Text extraction. Files are hostile input: refuse what cannot be read exactly."""
 
 import codecs
+import contextlib
 import csv
 import io
+import re
 from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
@@ -106,7 +108,7 @@ def _encoding(path: Path, head: bytes) -> tuple[str, bool]:
 def _delimiter(path: Path, encoding: str) -> tuple[str, bool]:
     """Choose the delimiter that gives the most records the same number of fields.
 
-    The flag says that another reading is plausible. "1,50;2,50" is two decimal
+    The flag says that the choice is doubtful. "1,50;2,50" is two decimal
     numbers or three fields, and only a person can tell which.
     """
     with path.open(encoding=encoding, newline="") as f:
@@ -115,40 +117,54 @@ def _delimiter(path: Path, encoding: str) -> tuple[str, bool]:
             # Drop the record that the sample cut in half.
             sample = sample[: sample.rfind("\n") + 1] or sample
 
-    scores: dict[str, int] = {}
-    splits_first_record = set()
-    never_closed = set()
+    first: dict[str, int] = {}
+    usual: dict[str, int] = {}
+    count: dict[str, int] = {}
     for delimiter in DELIMITERS:
-        widths: list[int] = []
-        reader = csv.reader(io.StringIO(sample, newline=""), delimiter=delimiter, strict=True)
-        try:
-            widths.extend(len(record) for record in islice(reader, 50) if record)
-        except csv.Error as error:
-            if "unexpected end of data" in str(error):
-                never_closed.add(delimiter)
-        usual, scores[delimiter] = max(
+        widths = _widths(sample, delimiter)
+        first[delimiter] = widths[0] if widths else 0
+        usual[delimiter], count[delimiter] = max(
             Counter(width for width in widths if width > 1).items(),
             key=lambda item: (item[1], item[0]),
             default=(0, 0),
         )
-        if usual and widths[0] == usual:
-            splits_first_record.add(delimiter)
 
     # max() keeps the first of equals, so DELIMITERS is in order of preference.
-    best = max(DELIMITERS, key=lambda delimiter: scores[delimiter])
-    if scores[best] == 0:
-        best = ","
-    quote_conflict = bool(never_closed) and best not in never_closed
-    if quote_conflict and scores[best] == 0:
-        raise ExtractionError("malformed_file", "A quoted value is never closed.")
-    # A rival that does not split the header is only punctuation in the data.
+    best = max(DELIMITERS, key=lambda delimiter: count[delimiter])
+    if count[best] == 0:
+        return ",", False  # A single column.
+
+    # A title above the table, or a header that another delimiter would split.
+    header_does_not_fit = first[best] < usual[best]
+    # One that does not split the first record is only punctuation in the data.
+    # Commas are common in text, so a header they split must fit the data too.
     rival = any(
-        delimiter != best
-        and delimiter in splits_first_record
-        and scores[delimiter] * 2 >= scores[best]
+        first[delimiter] > 1
+        and count[delimiter] * 2 >= count[best]
+        and (best == "," or first[delimiter] == usual[delimiter])
         for delimiter in DELIMITERS
+        if delimiter != best
     )
-    return best, quote_conflict or rival
+    # Two columns of whole numbers, or one of decimal numbers.
+    only_decimals = best == "," and all(
+        re.fullmatch(r"\s*[-+]?\d+,\d+\s*", line) for line in sample.splitlines() if line.strip()
+    )
+    return best, header_does_not_fit or rival or only_decimals
+
+
+def _widths(sample: str, delimiter: str) -> list[int]:
+    """Count the fields per record, up to the first record that is unreadable.
+
+    Not strict: this only compares delimiters. Reading the file with the chosen
+    one is strict, so damage is reported there and cannot influence the choice.
+    """
+    widths: list[int] = []
+    # Reading stops at the error, which keeps what was counted before it.
+    with contextlib.suppress(csv.Error):
+        for record in islice(csv.reader(io.StringIO(sample, newline=""), delimiter=delimiter), 50):
+            if record:
+                widths.append(len(record))
+    return widths
 
 
 def _records(path: Path, encoding: str, delimiter: str) -> Iterator[list[str]]:
