@@ -6,6 +6,7 @@ goes when the last version that names it is gone.
 """
 
 import hashlib
+import logging
 import os
 import tempfile
 import time
@@ -19,6 +20,8 @@ from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session
 
 from nuruiq_engine.models import DocumentVersion
+
+log = logging.getLogger(__name__)
 
 CHUNK = 1024 * 1024
 # Longer than any upload takes.
@@ -86,8 +89,14 @@ class FileStore:
     def discard_abandoned(self) -> None:
         """Delete uploads that were cut off by a crash."""
         for path in self.root.glob("incoming-*"):
-            if path.stat().st_mtime < time.time() - ABANDONED_AFTER_SECONDS:
-                path.unlink(missing_ok=True)
+            try:
+                if path.stat().st_mtime < time.time() - ABANDONED_AFTER_SECONDS:
+                    path.unlink()
+            except FileNotFoundError:
+                # The upload finished while we looked.
+                continue
+            except OSError:
+                log.warning("Could not delete an upload", extra={"file": path.name}, exc_info=True)
 
 
 def _lock(session: Session, sha256: str) -> None:

@@ -18,6 +18,7 @@ from nuruiq_engine.db import session_factory
 from nuruiq_engine.extraction import Extraction
 from nuruiq_engine.files import FileStore
 from nuruiq_engine.models import Document, DocumentVersion, ProcessingJob, Section
+from nuruiq_engine.schemas import DocumentIn
 from tests.conftest import CSV, Cms
 
 OTHER = b"a,b\n1,2\n"
@@ -131,16 +132,35 @@ def test_removal_waits_for_a_result_that_is_being_stored(cms, session):
     assert rows(session, DocumentVersion, Section) == [0, 0]
 
 
-def test_simultaneous_removal_and_registration_keep_the_file(cms):
-    """Whoever wins, a version never points to a missing file."""
-    pairs = [(Cms(cms.client), Cms(cms.client)) for _ in range(15)]
+def test_file_is_not_deleted_while_another_document_arrives(cms, session):
+    """The other version is not visible yet when the removal looks for it."""
+    cms.send()
+    other = Cms(cms.client)
+    document = DocumentIn.model_validate(other.metadata())
+    files = FileStore(get_settings().files_path)
+    with ThreadPoolExecutor(1) as pool:
+        with files.receive(io.BytesIO(CSV)) as incoming, session_factory().begin() as s:
+            jobs.register(s, document, "test")
+            files.keep(s, incoming)
+            removal = pool.submit(cms.remove)
+            time.sleep(0.5)
+            assert not removal.done()
+        assert removal.result(10).status_code == 204
+    assert session.scalars(select(DocumentVersion.document_id)).all() == [document.document_uuid]
+    assert file_of(CSV).exists()
+
+
+def test_simultaneous_removals_and_registrations(cms):
     with ThreadPoolExecutor(8) as pool:
-        for old, new in pairs:
-            old.send()
-            pool.submit(old.remove)
-            assert pool.submit(new.send).result().status_code == 202
+        for _ in range(15):
+            old, new = Cms(cms.client), Cms(cms.client)
+            assert old.send().status_code == 202
+            removal, registration = pool.submit(old.remove), pool.submit(new.send)
+            assert (removal.result().status_code, registration.result().status_code) == (204, 202)
+            assert new.status().status_code == 200
             assert file_of(CSV).exists()
-            new.remove()
+            assert new.remove().status_code == 204
+            assert not file_of(CSV).exists()
 
 
 def test_file_of_a_refused_request_is_not_kept(cms):
@@ -167,6 +187,31 @@ def test_hourly_task_deletes_only_what_nobody_needs(cms):
     assert not orphan.exists()
     assert (recent.exists(), abandoned.exists()) == (True, False)
     recent.unlink()
+
+
+def test_hourly_task_survives_single_failures(cms, monkeypatch):
+    files = FileStore(get_settings().files_path)
+    orphans = [file_of(OTHER), file_of(b"another")]
+    for path in orphans:
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(b"")
+    # An upload that is finished between listing and looking.
+    (files.root / "incoming-gone").symlink_to(files.root / "nowhere")
+    # The first file that is tried cannot be deleted.
+    failures = iter([OSError("busy")])
+    original = FileStore.discard_unused
+
+    def once_broken(self, session, sha256):
+        if error := next(failures, None):
+            raise error
+        return original(self, session, sha256)
+
+    monkeypatch.setattr(FileStore, "discard_unused", once_broken)
+    worker.discard_files()
+    assert sorted(path.exists() for path in orphans) == [False, True]
+    worker.discard_files()
+    assert not any(path.exists() for path in orphans)
+    (files.root / "incoming-gone").unlink()
 
 
 def test_removal_succeeds_when_the_file_cannot_be_deleted(cms, session, monkeypatch):

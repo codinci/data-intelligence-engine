@@ -137,6 +137,10 @@ def discard_files() -> None:
             )
         for sha256 in set(batch) - needed:
             # Looks again, because a version may have arrived since.
-            with session_factory().begin() as session:
-                if files.discard_unused(session, sha256):
-                    log.info("Unused file deleted", extra={"sha256": sha256})
+            try:
+                with session_factory().begin() as session:
+                    if files.discard_unused(session, sha256):
+                        log.info("Unused file deleted", extra={"sha256": sha256})
+            except OSError:
+                # One file must not keep the others.
+                log.warning("Could not delete a file", extra={"sha256": sha256}, exc_info=True)
