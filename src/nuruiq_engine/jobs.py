@@ -7,7 +7,6 @@ so a lost, late or repeated message does no harm.
 import logging
 import random
 import uuid
-from collections.abc import Iterable
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from itertools import batched
@@ -16,7 +15,7 @@ from sqlalchemy import delete, insert, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
-from nuruiq_engine.extraction import ExtractedSection
+from nuruiq_engine.extraction import Extraction
 from nuruiq_engine.models import Document, DocumentVersion, JobStatus, ProcessingJob, Section
 from nuruiq_engine.problems import Problem
 from nuruiq_engine.schemas import DocumentIn
@@ -45,6 +44,8 @@ def register(
     known = session.scalars(
         select(Document).where(Document.id == document.document_uuid).with_for_update()
     ).one()
+    if document.revision_id < known.latest_revision_id:
+        raise Problem(409, "revision_outdated", "A newer revision is already known.")
 
     version = session.scalar(
         select(DocumentVersion).where(
@@ -60,8 +61,6 @@ def register(
             return job, False
         # Sending a revision again is how the CMS retries a failure that may pass.
         return _new_job(session, version.id, correlation_id), True
-    if document.revision_id < known.latest_revision_id:
-        raise Problem(409, "revision_outdated", "A newer revision is already known.")
 
     known.latest_revision_id = document.revision_id
     known.access_level = document.access_level
@@ -116,15 +115,19 @@ def claim(session: Session, job_id: uuid.UUID, lease: timedelta) -> ProcessingJo
     )
 
 
-def complete(
-    session: Session, job: ProcessingJob, sections: Iterable[ExtractedSection], warnings: list[str]
-) -> int:
+def complete(session: Session, job: ProcessingJob, extraction: Extraction) -> int:
     """Store the result and finish the job in one transaction."""
     # First, so that the row lock keeps other workers away while we write.
-    _finish(session, job, status=JobStatus.COMPLETED, warnings=warnings)
+    _finish(
+        session,
+        job,
+        status=JobStatus.NEEDS_REVIEW if extraction.needs_review else JobStatus.COMPLETED,
+        warnings=extraction.warnings,
+        source_format=extraction.source_format,
+    )
     session.execute(delete(Section).where(Section.version_id == job.version_id))
     count = 0
-    for batch in batched(sections, 50, strict=False):
+    for batch in batched(extraction.sections, 10, strict=False):
         session.execute(
             insert(Section), [{"version_id": job.version_id, **asdict(s)} for s in batch]
         )

@@ -14,7 +14,6 @@ dependencies = [
   "pydantic>=2.14,<3",
   "pydantic-settings>=2.16,<3",
   "python-multipart>=0.0.37",
-  "redis",
   "sqlalchemy>=2.1,<2.2",
   "uvicorn>=0.58,<1",
 ]

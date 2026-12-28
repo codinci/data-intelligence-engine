@@ -53,6 +53,7 @@ def upgrade() -> None:
         sa.Column("error_detail", sa.Text()),
         sa.Column("retryable", sa.Boolean(), nullable=False),
         sa.Column("warnings", JSONB(), nullable=False),
+        sa.Column("source_format", JSONB()),
         sa.Column("correlation_id", sa.Text(), nullable=False),
         _timestamp("created_at"),
         _timestamp("updated_at"),
@@ -76,7 +77,6 @@ def upgrade() -> None:
         sa.Column("page", sa.Integer()),
         sa.Column("row_start", sa.Integer()),
         sa.Column("row_end", sa.Integer()),
-        sa.Column("columns", JSONB(), nullable=False),
         sa.Column("content", sa.Text(), nullable=False),
         sa.UniqueConstraint("version_id", "ordinal"),
         sa.CheckConstraint(
@@ -85,7 +85,14 @@ def upgrade() -> None:
         ),
     )
 
+    op.create_table(
+        "used_nonce",
+        sa.Column("nonce", sa.Text(), primary_key=True),
+        sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
+    )
+    op.create_index("ix_used_nonce_expires_at", "used_nonce", ["expires_at"])
+
 
 def downgrade() -> None:
-    for table in ("section", "processing_job", "document_version", "document"):
+    for table in ("used_nonce", "section", "processing_job", "document_version", "document"):
         op.drop_table(table)

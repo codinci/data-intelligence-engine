@@ -7,6 +7,7 @@ from sqlalchemy import func, select, update
 from nuruiq_engine import jobs, worker
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
+from nuruiq_engine.extraction import Extraction
 from nuruiq_engine.models import ProcessingJob, Section
 from tests.conftest import CSV
 
@@ -34,6 +35,18 @@ def test_stores_the_text_with_its_source(cms, session):
     section = session.scalars(select(Section)).one()
     assert section.content == CSV.decode()
     assert (section.row_start, section.row_end) == (1, 3)
+
+
+def test_doubtful_reading_waits_for_a_person(cms, session):
+    worker.process(cms.send(b"1,50;2,50\n3,50;4,50\n").json()["job_id"])
+    status = cms.status().json()
+    assert (status["status"], status["warnings"]) == ("needs_review", ["delimiter_ambiguous"])
+    job = session.scalars(select(ProcessingJob)).one()
+    assert job.source_format == {
+        "encoding": "utf-8",
+        "delimiter": ";",
+        "columns": ["1,50", "2,50"],
+    }
 
 
 def test_repeated_message_does_nothing(cms, session):
@@ -118,7 +131,7 @@ def test_result_of_a_replaced_worker_is_dropped(cms, session):
         assert jobs.claim(s, job_id, LEASE) is not None
 
     with pytest.raises(jobs.LeaseLost), session_factory().begin() as s:
-        jobs.complete(s, slow, iter([]), [])
+        jobs.complete(s, slow, Extraction(iter([]), {}))
     assert cms.status().json()["status"] == "processing"
 
 

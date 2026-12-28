@@ -1,11 +1,17 @@
 import json
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from redis.exceptions import ConnectionError as RedisDown
+import redis
+from sqlalchemy import func, select, update
+from sqlalchemy.exc import OperationalError
 
+from nuruiq_engine import signing, worker
 from nuruiq_engine.config import Settings, get_settings
+from nuruiq_engine.db import session_factory
+from nuruiq_engine.models import UsedNonce
 from nuruiq_engine.signing import signature
 
 
@@ -54,11 +60,28 @@ def test_replay_is_rejected(cms):
 
 
 def test_refuses_when_replays_cannot_be_detected(cms, monkeypatch):
-    async def down(*_, **__):
-        raise RedisDown
+    def down(*_):
+        raise OperationalError("", {}, Exception())
 
-    monkeypatch.setattr(cms.client.app.state.redis, "set", down)
+    monkeypatch.setattr(signing, "use_nonce", down)
     assert cms.status().status_code == 503
+
+
+def test_nonces_survive_everything_but_their_expiry(cms, session):
+    path = f"/v1/documents/{cms.document_uuid}/status"
+    cms.request("GET", path, nonce="a" * 32)
+    # Nothing in Redis takes part, so losing it changes nothing.
+    redis.Redis.from_url(get_settings().redis_url).flushall()
+    worker.sweep()
+    assert cms.request("GET", path, nonce="a" * 32).status_code == 401
+
+    ttl = session.scalar(select(UsedNonce.expires_at)) - datetime.now(UTC)
+    # A timestamp may lie this far ahead, and is then valid for as long again.
+    assert ttl.total_seconds() > 2 * get_settings().signature_tolerance_seconds
+    with session_factory().begin() as s:
+        s.execute(update(UsedNonce).values(expires_at=datetime.now(UTC)))
+    worker.sweep()
+    assert session.scalar(select(func.count()).select_from(UsedNonce)) == 0
 
 
 def test_oversized_body_is_refused(cms, monkeypatch):

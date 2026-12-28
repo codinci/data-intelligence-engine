@@ -1,9 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from nuruiq_engine import worker
+from nuruiq_engine.db import session_factory
 from nuruiq_engine.models import Document, DocumentVersion, ProcessingJob
 from tests.conftest import CSV
 
@@ -49,10 +50,14 @@ def test_older_revision_cannot_replace_a_newer_one(cms, session):
     assert (document.latest_revision_id, document.access_level) == (5, "restricted")
 
 
-def test_repeated_old_revision_does_not_restore_its_access_level(cms, session):
+def test_repeated_old_revision_is_refused(cms, session, queued):
     cms.send(revision_id=1, access_level="public")
+    # Even a failure that may pass is not worth repeating for an old revision.
+    with session_factory().begin() as s:
+        s.execute(update(ProcessingJob).values(status="failed", retryable=True))
     cms.send(revision_id=2, access_level="restricted")
-    assert cms.send(revision_id=1, access_level="public").status_code == 200
+    assert cms.send(revision_id=1, access_level="public").status_code == 409
+    assert len(queued) == 2
     assert session.scalars(select(Document)).one().access_level == "restricted"
 
 

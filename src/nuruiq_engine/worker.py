@@ -16,6 +16,7 @@ from nuruiq_engine.extraction import ExtractionError, extract
 from nuruiq_engine.files import FileStore
 from nuruiq_engine.logs import configure_logging, correlation_id
 from nuruiq_engine.models import ProcessingJob
+from nuruiq_engine.signing import forget_old_nonces
 
 log = logging.getLogger(__name__)
 settings = get_settings()
@@ -70,8 +71,11 @@ def process(job_id: str) -> None:
             raise ExtractionError("worker_lost", "Processing was cut off repeatedly.")
         extraction = extract(FileStore(settings.files_path).path(version.sha256), version.file_name)
         with sessions.begin() as session:
-            count = jobs.complete(session, job, extraction.sections, extraction.warnings)
-        log.info("Job completed", extra={**context, "sections": count})
+            count = jobs.complete(session, job, extraction)
+        log.info(
+            "Job completed",
+            extra={**context, "sections": count, "needs_review": extraction.needs_review},
+        )
     except jobs.LeaseLost:
         log.warning("Job was taken over", extra=context)
     except ExtractionError as error:
@@ -100,8 +104,9 @@ def _fail(job: ProcessingJob, code: str, detail: str, retryable: bool) -> None:
 
 @app.task(name="nuruiq.sweep")
 def sweep() -> None:
-    """Announce jobs again whose message or worker was lost."""
+    """Announce jobs again whose message or worker was lost, and drop old nonces."""
     with session_factory().begin() as session:
+        forget_old_nonces(session)
         stale = jobs.take_stale_jobs(session, timedelta(seconds=settings.stale_after_seconds))
     for job_id in stale:
         log.warning("Announcing stale job again", extra={"job_id": job_id})

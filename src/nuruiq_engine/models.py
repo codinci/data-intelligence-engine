@@ -96,6 +96,8 @@ class ProcessingJob(Base):
     error_detail: Mapped[str | None]
     retryable: Mapped[bool] = mapped_column(default=False)
     warnings: Mapped[list[str]] = mapped_column(default=list)
+    # How the file was read: encoding, delimiter and first record of a table.
+    source_format: Mapped[dict[str, Any] | None]
     correlation_id: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
@@ -122,6 +124,16 @@ class Section(Base):
     # Records of a table, counted from 1, including the header.
     row_start: Mapped[int | None]
     row_end: Mapped[int | None]
-    # First record of the table, repeated so that each section can stand alone.
-    columns: Mapped[list[str]]
     content: Mapped[str]
+
+
+class UsedNonce(Base):
+    """Nonces of accepted requests, kept until their timestamps are too old.
+
+    In the database and not in Redis: forgetting them would allow a replay.
+    """
+
+    __tablename__ = "used_nonce"
+
+    nonce: Mapped[str] = mapped_column(primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(index=True)

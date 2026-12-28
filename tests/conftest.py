@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import pytest
-import redis
 from fastapi.testclient import TestClient
 from httpx import Response
 from sqlalchemy import text
@@ -28,8 +27,7 @@ def clean_stores():
     # The tests erase everything, so refuse any database that is not for tests.
     assert get_settings().database_url.endswith("_test")
     with session_factory().begin() as session:
-        session.execute(text("TRUNCATE document RESTART IDENTITY CASCADE"))
-    redis.Redis.from_url(get_settings().redis_url).flushdb()
+        session.execute(text("TRUNCATE document, used_nonce RESTART IDENTITY CASCADE"))
 
 
 @pytest.fixture

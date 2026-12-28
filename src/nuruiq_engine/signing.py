@@ -10,13 +10,19 @@ import re
 import tempfile
 import time
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
 from typing import IO, Annotated
 
 from fastapi import Depends, Request
-from redis.asyncio import Redis
-from redis.exceptions import RedisError
+from fastapi.concurrency import run_in_threadpool
+from sqlalchemy import delete
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from nuruiq_engine.config import Settings, get_settings
+from nuruiq_engine.db import session_factory
+from nuruiq_engine.models import UsedNonce
 from nuruiq_engine.problems import Problem
 
 HEX_64 = re.compile(r"[0-9a-f]{64}")
@@ -83,16 +89,32 @@ async def _spool_body(request: Request, declared: str, limit: int) -> IO[bytes]:
     return body
 
 
+def use_nonce(nonce: str, ttl_seconds: int) -> bool:
+    """Remember a nonce. Returns False if it was used before."""
+    with session_factory().begin() as session:
+        added = session.execute(
+            insert(UsedNonce)
+            .values(nonce=nonce, expires_at=datetime.now(UTC) + timedelta(seconds=ttl_seconds))
+            .on_conflict_do_nothing()
+            .returning(UsedNonce.nonce)
+        ).first()
+    return added is not None
+
+
+def forget_old_nonces(session: Session) -> None:
+    """Delete nonces whose requests would be refused for their age anyway."""
+    session.execute(delete(UsedNonce).where(UsedNonce.expires_at < datetime.now(UTC)))
+
+
 async def verified_body(
     request: Request, settings: Annotated[Settings, Depends(get_settings)]
 ) -> AsyncIterator[IO[bytes]]:
     """FastAPI dependency: the body of a genuine, unrepeated request."""
     nonce, declared = check_headers(request, settings, time.time())
 
-    redis: Redis = request.app.state.redis
     try:
-        fresh = await redis.set(f"nonce:{nonce}", 1, nx=True, ex=settings.nonce_ttl_seconds)
-    except RedisError as error:
+        fresh = await run_in_threadpool(use_nonce, nonce, settings.nonce_ttl_seconds)
+    except SQLAlchemyError as error:
         # Without the nonce store a replay cannot be ruled out, so refuse.
         raise Problem(503, "unavailable", "Try again later.") from error
     if not fresh:

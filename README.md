@@ -11,7 +11,7 @@ Start it through `data-intelligence-infrastructure`. The variables are in [.env.
 | Path | Contents |
 |---|---|
 | `api.py`, `schemas.py` | HTTP endpoints and the ingestion contract |
-| `signing.py` | Signature, timestamp, nonce and body hash |
+| `signing.py` | Signature, timestamp, nonce (in PostgreSQL) and body hash |
 | `jobs.py` | Registration, claims, leases and results. All decisions about state |
 | `worker.py` | Celery tasks: process one job, find lost jobs |
 | `extraction.py` | Files to sections of text |
@@ -25,6 +25,7 @@ PostgreSQL holds the state; a Celery message only says "look at job X". A worker
 | Problem | Result |
 |---|---|
 | The file is unreadable, or not what it claims to be | `failed` at once, not retryable |
+| A table can be read in more than one way | `needs_review`, with the reading that was used in `source_format` |
 | Anything unexpected | Up to 5 attempts, 10 s to 5 min apart, then `failed`, retryable |
 | Longer than 2 minutes | `failed` with `timeout`, retryable |
 | Five workers died on it | `failed` with `worker_lost`, retryable |

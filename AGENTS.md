@@ -15,6 +15,6 @@
 - `jobs.py` decides about state, always in the database. Do not keep state in Redis or in messages.
 - A worker may finish only the attempt it claimed. Keep the attempt number in every update.
 - Raise `ExtractionError` when the file is at fault, and let everything else be retried.
-- Extraction never guesses silently: keep the value as written and record a warning.
+- Extraction never guesses silently. Keep the value as written, record a warning, and set `needs_review` if the reading could be wrong.
 - `tests/fixtures/signature_vector.json` is identical in the CMS repository. Change both, with the contract.
 - Error details reach the CMS. No stack traces, paths or document text in them.

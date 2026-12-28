@@ -11,7 +11,7 @@ def run(tmp_path, content: bytes, name: str = "data.csv"):
     path = tmp_path / "content"
     path.write_bytes(content)
     result = extract(path, name)
-    return list(result.sections), result.warnings
+    return list(result.sections), result
 
 
 def rows(section) -> list[list[str]]:
@@ -20,7 +20,7 @@ def rows(section) -> list[list[str]]:
 
 def test_keeps_values_exactly_as_written(tmp_path):
     source = b'name,value,note\r\nX,1.50,"a, b"\r\nY,,"line 1\nline 2"\r\n'
-    [section], warnings = run(tmp_path, source)
+    [section], result = run(tmp_path, source)
     assert rows(section) == [
         ["name", "value", "note"],
         ["X", "1.50", "a, b"],
@@ -28,8 +28,8 @@ def test_keeps_values_exactly_as_written(tmp_path):
         ["Y", "", "line 1\nline 2"],
     ]
     assert (section.row_start, section.row_end) == (1, 3)
-    assert section.columns == ["name", "value", "note"]
-    assert warnings == []
+    assert result.source_format["columns"] == ["name", "value", "note"]
+    assert result.warnings == []
 
 
 def test_splits_long_tables_and_keeps_track_of_rows(tmp_path, monkeypatch):
@@ -40,7 +40,6 @@ def test_splits_long_tables_and_keeps_track_of_rows(tmp_path, monkeypatch):
         (1, 3, 4),
         (2, 5, 5),
     ]
-    assert all(s.columns == ["a", "b"] for s in sections)
     assert rows(sections[1]) == [["3", "4"], ["5", "6"]]
 
 
@@ -48,6 +47,7 @@ def test_splits_long_tables_and_keeps_track_of_rows(tmp_path, monkeypatch):
     ("content", "expected"),
     [
         (b"a;b\n1,5;2,3\n", [["a", "b"], ["1,5", "2,3"]]),
+        (b"Area, km2;Share\n1,5;2,3\n", [["Area, km2", "Share"], ["1,5", "2,3"]]),
         (b"a\tb\n1\t2\n", [["a", "b"], ["1", "2"]]),
         (b"a|b\n1|2\n", [["a", "b"], ["1", "2"]]),
         # Rows of unequal length are kept, not padded or dropped.
@@ -56,8 +56,41 @@ def test_splits_long_tables_and_keeps_track_of_rows(tmp_path, monkeypatch):
     ],
 )
 def test_finds_the_delimiter(tmp_path, content, expected):
-    [section], _ = run(tmp_path, content)
+    [section], result = run(tmp_path, content)
     assert rows(section) == expected
+    assert not result.needs_review
+
+
+@pytest.mark.parametrize(
+    ("content", "expected"),
+    [
+        # Decimal commas without a header: also three fields split at commas.
+        (b"1,50;2,50\n3,50;4,50\n", [["1,50", "2,50"], ["3,50", "4,50"]]),
+        # One uneven row must not hide the doubt.
+        (b"1,5;2,5\n3,5;4,5\n5,5\n", None),
+        # As semicolons, a quote is never closed. As commas, it is just text.
+        (b'1,5;"x\n2,5;3\n', None),
+    ],
+)
+def test_says_when_two_readings_are_possible(tmp_path, content, expected):
+    sections, result = run(tmp_path, content)
+    assert result.needs_review
+    assert result.warnings == ["delimiter_ambiguous"]
+    if expected:
+        assert rows(sections[0]) == expected
+
+
+def test_punctuation_in_text_is_not_a_delimiter(tmp_path):
+    source = b'"country","note"\n"A","x; y"\n"B","z; w"\n'
+    [section], result = run(tmp_path, source)
+    assert rows(section)[1] == ["A", "x; y"]
+    assert not result.needs_review
+
+
+def test_wide_rows_make_short_sections(tmp_path, monkeypatch):
+    monkeypatch.setattr(extraction, "SECTION_CHARACTERS", 10)
+    sections, _ = run(tmp_path, b"long header,b\n1,2\n12345678,90\n3,4\n")
+    assert [(s.row_start, s.row_end) for s in sections] == [(1, 1), (2, 3), (4, 4)]
 
 
 @pytest.mark.parametrize(
@@ -70,10 +103,10 @@ def test_finds_the_delimiter(tmp_path, content, expected):
     ],
 )
 def test_reads_encodings_and_says_when_it_guessed(tmp_path, encoding, warnings):
-    [section], found = run(tmp_path, "pays,valeur\nCôte d'Ivoire,1\n".encode(encoding))
+    [section], result = run(tmp_path, "pays,valeur\nCôte d'Ivoire,1\n".encode(encoding))
     assert rows(section)[1] == ["Côte d'Ivoire", "1"]
-    assert section.columns == ["pays", "valeur"]
-    assert found == warnings
+    assert result.source_format["columns"] == ["pays", "valeur"]
+    assert result.warnings == warnings
 
 
 @pytest.mark.parametrize(
@@ -85,6 +118,8 @@ def test_reads_encodings_and_says_when_it_guessed(tmp_path, encoding, warnings):
         (b"a,b\n\x00\x01,2\n", "a.csv", "malformed_file"),
         (b'a,b\n1,"never closed\n2,3\n', "a.csv", "malformed_file"),
         (b"a,b\n\x81,1\n", "a.csv", "malformed_file"),
+        (b'a;b\n1;"never closed\n2;3\n', "a.csv", "malformed_file"),
+        (b'a;"never closed\n1;2\n', "a.csv", "malformed_file"),
         (b"%PDF-1.7\n", "a.pdf", "unsupported_format"),
         (b"a,b\n", "no-extension", "unsupported_format"),
     ],
@@ -98,7 +133,8 @@ def test_refuses_what_it_cannot_read(tmp_path, content, name, code):
 def test_refuses_tables_beyond_the_limits(tmp_path, monkeypatch):
     monkeypatch.setattr(extraction, "MAX_ROWS", 2)
     monkeypatch.setattr(extraction, "MAX_COLUMNS", 3)
-    for content in (b"a\nb\nc\n", b"a,b,c,d\n"):
+    monkeypatch.setattr(extraction, "MAX_RECORD_CHARACTERS", 20)
+    for content in (b"a\nb\nc\n", b"a,b,c,d\n", b"a" * 21):
         with pytest.raises(ExtractionError) as error:
             run(tmp_path, content)
         assert error.value.code == "too_large"

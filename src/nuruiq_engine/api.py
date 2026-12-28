@@ -12,7 +12,6 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
-from redis.asyncio import Redis
 from sqlalchemy import select, text
 from starlette.datastructures import FormData, UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
@@ -34,11 +33,8 @@ Body = Annotated[IO[bytes], Depends(verified_body)]
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    settings = get_settings()
-    configure_logging(settings.log_level)
-    app.state.redis = Redis.from_url(settings.redis_url, socket_timeout=5, socket_connect_timeout=5)
+    configure_logging(get_settings().log_level)
     yield
-    await app.state.redis.aclose()
 
 
 app = FastAPI(title="NuruIQ engine", version="1", lifespan=lifespan)
@@ -64,14 +60,11 @@ async def correlate(
 
 
 @app.get("/health")
-async def health(request: Request) -> JSONResponse:
-    def database() -> None:
+def health() -> JSONResponse:
+    # Not Redis: without it documents are still accepted and announced later.
+    try:
         with session_factory()() as session:
             session.execute(text("SELECT 1"))
-
-    try:
-        await run_in_threadpool(database)
-        await request.app.state.redis.ping()
     except Exception:
         log.warning("Not ready", exc_info=True)
         return JSONResponse({"status": "unavailable"}, 503)
