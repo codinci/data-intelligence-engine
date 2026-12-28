@@ -104,6 +104,9 @@ class Cms:
             headers={"Content-Type": "multipart/form-data; boundary=b"},
         )
 
+    def remove(self, revision_id: int = 1) -> Response:
+        return self.request("DELETE", f"/v1/documents/{self.document_uuid}/revisions/{revision_id}")
+
     def status(self) -> Response:
         return self.request("GET", f"/v1/documents/{self.document_uuid}/status")
 

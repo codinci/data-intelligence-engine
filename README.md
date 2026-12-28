@@ -2,7 +2,7 @@
 
 Receives published documents from the CMS and turns them into text with a known source. Python 3.13, FastAPI, Celery, PostgreSQL and Redis.
 
-**Today:** signed registration, CSV extraction, retries and status. DOCX, PDF, indicators, search and AI come later; a PDF or DOCX currently ends as `failed` with `unsupported_format`.
+**Today:** signed registration and removal, CSV extraction, retries and status. DOCX, PDF, indicators, search and AI come later; a PDF or DOCX currently ends as `failed` with `unsupported_format`.
 
 Start it through `data-intelligence-infrastructure`. The variables are in [.env.example](.env.example).
 
@@ -12,8 +12,8 @@ Start it through `data-intelligence-infrastructure`. The variables are in [.env.
 |---|---|
 | `api.py`, `schemas.py` | HTTP endpoints and the ingestion contract |
 | `signing.py` | Signature, timestamp, nonce (in PostgreSQL) and body hash |
-| `jobs.py` | Registration, claims, leases and results. All decisions about state |
-| `worker.py` | Celery tasks: process one job, find lost jobs |
+| `jobs.py` | Registration, removal, claims, leases and results. All decisions about state |
+| `worker.py` | Celery tasks: process one job, find lost jobs, delete unused files |
 | `extraction.py` | Files to sections of text |
 | `files.py` | Files stored under their SHA-256 |
 | `migrations/` | Alembic; the only way the schema changes |

@@ -49,6 +49,9 @@ class Document(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
     access_level: Mapped[str]
     latest_revision_id: Mapped[int] = mapped_column(BigInteger)
+    # Everything up to this revision was withdrawn and is never accepted again.
+    # The row outlives the content, or a late request could bring it back.
+    removed_revision_id: Mapped[int | None] = mapped_column(BigInteger)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
 
@@ -57,7 +60,11 @@ class DocumentVersion(Base):
     """One published revision with its file. Never changes once written."""
 
     __tablename__ = "document_version"
-    __table_args__ = (UniqueConstraint("document_id", "revision_id"),)
+    __table_args__ = (
+        UniqueConstraint("document_id", "revision_id"),
+        # Tells whether a stored file is still needed.
+        Index("document_version_sha256", "sha256"),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("document.id", ondelete="CASCADE"))

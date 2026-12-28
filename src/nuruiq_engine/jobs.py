@@ -44,6 +44,8 @@ def register(
     known = session.scalars(
         select(Document).where(Document.id == document.document_uuid).with_for_update()
     ).one()
+    if known.removed_revision_id is not None and document.revision_id <= known.removed_revision_id:
+        raise Problem(409, "revision_removed", "This revision was withdrawn.")
     if document.revision_id < known.latest_revision_id:
         raise Problem(409, "revision_outdated", "A newer revision is already known.")
 
@@ -75,6 +77,46 @@ def register(
     session.add(version)
     session.flush()
     return _new_job(session, version.id, correlation_id), True
+
+
+def remove(session: Session, document_uuid: uuid.UUID, revision_id: int) -> set[str]:
+    """Withdraw a document up to a revision. Returns the hashes of its files.
+
+    A newer revision stays, so a request that arrives after the document was
+    published again does no harm. An unknown document is remembered too: its
+    registration may still be on the way.
+    """
+    session.execute(
+        pg_insert(Document)
+        .values(id=document_uuid, access_level="restricted", latest_revision_id=revision_id)
+        .on_conflict_do_nothing()
+    )
+    known = session.scalars(
+        select(Document).where(Document.id == document_uuid).with_for_update()
+    ).one()
+    known.removed_revision_id = max(known.removed_revision_id or 0, revision_id)
+    if known.latest_revision_id <= revision_id:
+        known.latest_revision_id = revision_id
+        known.access_level = "restricted"
+
+    old = select(DocumentVersion.id).where(
+        DocumentVersion.document_id == known.id, DocumentVersion.revision_id <= revision_id
+    )
+    # The jobs first. A worker that stores a result locks its job and then needs
+    # the version; the other order could block both.
+    session.execute(
+        delete(ProcessingJob)
+        .where(ProcessingJob.version_id.in_(old))
+        .execution_options(synchronize_session=False)
+    )
+    return set(
+        session.scalars(
+            delete(DocumentVersion)
+            .where(DocumentVersion.id.in_(old))
+            .returning(DocumentVersion.sha256)
+            .execution_options(synchronize_session=False)
+        )
+    )
 
 
 def _new_job(session: Session, version_id: int, correlation_id: str) -> ProcessingJob:

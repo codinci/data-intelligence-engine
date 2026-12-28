@@ -3,11 +3,13 @@
 import logging
 import uuid
 from datetime import timedelta
+from itertools import batched
 from typing import Any
 
 from celery import Celery
 from celery.exceptions import SoftTimeLimitExceeded
 from celery.signals import setup_logging
+from sqlalchemy import select
 
 from nuruiq_engine import jobs
 from nuruiq_engine.config import get_settings
@@ -15,7 +17,7 @@ from nuruiq_engine.db import session_factory
 from nuruiq_engine.extraction import ExtractionError, extract
 from nuruiq_engine.files import FileStore
 from nuruiq_engine.logs import configure_logging, correlation_id
-from nuruiq_engine.models import ProcessingJob
+from nuruiq_engine.models import DocumentVersion, ProcessingJob
 from nuruiq_engine.signing import forget_old_nonces
 
 log = logging.getLogger(__name__)
@@ -35,7 +37,10 @@ app.conf.update(
     broker_connection_retry_on_startup=True,
     # Fail quickly when Redis is away; the sweeper repeats lost messages.
     broker_transport_options={"socket_timeout": 5, "socket_connect_timeout": 5},
-    beat_schedule={"sweep": {"task": "nuruiq.sweep", "schedule": 60.0}},
+    beat_schedule={
+        "sweep": {"task": "nuruiq.sweep", "schedule": 60.0},
+        "discard-files": {"task": "nuruiq.discard_files", "schedule": 3600.0},
+    },
 )
 
 
@@ -77,7 +82,7 @@ def process(job_id: str) -> None:
             extra={**context, "sections": count, "needs_review": extraction.needs_review},
         )
     except jobs.LeaseLost:
-        log.warning("Job was taken over", extra=context)
+        log.warning("Job is gone or was taken over", extra=context)
     except ExtractionError as error:
         _fail(job, error.code, error.detail, retryable=error.code == "worker_lost")
         log.warning("Job failed", extra={**context, "error_code": error.code})
@@ -89,8 +94,13 @@ def process(job_id: str) -> None:
         if job.attempts >= settings.max_attempts:
             _fail(job, "internal_error", "Processing failed repeatedly.", retryable=True)
             return
-        with sessions.begin() as session:
-            jobs.release(session, job)
+        try:
+            with sessions.begin() as session:
+                jobs.release(session, job)
+        except jobs.LeaseLost:
+            # For example because the document and its file were removed.
+            log.warning("Job is gone or was taken over", extra=context)
+            return
         dispatch(job.id, countdown=jobs.backoff_seconds(job.attempts))
 
 
@@ -99,7 +109,7 @@ def _fail(job: ProcessingJob, code: str, detail: str, retryable: bool) -> None:
         with session_factory().begin() as session:
             jobs.fail(session, job, code, detail, retryable)
     except jobs.LeaseLost:
-        log.warning("Job was taken over", extra={"job_id": job.id})
+        log.warning("Job is gone or was taken over", extra={"job_id": job.id})
 
 
 @app.task(name="nuruiq.sweep")
@@ -111,3 +121,22 @@ def sweep() -> None:
     for job_id in stale:
         log.warning("Announcing stale job again", extra={"job_id": job_id})
         dispatch(job_id)
+
+
+@app.task(name="nuruiq.discard_files")
+def discard_files() -> None:
+    """Delete files that no version needs: of refused requests, or after a crash."""
+    files = FileStore(settings.files_path)
+    files.discard_abandoned()
+    for batch in batched(files.stored(), 1000, strict=False):
+        with session_factory()() as session:
+            needed = set(
+                session.scalars(
+                    select(DocumentVersion.sha256).where(DocumentVersion.sha256.in_(batch))
+                )
+            )
+        for sha256 in set(batch) - needed:
+            # Looks again, because a version may have arrived since.
+            with session_factory().begin() as session:
+                if files.discard_unused(session, sha256):
+                    log.info("Unused file deleted", extra={"sha256": sha256})

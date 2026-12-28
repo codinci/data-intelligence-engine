@@ -1,16 +1,37 @@
 """Content-addressed storage for received files.
 
 The name of a file is its hash. No part of a path comes from a client, and the
-same content is stored once.
+same content is stored once. So a file may belong to several documents, and it
+goes when the last version that names it is gone.
 """
 
 import hashlib
 import os
 import tempfile
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
+from sqlalchemy import exists, func, select
+from sqlalchemy.orm import Session
+
+from nuruiq_engine.models import DocumentVersion
+
 CHUNK = 1024 * 1024
+# Longer than any upload takes.
+ABANDONED_AFTER_SECONDS = 24 * 3600
+
+
+@dataclass(frozen=True)
+class Incoming:
+    """A received file that is not in its place yet."""
+
+    path: Path
+    sha256: str
+    size: int
 
 
 class FileStore:
@@ -20,8 +41,9 @@ class FileStore:
     def path(self, sha256: str) -> Path:
         return self.root / sha256[:2] / sha256
 
-    def save(self, source: IO[bytes]) -> tuple[str, int]:
-        """Store a stream. Returns its hash and size."""
+    @contextmanager
+    def receive(self, source: IO[bytes]) -> Iterator[Incoming]:
+        """Write a stream to disk. The file disappears unless it is kept."""
         self.root.mkdir(parents=True, exist_ok=True)
         digest, size = hashlib.sha256(), 0
         descriptor, name = tempfile.mkstemp(dir=self.root, prefix="incoming-")
@@ -34,10 +56,44 @@ class FileStore:
                     target.write(chunk)
                 target.flush()
                 os.fsync(target.fileno())
-            final = self.path(digest.hexdigest())
-            final.parent.mkdir(exist_ok=True)
-            # Atomic: a reader sees the whole file or none.
-            temporary.replace(final)
+            yield Incoming(temporary, digest.hexdigest(), size)
         finally:
             temporary.unlink(missing_ok=True)
-        return digest.hexdigest(), size
+
+    def keep(self, session: Session, incoming: Incoming) -> None:
+        """Move a file to its place, in the transaction that records its version."""
+        _lock(session, incoming.sha256)
+        final = self.path(incoming.sha256)
+        final.parent.mkdir(exist_ok=True)
+        # Atomic: a reader sees the whole file or none.
+        incoming.path.replace(final)
+
+    def discard_unused(self, session: Session, sha256: str) -> bool:
+        """Delete a file unless a version needs it. Returns whether it did."""
+        _lock(session, sha256)
+        if session.scalar(select(exists().where(DocumentVersion.sha256 == sha256))):
+            return False
+        path = self.path(sha256)
+        found = path.exists()
+        path.unlink(missing_ok=True)
+        return found
+
+    def stored(self) -> Iterator[str]:
+        """The hashes of all files."""
+        for path in self.root.glob("??/*"):
+            yield path.name
+
+    def discard_abandoned(self) -> None:
+        """Delete uploads that were cut off by a crash."""
+        for path in self.root.glob("incoming-*"):
+            if path.stat().st_mtime < time.time() - ABANDONED_AFTER_SECONDS:
+                path.unlink(missing_ok=True)
+
+
+def _lock(session: Session, sha256: str) -> None:
+    """Let nobody add or delete this content until the transaction ends.
+
+    Otherwise a file could be deleted between its arrival and the moment its
+    version becomes visible.
+    """
+    session.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(sha256, 0))))
