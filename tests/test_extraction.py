@@ -73,6 +73,9 @@ def test_finds_the_delimiter(tmp_path, content, expected):
         # One uneven row makes the commas fit better, but not the header.
         (b"site;amount;note\nA;1,50\nB;2,50\nC;3,50\nD;4,50\nE;5,50;ok\n", None),
         (b"site, name;amount;note\nA;1,50\nB;2,50\nC;3,50;ok\n", None),
+        # Empty fields at the end are left out.
+        (b"site, name;amount;note;code\nA;1,50\nB;2,50;ok\nC;3,50;ok;1\nD;4,50\nE;5,50;ok\n", None),
+        (b"1,50;2\n3,50;4;5\n6,50\n", None),
         # A title above the table is not its header.
         (b"Table 1\n1,5;2,3\n4,5;5,3\n", [["Table 1"], ["1,5", "2,3"], ["4,5", "5,3"]]),
         # One column of decimal numbers, or two columns.
