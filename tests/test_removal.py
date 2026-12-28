@@ -10,7 +10,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 
 from nuruiq_engine import jobs, worker
 from nuruiq_engine.config import get_settings
@@ -26,6 +26,17 @@ OTHER = b"a,b\n1,2\n"
 
 def file_of(content: bytes) -> Path:
     return FileStore(get_settings().files_path).path(hashlib.sha256(content).hexdigest())
+
+
+def wait_until_blocked() -> None:
+    """Until some other transaction waits for a lock."""
+    waiting = text("SELECT count(*) FROM pg_locks WHERE NOT granted")
+    for _ in range(100):
+        with session_factory()() as s:
+            if s.scalar(waiting):
+                return
+        time.sleep(0.05)
+    pytest.fail("Nothing waited for a lock.")
 
 
 def rows(session, *models) -> list[int]:
@@ -123,8 +134,7 @@ def test_removal_waits_for_a_result_that_is_being_stored(cms, session):
         with session_factory().begin() as s:
             jobs.complete(s, job, Extraction(iter([]), {}))
             removal = pool.submit(cms.remove)
-            time.sleep(0.5)
-            assert not removal.done()
+            wait_until_blocked()
             # Needs the version that the removal is waiting to delete.
             s.add(Section(version_id=job.version_id, ordinal=1, page=1, content="x"))
             s.flush()
@@ -143,8 +153,7 @@ def test_file_is_not_deleted_while_another_document_arrives(cms, session):
             jobs.register(s, document, "test")
             files.keep(s, incoming)
             removal = pool.submit(cms.remove)
-            time.sleep(0.5)
-            assert not removal.done()
+            wait_until_blocked()
         assert removal.result(10).status_code == 204
     assert session.scalars(select(DocumentVersion.document_id)).all() == [document.document_uuid]
     assert file_of(CSV).exists()
