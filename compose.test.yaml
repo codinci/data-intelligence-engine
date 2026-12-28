@@ -1,0 +1,36 @@
+# Throwaway services for the tests. Run: sh scripts/test.sh
+name: nuruiq-engine-test
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: engine
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: engine_test
+    tmpfs: [/var/lib/postgresql]
+    command: ["-c", "fsync=off"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "engine", "-d", "engine_test"]
+      interval: 2s
+      retries: 60
+
+  redis:
+    image: redis:8.6.8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 60
+
+  tests:
+    build: { context: ., target: dev }
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      ENGINE_DATABASE_URL: postgresql+psycopg://engine:test@postgres/engine_test
+      ENGINE_REDIS_URL: redis://redis:6379/0
+      ENGINE_INGESTION_KEYS: test:0123456789abcdef0123456789abcdef
+      ENGINE_FILES_PATH: /tmp/files
+      PYTHONDONTWRITEBYTECODE: "1"
+    command: ["sh", "scripts/checks.sh"]

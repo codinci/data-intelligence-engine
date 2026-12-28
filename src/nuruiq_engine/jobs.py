@@ -1,0 +1,200 @@
+"""The life of a document inside the engine: registration, attempts, results.
+
+The database decides everything. A queue message only says "look at this job",
+so a lost, late or repeated message does no harm.
+"""
+
+import logging
+import random
+import uuid
+from collections.abc import Iterable
+from dataclasses import asdict
+from datetime import UTC, datetime, timedelta
+from itertools import batched
+
+from sqlalchemy import delete, insert, or_, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.orm import Session
+
+from nuruiq_engine.extraction import ExtractedSection
+from nuruiq_engine.models import Document, DocumentVersion, JobStatus, ProcessingJob, Section
+from nuruiq_engine.problems import Problem
+from nuruiq_engine.schemas import DocumentIn
+
+log = logging.getLogger(__name__)
+
+
+class LeaseLost(Exception):
+    """Another worker took the job over, so this result must be dropped."""
+
+
+def register(
+    session: Session, document: DocumentIn, correlation_id: str
+) -> tuple[ProcessingJob, bool]:
+    """Record a published revision. Returns its job and whether it is new."""
+    session.execute(
+        pg_insert(Document)
+        .values(
+            id=document.document_uuid,
+            access_level=document.access_level,
+            latest_revision_id=document.revision_id,
+        )
+        .on_conflict_do_nothing()
+    )
+    # Requests for one document take turns from here.
+    known = session.scalars(
+        select(Document).where(Document.id == document.document_uuid).with_for_update()
+    ).one()
+
+    version = session.scalar(
+        select(DocumentVersion).where(
+            DocumentVersion.document_id == known.id,
+            DocumentVersion.revision_id == document.revision_id,
+        )
+    )
+    if version is not None:
+        if version.sha256 != document.file.sha256:
+            raise Problem(409, "revision_conflict", "This revision has a different file.")
+        job = latest_job(session, version.id)
+        if job.status != JobStatus.FAILED or not job.retryable:
+            return job, False
+        # Sending a revision again is how the CMS retries a failure that may pass.
+        return _new_job(session, version.id, correlation_id), True
+    if document.revision_id < known.latest_revision_id:
+        raise Problem(409, "revision_outdated", "A newer revision is already known.")
+
+    known.latest_revision_id = document.revision_id
+    known.access_level = document.access_level
+    version = DocumentVersion(
+        document_id=known.id,
+        revision_id=document.revision_id,
+        sha256=document.file.sha256,
+        file_name=document.file.name,
+        byte_size=document.file.bytes,
+        meta=document.model_dump(mode="json", exclude={"file"}),
+    )
+    session.add(version)
+    session.flush()
+    return _new_job(session, version.id, correlation_id), True
+
+
+def _new_job(session: Session, version_id: int, correlation_id: str) -> ProcessingJob:
+    job = ProcessingJob(version_id=version_id, correlation_id=correlation_id)
+    session.add(job)
+    session.flush()
+    return job
+
+
+def latest_job(session: Session, version_id: int) -> ProcessingJob:
+    return session.scalars(
+        select(ProcessingJob)
+        .where(ProcessingJob.version_id == version_id)
+        .order_by(ProcessingJob.created_at.desc())
+        .limit(1)
+    ).one()
+
+
+def claim(session: Session, job_id: uuid.UUID, lease: timedelta) -> ProcessingJob | None:
+    """Start an attempt, unless the job is finished or someone is working on it."""
+    now = datetime.now(UTC)
+    return session.scalar(
+        update(ProcessingJob)
+        .where(
+            ProcessingJob.id == job_id,
+            or_(
+                ProcessingJob.status == JobStatus.QUEUED,
+                (ProcessingJob.status == JobStatus.PROCESSING) & (ProcessingJob.lease_until < now),
+            ),
+        )
+        .values(
+            status=JobStatus.PROCESSING,
+            attempts=ProcessingJob.attempts + 1,
+            lease_until=now + lease,
+            updated_at=now,
+        )
+        .returning(ProcessingJob)
+    )
+
+
+def complete(
+    session: Session, job: ProcessingJob, sections: Iterable[ExtractedSection], warnings: list[str]
+) -> int:
+    """Store the result and finish the job in one transaction."""
+    # First, so that the row lock keeps other workers away while we write.
+    _finish(session, job, status=JobStatus.COMPLETED, warnings=warnings)
+    session.execute(delete(Section).where(Section.version_id == job.version_id))
+    count = 0
+    for batch in batched(sections, 50, strict=False):
+        session.execute(
+            insert(Section), [{"version_id": job.version_id, **asdict(s)} for s in batch]
+        )
+        count += len(batch)
+    return count
+
+
+def fail(session: Session, job: ProcessingJob, code: str, detail: str, retryable: bool) -> None:
+    _finish(
+        session,
+        job,
+        status=JobStatus.FAILED,
+        error_code=code,
+        error_detail=detail[:500],
+        retryable=retryable,
+    )
+
+
+def release(session: Session, job: ProcessingJob) -> None:
+    """Return a job to the queue after a failure that may pass."""
+    _finish(session, job, status=JobStatus.QUEUED)
+
+
+def _finish(session: Session, job: ProcessingJob, **values: object) -> None:
+    done = session.execute(
+        update(ProcessingJob)
+        .where(
+            ProcessingJob.id == job.id,
+            ProcessingJob.status == JobStatus.PROCESSING,
+            ProcessingJob.attempts == job.attempts,
+        )
+        .values(lease_until=None, updated_at=datetime.now(UTC), **values)
+        .returning(ProcessingJob.id)
+        .execution_options(synchronize_session=False)
+    ).first()
+    if done is None:
+        raise LeaseLost(str(job.id))
+
+
+def take_stale_jobs(session: Session, stale_after: timedelta) -> list[uuid.UUID]:
+    """Find jobs whose message or worker disappeared.
+
+    Touches them, so a long backlog is announced once per period and not on
+    every sweep.
+    """
+    now = datetime.now(UTC)
+    stale = (
+        select(ProcessingJob.id)
+        .where(
+            ProcessingJob.updated_at < now - stale_after,
+            or_(
+                ProcessingJob.status == JobStatus.QUEUED,
+                (ProcessingJob.status == JobStatus.PROCESSING) & (ProcessingJob.lease_until < now),
+            ),
+        )
+        .order_by(ProcessingJob.updated_at)
+        .limit(100)
+        .with_for_update(skip_locked=True)
+    )
+    return list(
+        session.scalars(
+            update(ProcessingJob)
+            .where(ProcessingJob.id.in_(stale))
+            .values(updated_at=now)
+            .returning(ProcessingJob.id)
+            .execution_options(synchronize_session=False)
+        )
+    )
+
+
+def backoff_seconds(attempt: int) -> float:
+    """10 s, 20 s, 40 s ... up to 5 minutes, spread so that retries do not align."""
+    return min(10 * 2.0 ** (attempt - 1), 300) * random.uniform(0.5, 1)  # noqa: S311

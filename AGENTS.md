@@ -8,3 +8,13 @@
 - Filter by access level inside the query, before results or model context exist.
 - Do not fetch URLs found in documents or metadata.
 - Do not use PyMuPDF (AGPL); see technology (`docs/technology.md` in the `nuruiq` repository).
+
+## Working here
+
+- Run `sh scripts/test.sh` before you finish. It needs only Docker.
+- `jobs.py` decides about state, always in the database. Do not keep state in Redis or in messages.
+- A worker may finish only the attempt it claimed. Keep the attempt number in every update.
+- Raise `ExtractionError` when the file is at fault, and let everything else be retried.
+- Extraction never guesses silently: keep the value as written and record a warning.
+- `tests/fixtures/signature_vector.json` is identical in the CMS repository. Change both, with the contract.
+- Error details reach the CMS. No stack traces, paths or document text in them.

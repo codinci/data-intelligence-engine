@@ -1,0 +1,108 @@
+"""Celery application and tasks."""
+
+import logging
+import uuid
+from datetime import timedelta
+from typing import Any
+
+from celery import Celery
+from celery.exceptions import SoftTimeLimitExceeded
+from celery.signals import setup_logging
+
+from nuruiq_engine import jobs
+from nuruiq_engine.config import get_settings
+from nuruiq_engine.db import session_factory
+from nuruiq_engine.extraction import ExtractionError, extract
+from nuruiq_engine.files import FileStore
+from nuruiq_engine.logs import configure_logging, correlation_id
+from nuruiq_engine.models import ProcessingJob
+
+log = logging.getLogger(__name__)
+settings = get_settings()
+
+app = Celery("nuruiq", broker=settings.redis_url)
+app.conf.update(
+    task_ignore_result=True,
+    task_serializer="json",
+    accept_content=["json"],
+    # One message at a time: jobs differ a lot in length.
+    worker_prefetch_multiplier=1,
+    task_soft_time_limit=settings.soft_time_limit_seconds,
+    task_time_limit=settings.hard_time_limit_seconds,
+    # Give memory back after unusually large files.
+    worker_max_tasks_per_child=100,
+    broker_connection_retry_on_startup=True,
+    # Fail quickly when Redis is away; the sweeper repeats lost messages.
+    broker_transport_options={"socket_timeout": 5, "socket_connect_timeout": 5},
+    beat_schedule={"sweep": {"task": "nuruiq.sweep", "schedule": 60.0}},
+)
+
+
+@setup_logging.connect
+def _setup_logging(**_: Any) -> None:  # noqa: ANN401
+    configure_logging(settings.log_level)
+
+
+def dispatch(job_id: uuid.UUID, countdown: float = 0) -> None:
+    """Announce a job. Failure is tolerable, because the sweeper finds it later."""
+    try:
+        process.apply_async(args=(str(job_id),), countdown=countdown, retry=False)
+    except Exception:
+        log.warning("Could not queue job", extra={"job_id": job_id}, exc_info=True)
+
+
+@app.task(name="nuruiq.process")
+def process(job_id: str) -> None:
+    sessions = session_factory()
+    # Outlive the hard limit, or a second worker could start while we still run.
+    lease = timedelta(seconds=settings.hard_time_limit_seconds + 30)
+    with sessions.begin() as session:
+        job = jobs.claim(session, uuid.UUID(job_id), lease)
+        if job is None:
+            return
+        version = job.version
+        correlation_id.set(job.correlation_id)
+    context = {"job_id": job.id, "document_uuid": version.document_id, "attempt": job.attempts}
+
+    try:
+        if job.attempts > settings.max_attempts:
+            # Only reached when workers die without reporting an error.
+            raise ExtractionError("worker_lost", "Processing was cut off repeatedly.")
+        extraction = extract(FileStore(settings.files_path).path(version.sha256), version.file_name)
+        with sessions.begin() as session:
+            count = jobs.complete(session, job, extraction.sections, extraction.warnings)
+        log.info("Job completed", extra={**context, "sections": count})
+    except jobs.LeaseLost:
+        log.warning("Job was taken over", extra=context)
+    except ExtractionError as error:
+        _fail(job, error.code, error.detail, retryable=error.code == "worker_lost")
+        log.warning("Job failed", extra={**context, "error_code": error.code})
+    except SoftTimeLimitExceeded:
+        _fail(job, "timeout", "Processing took too long.", retryable=True)
+        log.warning("Job failed", extra={**context, "error_code": "timeout"})
+    except Exception:
+        log.exception("Attempt failed", extra=context)
+        if job.attempts >= settings.max_attempts:
+            _fail(job, "internal_error", "Processing failed repeatedly.", retryable=True)
+            return
+        with sessions.begin() as session:
+            jobs.release(session, job)
+        dispatch(job.id, countdown=jobs.backoff_seconds(job.attempts))
+
+
+def _fail(job: ProcessingJob, code: str, detail: str, retryable: bool) -> None:
+    try:
+        with session_factory().begin() as session:
+            jobs.fail(session, job, code, detail, retryable)
+    except jobs.LeaseLost:
+        log.warning("Job was taken over", extra={"job_id": job.id})
+
+
+@app.task(name="nuruiq.sweep")
+def sweep() -> None:
+    """Announce jobs again whose message or worker was lost."""
+    with session_factory().begin() as session:
+        stale = jobs.take_stale_jobs(session, timedelta(seconds=settings.stale_after_seconds))
+    for job_id in stale:
+        log.warning("Announcing stale job again", extra={"job_id": job_id})
+        dispatch(job_id)
