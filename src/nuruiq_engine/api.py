@@ -1,0 +1,157 @@
+"""HTTP interface. Internal: only the CMS worker can reach it."""
+
+import logging
+import re
+import uuid
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from typing import IO, Annotated
+
+from fastapi import Depends, FastAPI, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import ValidationError
+from sqlalchemy import select, text
+from starlette.datastructures import FormData, UploadFile
+from starlette.formparsers import MultiPartException, MultiPartParser
+
+from nuruiq_engine import jobs
+from nuruiq_engine.config import Settings, get_settings
+from nuruiq_engine.db import session_factory
+from nuruiq_engine.files import FileStore
+from nuruiq_engine.logs import configure_logging, correlation_id
+from nuruiq_engine.models import DocumentVersion, ProcessingJob
+from nuruiq_engine.problems import Problem, handle_problem, handle_validation, problem_response
+from nuruiq_engine.schemas import DocumentIn, JobOut
+from nuruiq_engine.signing import verified_body
+from nuruiq_engine.worker import dispatch
+
+log = logging.getLogger(__name__)
+Body = Annotated[IO[bytes], Depends(verified_body)]
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    configure_logging(get_settings().log_level)
+    yield
+
+
+app = FastAPI(title="NuruIQ engine", version="1", lifespan=lifespan)
+app.add_exception_handler(Problem, handle_problem)
+app.add_exception_handler(RequestValidationError, handle_validation)
+
+
+@app.middleware("http")
+async def correlate(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    given = request.headers.get("x-correlation-id", "")
+    # Written to logs, so accept only a harmless format.
+    value = given if re.fullmatch(r"[0-9A-Za-z-]{8,64}", given) else uuid.uuid4().hex
+    correlation_id.set(value)
+    try:
+        response = await call_next(request)
+    except Exception:
+        log.exception("Unhandled error", extra={"path": request.url.path})
+        response = problem_response(500, "internal_error", "Something went wrong.")
+    response.headers["X-Correlation-ID"] = value
+    return response
+
+
+@app.get("/health")
+def health() -> JSONResponse:
+    # Not Redis: without it documents are still accepted and announced later.
+    try:
+        with session_factory()() as session:
+            session.execute(text("SELECT 1"))
+    except Exception:
+        log.warning("Not ready", exc_info=True)
+        return JSONResponse({"status": "unavailable"}, 503)
+    return JSONResponse({"status": "ok"})
+
+
+async def _parse(request: Request, body: IO[bytes]) -> FormData:
+    async def chunks() -> AsyncGenerator[bytes]:
+        while chunk := body.read(256 * 1024):
+            yield chunk
+
+    if not request.headers.get("content-type", "").startswith("multipart/form-data"):
+        raise Problem(415, "unsupported_media_type", "Send multipart/form-data.")
+    try:
+        return await MultiPartParser(
+            request.headers, chunks(), max_files=1, max_fields=1, max_part_size=256 * 1024
+        ).parse()
+    except (MultiPartException, KeyError) as error:
+        raise Problem(400, "malformed_request", "The multipart body is not valid.") from error
+
+
+@app.post("/v1/documents", status_code=202, response_model=JobOut)
+async def register_document(
+    request: Request,
+    response: Response,
+    body: Body,
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> JobOut:
+    form = await _parse(request, body)
+    try:
+        metadata, upload = form.get("metadata"), form.get("file")
+        if not isinstance(metadata, str) or not isinstance(upload, UploadFile):
+            raise Problem(422, "invalid_request", "Send the parts 'metadata' and 'file'.")
+        try:
+            document = DocumentIn.model_validate_json(metadata)
+        except ValidationError as error:
+            fields = sorted({".".join(map(str, e["loc"])) or "metadata" for e in error.errors()})
+            raise Problem(422, "invalid_metadata", "Invalid: " + ", ".join(fields)) from error
+        if document.file.bytes > settings.max_file_bytes:
+            raise Problem(413, "file_too_large", f"The limit is {settings.max_file_bytes} bytes.")
+
+        result, created = await run_in_threadpool(_register, document, upload.file, settings)
+    finally:
+        await form.close()
+    if not created:
+        response.status_code = 200
+    return result
+
+
+def _register(document: DocumentIn, file: IO[bytes], settings: Settings) -> tuple[JobOut, bool]:
+    stored = FileStore(settings.files_path).save(file)
+    if stored != (document.file.sha256, document.file.bytes):
+        raise Problem(422, "file_mismatch", "The file does not match its metadata.")
+    with session_factory().begin() as session:
+        job, created = jobs.register(session, document, correlation_id.get())
+        result = _job_out(job, document.document_uuid, document.revision_id)
+    # After the commit: a worker must be able to see the job.
+    if created:
+        dispatch(job.id)
+        log.info("Document registered", extra={"document_uuid": document.document_uuid})
+    return result, created
+
+
+@app.get("/v1/documents/{document_uuid}/status", dependencies=[Depends(verified_body)])
+def document_status(document_uuid: uuid.UUID) -> JobOut:
+    with session_factory()() as session:
+        row = session.execute(
+            select(ProcessingJob, DocumentVersion.revision_id)
+            .join(DocumentVersion)
+            .where(DocumentVersion.document_id == document_uuid)
+            .order_by(DocumentVersion.revision_id.desc(), ProcessingJob.created_at.desc())
+            .limit(1)
+        ).first()
+    if row is None:
+        raise Problem(404, "unknown_document", "This document was never registered.")
+    return _job_out(row[0], document_uuid, row[1])
+
+
+def _job_out(job: ProcessingJob, document_uuid: uuid.UUID, revision_id: int) -> JobOut:
+    return JobOut(
+        job_id=job.id,
+        document_uuid=document_uuid,
+        revision_id=revision_id,
+        status=job.status,
+        attempts=job.attempts,
+        error_code=job.error_code,
+        error_detail=job.error_detail,
+        retryable=job.retryable,
+        warnings=job.warnings,
+    )

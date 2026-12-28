@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Lint, types, migrations and tests
+        run: sh scripts/test.sh
+      - name: Production image has what it needs, and no test tools
+        run: |
+          docker build --target prod -t engine:prod .
+          docker run --rm engine:prod python -c 'import kombu.transport.redis, uvicorn, nuruiq_engine.extraction'
+          if docker run --rm engine:prod python -c 'import pytest' 2>/dev/null; then exit 1; fi

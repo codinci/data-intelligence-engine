@@ -1,7 +1,45 @@
 # data-intelligence-engine
 
-**Not started. Begins in M2.** This directory reserves the boundary; there is no code yet.
+Receives published documents from the CMS and turns them into text with a known source. Python 3.13, FastAPI, Celery, PostgreSQL and Redis.
 
-It will own ingestion, text and table extraction, domain packs, indicator observations, the search index and AI features, built with FastAPI, Celery, PostgreSQL, Redis and OpenSearch.
+**Today:** signed registration, CSV extraction, retries and status. DOCX, PDF, indicators, search and AI come later; a PDF or DOCX currently ends as `failed` with `unsupported_format`.
 
-Agreed so far: the ingestion contract (`docs/api-contracts.md` in the `nuruiq` repository), the data model (`docs/data-model.md` in the `nuruiq` repository), and the M2 criteria (`PLAN.md` in the `nuruiq` repository). The Dockerfile, environment example, tests and CI arrive with the first code.
+Start it through `data-intelligence-infrastructure`. The variables are in [.env.example](.env.example).
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `api.py`, `schemas.py` | HTTP endpoints and the ingestion contract |
+| `signing.py` | Signature, timestamp, nonce (in PostgreSQL) and body hash |
+| `jobs.py` | Registration, claims, leases and results. All decisions about state |
+| `worker.py` | Celery tasks: process one job, find lost jobs |
+| `extraction.py` | Files to sections of text |
+| `files.py` | Files stored under their SHA-256 |
+| `migrations/` | Alembic; the only way the schema changes |
+
+## How a job survives failures
+
+PostgreSQL holds the state; a Celery message only says "look at job X". A worker claims the job with one `UPDATE` that also sets a lease and counts the attempt. If the message is lost, or the worker dies, `sweep` announces the job again. If a slow worker returns after its lease was given away, its result is dropped, because the attempt number no longer matches.
+
+| Problem | Result |
+|---|---|
+| The file is unreadable, or not what it claims to be | `failed` at once, not retryable |
+| A table can be read in more than one way | `needs_review`, with the reading that was used in `source_format` |
+| Anything unexpected | Up to 5 attempts, 10 s to 5 min apart, then `failed`, retryable |
+| Longer than 2 minutes | `failed` with `timeout`, retryable |
+| Five workers died on it | `failed` with `worker_lost`, retryable |
+
+Sending a retryable revision again starts a new job.
+
+## Tests
+
+```sh
+sh scripts/test.sh    # lint, types, migrations and tests, with a real PostgreSQL and Redis
+```
+
+After changing a dependency in `pyproject.toml`, run `uv lock`. After changing `models.py`, add a migration; the checks fail if the two differ.
+
+## Licence
+
+[MIT](LICENSE)

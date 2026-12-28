@@ -1,0 +1,114 @@
+"""Tests use a real PostgreSQL and Redis; only the queue is replaced."""
+
+import hashlib
+import json
+import os
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from httpx import Response
+from sqlalchemy import text
+
+from nuruiq_engine import worker
+from nuruiq_engine.api import app
+from nuruiq_engine.config import get_settings
+from nuruiq_engine.db import session_factory
+from nuruiq_engine.signing import signature
+
+CSV = b"country,year,value\nA,2020,1.5\nB,2021,\n"
+
+
+@pytest.fixture(autouse=True)
+def clean_stores():
+    # The tests erase everything, so refuse any database that is not for tests.
+    assert get_settings().database_url.endswith("_test")
+    with session_factory().begin() as session:
+        session.execute(text("TRUNCATE document, used_nonce RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+def session():
+    with session_factory()() as s:
+        yield s
+
+
+@pytest.fixture
+def queued(monkeypatch) -> list[tuple[str, float]]:
+    """Messages that would have gone to the workers."""
+    messages: list[tuple[str, float]] = []
+
+    def record(args: tuple[str], countdown: float = 0, **_: Any) -> None:
+        messages.append((args[0], countdown))
+
+    monkeypatch.setattr(worker.process, "apply_async", record)
+    return messages
+
+
+@dataclass
+class Cms:
+    """Sends requests in the way the CMS does."""
+
+    client: TestClient
+    key_id: str = "test"
+    secret: bytes = b"0123456789abcdef0123456789abcdef"
+    document_uuid: str = field(default_factory=lambda: str(uuid.uuid4()))
+
+    def request(self, method: str, path: str, body: bytes = b"", **overrides: Any) -> Response:
+        timestamp = str(overrides.get("timestamp", int(time.time())))
+        nonce = overrides.get("nonce", os.urandom(16).hex())
+        digest = hashlib.sha256(body).hexdigest()
+        headers = {
+            "X-Nuruiq-Key-Id": self.key_id,
+            "X-Nuruiq-Timestamp": timestamp,
+            "X-Nuruiq-Nonce": nonce,
+            "X-Nuruiq-Content-SHA256": digest,
+            "X-Nuruiq-Signature": signature(
+                self.secret, method, path, self.key_id, timestamp, nonce, digest
+            ),
+        } | overrides.get("headers", {})
+        return self.client.request(
+            method, overrides.get("url", path), content=overrides.get("sent", body), headers=headers
+        )
+
+    def metadata(self, content: bytes = CSV, **changes: Any) -> dict[str, Any]:
+        return {
+            "schema_version": 1,
+            "document_uuid": self.document_uuid,
+            "revision_id": 1,
+            "bundle": "dataset",
+            "title": "A dataset",
+            "access_level": "public",
+            "file": {
+                "name": "data.csv",
+                "sha256": hashlib.sha256(content).hexdigest(),
+                "bytes": len(content),
+            },
+        } | changes
+
+    def send(self, content: bytes = CSV, metadata: Any = None, **changes: Any) -> Response:
+        meta = json.dumps(metadata or self.metadata(content, **changes)).encode()
+        part = b'--b\r\nContent-Disposition: form-data; name="'
+        body = (
+            part + b'metadata"\r\n\r\n' + meta + b"\r\n"
+            + part + b'file"; filename="x"\r\nContent-Type: application/octet-stream\r\n\r\n'
+            + content + b"\r\n--b--\r\n"
+        )  # fmt: skip
+        return self.request(
+            "POST",
+            "/v1/documents",
+            body,
+            headers={"Content-Type": "multipart/form-data; boundary=b"},
+        )
+
+    def status(self) -> Response:
+        return self.request("GET", f"/v1/documents/{self.document_uuid}/status")
+
+
+@pytest.fixture
+def cms(queued):
+    with TestClient(app) as client:
+        yield Cms(client)
