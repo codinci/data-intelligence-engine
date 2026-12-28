@@ -120,11 +120,9 @@ def _delimiter(path: Path, encoding: str) -> tuple[str, bool]:
     first: dict[str, int] = {}
     usual: dict[str, int] = {}
     count: dict[str, int] = {}
-    split: dict[str, int] = {}
     for delimiter in DELIMITERS:
         widths = _widths(sample, delimiter)
         first[delimiter] = widths[0] if widths else 0
-        split[delimiter] = sum(width > 1 for width in widths)
         usual[delimiter], count[delimiter] = max(
             Counter(width for width in widths if width > 1).items(),
             key=lambda item: (item[1], item[0]),
@@ -139,13 +137,15 @@ def _delimiter(path: Path, encoding: str) -> tuple[str, bool]:
     # A title above the table, or a header that another delimiter would split.
     header_does_not_fit = first[best] < usual[best]
     # One that does not split the first record is only punctuation in the data.
-    # Commas are common in text, so a header they split must fit the data too.
-    # Count every record the rival splits: some programs leave out empty fields
-    # at the end, so its records may all have different lengths.
+    # Commas are common in text and numbers. So they are no rival unless they fit
+    # the data too, and if they win, any other delimiter in the header is one,
+    # however few records it splits: empty fields at the end may be left out.
     rival = any(
         first[delimiter] > 1
-        and split[delimiter] * 2 >= count[best]
-        and (best == "," or first[delimiter] == usual[delimiter])
+        and (
+            best == ","
+            or (first[delimiter] == usual[delimiter] and count[delimiter] * 2 >= count[best])
+        )
         for delimiter in DELIMITERS
         if delimiter != best
     )
