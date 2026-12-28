@@ -184,7 +184,7 @@ def test_hourly_task_deletes_only_what_nobody_needs(cms):
     cms.send()
     files = FileStore(get_settings().files_path)
     orphan = file_of(OTHER)
-    orphan.parent.mkdir(exist_ok=True)
+    orphan.parent.mkdir(parents=True, exist_ok=True)
     orphan.write_bytes(OTHER)
     recent, abandoned = files.root / "incoming-recent", files.root / "incoming-abandoned"
     for path in (recent, abandoned):
@@ -195,18 +195,17 @@ def test_hourly_task_deletes_only_what_nobody_needs(cms):
     assert file_of(CSV).exists()
     assert not orphan.exists()
     assert (recent.exists(), abandoned.exists()) == (True, False)
-    recent.unlink()
 
 
 def test_hourly_task_survives_single_failures(cms, monkeypatch):
     files = FileStore(get_settings().files_path)
-    orphans = [file_of(OTHER), file_of(b"another")]
+    orphans = [file_of(content) for content in (OTHER, b"second", b"third")]
     for path in orphans:
-        path.parent.mkdir(exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"")
     # An upload that is finished between listing and looking.
     (files.root / "incoming-gone").symlink_to(files.root / "nowhere")
-    # The first file that is tried cannot be deleted.
+    # The first file that is tried cannot be deleted, whichever it is.
     failures = iter([OSError("busy")])
     original = FileStore.discard_unused
 
@@ -217,10 +216,9 @@ def test_hourly_task_survives_single_failures(cms, monkeypatch):
 
     monkeypatch.setattr(FileStore, "discard_unused", once_broken)
     worker.discard_files()
-    assert sorted(path.exists() for path in orphans) == [False, True]
+    assert sorted(path.exists() for path in orphans) == [False, False, True]
     worker.discard_files()
     assert not any(path.exists() for path in orphans)
-    (files.root / "incoming-gone").unlink()
 
 
 def test_removal_succeeds_when_the_file_cannot_be_deleted(cms, session, monkeypatch):
