@@ -11,7 +11,7 @@ import unicodedata
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from collections.abc import Callable, Collection, Iterable, Iterator
-from itertools import accumulate, groupby, islice
+from itertools import accumulate, groupby
 from operator import attrgetter, itemgetter
 from statistics import median
 from typing import NamedTuple
@@ -22,12 +22,17 @@ from nuruiq_engine.sections import SUBSCRIPT, SUPERSCRIPT, ExtractionError
 WORD_GAP = 0.18
 COLUMN_GAP = 1.0
 WALL_GAP = 0.05
+NUMBER_GAP = 0.1
+# In points.
+SAME_PLACE = 0.05
 SAME_LINE = 0.15
 # Lines are further apart than this, and raised characters closer.
 RAISED = 0.7
 # A raised character this far from a line can still belong to it.
 FAR_RAISED = 1.05
 TOUCHING = 0.3
+# How high a digit is.
+DIGIT_HEIGHT = 0.65
 # If a second line is not further away than so many times the distance of the first, a number
 # can belong to both. Beside words that is common, and seldom in doubt.
 UNCLEAR = 2.5
@@ -76,9 +81,12 @@ class Wall(NamedTuple):
     end: _Point
     # Half of its thickness.
     half: float = 0
-    # What was painted before it, and its colour, if they are known.
+    # When it was painted, and how.
     number: int = 0
-    colour: object = None
+    look: object = None
+    # Whether it hides a line below it, and whether it is only a dash of one.
+    hides: bool = False
+    is_dash: bool = False
 
 
 class _Char(NamedTuple):
@@ -187,37 +195,52 @@ class _Walls:
         is_number = {one.text, other.text} <= NUMERIC and (_is_digit(one) or _is_digit(other))
         if gap < WALL_GAP * other.size and not is_number:
             return False  # The line crosses a word.
-        height = one.baseline + 0.3 * one.size
-        nearest = slack + self.widest
-        first = bisect_left(self.places, one.end - nearest)
-        for place in islice(self.places, first, None):
-            if place > other.start + nearest:
-                break
-            self._spend()
-            # Only a thick line reaches the gap from further away.
-            missing = max(one.end - place, place - other.start) - slack
-            if self._stands(place, height, missing):
-                if gap < WALL_GAP * other.size:
-                    # One number that is crossed by a line, or two in narrow cells.
-                    warnings.add("overlapping_text")
-                return gap > 0.01 * other.size
-        return False
-
-    def _stands(self, place: float, height: float, half: float) -> bool:
-        reaches, highest = self.reaches[place]
-        for number in range(bisect_right(reaches, height, key=itemgetter(0)) - 1, -1, -1):
-            if highest[number] < height:
-                break
-            self._spend()
-            _, high, wall = reaches[number]
-            if high < height or wall.half < half:
+        middle = one.baseline + 0.3 * one.size
+        found = list(self._near(one, other, slack))
+        for place, low, high, wall in found:
+            if not wall.is_dash and not low <= middle <= high:
                 continue
-            if self.is_seen(wall, self.turn.back(place, height)):
-                return True
+            height = min(max(middle, low), high)
+            if not self.is_seen(wall, self.turn.back(place, height)):
+                continue
+            self._spend(len(found))
+            if any(
+                later.hides
+                and later.number > wall.number
+                and later.half >= wall.half + abs(there - place) - SAME_PLACE
+                and bottom <= height <= top
+                for there, bottom, top, later in found
+            ):
+                continue
+            if gap < WALL_GAP * other.size:
+                # One number that is crossed by a line, or two in narrow cells.
+                warnings.add("overlapping_text")
+            return gap > 0.01 * other.size
         return False
 
-    def _spend(self) -> None:
-        self.effort += 1
+    def _near(
+        self, one: _Char, other: _Char, slack: float
+    ) -> Iterator[tuple[float, float, float, Wall]]:
+        """The lines that reach the gap between two characters, at any height of a digit."""
+        bottom, top = one.baseline, one.baseline + DIGIT_HEIGHT * one.size
+        left, right = one.end - slack, other.start + slack
+        for index in range(bisect_left(self.places, left - self.widest), len(self.places)):
+            place = self.places[index]
+            if place > right + self.widest:
+                break
+            self._spend()
+            reaches, highest = self.reaches[place]
+            for number in range(bisect_right(reaches, top, key=itemgetter(0)) - 1, -1, -1):
+                if highest[number] < bottom:
+                    break
+                self._spend()
+                low, high, wall = reaches[number]
+                # Only a thick line reaches the gap from further away.
+                if high >= bottom and wall.half >= max(left - place, place - right):
+                    yield place, low, high, wall
+
+    def _spend(self, effort: int = 1) -> None:
+        self.effort += effort
         if self.effort > MAX_EFFORT:
             raise ExtractionError("too_large", "A page has too many lines.")
 
@@ -408,14 +431,20 @@ def _neighbours(
     group: list[_Char], row: list[_Char], starts: list[float]
 ) -> Iterator[tuple[_Char, float]]:
     """The characters before and after a group in another row, and how far away they are."""
-    place = bisect_left(starts, group[0].start)
+    place = after = bisect_left(starts, group[0].start)
+    # Whether there is a space in between makes no difference to a reader.
+    reach = TOUCHING * group[0].size / SMALLER
+    while place and row[place - 1].text.isspace() and group[0].start - starts[place - 1] < reach:
+        place -= 1
+    while after < len(row) and row[after].text.isspace() and starts[after] < group[-1].end + reach:
+        after += 1
     if place and not row[place - 1].text.isspace() and row[place - 1].text not in NO_BASE:
         base = place - 1
         while base and row[base].text in MARKS and place - base <= MAX_RAISED:
             base -= 1
         yield row[base], group[0].start - row[place - 1].end
-    if place < len(row) and row[place].text.isalnum():
-        yield row[place], row[place].start - group[-1].end
+    if after < len(row) and row[after].text.isalnum():
+        yield row[after], row[after].start - group[-1].end
 
 
 def _groups(row: list[_Char]) -> Iterator[list[_Char]]:
@@ -457,10 +486,13 @@ def _line(row: list[_Char], walls: _Walls, warnings: set[str]) -> _Line:
             ):
                 # Hardly raised, or on the height of another line by chance.
                 warnings.add("shifted_text")
+            # Inside of a number, a space has to be wide enough to be seen.
+            is_number = _is_digit(previous) and char.text in NUMERIC
+            narrow = NUMBER_GAP if is_number else WALL_GAP
             if gap > COLUMN_GAP * size or walls.divide(previous, char, warnings):
                 segments.append(_segment(first, previous, parts))
                 first, parts = char, []
-            elif gap > WORD_GAP * size or (space and gap > 0.05 * size):
+            elif gap > WORD_GAP * size or (space and gap > narrow * size):
                 parts.append(" ")
         parts.append(char.text)
         previous, space = char, False

@@ -1,7 +1,8 @@
 """Which characters on a PDF page a reader sees, once everything is painted."""
 
 import math
-from collections.abc import Sequence
+import sys
+from collections.abc import Callable, Sequence
 from functools import cached_property
 from itertools import batched
 from typing import NamedTuple
@@ -59,6 +60,12 @@ FAINT = 0.05
 NORMAL = {"Normal", "Compatible"}
 DARKENING = {"Multiply", "Darken", "ColorBurn"}
 LIGHTENING = {"Screen", "Lighten", "ColorDodge"}
+MIXES: dict[str, Callable[[float, float], float]] = {
+    "Multiply": lambda one, other: one * other,
+    "Screen": lambda one, other: one + other - one * other,
+    "Darken": min,
+    "Lighten": max,
+}
 
 # Red, green and blue. None if it is unknown, or changes from place to place.
 Colour = tuple[float, float, float] | None
@@ -69,8 +76,9 @@ BLACK = (0.0, 0.0, 0.0)
 class Group(NamedTuple):
     """Drawings that are painted together first, and then as one onto the page."""
 
-    # Its first character.
+    # Its first character, and what was painted before it.
     first: int
+    painted: int
     mode: str
     # Whether what is below does not show through, apart from the mixing of colours.
     is_solid: bool
@@ -105,15 +113,21 @@ class State(NamedTuple):
     def keeps_colours(self) -> bool:
         return NORMAL.issuperset(self.modes)
 
-    def leaves_nothing(self, colour: Colour) -> bool:
-        """Whether a colour cannot be seen, such as white that only darkens."""
-        return (colour == WHITE and self.mode in DARKENING) or (
-            colour == BLACK and self.mode in LIGHTENING
-        )
-
-    def certain(self, colour: Colour) -> Colour:
-        """The colour, if nobody sees it where it lies on the same one."""
-        return colour if all(_hides(mode, colour) for mode in self.modes) else None
+    def stands_out(self, colour: Colour, below: Colour, number: int) -> bool:
+        """Whether a colour can be seen on another one, which was painted at that time."""
+        groups = list(reversed(self.groups))
+        modes = [self.mode, *(group.mode for group in groups)]
+        # What is below can be part of the same group, or of the page.
+        starts = [*(group.painted for group in groups), -1]
+        for mode, start in zip(modes, starts, strict=True):
+            if _vanishes(mode, colour):
+                return False
+            if number > start:
+                mixed = _mixed(mode, colour, below)
+                return mixed is None or mixed != below
+            if not _hides(mode, colour):
+                break
+        return True
 
     def is_plain(self, paint: str) -> bool:
         """Whether a colour appears on the page as it is."""
@@ -151,6 +165,23 @@ def _hides(mode: str, colour: Colour) -> bool:
     if colour and min(colour) >= 1 - 2 * FAINT and mode in LIGHTENING:
         return True
     return mode in NORMAL
+
+
+def _vanishes(mode: str, colour: Colour) -> bool:
+    return (colour == WHITE and mode in DARKENING) or (colour == BLACK and mode in LIGHTENING)
+
+
+def _mixed(mode: str, colour: Colour, below: Colour) -> Colour:
+    """The colour of the page afterwards, or None if it is not certain."""
+    if mode in NORMAL:
+        return colour
+    if (below == BLACK and mode in DARKENING) or (below == WHITE and mode in LIGHTENING):
+        return below
+    mix = MIXES.get(mode)
+    if not mix or colour is None or below is None:
+        return None
+    red, green, blue = (round(mix(*pair), 1) for pair in zip(colour, below, strict=True))
+    return red, green, blue
 
 
 class _Ground:
@@ -259,8 +290,10 @@ class Canvas:
             is_outside = (hidden & (1 << enough) - 1).bit_count() > enough / 2
         if is_outside:
             visible = COVERED
-        elif visible == VISIBLE and self._may_vanish(colours):
-            visible = self._on_ground(_places(glyph)[:enough], colours)
+        elif visible == VISIBLE and (
+            not state.keeps_colours or (None not in colours and self.colours.issuperset(colours))
+        ):
+            visible = self._on_ground(_places(glyph)[:enough], state, colours)
         self.states.append(visible)
         if visible != COVERED:
             if hidden:
@@ -273,16 +306,15 @@ class Canvas:
         middle = _inside(self.glyphs[index], 0.5, 0.25)
         return any(shapes.contains(area, middle) for area in areas)
 
-    def _may_vanish(self, colours: Sequence[Colour]) -> bool:
-        return bool(colours) and None not in colours and self.colours.issuperset(colours)
-
-    def _on_ground(self, points: list[Point], colours: Sequence[Colour]) -> int:
+    def _on_ground(self, points: list[Point], state: State, colours: Sequence[Colour]) -> int:
         """Nobody sees text in the colour of what it stands on."""
         if 2 * sum(map(self._is_on_text, points)) >= len(points):
             return VISIBLE
         found = [self._ground(point) for point in points]
-        if any(one != (ground.colour if ground else WHITE) for ground in found for one in colours):
-            return VISIBLE
+        for ground in found:
+            below, number = (ground.colour, ground.number) if ground else (WHITE, 0)
+            if any(state.stands_out(colour, below, number) for colour in colours):
+                return VISIBLE
         # On the page itself it is like the text that a scanner adds.
         return COVERED if any(found) else UNSEEN
 
@@ -290,25 +322,34 @@ class Canvas:
         """Such as its own outline or shadow. To stand beside it is not enough."""
         for index in self.uncovered.get(self._cell(*point), ()):
             self.spend(1)
-            if self.states[index] == VISIBLE and _is_within(self.glyphs[index], point):
+            glyph = self.glyphs[index]
+            if (
+                self.states[index] == VISIBLE
+                and not glyph.text.isspace()
+                and _is_within(glyph, point)
+            ):
                 return True
         return False
 
-    def is_seen(self, number: int, colour: Colour, point: Point) -> bool:
-        """Whether something that was painted at that time shows at a point."""
-        for ground in reversed(self.grounds.get(self._cell(*point), ())):
-            self.spend(1)
-            if ground.number == number or (ground.number > number and not ground.hides):
-                continue
-            if shapes.contains(ground.area, point):
-                self.spend(len(ground.path) + sum(len(one.edges) for one in ground.clips))
-                if ground.holds(point):
-                    return ground.number < number and (colour is None or colour != ground.colour)
-        return colour != WHITE
+    def is_covered(self, number: int, point: Point) -> bool:
+        """Whether something that was painted at that time disappeared later."""
+        ground = self._ground(point, range(number + 1, sys.maxsize), hides=True)
+        return ground is not None
 
-    def _ground(self, point: Point) -> _Ground | None:
+    def stands_out(self, state: State, colour: Colour, number: int, point: Point) -> bool:
+        """Whether it could be seen on what was below it."""
+        ground = self._ground(point, range(number))
+        below, before = (ground.colour, ground.number) if ground else (WHITE, 0)
+        return state.stands_out(colour, below, before)
+
+    def _ground(
+        self, point: Point, numbers: range = range(sys.maxsize), *, hides: bool = False
+    ) -> _Ground | None:
+        """The last thing that was painted there, or the last one of these."""
         for ground in reversed(self.grounds.get(self._cell(*point), ())):
             self.spend(1)
+            if ground.number not in numbers or (hides and not ground.hides):
+                continue
             if shapes.contains(ground.area, point):
                 self.spend(len(ground.path) + sum(len(one.edges) for one in ground.clips))
                 if ground.holds(point):
@@ -419,12 +460,12 @@ class Canvas:
         shape = shapes.shape(path, matrix, evenodd)
         if not shape:
             return
-        colour = None if has_holes else state.certain(colour)
+        colour = None if has_holes else colour
         for index in state.letters:
             self.spend(1 + len(shape.edges))
             middle = _inside(self.glyphs[index], 0.5, 0.25)
             if self.states[index] != COVERED and shape.contains(middle) and state.shows(middle):
-                if self.is_seen(self.painted, colour, middle):
+                if self.stands_out(state, colour, self.painted, middle):
                     self.states[index] = VISIBLE
                 elif state.is_solid(paint):
                     # Now it looks like what is around it.

@@ -22,7 +22,8 @@ SCAN = "q 612 0 0 792 0 0 cm /Picture Do Q "
 LAYER = "/Properties << /Layer 5 0 R >>"
 COVER = "50 650 300 100 re f "
 STATES = """/ExtGState << /Clear 4 0 R /None 15 0 R /Full 16 0 R /Blend 17 0 R /Mask 18 0 R
-/NoLine 19 0 R /Pen 11 0 R
+/NoLine 19 0 R /Pen 11 0 R /Odd << /ca true >>
+/Lighter << /BM /Screen >>
 /Difference << /BM /Difference >> >>"""
 ROUND = "50 700 m 50 760 350 760 350 700 c 350 640 50 640 50 700 c "
 GROUP = "/Group << /S /Transparency >>"
@@ -744,7 +745,12 @@ def test_narrow_cells(tmp_path):
         "0 1 0 rg 50 690 100 30 re f 0 1 0 RG 78.06 690 m 78.06 715 l S 0 g "
         + text("4")
         + text("7", 78.56),
-        # Painted over.
+        # Painted over, also by another line.
+        "0.4 w 78.06 690 m 78.06 715 l S 1 g 77.5 689 1.2 27 re f 0 g",
+        "0.4 w 78.06 690 m 78.06 715 l S 1 g 77.2 689 1.9 27 re f 0 g",
+        "0.4 w 78.06 690 m 78.06 715 l S 1 G 0.8 w 78.06 690 m 78.06 715 l S",
+        # Dots without a length have no ends here.
+        "[0 6] 0 d 0.6 w 78.06 690 m 78.06 715 l S",
         "78.06 690 m 78.06 715 l S 1 g 50 690 100 30 re f 0 g " + text("4") + text("7", 78.56),
     ],
 )
@@ -782,6 +788,9 @@ def test_layers_for_the_screen_and_for_paper(tmp_path):
         "/Missing gs",
         "/OC /Missing BDC EMC",
         "BT /F 10 Tf true 600 Td (2) Tj ET",
+        "/DeviceGray cs true sc",
+        "/Odd gs",
+        "[true 2] 0 d",
         "BT /F 10 Tf 72 600 Td [(2) true] TJ ET",
         "/Form Do",
     ],
@@ -826,7 +835,13 @@ def test_what_divides_two_narrow_cells(tmp_path):
         ("4", ".7", "0.1 w 77.75 690 m 77.75 715 l S ", "4  .7"),
         ("4", "-7", "0.1 w 77.75 690 m 77.75 715 l S ", "4  -7"),
         ("4", "7", "0.1 w [3 2] 0 d 77.75 690 m 77.75 715 l S ", "4  7"),
-        ("4", "7", "0.1 w [9 9] 1 d 77.75 690 m 77.75 715 l S ", "47"),
+        ("4", "7", "0.1 w [9 12] 1 d 77.75 690 m 77.75 715 l S ", "47"),
+        ("4", ".7", "1 J 0.6 w [0 6] 0 d 77.75 691 m 77.75 715 l S ", "4  .7"),
+        ("4", ".7", "0.6 w [.5 6] 0 d 77.75 691 m 77.75 715 l S ", "4  .7"),
+        ("4", "7", "0.6 w [1 6] 0 d 77.75 691 m 77.75 715 l S ", "4  7"),
+        # Only a part of the line is painted over, or something that is not above it.
+        ("4", "7", "2 w 77.75 690 m 77.75 715 l S 1 g 77.6 690 0.3 25 re f 0 g ", "4  7"),
+        ("4", "7", "1 g 77.5 690 0.5 25 re f 0 g 0.4 w 77.75 690 m 77.75 715 l S ", "4  7"),
         # White between two coloured cells.
         ("4", "7", "0 1 0 rg 50 690 99 30 re f 1 G 77.75 690 m 77.75 715 l S 0 g ", "4  7"),
         ("4", "7", "0 1 0 rg 50 690 27.6 30 re 77.9 690 50 30 re f 1 G 0.3 w 0 g "
@@ -839,9 +854,37 @@ def test_what_divides_two_narrow_cells(tmp_path):
 
 
 def test_white_text_beside_a_number(tmp_path):
-    for white in ("1 g (234) Tj", "1 1 1 rg (234) Tj", "ET BT 1 g /F 10 Tf 77.56 700 Td (234) Tj"):
-        [section], result = run(tmp_path, f"BT /F 10 Tf 72 700 Td (1) Tj {white} ET")
-        assert (section.content, result.warnings) == ("1", ["hidden_text"])
+    place = "ET BT /F 10 Tf 77.56 700 Td"
+    for white in (
+        "1 g (234) Tj",
+        "1 1 1 rg (234) Tj",
+        f"1 g {place} (234) Tj",
+        # Spaces are not something that it could stand on.
+        f"(      ) Tj 1 g {place} (234) Tj",
+        f"(  ) Tj 1 g {place} (234) Tj",
+        # White that only darkens, also on black, or as a group.
+        f"/Blend gs 1 g {place} (234) Tj",
+        f"ET 77 690 40 20 re f BT /Blend gs 1 g {place} (234) Tj",
+        "ET /Blend gs /Group Do BT",
+        # Any colour that darkens black, or lightens white.
+        f"ET 77 690 40 20 re f BT /Blend gs 1 0 0 rg {place} (234) Tj",
+        f"ET 1 0 0 rg 77 690 40 20 re f BT /Blend gs {place} (234) Tj",
+        f"/Lighter gs 1 0 0 rg {place} (234) Tj",
+        # A fill or an outline that is not there at all has no colour.
+        f"1 g /NoLine gs {place} 2 Tr (234) Tj",
+        f"1 G /None gs {place} 2 Tr (234) Tj",
+    ):
+        objects = {7: form("1 g " + text("234", 77.56), GROUP)}
+        page = f"BT /F 10 Tf 72 700 Td (1) Tj {white} ET"
+        [section], result = run(tmp_path, page, objects=objects)
+        assert (section.content, result.warnings) == ("1", ["hidden_text"]), white
+
+
+def test_white_text_on_black_in_a_group(tmp_path):
+    # Together they darken the page around the letters.
+    group = form(COVER + "1 g " + text("234"), GROUP)
+    [section], result = run(tmp_path, "/Blend gs /Group Do", objects={7: group})
+    assert (section.content, result.warnings) == ("234", [])
 
 
 def test_a_signed_exponent_between_two_lines(tmp_path):
@@ -850,6 +893,9 @@ def test_a_signed_exponent_between_two_lines(tmp_path):
             page = text("22", y=710) + text("10") + text(exponent, 83.12, height, 6)
             _, result = run(tmp_path, page)
             assert (result.warnings, result.needs_review) == (["shifted_text"], True)
+            # A space after the number changes nothing.
+            page = text("22", y=710) + text("10 ") + text(exponent, 83.3, height, 6)
+            assert run(tmp_path, page)[1].warnings == ["shifted_text"]
         # On the same height as the line above.
         page = text("22", y=710) + text("10") + text(exponent, 83.12, 710, 6)
         assert run(tmp_path, page)[1].needs_review
@@ -877,3 +923,17 @@ def test_a_clip_with_many_parts(tmp_path):
 
     seconds(100)
     assert seconds(2400) < 12 * seconds(400) + 0.2
+
+
+def test_many_lines_beside_many_numbers(tmp_path):
+    def seconds(count):
+        # All of the lines stand on the left of all numbers.
+        lines = ".1 w " + "".join(f"{n / count * 60:.3f} 0 m {n / count * 60:.3f} 790 l S "
+                                  for n in range(count))  # fmt: skip
+        page = lines + "".join(text("47" * 20, y=780 - n % 700) for n in range(count // 20))
+        start = time.process_time()
+        run(tmp_path, page)
+        return time.process_time() - start
+
+    seconds(100)
+    assert seconds(8000) < 12 * seconds(2000) + 0.2

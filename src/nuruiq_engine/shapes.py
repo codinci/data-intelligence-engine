@@ -13,6 +13,8 @@ CURVE_LINES = 6, 16
 # And the round end of a pen has this many corners.
 ROUND_LINES = 12
 
+SHORTEST_DASH = 0.01
+
 # The values that PDF files use.
 SHARP, ROUND, SQUARE = 0, 1, 2
 
@@ -143,7 +145,8 @@ def _dashes(points: list[Point], is_closed: bool, pen: Pen) -> Iterator[list[Poi
             if number % 2 == 0:
                 # A dash without a length can still have ends, and they need a direction.
                 is_dot = dash == [point]
-                yield [*dash, _between(point, end, 1e-3) if is_dot else point]
+                step = SHORTEST_DASH / 2 / length
+                yield [*dash, _between(point, end, step) if is_dot else point]
             dash = [point]
             number = (number + 1) % len(lengths)
             rest = lengths[number]
@@ -246,12 +249,14 @@ def shown(line: Edge, clips: Sequence[Shape]) -> Iterator[Edge]:
             outside += was_inside - clips[number].is_inside(windings[number])
 
 
-def dashes(path: Sequence[PathSegment], matrix: Matrix, pen: Pen, reach: float) -> Iterator[Edge]:
-    """The dashes of a line, each a little longer than it is."""
+def dashes(path: Sequence[PathSegment], matrix: Matrix, pen: Pen) -> Iterator[Edge]:
+    """The dashes of a line, with their ends."""
+    reach = pen.width / 2 if pen.ends in (ROUND, SQUARE) else 0
     for points, is_closed in _parts(path, MATRIX_IDENTITY):
         for dash in _dashes(points, is_closed, pen):
             for start, end in pairwise(dash):
-                if length := math.dist(start, end):
+                length = math.dist(start, end)
+                if length and (reach or length > SHORTEST_DASH):
                     part = reach / length
                     yield (
                         apply_matrix_pt(matrix, _between(start, end, -part)),
