@@ -40,6 +40,9 @@ def relationships(type_: str = TYPE, **targets: str) -> str:
     return f'<Relationships xmlns="{uri}">{links}</Relationships>'
 
 
+SHAPE_DATA = 'uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"'
+
+
 def package(body: str, compression=zipfile.ZIP_DEFLATED, **changes: str) -> bytes:
     parts = {
         "_rels/.rels": relationships(officeDocument="word/document.xml"),
@@ -82,8 +85,25 @@ def table(*rows: list[str]) -> str:
     return f"<w:tbl>{body}</w:tbl>"
 
 
+def field(code: str, result: str | None = None) -> str:
+    def edge(kind: str) -> str:
+        return r(f'<w:fldChar w:fldCharType="{kind}"/>')
+
+    shown = "" if result is None else edge("separate") + result
+    return edge("begin") + r(f"<w:instrText>{code}</w:instrText>") + shown + edge("end")
+
+
 def cells(*values: str) -> list[str]:
     return [p(t(value)) if value else p("") for value in values]
+
+
+def box(paragraph: str) -> str:
+    text = f"<w:txbxContent>{paragraph}</w:txbxContent>"
+    return f"<a:graphic><a:graphicData {SHAPE_DATA}>{text}</a:graphicData></a:graphic>"
+
+
+BOX = box(p(t(".")))
+SUM = box(p(t("1") + "<m:oMath><m:r><m:t>+</m:t></m:r></m:oMath>" + t("2")))
 
 
 def run(tmp_path: Path, content: bytes | str):
@@ -167,7 +187,10 @@ def test_splits_long_text_and_long_tables(tmp_path, monkeypatch):
         (t("log") + t("10", '<w:vertAlign w:val="subscript"/>') + t("5"), "log₁₀5"),
         (t("shown", '<w:vanish w:val="0"/>'), "shown"),
         # The result of a field is text, its code is not.
-        (r("<w:instrText>PAGE</w:instrText>") + t("7"), "7"),
+        (field("PAGE", t("7")), "7"),
+        ('<w:fldSimple w:instr="PAGE">' + t("7") + "</w:fldSimple>", "7"),
+        # An entry for the index shows nothing.
+        (t("1") + field(' XE "water" ') + t("2"), "12"),
         # Not text, but the position of a tab stop and the format of the mark.
         ("<w:pPr><w:tabs><w:tab/></w:tabs><w:rPr><w:vanish/></w:rPr></w:pPr>" + t("x"), "x"),
         ("<w:hyperlink>" + t("link") + "</w:hyperlink>", "link"),
@@ -188,6 +211,18 @@ def test_reads_text_as_it_looks(tmp_path, content, expected):
         (t("5 \uf06dg"), "5 �g", "symbols"),
         (t("1") + "<m:oMath><m:r><m:t>10</m:t></m:r></m:oMath>" + t("2"), "1�2", "equations"),
         (t("page ") + r("<w:pgNum/>"), "page �", "symbols"),
+        (t("1") + field("PAGE") + t("2"), "1�2", "fields"),
+        (t("1") + field("PAGE", "") + t("2"), "1�2", "fields"),
+        (t("1") + '<w:fldSimple w:instr=" PAGE "/>' + t("2"), "1�2", "fields"),
+        (t("1") + r("<w:pict><v:rect/></w:pict>") + t("2"), "1�2", "graphics"),
+        (t("1") + f'<z:x xmlns:z="urn:new">{t("99")}</z:x>' + t("2"), "1�2", "extension"),
+        (
+            t("1") + r(f"<w:drawing><wp:inline>{BOX}</wp:inline></w:drawing>") + t("2"),
+            "1�2\n.",
+            "text",
+        ),
+        # Beside the text, but with text of its own.
+        (r(f"<w:drawing><wp:anchor>{SUM}</wp:anchor></w:drawing>"), "1�2", "equations"),
         (t("seen") + t("secret", "<w:vanish/>"), "seen", "hidden"),
         (t("4") + r('<w:footnoteReference w:id="2"/>') + t("5"), "4�5", "notes"),
         (
@@ -244,11 +279,32 @@ def test_reads_changes_as_if_they_were_accepted(tmp_path, change, expected):
     assert (result.warnings, result.needs_review) == (["tracked_changes"], True)
 
 
-def test_moved_up_digits_need_a_person(tmp_path):
-    [section], result = run(tmp_path, p(t("10") + t("3", '<w:position w:val="8"/>')))
-    assert section.content == "103"
-    assert (result.warnings, result.needs_review) == (["raised_text"], True)
-    for harmless in (t("3", '<w:position w:val="0"/>'), t("a", '<w:position w:val="8"/>')):
+@pytest.mark.parametrize(
+    ("text", "properties", "warning"),
+    [
+        ("3", '<w:position w:val="8"/>', "shifted_text"),
+        ("3", '<w:position w:val="-8"/>', "shifted_text"),
+        # A digit that has no raised form in Unicode, but that Python reads as 3.
+        ("\u0663", '<w:vertAlign w:val="superscript"/>', "shifted_text"),
+        ("3", "<w:strike/>", "struck_text"),
+    ],
+)
+def test_digits_that_do_not_look_like_the_others_need_a_person(tmp_path, text, properties, warning):
+    [section], result = run(tmp_path, p(t("10") + t(text, properties)))
+    assert section.content == "10" + text
+    assert (result.warnings, result.needs_review) == ([warning], True)
+
+
+def test_reversed_text_needs_a_person(tmp_path):
+    assert run(tmp_path, p(f'<w:bdo w:val="rtl">{t("12")}</w:bdo>'))[1].needs_review
+
+
+def test_harmless_formats_need_nobody(tmp_path):
+    for harmless in (
+        t("3", '<w:position w:val="0"/>'),
+        t("a", '<w:position w:val="8"/>'),
+        t("3", '<w:strike w:val="0"/>'),
+    ):
         assert not run(tmp_path, p(harmless))[1].needs_review
 
 
@@ -279,6 +335,24 @@ def test_takes_the_alternative_it_understands(tmp_path, alternatives, expected, 
     both = r(f"<mc:AlternateContent>{alternatives}</mc:AlternateContent>")
     [section], result = run(tmp_path, p(t("1") + both + t("2")))
     assert (section.content, result.warnings) == (expected, warnings)
+
+
+def test_alternatives_inside_a_format(tmp_path):
+    new = '<mc:Choice xmlns:z="urn:new" Requires="z"><z:x/></mc:Choice>'
+    hide = f"<mc:AlternateContent>{new}<mc:Fallback><w:vanish/></mc:Fallback></mc:AlternateContent>"
+    [section], result = run(tmp_path, p(t("1") + t("2", hide)))
+    assert (section.content, result.warnings) == ("1", ["hidden_text"])
+    [section], _ = run(tmp_path, p(t("1", f"<mc:AlternateContent>{new}</mc:AlternateContent>")))
+    assert section.content == "1"
+
+
+def test_changes_in_an_unused_alternative_do_not_matter(tmp_path):
+    used = f'<mc:Choice {SHAPE} Requires="s"><w:t>42</w:t></mc:Choice>'
+    unused = "<mc:Fallback><w:del/></mc:Fallback>"
+    [section], result = run(
+        tmp_path, p(r(f"<mc:AlternateContent>{used}{unused}</mc:AlternateContent>"))
+    )
+    assert (section.content, result.warnings) == ("42", [])
 
 
 def test_ruby_text_is_not_mixed_into_the_text(tmp_path):
@@ -319,6 +393,13 @@ def test_empty_tables_are_no_blocks_but_empty_rows_count(tmp_path):
     assert rows(sections[1]) == [["", ""], ["1", ""], ["", ""]]
 
 
+def test_many_blank_rows_before_the_first_text(tmp_path, monkeypatch):
+    monkeypatch.setattr(docx, "MAX_BLANK_ROWS", 3)
+    run(tmp_path, table(*[cells("")] * 3, cells("a")))
+    with pytest.raises(ExtractionError):
+        run(tmp_path, table(*[cells("")] * 4, cells("a")))
+
+
 def styles_package(links: dict[str, str], *headings: str) -> bytes:
     styles = "".join(
         f'<w:style w:styleId="{name}">'
@@ -349,6 +430,18 @@ def test_deleted_rows_are_left_out(tmp_path):
     assert result.needs_review
 
 
+def test_hidden_rows_are_left_out(tmp_path):
+    hidden = f"<w:tr><w:trPr><w:hidden/></w:trPr><w:tc>{p(t('9'))}</w:tc></w:tr>"
+    [section], result = run(tmp_path, table(cells("a")).replace("</w:tbl>", hidden + "</w:tbl>"))
+    assert (rows(section), result.warnings) == ([["a"]], ["hidden_text"])
+
+
+def test_a_cell_without_columns_keeps_its_value(tmp_path):
+    none = '<w:tcPr><w:gridSpan w:val="0"/></w:tcPr>' + p(t("99"))
+    [section], _ = run(tmp_path, table([none, p(t("42"))]))
+    assert rows(section) == [["99", "42"]]
+
+
 def test_merged_cells_keep_the_columns_in_place(tmp_path):
     wide = '<w:tcPr><w:gridSpan w:val="2"/></w:tcPr>' + p(t("wide"))
     below = "<w:tcPr><w:vMerge/></w:tcPr>" + p("")
@@ -368,10 +461,10 @@ def test_cells_with_several_paragraphs_and_tables(tmp_path):
 
 def test_text_boxes_are_read_once(tmp_path):
     box = f"<w:txbxContent>{p(t('box'))}{table(cells('1', '2'))}</w:txbxContent>"
-    uri = 'uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"'
     both = (
         f'<mc:AlternateContent><mc:Choice {SHAPE} Requires="s">'
-        f"<w:drawing><a:graphicData {uri}>{box}</a:graphicData></w:drawing></mc:Choice>"
+        f"<w:drawing><wp:anchor><a:graphicData {SHAPE_DATA}>{box}</a:graphicData></wp:anchor>"
+        "</w:drawing></mc:Choice>"
         f"<mc:Fallback><w:pict>{box}</w:pict></mc:Fallback></mc:AlternateContent>"
     )
     [section], result = run(tmp_path, p(t("be") + r(both) + t("fore")))

@@ -44,6 +44,10 @@ MAX_DEPTH = 256
 MAX_HEADING_CHARACTERS = 300
 # Small enough that a person finds the place.
 TEXT_SECTION_CHARACTERS = 4_000
+MAX_BLANK_ROWS = 100_000
+
+# What the authors have not agreed on is not a fact, and "103" might be 10³.
+DOUBTFUL = {"tracked_changes", "shifted_text", "struck_text"}
 
 # Stands for something that was there and could not be read.
 MARK = "\N{REPLACEMENT CHARACTER}"
@@ -94,8 +98,8 @@ FORMAT_CHANGES = {
     "w:pPrChange", "w:rPrChange", "w:tblPrChange", "w:tblPrExChange", "w:trPrChange",
     "w:tcPrChange", "w:sectPrChange", "w:tblGridChange", "w:numberingChange",
 }  # fmt: skip
-# What nobody sees in the document: former text and formats, and field codes.
-SKIPPED = {"w:del", "w:moveFrom", "w:instrText", "w:rt"} | FORMAT_CHANGES
+# What is not part of the text: former text and formats, and readings above it.
+SKIPPED = {"w:del", "w:moveFrom", "w:rt"} | FORMAT_CHANGES
 TRACKED = {
     "w:ins", "w:del", "w:moveFrom", "w:moveTo", "w:cellIns", "w:cellDel", "w:cellMerge",
 }  | FORMAT_CHANGES  # fmt: skip
@@ -105,8 +109,6 @@ OMITTED = {
     "w:altChunk": "embedded_file_omitted",
     "w:subDoc": "embedded_file_omitted",
     "w:contentPart": "graphics_omitted",
-    "v:imagedata": "graphics_omitted",
-    "a:blip": "graphics_omitted",
     # Computed by Word: page numbers and dates.
     "w:pgNum": "symbols_unreadable",
     **{
@@ -116,6 +118,8 @@ OMITTED = {
     },
 }
 CHARACTERS = {"w:tab": "\t", "w:ptab": "\t", "w:br": "\n", "w:cr": "\n", "w:noBreakHyphen": "-"}
+# Whatever is drawn. It may contain text boxes.
+OBJECTS = {"w:drawing", "w:pict", "w:object"}
 SHAPES = ("wordprocessingShape", "wordprocessingGroup", "wordprocessingCanvas")
 
 # What may directly contain what, apart from elements that are transparent.
@@ -127,6 +131,9 @@ PLACES = {
     "w:r": ("w:p",),
     "w:txbxContent": ("w:r",),
 }
+
+# Fields that show nothing: entries of an index, and calculations.
+SILENT_FIELDS = {"XE", "TC", "TA", "RD", "SET", "ASK", "PRIVATE", "ADVANCE"}
 
 # Where the format of an element stands.
 OWNERS = {"w:rPr": "w:r", "w:pPr": "w:p", "w:trPr": "w:tr", "w:tcPr": "w:tc"}
@@ -141,6 +148,8 @@ VISIBLE = re.compile(r"\S")
 
 _DELETED_END = ["w:pPr", "w:rPr", "w:del"]
 _MOVED_END = ["w:pPr", "w:rPr", "w:moveFrom"]
+
+OFF = ("0", "false", "off")
 
 Attributes = dict[str, str]
 
@@ -162,8 +171,7 @@ def extract_docx(path: Path) -> Extraction:
         _sections(_blocks(path, main, _Document(levels))),
         {"type": "docx"},
         sorted(survey.warnings),
-        # What the authors have not agreed on is not a fact, and "103" might be 10³.
-        needs_review=bool(survey.warnings & {"tracked_changes", "raised_text"}),
+        needs_review=bool(survey.warnings & DOUBTFUL),
     )
 
 
@@ -240,8 +248,9 @@ class _Run:
     hidden: bool = False
     raised: bool = False
     lowered: bool = False
-    # Moved up by some points, which may be a power or only a matter of taste.
-    moved_up: bool = False
+    # Moved by some points, which may be a power or only a matter of taste.
+    moved: bool = False
+    struck: bool = False
     symbols: bool = False
 
 
@@ -266,14 +275,30 @@ class _Container:
 
 
 @dataclass
+class _Object:
+    floating: bool = False
+    has_picture: bool = False
+    has_text: bool = False
+
+
+@dataclass
+class _Field:
+    """Word shows its last result, or computes one if the file has none."""
+
+    # How much text there was before the result.
+    seen: int
+    code: str = ""
+
+
+@dataclass
 class _Table:
     # A table inside a cell or a box becomes part of the text there.
     nested: bool
     cells: list[str] = field(default_factory=list)
     lines: list[str] = field(default_factory=list)
     row_deleted: bool = False
-    # Rows before the first one with text. An empty table is no block.
-    blank: list[list[str]] | None = field(default_factory=list)
+    # Widths of the rows before the first one with text. An empty table is no block.
+    blank: list[int] | None = field(default_factory=list)
 
 
 class _Handler(Protocol):
@@ -291,6 +316,9 @@ class _Document:
         self.warnings: set[str] = set()
         self.path: list[str] = []
         self.skipped_at = 0
+        # Whether an unknown element is skipped, and whether it has text.
+        self.foreign = False
+        self.foreign_text = False
         # The open elements that PLACES knows, and what they collect.
         self.frames: list[str] = []
         # For each element of the path, whether its end has something to do.
@@ -300,6 +328,9 @@ class _Document:
         self.containers: list[_Container] = []
         self.tables: list[_Table] = []
         self.alternatives: list[bool] = []
+        self.objects: list[_Object] = []
+        self.fields: list[_Field] = []
+        self.seen = 0
         self.headings: dict[int, str] = {}
         self.number = 0
         self.characters = 0
@@ -313,13 +344,17 @@ class _Document:
         self.opened.append(False)
         if len(self.path) > MAX_DEPTH:
             raise ExtractionError("too_large", "The document is nested too deeply.")
+        if self.skipped_at:
+            self.foreign_text = self.foreign_text or name == "w:t"
+            return
         if name in TRACKED:
             self.warnings.add("tracked_changes")
-        if self.skipped_at:
-            return
         parent, grandparent = self._ancestors()
         if self._is_skipped(name, parent, attributes):
             self.skipped_at = len(self.path)
+        elif name == "mc:AlternateContent":
+            self.alternatives.append(False)
+            self.opened[-1] = True
         elif parent in OWNERS:
             # Only the properties of the element that is open, not of a control.
             if self.frames and self.frames[-1] == grandparent == OWNERS[parent]:
@@ -332,12 +367,18 @@ class _Document:
                 self._add(MARK, readable=False)
             else:
                 self._add(CHARACTERS[name])
-        elif name == "a:graphicData":
-            if not attributes.get("uri", "").endswith(SHAPES):
-                self._omit("graphics_omitted")
-        elif name == "mc:AlternateContent":
-            self.alternatives.append(False)
+        elif name in OBJECTS:
+            self._require_run(parent)
+            self.objects.append(_Object())
             self.opened[-1] = True
+        elif self.objects and name.startswith(("a:", "v:", "wp:")):
+            self._look_at_object(name, attributes)
+        elif name in ("w:fldSimple", "w:fldChar"):
+            self._start_field(name, attributes)
+        elif name == "w:bdo":
+            if attributes.get("w:val") == "rtl":
+                # Shown from right to left, so 12 looks like 21.
+                self.warnings.add("shifted_text")
         elif name == "w:body" or name in PLACES:
             self._open(name, parent)
 
@@ -345,6 +386,8 @@ class _Document:
         if not self.skipped_at and self.path[-1] == "w:t":
             self._require_run(self._ancestors()[0])
             self._add(data)
+        elif self.path[-1] == "w:instrText" and self.fields and len(self.fields[-1].code) < 100:
+            self.fields[-1].code += data[:100]
 
     def end(self, name: str) -> None:
         depth = len(self.path)
@@ -353,9 +396,16 @@ class _Document:
         if self.skipped_at:
             if self.skipped_at == depth:
                 self.skipped_at = 0
+                if self.foreign and self.foreign_text:
+                    self._omit("extension_omitted")
+                self.foreign = False
         elif opened and name == "mc:AlternateContent":
             if not self.alternatives.pop():
                 self._omit("extension_omitted")
+        elif opened and name in OBJECTS:
+            self._end_object(self.objects.pop())
+        elif opened and name == "w:fldSimple":
+            self._end_field(self.fields.pop())
         elif opened:
             self.frames.pop()
             self._close(name)
@@ -391,7 +441,47 @@ class _Document:
             if self.alternatives[-1] or not understood:
                 return True
             self.alternatives[-1] = True
+        elif name.startswith("?:") or ":" not in name:
+            # Programs that do not know a namespace pass over its elements.
+            self.foreign, self.foreign_text = True, False
+            return True
         return False
+
+    def _look_at_object(self, name: str, attributes: Attributes) -> None:
+        found = self.objects[-1]
+        if name == "wp:anchor" or "position:absolute" in attributes.get("style", "").replace(
+            " ", ""
+        ):
+            found.floating = True
+        elif name in ("a:blip", "v:imagedata") or (
+            name == "a:graphicData" and not attributes.get("uri", "").endswith(SHAPES)
+        ):
+            found.has_picture = True
+
+    def _end_object(self, found: _Object) -> None:
+        if found.has_picture or not found.has_text:
+            self._omit("graphics_omitted", in_line=not found.floating)
+        elif not found.floating:
+            # Its text follows after the paragraph.
+            self._omit("text_box_moved")
+
+    def _start_field(self, name: str, attributes: Attributes) -> None:
+        if name == "w:fldSimple":
+            self.fields.append(_Field(self.seen, attributes.get("w:instr", "")))
+            self.opened[-1] = True
+            return
+        match attributes.get("w:fldCharType"):
+            case "begin":
+                self.fields.append(_Field(self.seen))
+            case "separate" if self.fields:
+                self.fields[-1].seen = self.seen
+            case "end" if self.fields:
+                self._end_field(self.fields.pop())
+
+    def _end_field(self, ended: _Field) -> None:
+        kind = (ended.code.split() or [""])[0].upper()
+        if self.seen == ended.seen and kind not in SILENT_FIELDS:
+            self._omit("fields_omitted")
 
     # Structure.
 
@@ -427,6 +517,8 @@ class _Document:
                 self.tables[-1].row_deleted = False
             case "w:tc" | "w:txbxContent":
                 self.containers.append(_Container())
+                if name == "w:txbxContent" and self.objects:
+                    self.objects[-1].has_text = True
         self.frames.append(name)
         self.opened[-1] = True
 
@@ -468,10 +560,14 @@ class _Document:
                 self.paragraphs[-1].level = self.levels.get(value)
             case "w:pPr" if name == "w:outlineLvl":
                 self.paragraphs[-1].level = _level(value)
+            case "w:trPr" if name == "w:hidden" and value not in OFF:
+                self.warnings.add("hidden_text")
+                self.tables[-1].row_deleted = True
             case "w:trPr" if name == "w:gridBefore":
                 self._add_cells("", _columns(value))
             case "w:tcPr" if name == "w:gridSpan":
-                self.containers[-1].columns = _columns(value)
+                # A cell that covers no column still has a value.
+                self.containers[-1].columns = max(1, _columns(value))
                 if self.containers[-1].columns > 1:
                     self.warnings.add("merged_cells")
             case "w:tcPr" if name in ("w:vMerge", "w:hMerge"):
@@ -482,12 +578,14 @@ class _Document:
     def _format_run(self, run: _Run, name: str, value: str, attributes: Attributes) -> None:
         match name:
             case "w:vanish":
-                run.hidden = value not in ("0", "false", "off")
+                run.hidden = value not in OFF
+            case "w:strike" | "w:dstrike":
+                run.struck = run.struck or value not in OFF
             case "w:vertAlign":
                 run.raised = value == "superscript"
                 run.lowered = value == "subscript"
             case "w:position":
-                run.moved_up = value.lstrip("+0") != "" and not value.startswith("-")
+                run.moved = value.lstrip("+-0") != ""
             case "w:rFonts":
                 fonts = {attributes.get("w:ascii", ""), attributes.get("w:hAnsi", "")}
                 run.symbols = any(font.lower() in SYMBOL_FONTS for font in fonts)
@@ -501,6 +599,7 @@ class _Document:
     def _add(self, data: str, *, readable: bool = True) -> None:
         """Add text that a reader sees in the way a reader sees it."""
         run = self.runs[-1]
+        self.seen += len(data)
         if run.hidden or run.concealed:
             if data.strip():
                 self.warnings.add("hidden_text")
@@ -514,23 +613,24 @@ class _Document:
             shown = shown.translate(SUPERSCRIPT)
         elif run.lowered:
             shown = shown.translate(SUBSCRIPT)
-        elif run.moved_up and re.search(r"\d", shown):
-            self.warnings.add("raised_text")
+        if (run.raised or run.lowered or run.moved) and re.search(r"\d", shown):
+            # Still digits, though not in line with the others.
+            self.warnings.add("shifted_text")
+        if run.struck and shown.strip():
+            self.warnings.add("struck_text")
         self._count(len(shown))
         self.paragraphs[-1].parts.append(shown)
 
-    def _omit(self, warning: str) -> None:
+    def _omit(self, warning: str, *, in_line: bool = True) -> None:
         """Leave a warning, and a mark if the content stood in a line of text."""
-        self.warnings.add(warning)
-        in_line = self.frames and self.frames[-1] in ("w:p", "w:r")
         hidden = self.runs and (self.runs[-1].hidden or self.runs[-1].concealed)
-        if not in_line or hidden or "wp:anchor" in self.path:
-            return
-        parts = self.paragraphs[-1].parts
-        # A picture is announced by more than one element.
-        if parts[-1:] != [MARK]:
+        self.warnings.add("hidden_text" if hidden else warning)
+        in_text = self.frames and self.frames[-1] in ("w:p", "w:r")
+        in_format = not OWNERS.keys().isdisjoint(self.path[-4:])
+        if in_line and in_text and not in_format and not hidden:
+            self.seen += 1
             self._count(1)
-            parts.append(MARK)
+            self.paragraphs[-1].parts.append(MARK)
 
     def _count(self, characters: int) -> None:
         self.characters += characters
@@ -574,12 +674,14 @@ class _Document:
             return
         if table.blank is not None:
             if not any(cell.strip() for cell in table.cells):
-                table.blank.append(table.cells)
+                table.blank.append(len(table.cells))
+                if len(table.blank) > MAX_BLANK_ROWS:
+                    raise ExtractionError("too_large", "A table has too many empty rows.")
                 self.characters = 0
                 return
             self.number += 1
-            for cells in table.blank:
-                self._finish(_Block(self.number, self._path_of_headings(), row=cells))
+            for width in table.blank:
+                self._finish(_Block(self.number, self._path_of_headings(), row=[""] * width))
             table.blank = None
         self._finish(_Block(self.number, self._path_of_headings(), row=table.cells))
 
@@ -803,4 +905,4 @@ def _short(name: str) -> str:
     namespace, _, local = name.rpartition(" ")
     if not namespace:
         return local
-    return f"{PREFIXES.get(namespace, '?')}:{local}"
+    return f"{PREFIXES.get(namespace, '+' if namespace in UNDERSTOOD else '?')}:{local}"
