@@ -19,9 +19,11 @@ FONTS = """<< /F << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /
 << /Type /Font /Subtype /CIDFontType2 /BaseFont /Other /CIDSystemInfo
 << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> >>] >> >>"""
 SCAN = "q 612 0 0 792 0 0 cm /Picture Do Q "
+LAYER = "/Properties << /Layer 5 0 R >>"
 COVER = "50 650 300 100 re f "
 STATES = """/ExtGState << /Clear 4 0 R /None 15 0 R /Full 16 0 R /Blend 17 0 R /Mask 18 0 R
-/NoLine 19 0 R >>"""
+/NoLine 19 0 R /Pen 11 0 R
+/Difference << /BM /Difference >> >>"""
 ROUND = "50 700 m 50 760 350 760 350 700 c 350 640 50 640 50 700 c "
 GROUP = "/Group << /S /Transparency >>"
 
@@ -38,7 +40,7 @@ def stream(content: str | bytes, entries: str = "", pack: bool = False) -> bytes
 
 
 def form(content: str, entries: str = "") -> bytes:
-    resources = f"/Resources << /Font {FONTS} {STATES} /XObject << /Inner 9 0 R >> >>"
+    resources = f"/Resources << /Font {FONTS} {STATES} {LAYER} /XObject << /Inner 9 0 R >> >>"
     return stream(
         content, f"/Type /XObject /Subtype /Form /BBox [0 0 612 792] {resources} {entries}"
     )
@@ -71,9 +73,9 @@ def document(
     for i, one in enumerate(pages):
         content[20 + i] = f"""<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792]
             /Contents {1000 + i} 0 R {page} /Resources << /Font {FONTS}
-            {STATES} /Properties << /Layer 5 0 R >>
-            /XObject << /Picture 3 0 R /Form 6 0 R
-            /Group 7 0 R /Plain 8 0 R /Covered 9 0 R >> >> >>""".encode()
+            {STATES} {LAYER}
+            /XObject << /Picture 3 0 R /Form 6 0 R /Group 7 0 R
+            /Plain 8 0 R /Covered 9 0 R /Alone 10 0 R /White 12 0 R >> >> >>""".encode()
         content[1000 + i] = one if isinstance(one, bytes) else stream(one)
     content |= objects or {}
     out, places = bytearray(b"%PDF-1.7\n"), {}
@@ -218,6 +220,28 @@ def test_raised_and_lowered_digits_stay_apart(tmp_path):
         text("secret") + ROUND + "f ",
         text("secret") + "30 w 50 703 m 200 703 l S ",
         text("secret") + "q 0.7 0.7 -0.7 0.7 72 600 cm 0 0 200 200 re f Q ",
+        text("secret") + "q 0.7 0.7 -0.7 0.7 72 600 cm 40 w 0 60 m 200 60 l S Q ",
+        # Many together: strips, tiles, dots and dashes that touch, and round ends.
+        text("secret") + "".join(f"50 {690 + 2 * n} 200 2 re f " for n in range(12)),
+        text("secret") + "".join(f"{50 + 3 * n} 690 3 20 re f " for n in range(40)),
+        text("secret") + "50 690 200 14 re f " + ROUND + "f ",
+        text("secret") + "30 w 1 J [0 5] 0 d 60 703 m 200 703 l S ",
+        text("secret") + "30 w [7] 0 d 50 703 m 200 703 l S [7] 7 d 50 703 m 200 703 l S ",
+        text("secret") + "30 w [1.8 0.2] 0 d 50 703 m 200 703 l S ",
+        text("secret") + "90 w 1 J 85 703 m 85 703 l S ",
+        text("secret") + "90 w 2 J 85 703 m 85 703 l S ",
+        text("secret") + "/Pen gs 85 703 m 85 703 l S ",
+        "BT 7 Tr /F 10 Tf 72 700 Td (secret) Tj ET /NoLine gs 40 w 50 703 m 200 703 l B* ",
+        # The corner of a thick frame.
+        text("secret") + "60 w 101 684 200 -90 re S ",
+        # Black that is mixed with the text, or a group that is not mixed with it at all.
+        text("secret") + "/Blend gs 0 0 0 rg " + COVER,
+        text("secret") + "/Alone Do ",
+        # In the colour of what it stands on.
+        "1 g " + text("secret"),
+        "0 0 0 0 k " + text("secret"),
+        COVER + text("secret"),
+        "1 0 0 rg " + COVER + "20 w 1 0 0 RG 50 703 m 100 703 l S " + text("secret"),
         # Only inside of the letters that were cut out before.
         "BT 7 Tr /F 10 Tf 300 700 Td (A) Tj ET 0 Tr " + text("secret"),
     ],
@@ -233,6 +257,8 @@ def test_text_that_a_reader_does_not_see(tmp_path, hidden):
             7: form("/Full gs " + text("secret"), GROUP),
             8: form(text("secret")),
             9: form("/Full gs " + text("secret") + COVER, GROUP),
+            10: form("/Blend gs 1 1 0 rg " + COVER, "/Group << /S /Transparency /I true >>"),
+            11: b"<< /LW 90 /LC 1 /LJ 1 /ML 10 /D [[] 0] >>",
         },
     )
     assert (section.content, result.warnings) == ("shown", ["hidden_text"])
@@ -244,7 +270,7 @@ def test_text_that_a_reader_does_not_see(tmp_path, hidden):
         COVER + "1 g " + text("shown"),
         text("shown") + "q /Clear gs " + COVER + "Q",
         text("shown") + "q /Mask gs " + COVER + "Q",
-        text("shown") + "q /Blend gs /Full gs " + COVER + "Q",
+        text("shown") + "q /Blend gs /Full gs 1 1 0 rg " + COVER + "Q",
         text("shown") + "q /Clear gs /Group Do Q",
         "/None gs /Full gs " + text("shown"),
         # Frames, whose holes follow from either rule.
@@ -258,6 +284,27 @@ def test_text_that_a_reader_does_not_see(tmp_path, hidden):
         # Letters that are cut out of a coloured area.
         "q BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj ET 0 1 0 rg " + COVER + "Q",
         "q BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj /F 0 Tf ( ) Tj ET 0 1 0 rg " + COVER + "Q",
+        # Only a line is painted there, and not the area inside of it.
+        "q BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj ET /None gs 40 w 50 703 m 200 703 l B* Q ",
+        # Gaps between dashes, and a line without ends.
+        text("shown") + "30 w [10 400] 0 d 50 703 m 400 703 l S",
+        text("shown") + "30 w [0 5] 0 d 50 703 m 200 703 l S",
+        text("shown") + "30 w 72 703 m 72 703 l S 30 w 200 703 m 105 703 l S",
+        # A clip along the line on which the text stands.
+        "q 50 699.9 300 20 re W n BT /F 10 Tf 1 0 0 1 72 700 Tm (shown) Tj ET Q",
+        # Lines so fine that the text shows between them.
+        text("shown") + "30 w [1] 0 d 50 703 m 200 703 l S",
+        # Two lines through each letter.
+        text("shown") + "".join(f"{74 + 5.6 * n} 690 0.6 20 re f " for n in range(6)),
+        # White that is mixed with the page becomes black.
+        "/Difference gs 1 g " + text("shown"),
+        "/Difference gs /White Do ",
+        # In white, but with an outline.
+        "2 Tr 3 w " + text("shown") + "0 Tr 1 g " + text("shown"),
+        # In a colour that nobody knows, or of something below another thing.
+        "1 g /Other cs " + text("shown"),
+        "1 g 1 0 0 rg " + COVER + "0 g 60 660 200 80 re f 1 0 0 rg " + text("shown"),
+        "1 g " + COVER.replace("f", "/Clear gs f") + "/Full gs 0 g " + text("shown"),
         # A line that strikes it out.
         text("shown") + "50 702 300 1 re f",
         text("shown") + "q 0 0 50 50 re W n " + COVER + "Q",
@@ -274,6 +321,7 @@ def test_text_that_a_reader_sees(tmp_path, page):
     objects = {
         6: form("0 0 1 1 re W n 5 0 0 5 0 0 cm"),
         7: form("/Full gs " + COVER, GROUP),
+        12: form("1 g " + text("shown"), GROUP),
     }
     [section], result = run(tmp_path, page, objects=objects)
     assert (section.content, result.warnings) == ("shown", [])
@@ -301,6 +349,14 @@ def test_scanned_pages(tmp_path):
         [section], result = run(tmp_path, page)
         assert section.content == "recognised"
         assert (result.warnings, result.needs_review) == (["recognized_text"], True)
+
+
+def test_invisible_text_beside_a_scan(tmp_path):
+    scan = "q 500 0 0 700 0 92 cm /Picture Do Q "
+    page = scan + "3 Tr " + text("recognised") + text("secret", 510)
+    [section], result = run(tmp_path, page)
+    assert section.content == "recognised"
+    assert result.warnings == ["hidden_text", "recognized_text"]
 
 
 def test_a_wrong_length_loses_nothing(tmp_path):
@@ -599,3 +655,138 @@ def test_notes_on_the_page(tmp_path, note, look, expected, warnings):
     sections, result = run(tmp_path, page, page="/Annots [11 0 R]", objects=objects)
     assert sections[0].content.split() == [*expected.split(), "end"]
     assert result.warnings == warnings
+
+
+def test_a_rise_says_what_is_raised(tmp_path):
+    for rise, size, expected in (
+        (3, 6, "20³"), (3, 10, "20³"), (7, 6, "20³"), (10, 10, "20³"), (1, 7, "20³"),
+        (-3, 6, "20₃"), (-7, 10, "20₃"),
+    ):  # fmt: skip
+        page = f"BT /F 10 Tf 72 700 Td (20) Tj /F {size} Tf {rise} Ts (3) Tj ET "
+        [section], result = run(tmp_path, page)
+        assert (section.content, result.warnings) == (expected, [])
+        # Another text on the same height changes nothing.
+        assert expected in text_of(tmp_path, page + text("77", 300, 700 + rise))
+    # Too far away, so it is a line of its own.
+    page = "BT /F 10 Tf 72 700 Td (20) Tj 14 Ts (3) Tj ET"
+    assert text_of(tmp_path, page).split() == ["3", "20"]
+
+
+def test_small_marks(tmp_path):
+    # A dot at the edge of a clip shows, and one below a small white box does not.
+    clip = "q 50 700 300 20 re W n " + text("1.5") + "Q "
+    assert text_of(tmp_path, clip) == "1.5"
+    [section], result = run(tmp_path, text("1.5") + "1 g 77.4 699 3 3 re f")
+    assert (section.content, result.warnings) == ("1 5", ["hidden_text"])
+    # A line that strikes a number out leaves its sign.
+    [section], result = run(tmp_path, text("-5") + "72 702.4 9 0.6 re f")
+    assert (section.content, result.warnings) == ("-5", [])
+
+
+def test_the_charge_of_an_ion(tmp_path):
+    for name, count, charge, expected in (
+        ("NH", "4", "+", "NH₄⁺"), ("HCO", "3", "\x96", "HCO₃⁻"), ("SO", "4", "2-", "SO₄²⁻"),
+    ):  # fmt: skip
+        end = 72 + sum({"N": 7.22, "H": 7.22, "C": 7.22, "O": 7.78, "S": 6.67}[c] for c in name)
+        page = text(name) + text(count, end, 698, 6) + text(charge, end + 3.34, 704, 6)
+        [section], result = run(tmp_path, page + text("]", end + 3.34 * (1 + len(charge)) + 0.2))
+        assert (section.content, result.warnings) == (expected + "]", [])
+
+
+def test_the_first_number_stands_on_the_line(tmp_path):
+    for base, raised, expected in (
+        ("10", "-12", "10⁻¹²"), ("1", "23", "1²³"), ("10", "6", "10⁶"), ("7", "12345", "7¹²³⁴⁵"),
+    ):  # fmt: skip
+        for size in (6, 10):
+            page = text(base) + text(raised, 72 + 5.56 * len(base), 704, size)
+            [section], result = run(tmp_path, page)
+            assert (section.content, result.warnings) == (expected, [])
+    # Nobody can tell whether this is a raised 14 or a lowered C.
+    _, result = run(tmp_path, text("14", y=704) + text("C", 83.12))
+    assert (result.warnings, result.needs_review) == (["shifted_text"], True)
+    # Hardly raised at all.
+    _, result = run(tmp_path, text("20") + text("3", 83.12, 701, 6))
+    assert (result.warnings, result.needs_review) == (["shifted_text"], True)
+
+
+def test_narrow_cells(tmp_path):
+    for gap, expected in ((0, "47"), (0.38, "4  7"), (1, "4  7")):
+        x = 72 + 5.56 + gap
+        page = text("4") + text("7", x) + f"0.1 w {x - gap / 2} 690 m {x - gap / 2} 715 l S "
+        [section], result = run(tmp_path, page)
+        assert section.content == expected
+        # Either one number that a line crosses, or two.
+        assert result.warnings == (["overlapping_text"] if gap < 0.5 else [])
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "/None gs /NoLine gs 1 w 78.06 690 m 78.06 715 l S 78 690 0.1 20 re f",
+        "q 72 700 m 72 710 l 78 700 l h W n 78.06 690 m 78.06 715 l S Q",
+        "q 0 0 m 600 0 l 0 600 l h W n 78.06 690 m 78.06 715 l S Q",
+        "/OC /Layer BDC 78.06 690 m 78.06 715 l S EMC",
+    ],
+)
+def test_a_line_that_nobody_sees_divides_nothing(tmp_path, line):
+    page = text("4") + text("7", 78.56) + line
+    hidden = "/OCProperties << /OCGs [5 0 R] /D << /OFF [5 0 R] >> >>"
+    assert text_of(tmp_path, page, catalog=hidden) == "47"
+
+
+def test_layers_for_the_screen_and_for_paper(tmp_path):
+    page = text("a") + "/OC /Layer BDC " + text("b", 90) + "EMC"
+    for usage, off, rules, expected in (
+        ("/View << /ViewState /OFF >>", "", "/Event /View /Category [/View]", "a"),
+        ("/View << /ViewState /ON >>", "5 0 R", "/Event /View /Category [/View]", "a b"),
+        ("/Print << /PrintState /OFF >>", "", "/Event /Print /Category [/Print]", "a b"),
+        ("/View << /ViewState /OFF >>", "", "/Event /View /Category [/Zoom]", "a b"),
+    ):
+        catalog = f"""/OCProperties << /OCGs [5 0 R] /D << /OFF [{off}]
+            /AS [<< {rules} /OCGs [5 0 R] >>] >> >>"""
+        layer = f"<< /Type /OCG /Name (Layer) /Usage << {usage} >> >>".encode()
+        found = text_of(tmp_path, page, catalog=catalog, objects={5: layer})
+        assert " ".join(found.split()) == expected
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "BT /F 10 Tf (bad) 0 0 1 72 600 Tm (2) Tj ET",
+        "BT /F 10 Tf 72 600 Td 345 Tj ET",
+        "BT /F 10 Tf 72 600 Td /Name Tj ET",
+        "BT /F (10) Tf 72 600 Td ET",
+        "(1) 0 0 1 0 0 cm",
+        "/Missing gs",
+        "/OC /Missing BDC EMC",
+        "/Form Do",
+    ],
+)
+def test_wrong_operands_need_review(tmp_path, page):
+    no_box = form("").replace(b"/BBox [0 0 612 792]", b"")
+    [section], result = run(tmp_path, text("1") + page, objects={6: no_box})
+    assert (section.content.split()[0], result.needs_review) == ("1", True)
+    assert result.warnings == ["damaged_content"]
+
+
+def test_a_drawing_that_refers_to_its_own_entries(tmp_path):
+    drawing = form(text("42"), "/Matrix 12 0 R").replace(b"/Subtype /Form", b"/Subtype 13 0 R")
+    drawing = drawing.replace(b"[0 0 612 792]", b"14 0 R")
+    objects = {6: drawing, 12: b"[1 0 0 1 0 -50]", 13: b"/Form", 14: b"[0 0 612 792]"}
+    [section], result = run(tmp_path, "/Form Do", objects=objects)
+    assert (section.content, result.warnings) == ("42", [])
+
+
+def test_a_field_that_a_reader_draws_anew(tmp_path):
+    field = "<< /Subtype /Widget /FT /Tx /V (%s) /Rect [0 0 612 792] /AP << /N 6 0 R >> >>"
+    for value, needs, expected in (
+        ("42", "true", []), ("43", "true", ["annotations_omitted"]), ("43", "false", []),
+    ):  # fmt: skip
+        [section], result = run(
+            tmp_path,
+            "",
+            page=f"/Annots [{field % value}]",
+            catalog=f"/AcroForm << /Fields [] /NeedAppearances {needs} >>",
+            objects={6: form(text("42"))},
+        )
+        assert (section.content, result.warnings) == ("42", expected)

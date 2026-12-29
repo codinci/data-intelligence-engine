@@ -12,11 +12,11 @@ from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from itertools import groupby
-from operator import attrgetter
+from operator import attrgetter, itemgetter
 from statistics import median
 from typing import NamedTuple
 
-from nuruiq_engine.sections import SUBSCRIPT, SUPERSCRIPT
+from nuruiq_engine.sections import SUBSCRIPT, SUPERSCRIPT, ExtractionError
 
 # Distances, as parts of the font size.
 WORD_GAP = 0.18
@@ -25,8 +25,20 @@ WALL_GAP = 0.05
 SAME_LINE = 0.15
 # Lines are further apart than this, and raised characters closer.
 RAISED = 0.7
+# A raised character this far from a line can still belong to it.
+FAR_RAISED = 1.05
+TOUCHING = 0.3
+SMALLER = 0.85
+# Longer text of the same size, or far away, is a line of its own.
+MAX_RAISED = 5
+MAX_STEPS = 3
+MARKS = frozenset(chr(mark) for table in (SUPERSCRIPT, SUBSCRIPT) for mark in table.values())
+# Nothing is raised from these.
+NO_BASE = frozenset("([{<>=+/|\N{MULTIPLICATION SIGN}\N{DIVISION SIGN}\N{PLUS-MINUS SIGN}")
 PARAGRAPH_GAP = 2.0
 
+# For one page: how often a gap is compared with a line on the page.
+MAX_EFFORT = 5_000_000
 # A character at the far end of a huge page must not make a line of a million spaces.
 MAX_LINE_COLUMNS = 400
 # Text of this length that continues on the next line makes a column, not a table.
@@ -69,6 +81,7 @@ class _Segment(NamedTuple):
 
 
 _Line = list[_Segment]
+DIGITS = frozenset("0123456789")
 
 
 _Point = tuple[float, float]
@@ -118,8 +131,9 @@ class _Walls:
             first, second = x0 * cos + y0 * sin, x1 * cos + y1 * sin
             low, high = sorted((y0 * cos - x0 * sin, y1 * cos - x1 * sin))
             if abs(first - second) < high - low:
-                found[round((first + second) / 2, 1)].append((low, high))
+                found[round((first + second) / 2, 2)].append((low, high))
         self.places = sorted(found)
+        self.effort = 0
         # From which height to which, without overlaps.
         self.reaches: dict[float, tuple[list[float], list[float]]] = {}
         for place, reaches in found.items():
@@ -133,18 +147,31 @@ class _Walls:
                     highs.append(high)
             self.reaches[place] = lows, highs
 
-    def divide(self, one: _Char, other: _Char) -> bool:
+    def divide(self, one: _Char, other: _Char, warnings: set[str]) -> bool:
         """Whether one stands between two characters."""
-        if other.start - one.end < WALL_GAP * other.size:
+        gap, slack = other.start - one.end, 0.03 * other.size
+        is_number = _is_digit(one) and _is_digit(other)
+        if gap < WALL_GAP * other.size and not is_number:
             return False  # The line crosses a word.
         height = one.baseline + 0.3 * one.size
-        first, last = bisect_left(self.places, one.end), bisect_right(self.places, other.start)
-        for place in self.places[first:last]:
-            lows, highs = self.reaches[place]
-            number = bisect_right(lows, height) - 1
-            if number >= 0 and height <= highs[number]:
-                return True
+        number = bisect_left(self.places, one.end - slack)
+        while number < len(self.places) and self.places[number] <= other.start + slack:
+            lows, highs = self.reaches[self.places[number]]
+            reach = bisect_right(lows, height) - 1
+            if reach >= 0 and height <= highs[reach]:
+                if gap < WALL_GAP * other.size:
+                    # One number that is crossed by a line, or two in narrow cells.
+                    warnings.add("overlapping_text")
+                return gap > 0.01 * other.size
+            number += 1
+            self.effort += 1
+            if self.effort > MAX_EFFORT:
+                raise ExtractionError("too_large", "A page has too many lines.")
         return False
+
+
+def _is_digit(char: _Char) -> bool:
+    return char.text in DIGITS
 
 
 def _text(chars: list[_Char], walls: _Walls, warnings: set[str]) -> str:
@@ -165,6 +192,20 @@ def _text(chars: list[_Char], walls: _Walls, warnings: set[str]) -> str:
 
 def _rows(chars: list[_Char], warnings: set[str]) -> list[list[_Char]]:
     """Characters on the same baseline, from top to bottom, each row from left to right."""
+    plain = [char for char in chars if not char.rise]
+    if 0 < len(plain) < len(chars):
+        plain += _with_marked([char for char in chars if char.rise], _by_baseline(plain))
+        chars = plain
+    rows = _by_baseline(chars)
+    for _ in range(MAX_STEPS):
+        # What touches a raised digit, such as the charge of an ion, comes after it.
+        rows, has_moved = _with_raised(rows, warnings)
+        if not has_moved:
+            break
+    return rows
+
+
+def _by_baseline(chars: list[_Char]) -> list[list[_Char]]:
     rows: list[list[_Char]] = []
     for char in sorted(chars, key=lambda char: (-char.baseline, char.start)):
         if rows:
@@ -175,42 +216,152 @@ def _rows(chars: list[_Char], warnings: set[str]) -> list[list[_Char]]:
         rows.append([char])
     for row in rows:
         row.sort(key=attrgetter("start"))
-    return _with_raised(rows, warnings)
+    return rows
 
 
-def _with_raised(rows: list[list[_Char]], warnings: set[str]) -> list[list[_Char]]:
+def _with_marked(chars: list[_Char], rows: list[list[_Char]]) -> list[_Char]:
+    """Characters that the file itself moves up or down, back in their line where they have one."""
+    result: list[_Char] = []
+    order = sorted(chars, key=lambda char: (char.rise, char.rise - char.baseline, char.start))
+    lines = [([char.start for char in row], row) for row in reversed(rows)]
+    heights = [row[0].baseline for _, row in lines]
+    for _, same in groupby(order, lambda char: (char.rise, round(char.baseline, 1))):
+        for group in _groups(list(same)):
+            first = group[0]
+            origin = first.baseline - first.rise
+            slack = SAME_LINE * first.size
+            low, high = bisect_left(heights, origin - slack), bisect_right(heights, origin + slack)
+            near = (
+                neighbour
+                for starts, row in lines[low:high]
+                for neighbour, distance in _neighbours(group, row, starts)
+                if abs(distance) < TOUCHING * neighbour.size
+            )
+            neighbour = next(near, None)
+            most = FAR_RAISED if len(group) <= MAX_RAISED else RAISED
+            if neighbour is None or abs(first.rise) > most * neighbour.size:
+                result += group
+                continue
+            is_smaller = first.size < SMALLER * neighbour.size
+            if abs(first.rise) > (0.05 if is_smaller else SAME_LINE) * neighbour.size:
+                group = _shifted(group, neighbour.baseline)
+            result += group
+    return result
+
+
+def _shifted(group: list[_Char], baseline: float) -> list[_Char]:
+    table = SUPERSCRIPT if group[0].baseline > baseline else SUBSCRIPT
+    # A dash before or after a number is a minus.
+    table = {**table, ord("\N{EN DASH}"): table[ord("-")]}
+    if not all(ord(letter) in table for char in group for letter in char.text):
+        # Only the numbers of a longer text, because a word would become unreadable.
+        table = {letter: table[letter] for letter in map(ord, "0123456789+-\N{MINUS SIGN}")}
+    return [
+        char._replace(baseline=baseline, text=char.text.translate(table), rise=0) for char in group
+    ]
+
+
+def _with_raised(rows: list[list[_Char]], warnings: set[str]) -> tuple[list[list[_Char]], bool]:
     """Put raised and lowered characters into the line that they belong to."""
     kept: list[list[_Char]] = [[] for _ in rows]
     moved: list[tuple[int, list[_Char]]] = []
     starts = [[char.start for char in row] for row in rows]
+    # Where the group of each character starts.
+    firsts = [[group[0] for group in _groups(row) for _ in group] for row in rows]
     for number, row in enumerate(rows):
         for group in _groups(row):
-            # Where it stands if it was moved on purpose.
-            origin = group[0].baseline - group[0].rise
             places = []
             for other in range(max(0, number - 6), min(len(rows), number + 7)):
-                if other != number and _belongs(group, row, rows[other], starts[other]):
-                    baseline = rows[other][0].baseline
-                    is_origin = bool(group[0].rise) and (
-                        abs(baseline - origin) <= SAME_LINE * group[0].size
-                    )
-                    places.append((not is_origin, abs(baseline - row[0].baseline), other))
-            place = min(places, default=None)
-            if len(places) > 1 and all(is_other for is_other, *_ in places):
-                # Between two lines, it could be an exponent of the one or an index of the other.
-                warnings.add("shifted_text")
+                if other == number:
+                    continue
+                height = abs(rows[other][0].baseline - row[0].baseline)
+                for neighbour, distance in _neighbours(group, rows[other], starts[other]):
+                    if (
+                        abs(distance) < TOUCHING * neighbour.size
+                        and height < FAR_RAISED * neighbour.size
+                    ):
+                        places.append((height, other, neighbour))
+            smaller = [one for one in places if group[0].size < SMALLER * one[2].size]
+            place = min(smaller, default=None, key=itemgetter(0))
             if place is None:
+                # Raised without being made smaller.
+                same = [one for one in places if one not in smaller]
+                place = _follows(group, same, number, rows, starts, firsts)
+                if place and _is_digit(place[2]) and group[0].text.isalpha():
+                    # Or the digits are raised before it, as in the name of an isotope.
+                    warnings.add("shifted_text")
+            if place is None or place[0] >= RAISED * place[2].size:
                 kept[number].extend(group)
                 continue
-            baseline = rows[place[2]][0].baseline
-            table = SUPERSCRIPT if row[0].baseline > baseline else SUBSCRIPT
-            changed = [
-                char._replace(baseline=baseline, text=char.text.translate(table)) for char in group
-            ]
-            moved.append((place[2], changed))
+            if _is_digit(group[0]) and place[0] <= SAME_LINE * place[2].size:
+                # Hardly raised at all.
+                warnings.add("shifted_text")
+            if _is_digit(group[0]) and any(
+                other != place[1] and _is_digit(neighbour) and height < 2.5 * place[0]
+                for height, other, neighbour in smaller
+            ):
+                # Between two lines, it could be an exponent of the one or an index of the other.
+                warnings.add("shifted_text")
+            moved.append((place[1], _shifted(group, rows[place[1]][0].baseline)))
     for number, group in moved:
         kept[number].extend(group)
-    return [sorted(row, key=attrgetter("start")) for row in kept if row]
+    return [sorted(row, key=attrgetter("start")) for row in kept if row], bool(moved)
+
+
+_Place = tuple[float, int, _Char]
+
+
+def _follows(
+    group: list[_Char],
+    places: list[_Place],
+    number: int,
+    rows: list[list[_Char]],
+    starts: list[list[float]],
+    firsts: list[list[_Char]],
+) -> _Place | None:
+    """What a character of the same size is raised from: whatever stands before it.
+
+    In `10` and a raised `-12`, neither the size nor the length says which one is raised. But
+    the first one of such a chain stands on the line.
+    """
+    for place in sorted(places, key=itemgetter(0)):
+        height, other, neighbour = place
+        if (
+            len(group) > MAX_RAISED
+            or height >= RAISED * neighbour.size
+            or not SMALLER * neighbour.size <= group[0].size < 1.05 * neighbour.size
+            or neighbour.start >= group[0].start
+        ):
+            continue
+        # Go back from one to the other until nothing stands before it.
+        current = other
+        index = bisect_left(starts[other], group[0].start) - 1
+        for _ in range(MAX_RAISED):
+            first = firsts[current][index]
+            opposite = number if current == other else other
+            index = bisect_left(starts[opposite], first.start) - 1
+            if index < 0 or rows[opposite][index].text.isspace():
+                break
+            if abs(first.start - rows[opposite][index].end) > TOUCHING * first.size:
+                break
+            current = opposite
+        if current == other:
+            return place
+    return None
+
+
+def _neighbours(
+    group: list[_Char], row: list[_Char], starts: list[float]
+) -> Iterator[tuple[_Char, float]]:
+    """The characters before and after a group in another row, and how far away they are."""
+    place = bisect_left(starts, group[0].start)
+    if place and not row[place - 1].text.isspace() and row[place - 1].text not in NO_BASE:
+        base = place - 1
+        while base and row[base].text in MARKS and place - base <= MAX_RAISED:
+            base -= 1
+        yield row[base], group[0].start - row[place - 1].end
+    if place < len(row) and row[place].text.isalnum():
+        yield row[place], row[place].start - group[-1].end
 
 
 def _groups(row: list[_Char]) -> Iterator[list[_Char]]:
@@ -222,35 +373,6 @@ def _groups(row: list[_Char]) -> Iterator[list[_Char]]:
         group.append(char)
     if group:
         yield group
-
-
-def _belongs(group: list[_Char], row: list[_Char], other: list[_Char], starts: list[float]) -> bool:
-    """Whether the group is raised or lowered next to a larger character of the other row."""
-    place = bisect_left(starts, group[0].start)
-    for index, touches in ((place - 1, "end"), (place, "start")):
-        if not 0 <= index < len(other):
-            continue
-        neighbour = other[index]
-        height = abs(neighbour.baseline - group[0].baseline)
-        if touches == "end":
-            distance = group[0].start - neighbour.end
-        else:
-            distance = neighbour.start - group[-1].end
-        smaller = group[0].size < 0.85 * neighbour.size or (
-            # Raised without being made smaller.
-            group[0].size < 1.05 * neighbour.size
-            and len(group) <= 3
-            # What is raised follows the rest.
-            and (len(row) < len(other) or (touches == "end" and len(row) == len(other)))
-        )
-        if (
-            smaller
-            and SAME_LINE * neighbour.size < height < RAISED * neighbour.size
-            and abs(distance) < 0.3 * neighbour.size
-            and not neighbour.text.isspace()
-        ):
-            return True
-    return False
 
 
 def _line(row: list[_Char], walls: _Walls, warnings: set[str]) -> _Line:
@@ -273,7 +395,15 @@ def _line(row: list[_Char], walls: _Walls, warnings: set[str]) -> _Line:
                 # One text on top of another. Their characters are mixed now.
                 warnings.add("overlapping_text")
             size = max(char.size, previous.size)
-            if gap > COLUMN_GAP * size or walls.divide(previous, char):
+            if (
+                _is_digit(char)
+                and _is_digit(previous)
+                and gap < WORD_GAP * size
+                and min(char.size, previous.size) < SMALLER * size
+            ):
+                # Hardly raised, or on the height of another line by chance.
+                warnings.add("shifted_text")
+            if gap > COLUMN_GAP * size or walls.divide(previous, char, warnings):
                 segments.append(_segment(first, previous, parts))
                 first, parts = char, []
             elif gap > WORD_GAP * size or (space and gap > 0.05 * size):

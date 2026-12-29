@@ -5,11 +5,16 @@ from collections.abc import Iterator, Sequence
 from itertools import batched, pairwise
 from typing import NamedTuple
 
-from pdfminer.utils import Matrix, PathSegment, Point, Rect, apply_matrix_pt
+from pdfminer.utils import MATRIX_IDENTITY, Matrix, PathSegment, Point, Rect, apply_matrix_pt
 
 NOWHERE = (0.0, 0.0, -1.0, -1.0)
-# A curve becomes this many lines.
-CURVE_LINES = 6
+# A curve becomes this many lines, depending on its length.
+CURVE_LINES = 6, 16
+# And the round end of a pen has this many corners.
+ROUND_LINES = 12
+
+# The values that PDF files use.
+SHARP, ROUND, SQUARE = 0, 1, 2
 
 Edge = tuple[Point, Point]
 
@@ -36,9 +41,27 @@ class Shape(NamedTuple):
         return self.is_level and len(self.edges) == 4
 
 
+class Pen(NamedTuple):
+    """How a line is drawn: how thick, with which ends and corners, and with which gaps."""
+
+    width: float
+    ends: int = 0
+    corners: int = SHARP
+    # A corner that reaches further than this, in widths, is cut off.
+    furthest: float = 10
+    dashes: tuple[float, ...] = ()
+    phase: float = 0
+
+
 def rectangle(area: Rect) -> list[PathSegment]:
     left, bottom, right, top = area
-    return [("m", left, bottom), ("l", right, bottom), ("l", right, top), ("l", left, top), ("h",)]
+    return polygon((left, bottom), (right, bottom), (right, top), (left, top))
+
+
+def polygon(*points: Point) -> list[PathSegment]:
+    path: list[PathSegment] = [("m", *points[0])]
+    path += [("l", *point) for point in points[1:]]
+    return [*path, ("h",)]
 
 
 def shape(path: Sequence[PathSegment], matrix: Matrix, evenodd: bool = False) -> Shape | None:
@@ -77,24 +100,136 @@ def margin(one: Rect, other: Rect) -> float:
     return max(abs(a - b) for a, b in zip(one, other, strict=True))
 
 
-def bar(line: Edge, width: float) -> list[PathSegment]:
-    """What a pen of this width leaves along a line."""
+def strokes(path: Sequence[PathSegment], pen: Pen) -> Iterator[list[PathSegment]]:
+    """What a pen leaves along a path, in pieces that touch or overlap."""
+    has_gaps = sum(pen.dashes) > 0
+    for points, is_closed in _parts(path, MATRIX_IDENTITY):
+        if has_gaps:
+            for dash in _dashes(points, is_closed, pen):
+                yield from _stroke(dash, False, pen)
+        else:
+            yield from _stroke(points, is_closed, pen)
+
+
+def density(pen: Pen) -> float:
+    """Which part of a line its dashes fill."""
+    lengths = 2 * pen.dashes
+    ends = pen.width * len(pen.dashes) if pen.ends in (ROUND, SQUARE) else 0
+    return (sum(lengths[::2]) + ends) / sum(lengths)
+
+
+def _dashes(points: list[Point], is_closed: bool, pen: Pen) -> Iterator[list[Point]]:
+    # Every other one is a gap.
+    lengths = pen.dashes if len(pen.dashes) % 2 == 0 else 2 * pen.dashes
+    number, rest = 0, pen.phase % sum(lengths)
+    while rest > lengths[number]:
+        rest -= lengths[number]
+        number = (number + 1) % len(lengths)
+    rest = lengths[number] - rest
+    dash = points[:1]
+    for start, end in _edges(points, is_closed):
+        length, place = math.dist(start, end), 0.0
+        while length - place > rest:
+            place += rest
+            point = _between(start, end, place / length)
+            if number % 2 == 0:
+                # A dash without a length can still have ends, and they need a direction.
+                is_dot = dash == [point]
+                yield [*dash, _between(point, end, 1e-3) if is_dot else point]
+            dash = [point]
+            number = (number + 1) % len(lengths)
+            rest = lengths[number]
+        rest -= length - place
+        dash.append(end)
+    if number % 2 == 0:
+        yield dash
+
+
+def _between(start: Point, end: Point, part: float) -> Point:
+    return start[0] + (end[0] - start[0]) * part, start[1] + (end[1] - start[1]) * part
+
+
+def _stroke(points: list[Point], is_closed: bool, pen: Pen) -> Iterator[list[PathSegment]]:
+    half = pen.width / 2
+    edges = [edge for edge in _edges(points, is_closed) if edge[0] != edge[1]]
+    if not edges:
+        if pen.ends == SQUARE:
+            x, y = points[0]
+            yield rectangle((x - half, y - half, x + half, y + half))
+        elif pen.ends == ROUND:
+            yield _dot(points[0], half)
+        return
+    if is_closed and len(edges) == 2:
+        # One line there and back is drawn like an open one.
+        edges, is_closed = edges[:1], False
+    steps = []
+    for (x0, y0), (x1, y1) in edges:
+        length = math.hypot(x1 - x0, y1 - y0) or 1.0
+        steps.append(((x1 - x0) / length, (y1 - y0) / length))
+    last = len(edges) - 1
+    for number, (((x0, y0), (x1, y1)), (dx, dy)) in enumerate(zip(edges, steps, strict=True)):
+        # A square end reaches beyond the line.
+        reach = half if pen.ends == SQUARE and not is_closed else 0
+        before, after = reach * (number == 0), reach * (number == last)
+        x0, y0, x1, y1 = x0 - dx * before, y0 - dy * before, x1 + dx * after, y1 + dy * after
+        dx, dy = dx * half, dy * half
+        yield polygon(
+            (x0 - dy, y0 + dx), (x1 - dy, y1 + dx), (x1 + dy, y1 - dx), (x0 + dy, y0 - dx)
+        )
+        if number < last or (is_closed):
+            following = steps[(number + 1) % len(steps)]
+            yield from _corner(edges[number][1], steps[number], following, pen)
+    if pen.ends == ROUND and not is_closed:
+        yield _dot(edges[0][0], half)
+        yield _dot(edges[-1][1], half)
+
+
+def _corner(at: Point, one: Point, other: Point, pen: Pen) -> Iterator[list[PathSegment]]:
+    """What fills the outer side of a corner between two directions."""
+    turn = one[0] * other[1] - one[1] * other[0]
+    straight = one[0] * other[0] + one[1] * other[1]
+    half = pen.width / 2
+    if pen.corners == ROUND and straight < 0.99:
+        yield _dot(at, half)
+    elif abs(turn) > 1e-6:
+        outer = -half if turn > 0 else half
+        x, y = at
+        points = [
+            at,
+            (x - one[1] * outer, y + one[0] * outer),
+            (x - other[1] * outer, y + other[0] * outer),
+        ]
+        if pen.corners == SHARP and 2 / (1 + straight) <= pen.furthest**2:
+            reach = outer / (1 + straight)
+            points.insert(2, (x - (one[1] + other[1]) * reach, y + (one[0] + other[0]) * reach))
+        yield polygon(*points)
+
+
+def _dot(at: Point, radius: float) -> list[PathSegment]:
+    angles = [2 * math.pi * number / ROUND_LINES for number in range(ROUND_LINES)]
+    return polygon(
+        *((at[0] + radius * math.cos(angle), at[1] + radius * math.sin(angle)) for angle in angles)
+    )
+
+
+def shown(line: Edge, clips: Sequence[Shape]) -> Iterator[Edge]:
+    """The parts of a line that lie inside of all shapes."""
     (x0, y0), (x1, y1) = line
-    length = math.hypot(x1 - x0, y1 - y0)
-    if not length:
-        return []
-    dx, dy = (y0 - y1) / length * width / 2, (x1 - x0) / length * width / 2
-    return [
-        ("m", x0 + dx, y0 + dy),
-        ("l", x1 + dx, y1 + dy),
-        ("l", x1 - dx, y1 - dy),
-        ("l", x0 - dx, y0 - dy),
-        ("h",),
-    ]
-
-
-def sides(path: Sequence[PathSegment], matrix: Matrix) -> list[float]:
-    return [math.dist(*edge) for edge in lines(path, matrix)]
+    dx, dy = x1 - x0, y1 - y0
+    places = {0.0, 1.0}
+    for clip in clips:
+        for (a0, b0), (a1, b1) in clip.edges:
+            slope = dx * (b1 - b0) - dy * (a1 - a0)
+            if not slope:
+                continue
+            place = ((a0 - x0) * (b1 - b0) - (b0 - y0) * (a1 - a0)) / slope
+            across = ((a0 - x0) * dy - (b0 - y0) * dx) / slope
+            if 0 < place < 1 and 0 <= across <= 1:
+                places.add(place)
+    for start, end in pairwise(sorted(places)):
+        middle = _between(*line, (start + end) / 2)
+        if all(clip.contains(middle) for clip in clips):
+            yield _between(*line, start), _between(*line, end)
 
 
 def lines(path: Sequence[PathSegment], matrix: Matrix) -> Iterator[Edge]:
@@ -110,13 +245,16 @@ def _edges(points: list[Point], is_closed: bool) -> Iterator[Edge]:
 def _parts(path: Sequence[PathSegment], matrix: Matrix) -> Iterator[tuple[list[Point], bool]]:
     """The points of each part, and whether it is closed. Curves become short lines."""
     points: list[Point] = []
+    is_closed = False
     for kind, *numbers in path:
         if kind == "h":
-            if len(points) > 1:
+            if points and not is_closed:
                 yield points, True
                 # The next line can go on from here.
                 points = points[:1]
+            is_closed = True
             continue
+        is_closed = False
         step = [apply_matrix_pt(matrix, point) for point in batched(numbers, 2, strict=True)]
         if kind == "m":
             if len(points) > 1:
@@ -136,8 +274,11 @@ def _parts(path: Sequence[PathSegment], matrix: Matrix) -> Iterator[tuple[list[P
 
 
 def _curve(start: Point, first: Point, second: Point, end: Point) -> Iterator[Point]:
-    for step in range(1, CURVE_LINES):
-        t = step / CURVE_LINES
+    fewest, most = CURVE_LINES
+    length = math.dist(start, first) + math.dist(first, second) + math.dist(second, end)
+    count = int(max(fewest, min(most, math.sqrt(length))))
+    for step in range(1, count):
+        t = step / count
         a, b, c, d = (1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3
         yield (
             a * start[0] + b * first[0] + c * second[0] + d * end[0],

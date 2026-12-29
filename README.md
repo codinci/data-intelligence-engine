@@ -15,7 +15,8 @@ Start it through `data-intelligence-infrastructure`. The variables are in [.env.
 | `jobs.py` | Registration, removal, claims, leases and results. All decisions about state |
 | `worker.py` | Celery tasks: process one job, find lost jobs, delete unused files |
 | `extraction.py`, `docx.py`, `pdf.py` | Files to sections of text |
-| `pdf_page.py`, `shapes.py` | What a reader sees on a PDF page: every character, and what covers it |
+| `pdf_page.py` | Follows the drawing commands of a PDF page |
+| `canvas.py`, `shapes.py` | Which characters a reader sees, once everything is painted |
 | `layout.py` | Characters on a page to lines, words and columns |
 | `sections.py` | What an extractor returns: text, its place, warnings |
 | `files.py` | Files stored under their SHA-256 |

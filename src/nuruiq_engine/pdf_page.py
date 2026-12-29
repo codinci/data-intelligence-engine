@@ -10,10 +10,11 @@ import unicodedata
 import zlib
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import suppress
-from itertools import batched, pairwise
-from typing import Any, NamedTuple, cast
+from itertools import pairwise
+from typing import Any, cast
 
 from pdfminer.cmapdb import CMap, IdentityCMap, IdentityCMapByte
+from pdfminer.pdfcolor import PDFColorSpace
 from pdfminer.pdfdevice import PDFDevice
 from pdfminer.pdffont import PDFFont, PDFTrueTypeFont, PDFUnicodeNotDefined
 from pdfminer.pdfinterp import (
@@ -25,12 +26,11 @@ from pdfminer.pdfinterp import (
 )
 from pdfminer.pdfpage import PDFPage
 from pdfminer.pdftypes import LITERALS_FLATE_DECODE, PDFObjRef, PDFStream, resolve1
-from pdfminer.psparser import LIT, PSEOF, PSKeyword, keyword_name
+from pdfminer.psparser import LIT, PSEOF, PSKeyword, PSLiteral, keyword_name
 from pdfminer.utils import (
     MATRIX_IDENTITY,
     Matrix,
     PathSegment,
-    Point,
     Rect,
     apply_matrix_pt,
     apply_matrix_rect,
@@ -38,33 +38,57 @@ from pdfminer.utils import (
 )
 
 from nuruiq_engine import shapes
+from nuruiq_engine.canvas import (
+    COVERED,
+    FAINT,
+    FILL,
+    NORMAL,
+    SMALLEST_GROUND,
+    STROKE,
+    UNSEEN,
+    VISIBLE,
+    WHITE,
+    Canvas,
+    Colour,
+    Group,
+    State,
+)
 from nuruiq_engine.layout import Glyph
 from nuruiq_engine.sections import MARK, SYMBOL_FONTS, ExtractionError
 
 CHUNK = 1024 * 1024
-MAX_PAGE_GLYPHS = 200_000
-# For one page: how often a character is compared with what is drawn on top of it.
-MAX_EFFORT = 20_000_000
 # A drawing can contain drawings, which can contain drawings. Each one costs this much.
 DRAWING_EFFORT = 1_000
 # Coordinates beyond this are nonsense, and could overflow.
 FAR_AWAY = 1e6
-# Thinner lines than this do not hide a character, and thicker ones do not divide a table.
-THICK = 1.5
+# A dash or a corner of a line also costs something.
+STROKE_EFFORT = 50
+# Dashes and gaps that together are shorter than this look like a line, or like a screen that
+# hides nothing. It depends on how much of it they fill.
+SHORT_DASHES = 3.0
+DENSE = 0.75
+MAX_DASHES = 100
+# Thinner lines than this never hide a character, and thicker ones do not divide a table.
+THICK = 0.5
 WALL = 3.0
 MAX_WALLS = 100_000
 SQUARE = shapes.rectangle((0, 0, 1, 1))
 
 # How each mode paints the characters. Four more modes also cut out what is drawn later.
-FILL, STROKE = "fill", "stroke"
 PAINTS = ((FILL,), (STROKE,), (FILL, STROKE), ())
 CUTTING = range(4, 8)
-VISIBLE, UNSEEN, COVERED = range(3)
 EVEN_ODD, NONZERO = "even-odd", "nonzero"
-# Places in a character, as parts of its width and of the font size.
-MIDDLE = ((0.5, 0.1), (0.5, 0.4))
-ALL_OVER = (*MIDDLE, (0.1, 0.05), (0.9, 0.05), (0.1, 0.6), (0.9, 0.6))
 FORM, NOTE = LIT("Form"), LIT("Note")
+# What the operators need in front of them, where pdfminer accepts anything.
+NUMBER, TEXT, NAME, LIST = (int, float), bytes, PSLiteral, list
+OPERANDS: dict[str, tuple[Any, ...]] = {
+    "Tj": (TEXT,), "_q": (TEXT,), "_w": (NUMBER, NUMBER, TEXT), "TJ": (LIST,),
+    "Tf": (NAME, NUMBER), "d": (LIST, NUMBER), "gs": (NAME,), "Do": (NAME,), "sh": (NAME,),
+}  # fmt: skip
+NUMBERS = {
+    "w", "J", "j", "M", "Tc", "Tw", "Tz", "TL", "Tr", "Ts", "Td", "TD", "Tm", "cm",
+    "m", "l", "c", "v", "y", "re", "g", "G", "rg", "RG", "k", "K",
+}  # fmt: skip
 # A flag of fonts whose characters are not the usual letters.
 SYMBOLIC = 4
 
@@ -88,30 +112,6 @@ def _is_measured(font: PDFFont, cid: int, text: str) -> bool:
     return getattr(font, "has_widths", False) and (cid in font.widths or text in font.widths)
 
 
-class State(NamedTuple):
-    """The part of the graphics state that decides what a reader sees."""
-
-    # Where things show: inside this area, and inside all of these shapes.
-    clip: Rect
-    clips: tuple[shapes.Shape, ...] = ()
-    # Or only inside these characters, which appear if something is painted there.
-    letters: tuple[int, ...] = ()
-    fill: float = 1
-    stroke: float = 1
-    # Mixed with what is below, or partly masked.
-    is_mixed: bool = False
-    is_masked: bool = False
-    # What is drawn in a group lies on top of the group, not of the page: from this character on.
-    first: int = 0
-
-    def shows_below(self, paint: str) -> bool:
-        opacity = self.fill if paint == FILL else self.stroke
-        return opacity < 1 or self.is_mixed or self.is_masked
-
-    def shows(self, point: Point) -> bool:
-        return shapes.contains(self.clip, point) and all(one.contains(point) for one in self.clips)
-
-
 class Drawing(PDFDevice):
     """What is drawn on one page."""
 
@@ -126,25 +126,19 @@ class Drawing(PDFDevice):
         self.page = page
         self.hidden_layers = hidden_layers
         self.warnings = warnings
-        self.glyphs: list[Glyph] = []
-        self.states: list[int] = []
         self.has_graphics = False
-        # Whether a picture fills the page, as in a scanned document.
-        self.is_scan = False
+        # Pictures that fill most of the page, as in a scanned document.
+        self.scans: list[Rect] = []
         # Whether each open mark, or drawing with a layer, is hidden by itself or by others.
         self.marks: list[bool] = []
-        self.area: Rect = page.mediabox
-        self.state = State(self.area)
+        self.canvas = Canvas(page.mediabox)
+        self.state = State(page.mediabox)
         self.base = MATRIX_IDENTITY
         # The rule of the clip that the next path sets, and the characters of the next one.
         self.clips_next: str | None = None
         self.cutting: list[int] = []
         # Lines along the sides of the page, which divide the cells of tables.
         self.walls: set[shapes.Edge] = set()
-        # Characters that nothing covers so far, by their place on a grid.
-        self.uncovered: dict[tuple[int, int], list[int]] = {}
-        self.cell = 1.0
-        self.effort = 0
 
     def begin_page(self, page: PDFPage, ctm: Matrix) -> None:
         crop, media = page.cropbox, page.mediabox
@@ -152,21 +146,21 @@ class Drawing(PDFDevice):
             max(crop[0], media[0]), max(crop[1], media[1]),
             min(crop[2], media[2]), min(crop[3], media[3]),
         )  # fmt: skip
-        self.area = apply_matrix_rect(ctm, area)
-        self.state = State(self.area)
+        self.canvas = Canvas(apply_matrix_rect(ctm, area))
+        self.state = State(self.canvas.area)
         self.base = ctm
-        self.cell = max(self.area[2] - self.area[0], self.area[3] - self.area[1], 1.0) / 50
 
     def seen(self, warnings: set[str]) -> list[Glyph]:
         """The characters that a reader sees."""
-        allowed = {VISIBLE}
-        if self.is_scan and UNSEEN in self.states:
-            # The picture shows what this text says, if it was recognised well.
-            warnings.add("recognized_text")
-            allowed.add(UNSEEN)
         seen = []
-        for glyph, state in zip(self.glyphs, self.states, strict=True):
-            if state in allowed:
+        for index, (glyph, state) in enumerate(
+            zip(self.canvas.glyphs, self.canvas.states, strict=True)
+        ):
+            if state == UNSEEN and self.canvas.lies_in(index, self.scans):
+                # The picture shows what this text says, if it was recognised well.
+                warnings.add("recognized_text")
+                seen.append(glyph)
+            elif state == VISIBLE:
                 seen.append(glyph)
             elif not glyph.text.isspace():
                 warnings.add("hidden_text")
@@ -174,7 +168,7 @@ class Drawing(PDFDevice):
 
     # Text.
 
-    def add_text(self, parts: Sequence[object], state: PDFTextState) -> None:
+    def add_text(self, parts: Sequence[object], state: PDFTextState, look: PDFGraphicState) -> None:
         font, size = cast(PDFFont, state.font), state.fontsize
         matrix = mult_matrix(state.matrix, cast(Matrix, self.ctm))
         a, b, c, d, _, _ = matrix
@@ -184,10 +178,17 @@ class Drawing(PDFDevice):
         height = abs(size) * (math.hypot(a, b) if vertical else math.hypot(c, d))
         opacities = {FILL: self.state.fill, STROKE: self.state.stroke}
         paints = PAINTS[state.render % 4]
-        visible = VISIBLE if any(opacities[paint] > 0 for paint in paints) else UNSEEN
+        visible = VISIBLE if any(opacities[paint] > FAINT for paint in paints) else UNSEEN
         if self.is_hidden or self.state.letters or not scaling:
             # Letters cut out of other letters cannot be read.
             visible = COVERED
+        colours = [
+            _colour(look.ncs, look.ncolor) if paint == FILL else _colour(look.scs, look.scolor)
+            for paint in paints
+        ]
+        if not {self.state.mode, *(group.mode for group in self.state.groups)} <= NORMAL:
+            # Mixed with what is below, it can look like anything.
+            colours = [None]
         x, y = state.linematrix
         for part in parts:
             if isinstance(part, int | float):
@@ -208,10 +209,16 @@ class Drawing(PDFDevice):
                 origin = apply_matrix_pt(matrix, (x, y + (0 if vertical else state.rise)))
                 along = (c, d) if vertical else (a, b)
                 rise = 0 if vertical else state.rise * math.hypot(c, d)
-                number = len(self.glyphs)
-                self._add(origin, along, advance, height, text, visible, rise)
-                if state.render in CUTTING and len(self.glyphs) > number:
-                    self.cutting.append(number)
+                glyph = self._glyph(origin, along, advance, height, text, rise)
+                if glyph:
+                    far = not all(abs(value) < FAR_AWAY for value in (*glyph[:5], rise))
+                    if far:
+                        glyph = Glyph(0, 0, 1, 0, 1, text)
+                    number = self.canvas.add(
+                        glyph, COVERED if far else visible, self.state, colours
+                    )
+                    if state.render in CUTTING:
+                        self.cutting.append(number)
                 advance += (state.charspace + (word_space if cid == 32 else 0)) * scaling
                 x, y = (x, y + advance) if vertical else (x + advance, y)
         state.linematrix = (x, y)
@@ -232,44 +239,26 @@ class Drawing(PDFDevice):
             self.warnings.add("symbols_unreadable")
         return clean
 
-    def _add(
+    def _glyph(
         self,
         origin: tuple[float, float],
         along: tuple[float, float],
         advance: float,
         height: float,
         text: str,
-        state: int,
         rise: float,
-    ) -> None:
+    ) -> Glyph | None:
         length = math.hypot(*along)
         if not text:
-            return
+            return None
         if not height or not length:
             if not text.isspace():
                 self.warnings.add("hidden_text")
-            return
-        x, y = origin
+            return None
         # An accent has no width. For others it is unknown, so take the usual one.
         width = advance * length or (0.01 if unicodedata.combining(text[0]) else 0.5) * height
         dx, dy = along[0] / length * width, along[1] / length * width
-        if not all(abs(value) < FAR_AWAY for value in (x, y, dx, dy, height, rise)):
-            state, x, y, dx, dy, height, rise = COVERED, 0, 0, 1, 0, 1, 0
-        if len(self.glyphs) == MAX_PAGE_GLYPHS:
-            raise ExtractionError("too_large", "A page has too much text.")
-        glyph = Glyph(x, y, dx, dy, height, text, rise)
-        middle = _inside(glyph, 0.5, 0.25)
-        self.spend(sum(len(one.edges) for one in self.state.clips))
-        if not self.state.shows(middle):
-            state = COVERED
-        elif state != COVERED:
-            self.uncovered.setdefault(self._cell(*middle), []).append(len(self.glyphs))
-        self.glyphs.append(glyph)
-        self.states.append(state)
-
-    def _cell(self, x: float, y: float) -> tuple[int, int]:
-        left, bottom, _, _ = self.area
-        return int((x - left) / self.cell), int((y - bottom) / self.cell)
+        return Glyph(*origin, dx, dy, height, text, rise)
 
     @property
     def is_hidden(self) -> bool:
@@ -278,57 +267,18 @@ class Drawing(PDFDevice):
     def mark(self, hidden: bool) -> None:
         self.marks.append(hidden or self.is_hidden)
 
-    def spend(self, effort: int) -> None:
-        self.effort += effort
-        if self.effort > MAX_EFFORT:
-            raise ExtractionError("too_large", "A page has too many drawings.")
-
     # What lies on top of the text.
 
-    def cover(self, path: Sequence[PathSegment], state: int, evenodd: bool = False) -> None:
-        """Note which characters disappear below a shape."""
-        points = [point for _, *numbers in path for point in batched(numbers, 2, strict=True)]
-        if not points or self.is_hidden or self.state.letters:
+    def paint(self, path: Sequence[PathSegment], paint: str, colour: Colour, **kind: bool) -> None:
+        """Paint a shape. It can hide a text, or show where letters are cut out."""
+        opacity = self.state.fill if paint == FILL else self.state.stroke
+        if self.is_hidden or opacity <= FAINT:
             return
         matrix = cast(Matrix, self.ctm)
-        self.spend(len(points) // 10)
-        area = shapes.common(apply_matrix_rect(matrix, shapes.bounds(points)), self.state.clip)
-        if area is None:
-            return
-        left, bottom, right, top = area
-        columns, rows = zip(self._cell(left, bottom), self._cell(right, top), strict=True)
-        shape = None
-        for column in range(columns[0], columns[1] + 1):
-            for row in range(rows[0], rows[1] + 1):
-                self.spend(1)
-                found = self.uncovered.get((column, row))
-                if not found or found[-1] < self.state.first:
-                    continue
-                shape = shape or shapes.shape(path, matrix, evenodd)
-                if shape is None:
-                    return
-                self.spend(len(found))
-                rest = []
-                for index in found:
-                    if index >= self.state.first and self._hides(shape, self.glyphs[index]):
-                        self.states[index] = max(state, self.states[index])
-                    else:
-                        rest.append(index)
-                self.uncovered[column, row] = rest
-
-    def _hides(self, shape: shapes.Shape, glyph: Glyph) -> bool:
-        # More than a line that strikes it out. Another shape than a bar or a cell has to
-        # cover it from side to side, because it may be the outline of the same letter.
-        places = MIDDLE if shape.is_level else ALL_OVER
-        for along, up in places:
-            point = _inside(glyph, along, up)
-            if not shapes.contains(shape.around, point):
-                return False
-        self.spend(len(places) * sum(len(one.edges) for one in (shape, *self.state.clips)))
-        return all(
-            shape.contains(point) and self.state.shows(point)
-            for point in (_inside(glyph, along, up) for along, up in places)
-        )
+        if self.state.letters:
+            self.canvas.show_letters(path, matrix, self.state, kind.get("evenodd", False))
+        else:
+            self.canvas.paint(path, matrix, self.state, paint, colour, **kind)
 
     def paint_path(
         self,
@@ -340,12 +290,11 @@ class Drawing(PDFDevice):
     ) -> None:
         self.has_graphics = True
         matrix = cast(Matrix, self.ctm)
-        if self.state.letters and (fill or stroke):
-            self.show_letters(shapes.shape(path, matrix, evenodd))
-        if fill:
-            if graphicstate.ncs.name != "Pattern" and not self.state.shows_below(FILL):
-                self.cover(path, COVERED, evenodd)
-            self.spend(len(path))
+        if fill and self.state.fill > FAINT:
+            colour = _colour(graphicstate.ncs, graphicstate.ncolor)
+            has_holes = graphicstate.ncs.name == "Pattern"
+            self.paint(path, FILL, colour, evenodd=evenodd, has_holes=has_holes)
+            self.canvas.spend(len(path))
             before = None
             for left, bottom, right, top in shapes.rectangles(path, matrix):
                 corners = (left, bottom), (left, top), (right, top), (right, bottom)
@@ -358,15 +307,23 @@ class Drawing(PDFDevice):
                     for line in pairwise((*corners, corners[0])):
                         self._divide(line)
                 before = left, bottom, right, top
-        if stroke:
-            self.spend(len(path))
-            covers = graphicstate.scs.name != "Pattern" and not self.state.shows_below(STROKE)
+        if stroke and self.state.stroke > FAINT:
+            self.canvas.spend(len(path))
             for line in shapes.lines(path, matrix):
                 self._divide(line)
-            for line in shapes.lines(path, MATRIX_IDENTITY) if covers else ():
-                bar = shapes.bar(line, graphicstate.linewidth)
-                if bar and min(shapes.sides(bar, matrix)) >= THICK:
-                    self.cover(bar, COVERED)
+            pen = _pen(graphicstate)
+            scale = max(math.hypot(*matrix[:2]), math.hypot(*matrix[2:4]))
+            widest = pen.width * scale
+            has_holes = graphicstate.scs.name == "Pattern"
+            if 0 < sum(pen.dashes) * scale < SHORT_DASHES:
+                has_holes |= shapes.density(pen) < DENSE
+                pen = pen._replace(dashes=())
+            thick = THICK if self.canvas.uncovered else SMALLEST_GROUND
+            if self.state.letters or widest >= thick:
+                colour = _colour(graphicstate.scs, graphicstate.scolor)
+                for piece in shapes.strokes(path, pen):
+                    self.canvas.spend(STROKE_EFFORT)
+                    self.paint(piece, STROKE, colour, has_holes=has_holes)
         self.end_path(path)
 
     def _divide(self, line: shapes.Edge) -> None:
@@ -380,8 +337,9 @@ class Drawing(PDFDevice):
         area = shapes.common(self.state.clip, slightly_wider)
         if area is None:
             return
-        left, bottom, right, top = (round(side, 1) for side in area)
-        self.walls.add(((left, bottom), (right, top)))
+        left, bottom, right, top = (round(side, 2) for side in area)
+        self.canvas.spend(sum(len(one.edges) for one in self.state.clips))
+        self.walls.update(shapes.shown(((left, bottom), (right, top)), self.state.clips))
         if len(self.walls) > MAX_WALLS:
             raise ExtractionError("too_large", "A page has too many drawings.")
 
@@ -396,7 +354,7 @@ class Drawing(PDFDevice):
     def limit(self, path: Sequence[PathSegment], evenodd: bool = False) -> None:
         if not path:
             return
-        self.spend(len(path) + len(self.state.clips))
+        self.canvas.spend(len(path) + len(self.state.clips))
         shape = shapes.shape(path, cast(Matrix, self.ctm), evenodd)
         area = shapes.common(shape.around, self.state.clip) if shape else None
         self.state = self.state._replace(clip=area or shapes.NOWHERE)
@@ -409,26 +367,14 @@ class Drawing(PDFDevice):
             self.state = self.state._replace(letters=tuple(self.cutting))
             self.cutting = []
 
-    def show_letters(self, shape: shapes.Shape | None) -> None:
-        """Something is painted, and it shows where the letters are cut out."""
-        if not shape or not self.state.fill or self.is_hidden:
-            return
-        for index in self.state.letters:
-            self.spend(1 + len(shape.edges))
-            middle = _inside(self.glyphs[index], 0.5, 0.25)
-            if self.states[index] == UNSEEN and shape.contains(middle) and self.state.shows(middle):
-                self.states[index] = VISIBLE
-
     def picture(self, stream: PDFStream) -> None:
         self.has_graphics = True
-        self.show_letters(shapes.shape(SQUARE, cast(Matrix, self.ctm)))
         square = apply_matrix_rect(cast(Matrix, self.ctm), (0, 0, 1, 1))
         area = shapes.common(square, self.state.clip)
-        if area and not self.is_hidden and shapes.size(area) > 0.5 * shapes.size(self.area):
-            self.is_scan = True
+        if area and not self.is_hidden and shapes.size(area) > 0.5 * shapes.size(self.canvas.area):
+            self.scans = [*self.scans[-9:], area]
         has_mask = any(resolve1(stream.get(name)) for name in ("SMask", "Mask", "ImageMask", "IM"))
-        if not has_mask and not self.state.shows_below(FILL):
-            self.cover(SQUARE, UNSEEN)
+        self.paint(SQUARE, FILL, None, has_holes=has_mask, is_picture=True)
 
 
 class Interpreter(PDFPageInterpreter):
@@ -465,7 +411,7 @@ class Interpreter(PDFPageInterpreter):
             return
         self.init_resources({} if look.get("Resources") else page.resources)
         self.init_state(self.device.base)
-        self.device.state = State(self.device.area)
+        self.device.state = State(self.device.canvas.area)
         matrix = tuple(map(resolve1, resolve1(look.get("Matrix")) or MATRIX_IDENTITY))
         box = apply_matrix_rect(matrix, tuple(map(resolve1, resolve1(look["BBox"]))))
         x0, y0, x1, y1 = map(resolve1, resolve1(entries["Rect"]))
@@ -521,7 +467,8 @@ class Interpreter(PDFPageInterpreter):
             return
         count = method.__func__.__code__.co_argcount - 1
         values = self.pop(count)
-        if len(values) == count:
+        kinds = (NUMBER,) * count if name in NUMBERS else OPERANDS.get(name)
+        if len(values) == count and (not kinds or all(map(isinstance, values, kinds))):
             method(*values)
         else:
             self._note_damage()
@@ -549,6 +496,7 @@ class Interpreter(PDFPageInterpreter):
     def do_gs(self, name: object) -> None:
         entries = resolve1(self._resource("ExtGState", name))
         if not isinstance(entries, dict):
+            self._note_damage()
             return
         # What it does not name stays as it was.
         changes: dict[str, Any] = {}
@@ -557,20 +505,47 @@ class Interpreter(PDFPageInterpreter):
                 changes[field] = opacity
         if (mode := resolve1(entries.get("BM"))) is not None:
             first = next(iter(mode), None) if isinstance(mode, list) else mode
-            changes["is_mixed"] = getattr(first, "name", "Normal") not in ("Normal", "Compatible")
+            changes["mode"] = getattr(first, "name", "Normal")
         if (mask := resolve1(entries.get("SMask"))) is not None:
             changes["is_masked"] = isinstance(mask, dict)
         self.device.state = self.device.state._replace(**changes)
-        if (width := resolve1(entries.get("LW"))) is not None:
-            self.do_w(width)
+        for key, field in (
+            ("LW", "linewidth"),
+            ("LC", "linecap"),
+            ("LJ", "linejoin"),
+            ("ML", "miterlimit"),
+        ):
+            if isinstance(value := resolve1(entries.get(key)), int | float):
+                setattr(self.graphicstate, field, value)
+        if isinstance(value := resolve1(entries.get("D")), list) and len(value) == 2:
+            self.graphicstate.dash = resolve1(value[0]), resolve1(value[1])
         if "Font" in entries:
             # Hardly ever used. The text after it is read with the wrong font.
             self._note_damage()
 
+    def do_cs(self, name: object) -> None:
+        self._change_space("ncs", "ncolor", name)
+
+    def do_CS(self, name: object) -> None:
+        self._change_space("scs", "scolor", name)
+
+    def _change_space(self, space: str, colour: str, name: object) -> None:
+        # pdfminer keeps the old one if it does not know the new one, and the colour as well.
+        found = self.csmap.get(getattr(name, "name", ""))
+        setattr(self.graphicstate, space, found or PDFColorSpace("unknown", 1))
+        setattr(self.graphicstate, colour, None)
+
+    def do_scn(self) -> None:
+        self.graphicstate.ncolor = cast(Any, None)
+        super().do_scn()
+
+    def do_SCN(self) -> None:
+        self.graphicstate.scolor = cast(Any, None)
+        super().do_SCN()
+
     def do_w(self, linewidth: object) -> None:
         # pdfminer scales it here. But what counts is the scale when the line is drawn.
-        if isinstance(linewidth, int | float):
-            self.graphicstate.linewidth = linewidth
+        self.graphicstate.linewidth = cast(float, linewidth)
 
     def _resource(self, kind: str, name: object) -> object:
         found = resolve1(self.resources.get(kind)) if self.resources else None
@@ -585,7 +560,10 @@ class Interpreter(PDFPageInterpreter):
     def do_BDC(self, tag: object, props: object) -> None:
         hidden = False
         if getattr(tag, "name", "") == "OC":
-            hidden = self._is_hidden(self._resource("Properties", props))
+            layer = self._resource("Properties", props)
+            if layer is None:
+                self._note_damage()
+            hidden = self._is_hidden(layer)
         self.device.mark(hidden)
 
     def do_EMC(self) -> None:
@@ -632,26 +610,39 @@ class Interpreter(PDFPageInterpreter):
         if not isinstance(drawing, PDFStream):
             self.device.warnings.add("damaged_content")
             return
-        self.device.spend(DRAWING_EFFORT)
+        self.device.canvas.spend(DRAWING_EFFORT)
         marks = len(self.device.marks)
         before = self.device.state
         self.device.mark(self._is_hidden(drawing.get("OC")))
-        if getattr(resolve1(drawing.get("Subtype")), "name", "") == "Image":
+        kind = getattr(resolve1(drawing.get("Subtype")), "name", "Form")
+        if kind == "Image":
             self.device.picture(drawing)
-        elif "BBox" in drawing:
-            matrix = resolve1(drawing.get("Matrix")) or MATRIX_IDENTITY
-            self.device.set_ctm(mult_matrix(tuple(map(resolve1, matrix)), self.ctm))
+        elif kind == "Form" and "BBox" in drawing:
+            matrix = tuple(map(resolve1, resolve1(drawing.get("Matrix")) or MATRIX_IDENTITY))
             left, bottom, right, top = map(resolve1, resolve1(drawing["BBox"]))
+            # pdfminer does not follow references here.
+            drawing.attrs |= {
+                "Subtype": FORM, "Matrix": list(matrix), "BBox": [left, bottom, right, top]
+            }  # fmt: skip
+            self.device.set_ctm(mult_matrix(matrix, self.ctm))
             self.device.limit(shapes.rectangle((left, bottom, right, top)))
             state = self.device.state
-            if resolve1(drawing.get("Group")) and state.shows_below(FILL):
+            if isinstance(together := resolve1(drawing.get("Group")), dict):
                 # The state applies to the group as a whole. Inside, all starts anew.
-                if state.fill <= 0:
+                if state.fill <= FAINT:
                     self.device.marks[-1] = True
+                group = Group(
+                    len(self.device.canvas.glyphs),
+                    state.mode,
+                    state.is_solid(FILL),
+                    bool(resolve1(together.get("I"))),
+                )
                 self.device.state = State(
-                    state.clip, state.clips, state.letters, first=len(self.device.glyphs)
+                    state.clip, state.clips, state.letters, groups=(*state.groups, group)
                 )
             super().do_Do(xobjid_arg)
+        else:
+            self._note_damage()
         # Whatever the drawing changed ends with it.
         del self.device.marks[marks:]
         self.device.state = before
@@ -686,7 +677,7 @@ class Interpreter(PDFPageInterpreter):
         if self.textstate.font is None or not isinstance(seq, list):
             self.device.warnings.add("damaged_content")
             return
-        self.device.add_text(seq, self.textstate)
+        self.device.add_text(seq, self.textstate, self.graphicstate)
 
     # Drawing.
 
@@ -695,8 +686,10 @@ class Interpreter(PDFPageInterpreter):
 
     def do_sh(self, name: object) -> None:
         self.device.has_graphics = True
-        area = shapes.rectangle(self.device.state.clip)
-        self.device.show_letters(shapes.shape(area, MATRIX_IDENTITY))
+        # It may have holes, but usually fills the whole area.
+        self.device.set_ctm(MATRIX_IDENTITY)
+        self.device.paint(shapes.rectangle(self.device.state.clip), FILL, None, has_holes=True)
+        self.device.set_ctm(self.ctm)
 
     def do_W(self) -> None:
         self.device.clips_next = NONZERO if self.curpath else None
@@ -764,10 +757,38 @@ def _clean(character: str) -> str:
     return character
 
 
-def _inside(glyph: Glyph, along: float, up: float) -> Point:
-    """A point in a character, as parts of its width and of the font size."""
-    rise = up * glyph.size / math.hypot(glyph.dx, glyph.dy)
-    return (
-        glyph.x + glyph.dx * along - glyph.dy * rise,
-        glyph.y + glyph.dy * along + glyph.dx * rise,
+def _colour(space: PDFColorSpace, value: object) -> Colour:
+    values = value if isinstance(value, list | tuple) else [value]
+    parts = [float(one) for one in values if isinstance(one, int | float)]
+    if not parts or len(parts) != len(values):
+        return None
+    if space.name in ("Separation", "DeviceN"):
+        # Nobody knows the ink, but without any there is only the paper.
+        return None if any(parts) else WHITE
+    if not space.name.startswith(("Device", "Cal", "ICC")):
+        return None
+    if len(parts) == 4:
+        *inks, black = parts
+        parts = [1 - min(1, ink + black) for ink in inks]
+    elif len(parts) == 1:
+        parts *= 3
+    red, green, blue = (round(min(1, max(0, part)), 1) for part in parts)
+    return red, green, blue
+
+
+def _pen(state: PDFGraphicState) -> shapes.Pen:
+    dashes, phase = state.dash or ((), 0)
+    if (
+        not isinstance(dashes, list)
+        or len(dashes) > MAX_DASHES
+        or not all(isinstance(one, int | float) and 0 <= one < FAR_AWAY for one in dashes)
+    ):
+        dashes = []
+    return shapes.Pen(
+        max(0.0, state.linewidth),
+        cast(int, state.linecap or 0),
+        cast(int, state.linejoin or 0),
+        cast(float, state.miterlimit or 10),
+        tuple(dashes),
+        phase if isinstance(phase, int | float) else 0,
     )

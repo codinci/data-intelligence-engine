@@ -24,6 +24,7 @@ from pdfminer.pdfpage import PDFPage
 from pdfminer.pdfparser import PDFParser
 from pdfminer.pdftypes import PDFObjRef, PDFStream, resolve1
 from pdfminer.psparser import PSKeyword, PSKeywordTable, PSLiteralTable, PSSymbolTable
+from pdfminer.utils import decode_text
 
 from nuruiq_engine.layout import page_text
 from nuruiq_engine.pdf_page import Drawing, Interpreter, Resources
@@ -64,8 +65,6 @@ NAMES: list[tuple[PSSymbolTable[Any], dict[str | bytes, Any]]] = [
 
 
 def extract_pdf(path: Path) -> Extraction:
-    for table, names in NAMES:
-        table.dict = dict(names)
     warnings: set[str] = set()
     sections: list[ExtractedSection] = []
     without_text: list[int] = []
@@ -110,8 +109,21 @@ def _parts(text: str) -> Iterator[str]:
     yield text[start:]
 
 
+@contextmanager
+def _own_names() -> Iterator[None]:
+    def forget() -> None:
+        for table, names in NAMES:
+            table.dict = dict(names)
+
+    forget()
+    try:
+        yield
+    finally:
+        forget()
+
+
 def _drawings(path: Path, warnings: set[str]) -> Iterator["Drawing"]:
-    with path.open("rb") as file:
+    with path.open("rb") as file, _own_names():
         if b"%PDF-" not in file.read(1024):
             raise ExtractionError("content_mismatch", "This is not a PDF file.")
         with _hostile():
@@ -120,6 +132,9 @@ def _drawings(path: Path, warnings: set[str]) -> Iterator["Drawing"]:
                 # The list of objects is broken. The search for them can find an old edition.
                 warnings.add("damaged_content")
             hidden = _hidden_layers(document)
+            fields = resolve1(document.catalog.get("AcroForm")) or {}
+            # Then a reader draws the fields anew, whatever the file says.
+            is_stale = resolve1(fields.get("NeedAppearances")) is True
             announced = resolve1((resolve1(document.catalog.get("Pages")) or {}).get("Count"))
         resources = Resources()
         pages = PDFPage.create_pages(document)
@@ -134,7 +149,7 @@ def _drawings(path: Path, warnings: set[str]) -> Iterator["Drawing"]:
                     raise ExtractionError("too_large", f"More than {MAX_PAGES} pages.")
                 drawing = Drawing(resources, page, hidden, warnings)
                 Interpreter(resources, drawing).process_page(page)
-                _draw_notes(page, drawing, warnings)
+                _draw_notes(page, drawing, is_stale, warnings)
             yield drawing
         if number != announced:
             warnings.add("damaged_content")
@@ -162,13 +177,31 @@ def _hidden_layers(document: PDFDocument) -> set[int]:
     def numbers(value: object) -> set[int]:
         return {one.objid for one in resolve1(value) or [] if isinstance(one, PDFObjRef)}
 
+    layers = numbers(properties.get("OCGs"))
     hidden = numbers(usual.get("OFF"))
     if getattr(resolve1(usual.get("BaseState")), "name", "") == "OFF":
-        hidden |= numbers(properties.get("OCGs")) - numbers(usual.get("ON"))
+        hidden |= layers - numbers(usual.get("ON"))
+    # Some layers say themselves whether they are for the screen, for paper or for a file.
+    asked: dict[int, tuple[PDFObjRef, set[str]]] = {}
+    for rule in map(resolve1, resolve1(usual.get("AS")) or []):
+        if getattr(resolve1(rule.get("Event")), "name", "") == "View":
+            names = {
+                getattr(resolve1(one), "name", "") for one in resolve1(rule.get("Category")) or []
+            }
+            for one in resolve1(rule.get("OCGs")) or []:
+                if isinstance(one, PDFObjRef):
+                    asked.setdefault(one.objid, (one, set()))[1].update(names)
+    for number, (layer, names) in asked.items():
+        usage = resolve1((resolve1(layer) or {}).get("Usage")) or {}
+        states = {(resolve1(usage.get(name)) or {}).get(f"{name}State") for name in names}
+        answers = {getattr(resolve1(state), "name", "") for state in states - {None}}
+        if answers:
+            hidden.discard(number)
+            hidden |= {number} if "OFF" in answers else set()
     return hidden
 
 
-def _draw_notes(page: PDFPage, drawing: "Drawing", warnings: set[str]) -> None:
+def _draw_notes(page: PDFPage, drawing: "Drawing", is_stale: bool, warnings: set[str]) -> None:
     """Notes and form fields, which lie on top of the page."""
     for note in resolve1(page.annots) or []:
         entries = resolve1(note)
@@ -178,7 +211,7 @@ def _draw_notes(page: PDFPage, drawing: "Drawing", warnings: set[str]) -> None:
         if isinstance(flags, int) and flags & NOT_SHOWN:
             continue
         kind = getattr(resolve1(entries.get("Subtype")), "name", "")
-        before = len(drawing.glyphs)
+        before = len(drawing.canvas.glyphs)
         # What marks a text lets it show, whether the file says so or not.
         if kind not in ("Highlight", "Popup"):
             try:
@@ -196,8 +229,17 @@ def _draw_notes(page: PDFPage, drawing: "Drawing", warnings: set[str]) -> None:
         else:
             # The text of a link or a window belongs to something else.
             text = kind not in ("Link", "Popup") and resolve1(entries.get("Contents"))
-        if text and len(drawing.glyphs) == before:
+        drawn = "".join(glyph.text for glyph in drawing.canvas.glyphs[before:])
+        if text and (not drawn or (is_stale and _differs(text, drawn))):
             warnings.add("annotations_omitted")
+
+
+def _differs(value: object, drawn: str) -> bool:
+    return isinstance(value, bytes) and _letters(decode_text(value)) != _letters(drawn)
+
+
+def _letters(text: str) -> str:
+    return "".join(text.split())
 
 
 class _Parser(PDFParser):
