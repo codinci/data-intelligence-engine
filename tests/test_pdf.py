@@ -20,7 +20,9 @@ FONTS = """<< /F << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /
 << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> >>] >> >>"""
 SCAN = "q 612 0 0 792 0 0 cm /Picture Do Q "
 COVER = "50 650 300 100 re f "
-STATES = "/ExtGState << /Clear 4 0 R /None 15 0 R /Full 16 0 R /Blend 17 0 R /Mask 18 0 R >>"
+STATES = """/ExtGState << /Clear 4 0 R /None 15 0 R /Full 16 0 R /Blend 17 0 R /Mask 18 0 R
+/NoLine 19 0 R >>"""
+ROUND = "50 700 m 50 760 350 760 350 700 c 350 640 50 640 50 700 c "
 GROUP = "/Group << /S /Transparency >>"
 
 
@@ -64,12 +66,14 @@ def document(
         16: b"<< /Type /ExtGState /ca 1 /SMask /None >>",
         17: b"<< /Type /ExtGState /BM /Multiply >>",
         18: b"<< /Type /ExtGState /SMask << /S /Alpha /G 6 0 R >> >>",
+        19: b"<< /Type /ExtGState /CA 0 >>",
     }
     for i, one in enumerate(pages):
         content[20 + i] = f"""<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792]
             /Contents {1000 + i} 0 R {page} /Resources << /Font {FONTS}
             {STATES} /Properties << /Layer 5 0 R >>
-            /XObject << /Picture 3 0 R /Form 6 0 R /Group 7 0 R >> >> >>""".encode()
+            /XObject << /Picture 3 0 R /Form 6 0 R
+            /Group 7 0 R /Plain 8 0 R /Covered 9 0 R >> >> >>""".encode()
         content[1000 + i] = one if isinstance(one, bytes) else stream(one)
     content |= objects or {}
     out, places = bytearray(b"%PDF-1.7\n"), {}
@@ -143,6 +147,18 @@ def test_columns_of_text_are_read_one_after_the_other(tmp_path):
     assert result.warnings == ["columns_separated"]
 
 
+def test_centred_lines_are_no_column(tmp_path):
+    page = "".join(
+        text(f"centred {n} words in a line", 200, 780 - 12 * n)
+        + text(f"left column has words {n} and more of them", 72, 700 - 12 * n)
+        + text(f"right column has words {n} and more", 320, 703 - 12 * n)
+        for n in range(6)
+    )
+    page += "".join(text(f"a short line {n} of few words", 60, 600 - 12 * n, 8) for n in range(5))
+    lines = [line.strip() for line in text_of(tmp_path, page).splitlines() if line]
+    assert [line.split()[0] for line in lines[6:18]] == ["left"] * 6 + ["a"] * 5 + ["right"]
+
+
 def test_a_table_with_long_cells_stays_together(tmp_path):
     page = "".join(
         text(value, 40 + 110 * column, 700 - 12 * row)
@@ -188,6 +204,22 @@ def test_raised_and_lowered_digits_stay_apart(tmp_path):
         "/None gs " + text("secret"),
         "/None gs /Group Do ",
         text("secret") + "/Clear gs /Full gs " + COVER,
+        text("secret", size=0),
+        "0 Tz " + text("secret"),
+        # A stroke that nobody sees.
+        "/NoLine gs 1 Tr " + text("secret"),
+        # A drawing starts with the state of whoever draws it.
+        "BT 3 Tr ET /Plain Do ",
+        # Within a transparent group, an opaque bar still hides what is below it.
+        "/Clear gs /Covered Do ",
+        # A frame as a clip, with a hole in the middle.
+        "0 0 612 792 re 50 650 300 100 re W* n " + text("secret"),
+        # Not only bars hide text: an ellipse, a thick line, a bar at an angle.
+        text("secret") + ROUND + "f ",
+        text("secret") + "30 w 50 703 m 200 703 l S ",
+        text("secret") + "q 0.7 0.7 -0.7 0.7 72 600 cm 0 0 200 200 re f Q ",
+        # Only inside of the letters that were cut out before.
+        "BT 7 Tr /F 10 Tf 300 700 Td (A) Tj ET 0 Tr " + text("secret"),
     ],
 )
 def test_text_that_a_reader_does_not_see(tmp_path, hidden):
@@ -199,6 +231,8 @@ def test_text_that_a_reader_does_not_see(tmp_path, hidden):
         objects={
             6: form(text("secret"), "/OC << /Type /OCMD /OCGs 5 0 R >>"),
             7: form("/Full gs " + text("secret"), GROUP),
+            8: form(text("secret")),
+            9: form("/Full gs " + text("secret") + COVER, GROUP),
         },
     )
     assert (section.content, result.warnings) == ("shown", ["hidden_text"])
@@ -213,6 +247,16 @@ def test_text_that_a_reader_does_not_see(tmp_path, hidden):
         text("shown") + "q /Blend gs /Full gs " + COVER + "Q",
         text("shown") + "q /Clear gs /Group Do Q",
         "/None gs /Full gs " + text("shown"),
+        # Frames, whose holes follow from either rule.
+        text("shown") + "50 650 300 100 re 52 652 296 96 re f*",
+        text("shown") + "50 650 300 100 re 52 748 296 -96 re f",
+        text("shown") + "50 650 300 100 re 2 w S",
+        # The outline of a letter that lies on the letter itself.
+        text("shown") + "71 699 m 76 699 l 76 708 l 74 706 l 71 708 l h f",
+        text("shown") + ROUND + "S",
+        text("shown") + "q /Clear gs 30 w /NoLine gs 50 703 m 200 703 l S Q",
+        # Letters that are cut out of a coloured area.
+        "q BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj ET 0 1 0 rg " + COVER + "Q",
         # A line that strikes it out.
         text("shown") + "50 702 300 1 re f",
         text("shown") + "q 0 0 50 50 re W n " + COVER + "Q",
@@ -432,3 +476,125 @@ def test_contents_do_not_reach_the_log(tmp_path, monkeypatch):
     monkeypatch.setattr(logging.getLogger(), "handlers", [logging.StreamHandler(messages)])
     run(tmp_path, text("a") + "(secret) " * 6 + "Tm")
     assert messages.getvalue() == ""
+
+
+@pytest.mark.parametrize(
+    ("group", "policy", "is_shown"),
+    [
+        ("[5 0 R 8 0 R]", "/AllOn", False),
+        ("[5 0 R 8 0 R]", "/AnyOn", True),
+        ("[5 0 R 8 0 R]", "/AnyOff", True),
+        ("[5 0 R 8 0 R]", "/AllOff", False),
+        ("8 0 R", "/AllOn", True),
+        ("[]", "/AllOn", True),
+        ("8 0 R", "/AnyOn /VE [/And 8 0 R [/Not 5 0 R]]", True),
+        ("8 0 R", "/AnyOn /VE [/Or 5 0 R [/Not 8 0 R]]", False),
+    ],
+)
+def test_layers_that_depend_on_others(tmp_path, group, policy, is_shown):
+    layers = "/OCProperties << /OCGs [5 0 R 8 0 R] /D << /OFF [5 0 R] >> >>"
+    objects = {
+        6: form(text("maybe"), f"/OC << /Type /OCMD /OCGs {group} /P {policy} >>"),
+        8: b"<< /Type /OCG /Name (Other) >>",
+    }
+    page = "/Form Do " + text("shown", y=500)
+    [section], _ = run(tmp_path, page, catalog=layers, objects=objects)
+    assert section.content.split() == (["maybe", "shown"] if is_shown else ["shown"])
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["83.7 680 0.5 40 re f ", "0.5 w 83.9 680 m 83.9 720 l S ", "0.5 w 60 680 23.9 40 re S "],
+)
+@pytest.mark.parametrize("turn", ["", "q 0 1 -1 0 800 0 cm "])
+def test_a_line_between_two_cells_divides_them(tmp_path, line, turn):
+    rows = text("12") + text("34", 84.6) + text("56", y=685) + text("78", 84.6, 685)
+    assert text_of(tmp_path, rows).splitlines() == ["1234", "5678"]
+    divided = text_of(tmp_path, turn + line + rows)
+    assert [row.split() for row in divided.splitlines()] == [["12", "34"], ["56", "78"]]
+    # One that crosses a word, or ends above it, does not.
+    assert text_of(tmp_path, "0.5 w 77.6 680 m 77.6 720 l S " + rows).split() == ["1234", "5678"]
+    assert text_of(tmp_path, "0.5 w 83.9 720 m 83.9 740 l S " + rows).split() == ["1234", "5678"]
+
+
+def test_an_exponent_between_two_lines(tmp_path):
+    # Moved up from the lower line, though it is closer to the upper one.
+    page = "BT /F 10 Tf 72 710 Td (20) Tj 0 -10 Td (10) Tj /F 6 Tf 5.5 Ts (3) Tj ET"
+    assert text_of(tmp_path, page).splitlines() == ["20", "10³"]
+    page = text("20", y=710) + text("10") + text("3", 83.12, 705.5, 6)
+    _, result = run(tmp_path, page)
+    assert (result.warnings, result.needs_review) == (["shifted_text"], True)
+
+
+def test_an_exponent_of_the_same_size(tmp_path):
+    assert text_of(tmp_path, text("10") + text("-3", 83.12, 704)) == "10⁻³"
+
+
+@pytest.mark.parametrize(
+    ("page", "expected"),
+    [
+        # Without the font, nobody knows how wide a digit is.
+        (text("111", font="Missing"), "111"),
+        ("BT /F 10 Tf 72 700 Td (12) Tj (345", "12"),
+        ("BT /F 10 Tf 72 700 Td (12) Tj ET [(345) 1", "12"),
+        ("BT /F 10 Tf 72 700 Td (12) Tj ET BT 72 680 Td (345) T", "12"),
+        ("BT /F 10 Tf 72 700 Td (12) Tj (345) xj ET", "12"),
+        ("BT /F 10 Tf 72 700 Td (12) Tj Tj ET", "12"),
+    ],
+)
+def test_content_that_ends_too_early(tmp_path, page, expected):
+    [section], result = run(tmp_path, page)
+    assert (section.content.replace(" ", ""), result.needs_review) == (expected, True)
+    assert result.warnings == ["damaged_content"]
+
+
+def test_newer_operators_are_no_damage(tmp_path):
+    [section], result = run(tmp_path, text("12") + "BX 1 2 later EX")
+    assert (section.content, result.warnings) == ("12", [])
+
+
+def test_half_a_character(tmp_path):
+    numbers = stream(
+        "1 begincodespacerange <0000> <ffff> endcodespacerange "
+        "1 beginbfrange <0030> <0039> <0030> endbfrange"
+    )
+    fonts = FONTS.replace("/BaseFont /Other /Enc", "/BaseFont /Other /ToUnicode 6 0 R /Enc")
+    page = "BT /U 10 Tf 72 700 Td <0031003200> Tj ET"
+    # The search for objects repairs the places, which are wrong now.
+    file = document(page, objects={6: numbers}).replace(FONTS.encode(), fonts.encode())
+    assert text_of(tmp_path, file, raw=True) == "12�"
+
+
+def test_the_operator_that_starts_a_new_line(tmp_path):
+    page = "BT /F 10 Tf 12 TL 72 700 Td (12) Tj 0 0 (34) \" (56) ' ET"
+    assert text_of(tmp_path, page).split() == ["12", "34", "56"]
+
+
+@pytest.mark.parametrize(
+    ("note", "look", "expected", "warnings"),
+    [
+        ("/Subtype /Text /Contents (42)", None, "text", ["annotations_omitted"]),
+        ("/Subtype /Link /Contents (42)", None, "text", []),
+        ("/Subtype /Text /Contents (42) /F 2", None, "text", []),
+        # A bar that was added with a program for notes.
+        ("/Subtype /Square /AP << /N 12 0 R >>", "0 0 100 50 re f", "", ["hidden_text"]),
+        ("/Subtype /Square /AP << /N 12 0 R >> /F 2", "0 0 100 50 re f", "text", []),
+        ("/Subtype /Square /AP << /N 12 0 R >>", "/Clear gs 0 0 100 50 re f", "text", []),
+        ("/Subtype /Highlight /AP << /N 12 0 R >>", "0 0 100 50 re f", "text", []),
+        # A form that was filled in.
+        ("/Subtype /Widget /V (42)", None, "text", ["annotations_omitted"]),
+        ("/Subtype /Widget /V (42) /AP << /N 12 0 R >>", text("42", 60, 30), "42 text", []),
+        ("/Subtype /Widget /AS /On /AP << /N << /On 12 0 R >> >>", text("X", 60, 30), "X text", []),
+        ("/Subtype /Widget /AP << /N 12 0 R >>", "/F BMC 1 rg [", "text", ["damaged_content"]),
+        ("/Subtype /Widget /AS /Off /AP << /N << /On 12 0 R >> >>", text("X", 60, 30), "text", []),
+    ],
+)
+def test_notes_on_the_page(tmp_path, note, look, expected, warnings):
+    objects = {11: f"<< /Type /Annot {note} /Rect [50 680 250 780] >>".encode()}
+    if look:
+        # Drawn at twice the size.
+        objects[12] = form(look, "/Matrix [1 0 0 1 9 9]").replace(b"0 0 612 792", b"0 0 100 50")
+    page = text("text") + text("end", y=500)
+    sections, result = run(tmp_path, page, page="/Annots [11 0 R]", objects=objects)
+    assert sections[0].content.split() == [*expected.split(), "end"]
+    assert result.warnings == warnings

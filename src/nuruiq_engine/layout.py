@@ -8,7 +8,7 @@ distance as spaces, because an empty cell must not move a value into the next co
 import math
 import re
 import unicodedata
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from itertools import groupby
@@ -21,6 +21,7 @@ from nuruiq_engine.sections import SUBSCRIPT, SUPERSCRIPT
 # Distances, as parts of the font size.
 WORD_GAP = 0.18
 COLUMN_GAP = 1.0
+WALL_GAP = 0.05
 SAME_LINE = 0.15
 # Lines are further apart than this, and raised characters closer.
 RAISED = 0.7
@@ -43,6 +44,8 @@ class Glyph(NamedTuple):
     dy: float
     size: float
     text: str
+    # How far it was moved up or down on purpose.
+    rise: float = 0
 
 
 class _Char(NamedTuple):
@@ -52,6 +55,7 @@ class _Char(NamedTuple):
     baseline: float
     size: float
     text: str
+    rise: float
 
 
 class _Segment(NamedTuple):
@@ -67,40 +71,89 @@ class _Segment(NamedTuple):
 _Line = list[_Segment]
 
 
-def page_text(glyphs: Iterable[Glyph], warnings: set[str]) -> str:
-    """The text of one page, in the order in which a person reads it."""
+_Point = tuple[float, float]
+
+
+def page_text(
+    glyphs: Iterable[Glyph], warnings: set[str], walls: Iterable[tuple[_Point, _Point]] = ()
+) -> str:
+    """The text of one page, in the order in which a person reads it.
+
+    Walls are lines on the page that can stand between two cells of a table.
+    """
     directions: dict[int, list[Glyph]] = defaultdict(list)
     for glyph in glyphs:
         directions[round(math.degrees(math.atan2(glyph.dy, glyph.dx))) % 360].append(glyph)
     # A table on its side, or a note along the margin, is a text of its own.
-    texts = [
-        _text(_turned(group), warnings)
-        for group in sorted(directions.values(), key=len, reverse=True)
-    ]
+    texts = []
+    for group in sorted(directions.values(), key=len, reverse=True):
+        angle = _angle(group)
+        texts.append(_text(_turned(group, angle), _Walls(walls, angle), warnings))
     return "\n\n".join(text for text in texts if text)
 
 
-def _turned(glyphs: list[Glyph]) -> list[_Char]:
-    """Turn the page until the text is level."""
+def _angle(glyphs: list[Glyph]) -> float:
     # Not the rounded angle: over a whole line, half a degree is a line height.
     angle = median(math.atan2(glyph.dy, glyph.dx) for glyph in glyphs)
-    if abs(abs(angle) - math.pi) < 0.01:
-        angle = math.pi
+    return math.pi if abs(abs(angle) - math.pi) < 0.01 else angle
+
+
+def _turned(glyphs: list[Glyph], angle: float) -> list[_Char]:
+    """Turn the page until the text is level."""
     cos, sin = math.cos(angle), math.sin(angle)
     chars = []
-    for x, y, dx, dy, size, text in glyphs:
-        start = x * cos + y * sin
-        chars.append(_Char(start, start + math.hypot(dx, dy), y * cos - x * sin, size, text))
+    for x, y, dx, dy, size, text, rise in glyphs:
+        start, baseline = x * cos + y * sin, y * cos - x * sin
+        chars.append(_Char(start, start + math.hypot(dx, dy), baseline, size, text, rise))
     return chars
 
 
-def _text(chars: list[_Char], warnings: set[str]) -> str:
-    rows = _rows(chars)
-    lines = [line for row in rows if (line := _line(row, warnings))]
+class _Walls:
+    """The lines that stand upright beside a text."""
+
+    def __init__(self, walls: Iterable[tuple[_Point, _Point]], angle: float) -> None:
+        cos, sin = math.cos(angle), math.sin(angle)
+        found: dict[float, list[tuple[float, float]]] = defaultdict(list)
+        for (x0, y0), (x1, y1) in walls:
+            first, second = x0 * cos + y0 * sin, x1 * cos + y1 * sin
+            low, high = sorted((y0 * cos - x0 * sin, y1 * cos - x1 * sin))
+            if abs(first - second) < high - low:
+                found[round((first + second) / 2, 1)].append((low, high))
+        self.places = sorted(found)
+        # From which height to which, without overlaps.
+        self.reaches: dict[float, tuple[list[float], list[float]]] = {}
+        for place, reaches in found.items():
+            lows: list[float] = []
+            highs: list[float] = []
+            for low, high in sorted(reaches):
+                if highs and low <= highs[-1]:
+                    highs[-1] = max(high, highs[-1])
+                else:
+                    lows.append(low)
+                    highs.append(high)
+            self.reaches[place] = lows, highs
+
+    def divide(self, one: _Char, other: _Char) -> bool:
+        """Whether one stands between two characters."""
+        if other.start - one.end < WALL_GAP * other.size:
+            return False  # The line crosses a word.
+        height = one.baseline + 0.3 * one.size
+        first, last = bisect_left(self.places, one.end), bisect_right(self.places, other.start)
+        for place in self.places[first:last]:
+            lows, highs = self.reaches[place]
+            number = bisect_right(lows, height) - 1
+            if number >= 0 and height <= highs[number]:
+                return True
+        return False
+
+
+def _text(chars: list[_Char], walls: _Walls, warnings: set[str]) -> str:
+    rows = _rows(chars, warnings)
+    lines = [line for row in rows if (line := _line(row, walls, warnings))]
     widths = [char.end - char.start for char in chars if not char.text.isspace()]
     if not lines or not widths:
         return ""
-    if any(unicodedata.bidirectional(text[0]) in ("R", "AL") for *_, text in chars if text):
+    if any(unicodedata.bidirectional(char.text[0]) in ("R", "AL") for char in chars if char.text):
         # Stands in the order of the page, so words and numbers can be the wrong way round.
         warnings.add("right_to_left")
     unit = max(median(widths), 0.01)
@@ -110,7 +163,7 @@ def _text(chars: list[_Char], warnings: set[str]) -> str:
 # Lines.
 
 
-def _rows(chars: list[_Char]) -> list[list[_Char]]:
+def _rows(chars: list[_Char], warnings: set[str]) -> list[list[_Char]]:
     """Characters on the same baseline, from top to bottom, each row from left to right."""
     rows: list[list[_Char]] = []
     for char in sorted(chars, key=lambda char: (-char.baseline, char.start)):
@@ -122,31 +175,39 @@ def _rows(chars: list[_Char]) -> list[list[_Char]]:
         rows.append([char])
     for row in rows:
         row.sort(key=attrgetter("start"))
-    return _with_raised(rows)
+    return _with_raised(rows, warnings)
 
 
-def _with_raised(rows: list[list[_Char]]) -> list[list[_Char]]:
+def _with_raised(rows: list[list[_Char]], warnings: set[str]) -> list[list[_Char]]:
     """Put raised and lowered characters into the line that they belong to."""
     kept: list[list[_Char]] = [[] for _ in rows]
     moved: list[tuple[int, list[_Char]]] = []
     starts = [[char.start for char in row] for row in rows]
     for number, row in enumerate(rows):
         for group in _groups(row):
-            place = None
+            # Where it stands if it was moved on purpose.
+            origin = group[0].baseline - group[0].rise
+            places = []
             for other in range(max(0, number - 6), min(len(rows), number + 7)):
                 if other != number and _belongs(group, row, rows[other], starts[other]):
-                    distance = abs(rows[other][0].baseline - row[0].baseline)
-                    if place is None or distance < place[0]:
-                        place = distance, other
+                    baseline = rows[other][0].baseline
+                    is_origin = bool(group[0].rise) and (
+                        abs(baseline - origin) <= SAME_LINE * group[0].size
+                    )
+                    places.append((not is_origin, abs(baseline - row[0].baseline), other))
+            place = min(places, default=None)
+            if len(places) > 1 and all(is_other for is_other, *_ in places):
+                # Between two lines, it could be an exponent of the one or an index of the other.
+                warnings.add("shifted_text")
             if place is None:
                 kept[number].extend(group)
                 continue
-            baseline = rows[place[1]][0].baseline
+            baseline = rows[place[2]][0].baseline
             table = SUPERSCRIPT if row[0].baseline > baseline else SUBSCRIPT
             changed = [
                 char._replace(baseline=baseline, text=char.text.translate(table)) for char in group
             ]
-            moved.append((place[1], changed))
+            moved.append((place[2], changed))
     for number, group in moved:
         kept[number].extend(group)
     return [sorted(row, key=attrgetter("start")) for row in kept if row]
@@ -177,7 +238,10 @@ def _belongs(group: list[_Char], row: list[_Char], other: list[_Char], starts: l
             distance = neighbour.start - group[-1].end
         smaller = group[0].size < 0.85 * neighbour.size or (
             # Raised without being made smaller.
-            group[0].size < 1.05 * neighbour.size and len(group) <= 3 and len(row) < len(other)
+            group[0].size < 1.05 * neighbour.size
+            and len(group) <= 3
+            # What is raised follows the rest.
+            and (len(row) < len(other) or (touches == "end" and len(row) == len(other)))
         )
         if (
             smaller
@@ -189,7 +253,7 @@ def _belongs(group: list[_Char], row: list[_Char], other: list[_Char], starts: l
     return False
 
 
-def _line(row: list[_Char], warnings: set[str]) -> _Line:
+def _line(row: list[_Char], walls: _Walls, warnings: set[str]) -> _Line:
     segments: _Line = []
     parts: list[str] = []
     first = previous = None
@@ -209,7 +273,7 @@ def _line(row: list[_Char], warnings: set[str]) -> _Line:
                 # One text on top of another. Their characters are mixed now.
                 warnings.add("overlapping_text")
             size = max(char.size, previous.size)
-            if gap > COLUMN_GAP * size:
+            if gap > COLUMN_GAP * size or walls.divide(previous, char):
                 segments.append(_segment(first, previous, parts))
                 first, parts = char, []
             elif gap > WORD_GAP * size or (space and gap > 0.05 * size):
@@ -272,7 +336,9 @@ def _border(lines: list[_Line]) -> float | None:
         near = [s for s in prose if abs(round(s.start / unit) - place) <= 1]
         border = min(segment.start for segment in near) - 0.01 * unit
         before = sum(segment.end <= border for segment in prose)
-        if len(near) >= MIN_PROSE_LINES and before >= MIN_PROSE_LINES:
+        across = sum(segment.start < border < segment.end for segment in prose)
+        # A few centred lines also start at the same place, but others run across it.
+        if min(len(near), before) >= max(MIN_PROSE_LINES, across):
             borders.append(border)
     return min(borders, default=None)
 
