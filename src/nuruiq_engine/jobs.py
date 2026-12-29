@@ -79,6 +79,30 @@ def register(
     return _new_job(session, version.id, correlation_id), True
 
 
+def reprocess(
+    session: Session, document_uuid: uuid.UUID, revision_id: int, correlation_id: str
+) -> tuple[ProcessingJob, bool]:
+    """Read the file of the newest revision again. Returns the job and whether it is new."""
+    # Takes turns with registrations and removals.
+    session.execute(select(Document.id).where(Document.id == document_uuid).with_for_update())
+    version = session.scalar(
+        select(DocumentVersion)
+        .join(Document)
+        .where(
+            Document.id == document_uuid,
+            Document.latest_revision_id == revision_id,
+            DocumentVersion.revision_id == revision_id,
+        )
+    )
+    if version is None:
+        # Then the CMS sends it, with its file.
+        raise Problem(404, "unknown_document", "This is not the newest revision that is known.")
+    job = latest_job(session, version.id)
+    if job.status in (JobStatus.QUEUED, JobStatus.PROCESSING):
+        return job, False
+    return _new_job(session, version.id, correlation_id), True
+
+
 def remove(session: Session, document_uuid: uuid.UUID, revision_id: int) -> set[str]:
     """Withdraw a document up to a revision. Returns the hashes of its files.
 
@@ -186,6 +210,8 @@ def fail(session: Session, job: ProcessingJob, code: str, detail: str, retryable
         error_detail=detail[:500],
         retryable=retryable,
     )
+    # An earlier job may have left some. A failure never comes with text.
+    session.execute(delete(Section).where(Section.version_id == job.version_id))
 
 
 def release(session: Session, job: ProcessingJob) -> None:

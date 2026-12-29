@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -7,7 +8,7 @@ from sqlalchemy import func, select, update
 from nuruiq_engine import jobs, worker
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
-from nuruiq_engine.extraction import Extraction
+from nuruiq_engine.extraction import Extraction, ExtractionError
 from nuruiq_engine.models import ProcessingJob, Section
 from tests.conftest import CSV
 
@@ -161,3 +162,50 @@ def test_job_that_keeps_killing_workers_is_given_up(cms):
     change_job(attempts=get_settings().max_attempts)
     worker.process(job_id)
     assert cms.status().json()["error_code"] == "worker_lost"
+
+
+def test_reading_a_document_again(cms, queued, session, monkeypatch):
+    first = cms.send().json()["job_id"]
+    # Nothing to do while it is under way.
+    assert (cms.reprocess().status_code, cms.reprocess().json()["job_id"]) == (200, first)
+    worker.process(first)
+
+    response = cms.reprocess()
+    second = response.json()["job_id"]
+    assert (response.status_code, response.json()["status"]) == (202, "queued")
+    assert second != first
+    assert [job_id for job_id, _ in queued] == [first, second]
+    assert cms.status().json() == response.json()
+    monkeypatch.setattr("nuruiq_engine.extraction.ROWS_PER_SECTION", 1)
+    worker.process(second)
+    assert cms.status().json()["status"] == "completed"
+    # The new text replaces the old one.
+    assert session.scalar(select(func.count()).select_from(Section)) == 3
+
+
+def test_a_failure_leaves_no_old_text(cms, session, monkeypatch):
+    worker.process(cms.send().json()["job_id"])
+    fail_with(monkeypatch, ExtractionError("malformed_file", "Not any more."))
+    worker.process(cms.reprocess().json()["job_id"])
+    assert cms.status().json()["status"] == "failed"
+    assert session.scalar(select(func.count()).select_from(Section)) == 0
+    # That may be repeated as well, unlike sending the same file again.
+    assert cms.send().status_code == 200
+    assert cms.reprocess().status_code == 202
+
+
+def test_only_the_newest_revision_is_read_again(cms):
+    assert cms.reprocess().status_code == 404
+    worker.process(cms.send(revision_id=1).json()["job_id"])
+    worker.process(cms.send(revision_id=2).json()["job_id"])
+    assert [cms.reprocess(n).status_code for n in (1, 2, 3)] == [404, 202, 404]
+    cms.remove(2)
+    assert cms.reprocess(2).json()["type"] == "urn:nuruiq:problem:unknown_document"
+
+
+def test_simultaneous_requests_start_one_job(cms, session):
+    worker.process(cms.send().json()["job_id"])
+    with ThreadPoolExecutor(8) as pool:
+        codes = sorted(r.status_code for r in pool.map(lambda _: cms.reprocess(), range(8)))
+    assert codes == [200] * 7 + [202]
+    assert session.scalar(select(func.count()).select_from(ProcessingJob)) == 2

@@ -29,6 +29,7 @@ from nuruiq_engine.worker import dispatch
 
 log = logging.getLogger(__name__)
 Body = Annotated[IO[bytes], Depends(verified_body)]
+Revision = Annotated[int, Path(gt=0, lt=2**63)]
 
 
 @asynccontextmanager
@@ -145,6 +146,26 @@ def document_status(document_uuid: uuid.UUID) -> JobOut:
     return _job_out(row[0], document_uuid, row[1])
 
 
+@app.post(
+    "/v1/documents/{document_uuid}/revisions/{revision_id}/reprocess",
+    status_code=202,
+    dependencies=[Depends(verified_body)],
+)
+def reprocess_document(
+    document_uuid: uuid.UUID, revision_id: Revision, response: Response
+) -> JobOut:
+    """Read the file again, for example with a newer version of the engine."""
+    with session_factory().begin() as session:
+        job, created = jobs.reprocess(session, document_uuid, revision_id, correlation_id.get())
+        result = _job_out(job, document_uuid, revision_id)
+    if created:
+        dispatch(job.id)
+        log.info("Document is processed again", extra={"document_uuid": document_uuid})
+    else:
+        response.status_code = 200
+    return result
+
+
 @app.delete(
     "/v1/documents/{document_uuid}/revisions/{revision_id}",
     status_code=204,
@@ -152,7 +173,7 @@ def document_status(document_uuid: uuid.UUID) -> JobOut:
 )
 def remove_document(
     document_uuid: uuid.UUID,
-    revision_id: Annotated[int, Path(gt=0, lt=2**63)],
+    revision_id: Revision,
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> None:
     """Withdraw a document: this revision and everything before it."""
