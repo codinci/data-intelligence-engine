@@ -208,9 +208,10 @@ class Drawing(PDFDevice):
                 origin = apply_matrix_pt(matrix, (x, y + (0 if vertical else state.rise)))
                 along = (c, d) if vertical else (a, b)
                 rise = 0 if vertical else state.rise * math.hypot(c, d)
-                if state.render in CUTTING:
-                    self.cutting.append(len(self.glyphs))
+                number = len(self.glyphs)
                 self._add(origin, along, advance, height, text, visible, rise)
+                if state.render in CUTTING and len(self.glyphs) > number:
+                    self.cutting.append(number)
                 advance += (state.charspace + (word_space if cid == 32 else 0)) * scaling
                 x, y = (x, y + advance) if vertical else (x + advance, y)
         state.linematrix = (x, y)

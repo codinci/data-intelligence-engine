@@ -257,6 +257,7 @@ def test_text_that_a_reader_does_not_see(tmp_path, hidden):
         text("shown") + "q /Clear gs 30 w /NoLine gs 50 703 m 200 703 l S Q",
         # Letters that are cut out of a coloured area.
         "q BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj ET 0 1 0 rg " + COVER + "Q",
+        "q BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj /F 0 Tf ( ) Tj ET 0 1 0 rg " + COVER + "Q",
         # A line that strikes it out.
         text("shown") + "50 702 300 1 re f",
         text("shown") + "q 0 0 50 50 re W n " + COVER + "Q",
