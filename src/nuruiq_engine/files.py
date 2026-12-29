@@ -8,6 +8,7 @@ goes when the last version that names it is gone.
 import hashlib
 import logging
 import os
+import random
 import tempfile
 import time
 from collections.abc import Iterator
@@ -82,9 +83,15 @@ class FileStore:
         return found
 
     def stored(self) -> Iterator[str]:
-        """The hashes of all files."""
-        for path in self.root.glob("??/*"):
-            yield path.name
+        """The hashes of all files, in directories of random order.
+
+        Whoever runs out of time on the way reaches other files the next time.
+        """
+        directories = list(self.root.glob("??"))
+        random.shuffle(directories)
+        for directory in directories:
+            for path in directory.iterdir():
+                yield path.name
 
     def discard_abandoned(self) -> None:
         """Delete uploads that were cut off by a crash."""

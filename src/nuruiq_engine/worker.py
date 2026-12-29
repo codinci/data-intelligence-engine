@@ -126,7 +126,13 @@ def sweep() -> None:
 @app.task(name="nuruiq.discard_files")
 def discard_files() -> None:
     """Delete files that no version needs: of refused requests, or after a crash."""
-    files = FileStore(settings.files_path)
+    try:
+        _discard_files(FileStore(settings.files_path))
+    except SoftTimeLimitExceeded:
+        log.warning("Not all files were checked. The next run starts elsewhere.")
+
+
+def _discard_files(files: FileStore) -> None:
     files.discard_abandoned()
     for batch in batched(files.stored(), 1000, strict=False):
         with session_factory()() as session:

@@ -10,6 +10,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from celery.exceptions import SoftTimeLimitExceeded
 from sqlalchemy import func, select, text
 
 from nuruiq_engine import jobs, worker
@@ -219,6 +220,24 @@ def test_hourly_task_survives_single_failures(cms, monkeypatch):
     assert sorted(path.exists() for path in orphans) == [False, False, True]
     worker.discard_files()
     assert not any(path.exists() for path in orphans)
+
+
+def test_hourly_task_starts_elsewhere_each_time(cms):
+    """Otherwise it never gets to the end of a store that is too large for one run."""
+    cms.send()
+    cms.send(OTHER, revision_id=2)
+    files = FileStore(get_settings().files_path)
+    first = {next(files.stored()) for _ in range(100)}
+    assert first == {file_of(CSV).name, file_of(OTHER).name}
+
+
+def test_hourly_task_may_run_out_of_time(monkeypatch, caplog):
+    def endless(_):
+        raise SoftTimeLimitExceeded
+
+    monkeypatch.setattr(FileStore, "stored", endless)
+    worker.discard_files()
+    assert "Not all files were checked" in caplog.text
 
 
 def test_removal_succeeds_when_the_file_cannot_be_deleted(cms, session, monkeypatch):
