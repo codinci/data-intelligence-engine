@@ -70,7 +70,7 @@ def extract_pdf(path: Path) -> Extraction:
     without_text: list[int] = []
     pages = characters = 0
     for pages, drawing in enumerate(_drawings(path, warnings), 1):
-        text = page_text(drawing.seen(warnings), warnings, drawing.walls)
+        text = page_text(drawing.seen(warnings), warnings, drawing.walls.values(), drawing.is_seen)
         if not text.replace(MARK, "").strip():
             if text or drawing.has_graphics:
                 without_text.append(pages)
@@ -198,6 +198,12 @@ def _hidden_layers(document: PDFDocument) -> set[int]:
         if answers:
             hidden.discard(number)
             hidden |= {number} if "OFF" in answers else set()
+    # Not every reader follows this one, but the most common browsers do.
+    for layer in resolve1(properties.get("OCGs")) or []:
+        usage = resolve1((resolve1(layer) or {}).get("Usage")) or {}
+        state = resolve1((resolve1(usage.get("View")) or {}).get("ViewState"))
+        if isinstance(layer, PDFObjRef) and getattr(state, "name", "") == "OFF":
+            hidden.add(layer.objid)
     return hidden
 
 

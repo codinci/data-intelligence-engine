@@ -8,7 +8,7 @@ word: here, whatever is missing or damaged leaves a warning.
 import math
 import unicodedata
 import zlib
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import suppress
 from itertools import pairwise
 from typing import Any, cast
@@ -31,6 +31,7 @@ from pdfminer.utils import (
     MATRIX_IDENTITY,
     Matrix,
     PathSegment,
+    Point,
     Rect,
     apply_matrix_pt,
     apply_matrix_rect,
@@ -42,9 +43,9 @@ from nuruiq_engine.canvas import (
     COVERED,
     FAINT,
     FILL,
-    NORMAL,
     SMALLEST_GROUND,
     STROKE,
+    THICKEST_LINE,
     UNSEEN,
     VISIBLE,
     WHITE,
@@ -53,7 +54,7 @@ from nuruiq_engine.canvas import (
     Group,
     State,
 )
-from nuruiq_engine.layout import Glyph
+from nuruiq_engine.layout import Glyph, Wall
 from nuruiq_engine.sections import MARK, SYMBOL_FONTS, ExtractionError
 
 CHUNK = 1024 * 1024
@@ -68,9 +69,11 @@ STROKE_EFFORT = 50
 SHORT_DASHES = 3.0
 DENSE = 0.75
 MAX_DASHES = 100
-# Thinner lines than this never hide a character, and thicker ones do not divide a table.
+# Where dashes are further apart than this, they divide nothing.
+LONG_GAP = 5.0
+# Thinner lines than this never hide a character, and those that are thicker
+# than THICKEST_LINE do not divide a table.
 THICK = 0.5
-WALL = 3.0
 MAX_WALLS = 100_000
 SQUARE = shapes.rectangle((0, 0, 1, 1))
 
@@ -138,7 +141,7 @@ class Drawing(PDFDevice):
         self.clips_next: str | None = None
         self.cutting: list[int] = []
         # Lines along the sides of the page, which divide the cells of tables.
-        self.walls: set[shapes.Edge] = set()
+        self.walls: dict[shapes.Edge, Wall] = {}
 
     def begin_page(self, page: PDFPage, ctm: Matrix) -> None:
         crop, media = page.cropbox, page.mediabox
@@ -186,13 +189,14 @@ class Drawing(PDFDevice):
             _colour(look.ncs, look.ncolor) if paint == FILL else _colour(look.scs, look.scolor)
             for paint in paints
         ]
-        if not {self.state.mode, *(group.mode for group in self.state.groups)} <= NORMAL:
+        if not self.state.keeps_colours:
             # Mixed with what is below, it can look like anything.
             colours = [None]
+        side = -1 if (a * d - b * c) * scaling < 0 and not vertical else 1
         x, y = state.linematrix
         for part in parts:
-            if isinstance(part, int | float):
-                shift = -part * 0.001 * size * scaling
+            if _is_number(part):
+                shift = -cast(float, part) * 0.001 * size * scaling
                 x, y = (x, y + shift) if vertical else (x + shift, y)
                 continue
             if not isinstance(part, bytes):
@@ -209,7 +213,7 @@ class Drawing(PDFDevice):
                 origin = apply_matrix_pt(matrix, (x, y + (0 if vertical else state.rise)))
                 along = (c, d) if vertical else (a, b)
                 rise = 0 if vertical else state.rise * math.hypot(c, d)
-                glyph = self._glyph(origin, along, advance, height, text, rise)
+                glyph = self._glyph(origin, along, advance, height, text, rise, side)
                 if glyph:
                     far = not all(abs(value) < FAR_AWAY for value in (*glyph[:5], rise))
                     if far:
@@ -247,6 +251,7 @@ class Drawing(PDFDevice):
         height: float,
         text: str,
         rise: float,
+        side: int,
     ) -> Glyph | None:
         length = math.hypot(*along)
         if not text:
@@ -258,7 +263,7 @@ class Drawing(PDFDevice):
         # An accent has no width. For others it is unknown, so take the usual one.
         width = advance * length or (0.01 if unicodedata.combining(text[0]) else 0.5) * height
         dx, dy = along[0] / length * width, along[1] / length * width
-        return Glyph(*origin, dx, dy, height, text, rise)
+        return Glyph(*origin, dx, dy, height, text, rise, side)
 
     @property
     def is_hidden(self) -> bool:
@@ -269,16 +274,30 @@ class Drawing(PDFDevice):
 
     # What lies on top of the text.
 
-    def paint(self, path: Sequence[PathSegment], paint: str, colour: Colour, **kind: bool) -> None:
+    def paint(
+        self,
+        path: Sequence[PathSegment],
+        paint: str,
+        colour: Colour,
+        *,
+        evenodd: bool = False,
+        has_holes: bool = False,
+        is_picture: bool = False,
+    ) -> None:
         """Paint a shape. It can hide a text, or show where letters are cut out."""
         opacity = self.state.fill if paint == FILL else self.state.stroke
         if self.is_hidden or opacity <= FAINT:
             return
         matrix = cast(Matrix, self.ctm)
         if self.state.letters:
-            self.canvas.show_letters(path, matrix, self.state, kind.get("evenodd", False))
+            self.canvas.show_letters(
+                path, matrix, self.state, paint, colour, evenodd=evenodd, has_holes=has_holes
+            )
         else:
-            self.canvas.paint(path, matrix, self.state, paint, colour, **kind)
+            self.canvas.paint(
+                path, matrix, self.state, paint, colour,
+                evenodd=evenodd, has_holes=has_holes, is_picture=is_picture,
+            )  # fmt: skip
 
     def paint_path(
         self,
@@ -289,48 +308,77 @@ class Drawing(PDFDevice):
         path: Sequence[PathSegment],
     ) -> None:
         self.has_graphics = True
-        matrix = cast(Matrix, self.ctm)
         if fill and self.state.fill > FAINT:
             colour = _colour(graphicstate.ncs, graphicstate.ncolor)
             has_holes = graphicstate.ncs.name == "Pattern"
+            self.canvas.painted += 1
+            self.canvas.spend(len(path))
             self.paint(path, FILL, colour, evenodd=evenodd, has_holes=has_holes)
-            self.canvas.spend(len(path))
-            before = None
-            for left, bottom, right, top in shapes.rectangles(path, matrix):
-                corners = (left, bottom), (left, top), (right, top), (right, bottom)
-                if right - left < WALL:
-                    self._divide(corners[:2])
-                elif top - bottom < WALL:
-                    self._divide(corners[1:3])
-                elif before and 0 < shapes.margin(before, (left, bottom, right, top)) < WALL:
-                    # One inside of the other is a frame.
-                    for line in pairwise((*corners, corners[0])):
-                        self._divide(line)
-                before = left, bottom, right, top
+            self._note_walls(self._narrow_parts(path), None if has_holes else colour)
         if stroke and self.state.stroke > FAINT:
-            self.canvas.spend(len(path))
-            for line in shapes.lines(path, matrix):
-                self._divide(line)
-            pen = _pen(graphicstate)
-            scale = max(math.hypot(*matrix[:2]), math.hypot(*matrix[2:4]))
-            widest = pen.width * scale
+            colour = _colour(graphicstate.scs, graphicstate.scolor)
             has_holes = graphicstate.scs.name == "Pattern"
-            if 0 < sum(pen.dashes) * scale < SHORT_DASHES:
-                has_holes |= shapes.density(pen) < DENSE
-                pen = pen._replace(dashes=())
-            thick = THICK if self.canvas.uncovered else SMALLEST_GROUND
-            if self.state.letters or widest >= thick:
-                colour = _colour(graphicstate.scs, graphicstate.scolor)
-                for piece in shapes.strokes(path, pen):
-                    self.canvas.spend(STROKE_EFFORT)
-                    self.paint(piece, STROKE, colour, has_holes=has_holes)
+            self.canvas.painted += 1
+            self.canvas.spend(len(path))
+            self._stroke(path, _pen(graphicstate), colour, has_holes)
         self.end_path(path)
 
-    def _divide(self, line: shapes.Edge) -> None:
-        """Note a line that can stand between two cells."""
+    def _stroke(
+        self, path: Sequence[PathSegment], pen: shapes.Pen, colour: Colour, has_holes: bool
+    ) -> None:
+        matrix = cast(Matrix, self.ctm)
+        scale = max(math.hypot(*matrix[:2]), math.hypot(*matrix[2:4]))
+        widest = pen.width * scale
+        if shapes.longest_gap(pen) * scale <= LONG_GAP:
+            lines = shapes.lines(path, matrix)
+        else:
+            lines = shapes.dashes(path, matrix, pen, LONG_GAP / 2 / scale)
+        self._note_walls(((line, widest) for line in lines), None if has_holes else colour)
+        if 0 < sum(pen.dashes) * scale < SHORT_DASHES:
+            has_holes |= shapes.density(pen) < DENSE
+            pen = pen._replace(dashes=())
+        thick = THICK if self.canvas.uncovered else SMALLEST_GROUND
+        if self.state.letters or widest >= thick:
+            for piece in shapes.strokes(path, pen):
+                self.canvas.spend(STROKE_EFFORT)
+                self.paint(piece, STROKE, colour, has_holes=has_holes)
+
+    # Lines between the cells of tables.
+
+    def _narrow_parts(self, path: Sequence[PathSegment]) -> Iterator[tuple[shapes.Edge, float]]:
+        """The parts of a filled shape that look like lines, and how thick they are."""
+        before = None
+        for area in shapes.rectangles(path, cast(Matrix, self.ctm)):
+            left, bottom, right, top = area
+            thickness = shapes.margin(before, area) if before else 0
+            if right - left < THICKEST_LINE:
+                middle = (left + right) / 2
+                yield ((middle, bottom), (middle, top)), right - left
+            elif top - bottom < THICKEST_LINE:
+                middle = (bottom + top) / 2
+                yield ((left, middle), (right, middle)), top - bottom
+            elif before and 0 < thickness < THICKEST_LINE:
+                # One inside of the other is a frame.
+                left, bottom, right, top = (
+                    (one + other) / 2 for one, other in zip(before, area, strict=True)
+                )
+                corners = (left, bottom), (left, top), (right, top), (right, bottom)
+                for line in pairwise((*corners, corners[0])):
+                    yield line, thickness
+            before = area
+
+    def _note_walls(self, lines: Iterable[tuple[shapes.Edge, float]], colour: Colour) -> None:
+        if self.is_hidden or self.state.leaves_nothing(colour):
+            return
+        colour = self.state.certain(colour)
+        for line, thickness in lines:
+            self.canvas.spend(1)
+            self._note_wall(line, thickness, colour)
+
+    def _note_wall(self, line: shapes.Edge, thickness: float, colour: Colour) -> None:
         (x0, y0), (x1, y1) = line
         width, height = abs(x1 - x0), abs(y1 - y0)
-        if self.is_hidden or min(width, height) > 0.1 or max(width, height) < 2 * WALL:
+        if min(width, height) > 0.1 or max(width, height) < 2 * THICKEST_LINE:
             return
         left, bottom, right, top = shapes.bounds(line)
         slightly_wider = left - 0.1, bottom - 0.1, right + 0.1, top + 0.1
@@ -339,9 +387,22 @@ class Drawing(PDFDevice):
             return
         left, bottom, right, top = (round(side, 2) for side in area)
         self.canvas.spend(sum(len(one.edges) for one in self.state.clips))
-        self.walls.update(shapes.shown(((left, bottom), (right, top)), self.state.clips))
+        half = min(thickness, THICKEST_LINE) / 2
+        for part in shapes.shown(((left, bottom), (right, top)), self.state.clips):
+            self.canvas.spend(1)
+            self.walls[part] = Wall(*part, half, self.canvas.painted, colour)
         if len(self.walls) > MAX_WALLS:
             raise ExtractionError("too_large", "A page has too many drawings.")
+
+    def is_seen(self, wall: Wall, point: Point) -> bool:
+        """A line in the colour of the page still shows if what is beside it has another one."""
+        x, y = point
+        is_upright = abs(wall.end[1] - wall.start[1]) > abs(wall.end[0] - wall.start[0])
+        beside = ((x + 1, y), (x - 1, y)) if is_upright else ((x, y + 1), (x, y - 1))
+        return any(
+            self.canvas.is_seen(wall.number, cast(Colour, wall.colour), one)
+            for one in (point, *beside)
+        )
 
     # Where things show.
 
@@ -374,6 +435,7 @@ class Drawing(PDFDevice):
         if area and not self.is_hidden and shapes.size(area) > 0.5 * shapes.size(self.canvas.area):
             self.scans = [*self.scans[-9:], area]
         has_mask = any(resolve1(stream.get(name)) for name in ("SMask", "Mask", "ImageMask", "IM"))
+        self.canvas.painted += 1
         self.paint(SQUARE, FILL, None, has_holes=has_mask, is_picture=True)
 
 
@@ -448,7 +510,7 @@ class Interpreter(PDFPageInterpreter):
             if parser.context or parser._parse1 != parser._parse_main:
                 self._note_damage()
         # Numbers that belong to nothing are common, and harmless.
-        if self.is_in_text or not all(isinstance(one, int | float) for one in self.argstack):
+        if self.is_in_text or not all(map(_is_number, self.argstack)):
             self._note_damage()
 
     def _run(self, item: object) -> None:
@@ -468,7 +530,7 @@ class Interpreter(PDFPageInterpreter):
         count = method.__func__.__code__.co_argcount - 1
         values = self.pop(count)
         kinds = (NUMBER,) * count if name in NUMBERS else OPERANDS.get(name)
-        if len(values) == count and (not kinds or all(map(isinstance, values, kinds))):
+        if len(values) == count and (not kinds or all(map(_fits, values, kinds))):
             method(*values)
         else:
             self._note_damage()
@@ -533,7 +595,13 @@ class Interpreter(PDFPageInterpreter):
         # pdfminer keeps the old one if it does not know the new one, and the colour as well.
         found = self.csmap.get(getattr(name, "name", ""))
         setattr(self.graphicstate, space, found or PDFColorSpace("unknown", 1))
-        setattr(self.graphicstate, colour, None)
+        # Each kind starts with black. With inks that the file describes, it is not certain.
+        first = None
+        if found and found.name.startswith(("DeviceG", "DeviceR", "Cal", "ICC")):
+            first = [0] * found.ncomponents if found.ncomponents < 4 else None
+        elif found and found.name == "DeviceCMYK":
+            first = [0, 0, 0, 1]
+        setattr(self.graphicstate, colour, first)
 
     def do_scn(self) -> None:
         self.graphicstate.ncolor = cast(Any, None)
@@ -687,6 +755,7 @@ class Interpreter(PDFPageInterpreter):
     def do_sh(self, name: object) -> None:
         self.device.has_graphics = True
         # It may have holes, but usually fills the whole area.
+        self.device.canvas.painted += 1
         self.device.set_ctm(MATRIX_IDENTITY)
         self.device.paint(shapes.rectangle(self.device.state.clip), FILL, None, has_holes=True)
         self.device.set_ctm(self.ctm)
@@ -746,6 +815,15 @@ def _codes(font: PDFFont, part: bytes) -> Iterator[int]:
         yield -1
 
 
+def _is_number(value: object) -> bool:
+    """For Python, true and false are numbers as well."""
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def _fits(value: object, kind: Any) -> bool:  # noqa: ANN401
+    return _is_number(value) if kind is NUMBER else isinstance(value, kind)
+
+
 def _clean(character: str) -> str:
     """What is drawn, as one character that can be stored."""
     if character == "\N{SOFT HYPHEN}":
@@ -759,7 +837,7 @@ def _clean(character: str) -> str:
 
 def _colour(space: PDFColorSpace, value: object) -> Colour:
     values = value if isinstance(value, list | tuple) else [value]
-    parts = [float(one) for one in values if isinstance(one, int | float)]
+    parts = [float(cast(float, one)) for one in values if _is_number(one)]
     if not parts or len(parts) != len(values):
         return None
     if space.name in ("Separation", "DeviceN"):

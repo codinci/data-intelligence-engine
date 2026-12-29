@@ -10,8 +10,8 @@ import re
 import unicodedata
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator
-from itertools import groupby
+from collections.abc import Callable, Collection, Iterable, Iterator
+from itertools import accumulate, groupby, islice
 from operator import attrgetter, itemgetter
 from statistics import median
 from typing import NamedTuple
@@ -28,6 +28,10 @@ RAISED = 0.7
 # A raised character this far from a line can still belong to it.
 FAR_RAISED = 1.05
 TOUCHING = 0.3
+# If a second line is not further away than so many times the distance of the first, a number
+# can belong to both. Beside words that is common, and seldom in doubt.
+UNCLEAR = 2.5
+UNCLEAR_WORD = 1.5
 SMALLER = 0.85
 # Longer text of the same size, or far away, is a line of its own.
 MAX_RAISED = 5
@@ -58,6 +62,23 @@ class Glyph(NamedTuple):
     text: str
     # How far it was moved up or down on purpose.
     rise: float = 0
+    # -1 if it is mirrored, so that its upper side is on the right of its direction.
+    up: int = 1
+
+
+_Point = tuple[float, float]
+
+
+class Wall(NamedTuple):
+    """A line on the page that can stand between two cells of a table."""
+
+    start: _Point
+    end: _Point
+    # Half of its thickness.
+    half: float = 0
+    # What was painted before it, and its colour, if they are known.
+    number: int = 0
+    colour: object = None
 
 
 class _Char(NamedTuple):
@@ -81,27 +102,31 @@ class _Segment(NamedTuple):
 
 
 _Line = list[_Segment]
+_IsSeen = Callable[[Wall, _Point], bool]
 DIGITS = frozenset("0123456789")
-
-
-_Point = tuple[float, float]
+SIGNS = frozenset("+-\N{MINUS SIGN}\N{EN DASH}\N{HYPHEN}\N{NON-BREAKING HYPHEN}")
+NUMERIC = DIGITS | SIGNS | frozenset(".,")
 
 
 def page_text(
-    glyphs: Iterable[Glyph], warnings: set[str], walls: Iterable[tuple[_Point, _Point]] = ()
+    glyphs: Iterable[Glyph],
+    warnings: set[str],
+    walls: Collection[Wall] = (),
+    is_seen: _IsSeen = lambda _wall, _point: True,
 ) -> str:
     """The text of one page, in the order in which a person reads it.
 
-    Walls are lines on the page that can stand between two cells of a table.
+    Whether a line shows at some point is only asked where it can divide something.
     """
-    directions: dict[int, list[Glyph]] = defaultdict(list)
+    directions: dict[tuple[int, int], list[Glyph]] = defaultdict(list)
     for glyph in glyphs:
-        directions[round(math.degrees(math.atan2(glyph.dy, glyph.dx))) % 360].append(glyph)
+        angle = round(math.degrees(math.atan2(glyph.dy, glyph.dx))) % 360
+        directions[angle, glyph.up].append(glyph)
     # A table on its side, or a note along the margin, is a text of its own.
     texts = []
-    for group in sorted(directions.values(), key=len, reverse=True):
-        angle = _angle(group)
-        texts.append(_text(_turned(group, angle), _Walls(walls, angle), warnings))
+    for (_, up), group in sorted(directions.items(), key=lambda one: len(one[1]), reverse=True):
+        turn = _Turn(_angle(group), up)
+        texts.append(_text(_turned(group, turn), _Walls(walls, turn, is_seen), warnings))
     return "\n\n".join(text for text in texts if text)
 
 
@@ -111,12 +136,25 @@ def _angle(glyphs: list[Glyph]) -> float:
     return math.pi if abs(abs(angle) - math.pi) < 0.01 else angle
 
 
-def _turned(glyphs: list[Glyph], angle: float) -> list[_Char]:
-    """Turn the page until the text is level."""
-    cos, sin = math.cos(angle), math.sin(angle)
+class _Turn:
+    """Turns the page until a text is level, and not mirrored."""
+
+    def __init__(self, angle: float, up: int) -> None:
+        self.cos, self.sin, self.up = math.cos(angle), math.sin(angle), up
+
+    def __call__(self, point: _Point) -> _Point:
+        x, y = point
+        return x * self.cos + y * self.sin, (y * self.cos - x * self.sin) * self.up
+
+    def back(self, along: float, height: float) -> _Point:
+        height *= self.up
+        return along * self.cos - height * self.sin, along * self.sin + height * self.cos
+
+
+def _turned(glyphs: list[Glyph], turn: _Turn) -> list[_Char]:
     chars = []
-    for x, y, dx, dy, size, text, rise in glyphs:
-        start, baseline = x * cos + y * sin, y * cos - x * sin
+    for x, y, dx, dy, size, text, rise, _ in glyphs:
+        start, baseline = turn((x, y))
         chars.append(_Char(start, start + math.hypot(dx, dy), baseline, size, text, rise))
     return chars
 
@@ -124,50 +162,64 @@ def _turned(glyphs: list[Glyph], angle: float) -> list[_Char]:
 class _Walls:
     """The lines that stand upright beside a text."""
 
-    def __init__(self, walls: Iterable[tuple[_Point, _Point]], angle: float) -> None:
-        cos, sin = math.cos(angle), math.sin(angle)
-        found: dict[float, list[tuple[float, float]]] = defaultdict(list)
-        for (x0, y0), (x1, y1) in walls:
-            first, second = x0 * cos + y0 * sin, x1 * cos + y1 * sin
-            low, high = sorted((y0 * cos - x0 * sin, y1 * cos - x1 * sin))
+    def __init__(self, walls: Collection[Wall], turn: _Turn, is_seen: _IsSeen) -> None:
+        self.turn, self.is_seen = turn, is_seen
+        found: dict[float, list[tuple[float, float, Wall]]] = defaultdict(list)
+        self.widest = 0.0
+        for wall in walls:
+            (first, low), (second, high) = turn(wall.start), turn(wall.end)
+            low, high = min(low, high), max(low, high)
             if abs(first - second) < high - low:
-                found[round((first + second) / 2, 2)].append((low, high))
+                found[round((first + second) / 2, 2)].append((low, high, wall))
+                self.widest = max(self.widest, wall.half)
         self.places = sorted(found)
         self.effort = 0
-        # From which height to which, without overlaps.
-        self.reaches: dict[float, tuple[list[float], list[float]]] = {}
+        # From which height to which each of them stands, and how high it or one before it
+        # reaches.
+        self.reaches: dict[float, tuple[list[tuple[float, float, Wall]], list[float]]] = {}
         for place, reaches in found.items():
-            lows: list[float] = []
-            highs: list[float] = []
-            for low, high in sorted(reaches):
-                if highs and low <= highs[-1]:
-                    highs[-1] = max(high, highs[-1])
-                else:
-                    lows.append(low)
-                    highs.append(high)
-            self.reaches[place] = lows, highs
+            reaches.sort(key=itemgetter(0))
+            self.reaches[place] = reaches, list(accumulate((one[1] for one in reaches), max))
 
     def divide(self, one: _Char, other: _Char, warnings: set[str]) -> bool:
         """Whether one stands between two characters."""
         gap, slack = other.start - one.end, 0.03 * other.size
-        is_number = _is_digit(one) and _is_digit(other)
+        is_number = {one.text, other.text} <= NUMERIC and (_is_digit(one) or _is_digit(other))
         if gap < WALL_GAP * other.size and not is_number:
             return False  # The line crosses a word.
         height = one.baseline + 0.3 * one.size
-        number = bisect_left(self.places, one.end - slack)
-        while number < len(self.places) and self.places[number] <= other.start + slack:
-            lows, highs = self.reaches[self.places[number]]
-            reach = bisect_right(lows, height) - 1
-            if reach >= 0 and height <= highs[reach]:
+        nearest = slack + self.widest
+        first = bisect_left(self.places, one.end - nearest)
+        for place in islice(self.places, first, None):
+            if place > other.start + nearest:
+                break
+            self._spend()
+            # Only a thick line reaches the gap from further away.
+            missing = max(one.end - place, place - other.start) - slack
+            if self._stands(place, height, missing):
                 if gap < WALL_GAP * other.size:
                     # One number that is crossed by a line, or two in narrow cells.
                     warnings.add("overlapping_text")
                 return gap > 0.01 * other.size
-            number += 1
-            self.effort += 1
-            if self.effort > MAX_EFFORT:
-                raise ExtractionError("too_large", "A page has too many lines.")
         return False
+
+    def _stands(self, place: float, height: float, half: float) -> bool:
+        reaches, highest = self.reaches[place]
+        for number in range(bisect_right(reaches, height, key=itemgetter(0)) - 1, -1, -1):
+            if highest[number] < height:
+                break
+            self._spend()
+            _, high, wall = reaches[number]
+            if high < height or wall.half < half:
+                continue
+            if self.is_seen(wall, self.turn.back(place, height)):
+                return True
+        return False
+
+    def _spend(self) -> None:
+        self.effort += 1
+        if self.effort > MAX_EFFORT:
+            raise ExtractionError("too_large", "A page has too many lines.")
 
 
 def _is_digit(char: _Char) -> bool:
@@ -293,12 +345,14 @@ def _with_raised(rows: list[list[_Char]], warnings: set[str]) -> tuple[list[list
             if place is None or place[0] >= RAISED * place[2].size:
                 kept[number].extend(group)
                 continue
-            if _is_digit(group[0]) and place[0] <= SAME_LINE * place[2].size:
+            has_digits = any(map(_is_digit, group))
+            if has_digits and place[0] <= SAME_LINE * place[2].size:
                 # Hardly raised at all.
                 warnings.add("shifted_text")
-            if _is_digit(group[0]) and any(
-                other != place[1] and _is_digit(neighbour) and height < 2.5 * place[0]
-                for height, other, neighbour in smaller
+            if has_digits and any(
+                other != place[1]
+                and height < place[0] * (UNCLEAR if _is_digit(neighbour) else UNCLEAR_WORD)
+                for height, other, neighbour in places
             ):
                 # Between two lines, it could be an exponent of the one or an index of the other.
                 warnings.add("shifted_text")
@@ -396,7 +450,7 @@ def _line(row: list[_Char], walls: _Walls, warnings: set[str]) -> _Line:
                 warnings.add("overlapping_text")
             size = max(char.size, previous.size)
             if (
-                _is_digit(char)
+                (_is_digit(char) or char.text in SIGNS)
                 and _is_digit(previous)
                 and gap < WORD_GAP * size
                 and min(char.size, previous.size) < SMALLER * size

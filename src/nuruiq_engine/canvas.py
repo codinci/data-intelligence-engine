@@ -48,6 +48,8 @@ SMALL_PLACES = {
 BY_BAR, BY_ANY, WITHOUT_PICTURES = 1, 1 << 16, 1 << 32
 # A smaller shape is never what a character stands on.
 SMALLEST_GROUND = 1.5
+# And a larger one is not a line.
+THICKEST_LINE = 3.0
 MAX_GROUND_POINTS = 100_000
 MAX_GROUNDS = 40
 
@@ -61,6 +63,7 @@ LIGHTENING = {"Screen", "Lighten", "ColorDodge"}
 # Red, green and blue. None if it is unknown, or changes from place to place.
 Colour = tuple[float, float, float] | None
 WHITE = (1.0, 1.0, 1.0)
+BLACK = (0.0, 0.0, 0.0)
 
 
 class Group(NamedTuple):
@@ -94,12 +97,30 @@ class State(NamedTuple):
         opacity = self.fill if paint == FILL else self.stroke
         return opacity >= 1 - FAINT and not self.is_masked
 
+    @property
+    def modes(self) -> tuple[str, ...]:
+        return self.mode, *(group.mode for group in self.groups)
+
+    @property
+    def keeps_colours(self) -> bool:
+        return NORMAL.issuperset(self.modes)
+
+    def leaves_nothing(self, colour: Colour) -> bool:
+        """Whether a colour cannot be seen, such as white that only darkens."""
+        return (colour == WHITE and self.mode in DARKENING) or (
+            colour == BLACK and self.mode in LIGHTENING
+        )
+
+    def certain(self, colour: Colour) -> Colour:
+        """The colour, if nobody sees it where it lies on the same one."""
+        return colour if all(_hides(mode, colour) for mode in self.modes) else None
+
     def is_plain(self, paint: str) -> bool:
         """Whether a colour appears on the page as it is."""
         return (
             self.is_solid(paint)
-            and self.mode in NORMAL
-            and all(group.is_solid and group.mode in NORMAL for group in self.groups)
+            and self.keeps_colours
+            and all(group.is_solid for group in self.groups)
         )
 
     def reach(self, paint: str, colour: Colour) -> range:
@@ -143,8 +164,12 @@ class _Ground:
         clips: tuple[shapes.Shape, ...] = (),
         colour: Colour = None,
         evenodd: bool = False,
+        number: int = 0,
+        hides: bool = False,
     ) -> None:
         self.path, self.matrix, self.evenodd = path, matrix, evenodd
+        # When it was painted, and whether it hides everything below it.
+        self.number, self.hides = number, hides
         self.area, self.clips, self.colour = area, clips, colour
 
     @cached_property
@@ -182,6 +207,8 @@ class Canvas:
         self.ground_points = 0
         self.anything = _Ground(shapes.rectangle(area), MATRIX_IDENTITY, area)
         self.colours: set[Colour] = {WHITE}
+        # Counts what is painted.
+        self.painted = 0
 
     def spend(self, effort: int) -> None:
         self.effort += effort
@@ -251,7 +278,7 @@ class Canvas:
 
     def _on_ground(self, points: list[Point], colours: Sequence[Colour]) -> int:
         """Nobody sees text in the colour of what it stands on."""
-        if any(map(self._is_on_text, points)):
+        if 2 * sum(map(self._is_on_text, points)) >= len(points):
             return VISIBLE
         found = [self._ground(point) for point in points]
         if any(one != (ground.colour if ground else WHITE) for ground in found for one in colours):
@@ -260,13 +287,24 @@ class Canvas:
         return COVERED if any(found) else UNSEEN
 
     def _is_on_text(self, point: Point) -> bool:
-        """Such as its own outline or shadow, which was painted before."""
+        """Such as its own outline or shadow. To stand beside it is not enough."""
         for index in self.uncovered.get(self._cell(*point), ()):
             self.spend(1)
-            glyph, state = self.glyphs[index], self.states[index]
-            if state == VISIBLE and math.dist(point, _inside(glyph, 0.5, 0.3)) < glyph.size / 2:
+            if self.states[index] == VISIBLE and _is_within(self.glyphs[index], point):
                 return True
         return False
+
+    def is_seen(self, number: int, colour: Colour, point: Point) -> bool:
+        """Whether something that was painted at that time shows at a point."""
+        for ground in reversed(self.grounds.get(self._cell(*point), ())):
+            self.spend(1)
+            if ground.number == number or (ground.number > number and not ground.hides):
+                continue
+            if shapes.contains(ground.area, point):
+                self.spend(len(ground.path) + sum(len(one.edges) for one in ground.clips))
+                if ground.holds(point):
+                    return ground.number < number and (colour is None or colour != ground.colour)
+        return colour != WHITE
 
     def _ground(self, point: Point) -> _Ground | None:
         for ground in reversed(self.grounds.get(self._cell(*point), ())):
@@ -304,12 +342,16 @@ class Canvas:
         if has_holes or not state.is_plain(paint):
             colour = None
         self.ground_points += len(points)
-        top = ground = _Ground(path, matrix, area, state.clips, colour, evenodd)
+        top = ground = _Ground(
+            path, matrix, area, state.clips, colour, evenodd, self.painted, bool(reach)
+        )
         if self.ground_points > MAX_GROUND_POINTS:
             # Too much to remember. Then text there counts as visible.
-            ground = _Ground(shapes.rectangle(area), MATRIX_IDENTITY, area)
+            ground = _Ground(shapes.rectangle(area), MATRIX_IDENTITY, area, number=self.painted)
         self.colours.add(ground.colour)
-        is_simple = len(points) == 4 and not state.clips and reach
+        is_simple = len(points) == 4 and not state.clips and bool(reach)
+        # Whoever asks about a line wants to know what is below it.
+        is_simple &= min(area[2] - area[0], area[3] - area[1]) > THICKEST_LINE
         hides_all = is_simple and top.shape is not None and top.shape.is_rectangle
         first, last = self._cell(area[0], area[1]), self._cell(area[2], area[3])
         for column in range(first[0], last[0] + 1):
@@ -363,23 +405,36 @@ class Canvas:
             del self.places[index]
 
     def show_letters(
-        self, path: Sequence[PathSegment], matrix: Matrix, state: State, evenodd: bool
+        self,
+        path: Sequence[PathSegment],
+        matrix: Matrix,
+        state: State,
+        paint: str,
+        colour: Colour,
+        *,
+        evenodd: bool = False,
+        has_holes: bool = False,
     ) -> None:
         """Something is painted, and it shows where the letters are cut out."""
         shape = shapes.shape(path, matrix, evenodd)
         if not shape:
             return
+        colour = None if has_holes else state.certain(colour)
         for index in state.letters:
             self.spend(1 + len(shape.edges))
             middle = _inside(self.glyphs[index], 0.5, 0.25)
-            if self.states[index] == UNSEEN and shape.contains(middle) and state.shows(middle):
-                self.states[index] = VISIBLE
+            if self.states[index] != COVERED and shape.contains(middle) and state.shows(middle):
+                if self.is_seen(self.painted, colour, middle):
+                    self.states[index] = VISIBLE
+                elif state.is_solid(paint):
+                    # Now it looks like what is around it.
+                    self.states[index] = UNSEEN
 
 
 def _places(glyph: Glyph, places: Sequence[Point] | None = None) -> list[Point]:
     """The points that something has to hide before the character is gone."""
-    x, y, dx, dy, size, text, _ = glyph
-    scale = size / math.hypot(dx, dy)
+    x, y, dx, dy, size, text, _, side = glyph
+    scale = side * size / math.hypot(dx, dy)
     return [
         (x + dx * along - dy * up * scale, y + dy * along + dx * up * scale)
         for along, up in places or SMALL_PLACES.get(text) or (*PLACES, *MIDDLE)
@@ -396,8 +451,12 @@ def _centre(corners: list[Point]) -> Point:
 
 def _inside(glyph: Glyph, along: float, up: float) -> Point:
     """A point in a character, as parts of its width and of the font size."""
-    rise = up * glyph.size / math.hypot(glyph.dx, glyph.dy)
-    return (
-        glyph.x + glyph.dx * along - glyph.dy * rise,
-        glyph.y + glyph.dy * along + glyph.dx * rise,
-    )
+    return _places(glyph, [(along, up)])[0]
+
+
+def _is_within(glyph: Glyph, point: Point) -> bool:
+    x, y = point[0] - glyph.x, point[1] - glyph.y
+    width = math.hypot(glyph.dx, glyph.dy)
+    along = (x * glyph.dx + y * glyph.dy) / width
+    up = (y * glyph.dx - x * glyph.dy) / width * glyph.up
+    return 0 < along < width and 0 < up < 0.8 * glyph.size

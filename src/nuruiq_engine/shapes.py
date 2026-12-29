@@ -34,6 +34,9 @@ class Shape(NamedTuple):
         for (x0, y0), (x1, y1) in self.edges:
             if (y0 <= y) != (y1 <= y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
                 winding += 1 if y1 > y0 else -1
+        return self.is_inside(winding)
+
+    def is_inside(self, winding: int) -> bool:
         return winding % 2 == 1 if self.evenodd else winding != 0
 
     @property
@@ -109,6 +112,11 @@ def strokes(path: Sequence[PathSegment], pen: Pen) -> Iterator[list[PathSegment]
                 yield from _stroke(dash, False, pen)
         else:
             yield from _stroke(points, is_closed, pen)
+
+
+def longest_gap(pen: Pen) -> float:
+    lengths = pen.dashes if len(pen.dashes) % 2 == 0 else 2 * pen.dashes
+    return max(lengths[1::2], default=0)
 
 
 def density(pen: Pen) -> float:
@@ -216,20 +224,39 @@ def shown(line: Edge, clips: Sequence[Shape]) -> Iterator[Edge]:
     """The parts of a line that lie inside of all shapes."""
     (x0, y0), (x1, y1) = line
     dx, dy = x1 - x0, y1 - y0
-    places = {0.0, 1.0}
-    for clip in clips:
+    # Where the line crosses an edge of a shape, which shape, and in which direction.
+    steps: list[tuple[float, int, int]] = []
+    for number, clip in enumerate(clips):
         for (a0, b0), (a1, b1) in clip.edges:
-            slope = dx * (b1 - b0) - dy * (a1 - a0)
-            if not slope:
-                continue
-            place = ((a0 - x0) * (b1 - b0) - (b0 - y0) * (a1 - a0)) / slope
-            across = ((a0 - x0) * dy - (b0 - y0) * dx) / slope
-            if 0 < place < 1 and 0 <= across <= 1:
-                places.add(place)
-    for start, end in pairwise(sorted(places)):
-        middle = _between(*line, (start + end) / 2)
-        if all(clip.contains(middle) for clip in clips):
-            yield _between(*line, start), _between(*line, end)
+            before, after = dx * (b0 - y0) - dy * (a0 - x0), dx * (b1 - y0) - dy * (a1 - x0)
+            if (before > 0) != (after > 0):
+                x, y = _between((a0, b0), (a1, b1), before / (before - after))
+                place = ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)
+                steps.append((place, number, 1 if after > 0 else -1))
+    windings = [0] * len(clips)
+    outside, last = len(clips), 0.0
+    for place, number, change in [*sorted(steps), (1.0, -1, 0)]:
+        end = min(max(place, last), 1.0)
+        if not outside and end > last:
+            yield _between(*line, last), _between(*line, end)
+        last = end
+        if number >= 0:
+            was_inside = clips[number].is_inside(windings[number])
+            windings[number] += change
+            outside += was_inside - clips[number].is_inside(windings[number])
+
+
+def dashes(path: Sequence[PathSegment], matrix: Matrix, pen: Pen, reach: float) -> Iterator[Edge]:
+    """The dashes of a line, each a little longer than it is."""
+    for points, is_closed in _parts(path, MATRIX_IDENTITY):
+        for dash in _dashes(points, is_closed, pen):
+            for start, end in pairwise(dash):
+                if length := math.dist(start, end):
+                    part = reach / length
+                    yield (
+                        apply_matrix_pt(matrix, _between(start, end, -part)),
+                        apply_matrix_pt(matrix, _between(start, end, 1 + part)),
+                    )
 
 
 def lines(path: Sequence[PathSegment], matrix: Matrix) -> Iterator[Edge]:

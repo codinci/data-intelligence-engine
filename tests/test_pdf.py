@@ -242,6 +242,15 @@ def test_raised_and_lowered_digits_stay_apart(tmp_path):
         "0 0 0 0 k " + text("secret"),
         COVER + text("secret"),
         "1 0 0 rg " + COVER + "20 w 1 0 0 RG 50 703 m 100 703 l S " + text("secret"),
+        "q 0 g " + COVER + "/DeviceGray cs " + text("secret") + "Q ",
+        "0 g " + COVER + "1 g /DeviceRGB cs " + text("secret"),
+        # A black letter beside it, or white paint in the letters that are cut out.
+        "1 g BT /F 10 Tf 72 700 Td (secret) Tj ET " + COVER,
+        "1 g BT 7 Tr /F 10 Tf 72 700 Td (secret) Tj ET " + COVER,
+        "BT 7 Tr /F 10 Tf 72 700 Td (secret) Tj ET " + COVER + "1 g " + COVER,
+        # Mirrored, so its upper side is below the line.
+        "BT /F 10 Tf 1 0 0 -1 72 708 Tm (secret) Tj ET 70 699 60 10 re f ",
+        "BT /F 10 Tf -100 Tz 1 0 0 1 172 700 Tm (secret) Tj ET 70 699 110 10 re f ",
         # Only inside of the letters that were cut out before.
         "BT 7 Tr /F 10 Tf 300 700 Td (A) Tj ET 0 Tr " + text("secret"),
     ],
@@ -283,6 +292,7 @@ def test_text_that_a_reader_does_not_see(tmp_path, hidden):
         text("shown") + "q /Clear gs 30 w /NoLine gs 50 703 m 200 703 l S Q",
         # Letters that are cut out of a coloured area.
         "q BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj ET 0 1 0 rg " + COVER + "Q",
+        "q 1 g BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj ET " + COVER + "0 g " + COVER + "Q",
         "q BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj /F 0 Tf ( ) Tj ET 0 1 0 rg " + COVER + "Q",
         # Only a line is painted there, and not the area inside of it.
         "q BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj ET /None gs 40 w 50 703 m 200 703 l B* Q ",
@@ -305,6 +315,8 @@ def test_text_that_a_reader_does_not_see(tmp_path, hidden):
         "1 g /Other cs " + text("shown"),
         "1 g 1 0 0 rg " + COVER + "0 g 60 660 200 80 re f 1 0 0 rg " + text("shown"),
         "1 g " + COVER.replace("f", "/Clear gs f") + "/Full gs 0 g " + text("shown"),
+        "0 g " + COVER + "/DeviceCMYK cs 0 0 0 0 sc " + text("shown"),
+        "q BT 7 Tr /F 10 Tf 72 700 Td (shown) Tj ET " + COVER + "/Clear gs 1 g " + COVER + "Q",
         # A line that strikes it out.
         text("shown") + "50 702 300 1 re f",
         text("shown") + "q 0 0 50 50 re W n " + COVER + "Q",
@@ -726,6 +738,14 @@ def test_narrow_cells(tmp_path):
         "q 72 700 m 72 710 l 78 700 l h W n 78.06 690 m 78.06 715 l S Q",
         "q 0 0 m 600 0 l 0 600 l h W n 78.06 690 m 78.06 715 l S Q",
         "/OC /Layer BDC 78.06 690 m 78.06 715 l S EMC",
+        "/Blend gs 1 G 78.06 690 m 78.06 715 l S",
+        "1 G 78.06 690 m 78.06 715 l S 1 g 78 690 0.2 25 re f",
+        "[1 50] 5 d 78.06 690 m 78.06 715 l S",
+        "0 1 0 rg 50 690 100 30 re f 0 1 0 RG 78.06 690 m 78.06 715 l S 0 g "
+        + text("4")
+        + text("7", 78.56),
+        # Painted over.
+        "78.06 690 m 78.06 715 l S 1 g 50 690 100 30 re f 0 g " + text("4") + text("7", 78.56),
     ],
 )
 def test_a_line_that_nobody_sees_divides_nothing(tmp_path, line):
@@ -740,7 +760,9 @@ def test_layers_for_the_screen_and_for_paper(tmp_path):
         ("/View << /ViewState /OFF >>", "", "/Event /View /Category [/View]", "a"),
         ("/View << /ViewState /ON >>", "5 0 R", "/Event /View /Category [/View]", "a b"),
         ("/Print << /PrintState /OFF >>", "", "/Event /Print /Category [/Print]", "a b"),
-        ("/View << /ViewState /OFF >>", "", "/Event /View /Category [/Zoom]", "a b"),
+        # Browsers hide it whether there is such a rule or not.
+        ("/View << /ViewState /OFF >>", "", "/Event /View /Category [/Zoom]", "a"),
+        ("/View << /ViewState /ON >>", "5 0 R", "/Event /View /Category [/Zoom]", "a"),
     ):
         catalog = f"""/OCProperties << /OCGs [5 0 R] /D << /OFF [{off}]
             /AS [<< {rules} /OCGs [5 0 R] >>] >> >>"""
@@ -759,6 +781,8 @@ def test_layers_for_the_screen_and_for_paper(tmp_path):
         "(1) 0 0 1 0 0 cm",
         "/Missing gs",
         "/OC /Missing BDC EMC",
+        "BT /F 10 Tf true 600 Td (2) Tj ET",
+        "BT /F 10 Tf 72 600 Td [(2) true] TJ ET",
         "/Form Do",
     ],
 )
@@ -790,3 +814,66 @@ def test_a_field_that_a_reader_draws_anew(tmp_path):
             objects={6: form(text("42"))},
         )
         assert (section.content, result.warnings) == ("42", expected)
+
+
+def test_what_divides_two_narrow_cells(tmp_path):
+    for first, second, line, expected in (
+        # A border can be a line or a narrow shape, whose middle does not have to be in the gap.
+        ("4", "7", "77.25 690 1 25 re f ", "4  7"),
+        ("4", "7", "76.5 690 1.2 25 re f ", "4  7"),
+        ("4", "7", "1.6 w 77.1 690 m 77.1 715 l S ", "4  7"),
+        ("4", "7", "57 680 21 30 re 58 709 19 -28 re f ", "4  7"),
+        ("4", ".7", "0.1 w 77.75 690 m 77.75 715 l S ", "4  .7"),
+        ("4", "-7", "0.1 w 77.75 690 m 77.75 715 l S ", "4  -7"),
+        ("4", "7", "0.1 w [3 2] 0 d 77.75 690 m 77.75 715 l S ", "4  7"),
+        ("4", "7", "0.1 w [9 9] 1 d 77.75 690 m 77.75 715 l S ", "47"),
+        # White between two coloured cells.
+        ("4", "7", "0 1 0 rg 50 690 99 30 re f 1 G 77.75 690 m 77.75 715 l S 0 g ", "4  7"),
+        ("4", "7", "0 1 0 rg 50 690 27.6 30 re 77.9 690 50 30 re f 1 G 0.3 w 0 g "
+         "77.75 690 m 77.75 715 l S ", "4  7"),
+    ):  # fmt: skip
+        page = line + text(first) + text(second, 77.94)
+        [section], result = run(tmp_path, page)
+        assert section.content == expected, line
+        assert result.warnings == (["overlapping_text"] if " " in expected else []), line
+
+
+def test_white_text_beside_a_number(tmp_path):
+    for white in ("1 g (234) Tj", "1 1 1 rg (234) Tj", "ET BT 1 g /F 10 Tf 77.56 700 Td (234) Tj"):
+        [section], result = run(tmp_path, f"BT /F 10 Tf 72 700 Td (1) Tj {white} ET")
+        assert (section.content, result.warnings) == ("1", ["hidden_text"])
+
+
+def test_a_signed_exponent_between_two_lines(tmp_path):
+    for exponent in ("-12", "+12", "\x9612", "12"):
+        for height in (704, 705, 706):
+            page = text("22", y=710) + text("10") + text(exponent, 83.12, height, 6)
+            _, result = run(tmp_path, page)
+            assert (result.warnings, result.needs_review) == (["shifted_text"], True)
+        # On the same height as the line above.
+        page = text("22", y=710) + text("10") + text(exponent, 83.12, 710, 6)
+        assert run(tmp_path, page)[1].needs_review
+    # Far enough from it.
+    page = text("22", y=714) + text("10") + text("-12", 83.12, 703.5, 6)
+    [section], result = run(tmp_path, page)
+    assert (section.content.split(), result.warnings) == (["22", "10⁻¹²"], [])
+
+
+def test_mirrored_text(tmp_path):
+    # Two lines and an exponent, as a mirror beside or below the page shows them.
+    page = text("20") + "BT /F 6 Tf 83.12 704 Td (3) Tj ET " + text("end", y=680)
+    for mirror in ("-1 0 0 1 600 0 cm ", "1 0 0 -1 0 780 cm "):
+        [section], result = run(tmp_path, mirror + page)
+        assert (section.content.split(), result.warnings) == (["20³", "end"], [])
+
+
+def test_a_clip_with_many_parts(tmp_path):
+    def seconds(count):
+        parts = "".join(f"70 {690 + n * 0.01:.2f} 20 .005 re " for n in range(count))
+        page = f"q {parts} W n .1 w 78 689 m 78 720 l S Q "
+        start = time.process_time()
+        run(tmp_path, page + text("47"))
+        return time.process_time() - start
+
+    seconds(100)
+    assert seconds(2400) < 12 * seconds(400) + 0.2
