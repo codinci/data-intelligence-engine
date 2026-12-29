@@ -1,15 +1,18 @@
 import csv
 import io
+import struct
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
 import pytest
+from sqlalchemy.exc import IntegrityError
 
 from nuruiq_engine import docx, worker
 from nuruiq_engine.extraction import ExtractionError, extract
-from nuruiq_engine.models import ProcessingJob, Section
+from nuruiq_engine.models import DocumentVersion, ProcessingJob, Section
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NAMESPACES = " ".join(
@@ -17,6 +20,7 @@ NAMESPACES = " ".join(
     for uri, prefix in docx.PREFIXES.items()
     if uri.startswith(("http://schemas", "urn:")) and prefix != "rel"
 )
+SHAPE = 'xmlns:s="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"'
 TYPE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
 STYLES = f"""<w:styles xmlns:w="{W}">
 <w:style w:styleId="berschrift1"><w:name w:val="heading 1"/></w:style>
@@ -27,9 +31,9 @@ STYLES = f"""<w:styles xmlns:w="{W}">
 </w:styles>"""
 
 
-def relationships(**targets: str) -> str:
+def relationships(type_: str = TYPE, **targets: str) -> str:
     links = "".join(
-        f'<Relationship Id="{kind}" Type="{TYPE}{kind}" Target="{target}"/>'
+        f'<Relationship Id="{kind}" Type="{type_}{kind}" Target="{target}"/>'
         for kind, target in targets.items()
     )
     uri = "http://schemas.openxmlformats.org/package/2006/relationships"
@@ -48,6 +52,14 @@ def package(body: str, compression=zipfile.ZIP_DEFLATED, **changes: str) -> byte
         for name, content in parts.items():
             archive.writestr(name, content)
     return out.getvalue()
+
+
+def main_part(xml: str) -> bytes:
+    return package("", **{"word/document.xml": xml})
+
+
+def root(links: str) -> bytes:
+    return package("", **{"_rels/.rels": links})
 
 
 def r(content: str, properties: str = "") -> str:
@@ -151,7 +163,8 @@ def test_splits_long_text_and_long_tables(tmp_path, monkeypatch):
         (t("a") + r("<w:br/>") + t("b") + r("<w:softHyphen/>") + t("c"), "a\nbc"),
         (r("<w:noBreakHyphen/><w:t>5</w:t>"), "-5"),
         (t("5 x 10") + t("-3", '<w:vertAlign w:val="superscript"/>'), "5 x 10⁻³"),
-        (t("CO") + t("2", '<w:vertAlign w:val="subscript"/>'), "CO2"),
+        (t("CO") + t("2", '<w:vertAlign w:val="subscript"/>'), "CO₂"),
+        (t("log") + t("10", '<w:vertAlign w:val="subscript"/>') + t("5"), "log₁₀5"),
         (t("shown", '<w:vanish w:val="0"/>'), "shown"),
         # The result of a field is text, its code is not.
         (r("<w:instrText>PAGE</w:instrText>") + t("7"), "7"),
@@ -171,12 +184,22 @@ def test_reads_text_as_it_looks(tmp_path, content, expected):
     [
         (t("5 ") + r('<w:sym w:font="Symbol" w:char="F06D"/>') + t("g"), "5 �g", "symbols"),
         (t("5 ") + t("m", '<w:rFonts w:ascii="Symbol"/>') + t("g"), "5 �g", "symbols"),
+        (t("5 ") + t("µ°±", '<w:rFonts w:hAnsi="Symbol"/>'), "5 ���", "symbols"),
         (t("5 \uf06dg"), "5 �g", "symbols"),
-        (t("x = ") + "<m:oMath><m:r><m:t>10</m:t></m:r></m:oMath>", "x = �", "equations"),
+        (t("1") + "<m:oMath><m:r><m:t>10</m:t></m:r></m:oMath>" + t("2"), "1�2", "equations"),
+        (t("page ") + r("<w:pgNum/>"), "page �", "symbols"),
         (t("seen") + t("secret", "<w:vanish/>"), "seen", "hidden"),
-        (t("45") + r('<w:footnoteReference w:id="2"/>'), "45", "notes"),
-        (t("a") + r('<w:drawing><a:graphicData uri="x/chart"/></w:drawing>'), "a", "graphics"),
-        (t("a") + r("<w:pict><v:shape><v:imagedata/></v:shape></w:pict>"), "a", "graphics"),
+        (t("4") + r('<w:footnoteReference w:id="2"/>') + t("5"), "4�5", "notes"),
+        (
+            t("1") + r('<w:drawing><a:graphicData uri="x/chart"/></w:drawing>') + t("2"),
+            "1�2",
+            "graphics",
+        ),
+        (
+            t("1") + r("<w:pict><v:shape><v:imagedata/></v:shape></w:pict>") + t("2"),
+            "1�2",
+            "graphics",
+        ),
     ],
 )
 def test_says_what_it_leaves_out(tmp_path, content, expected, warning):
@@ -194,11 +217,128 @@ def test_tracked_changes_need_a_person(tmp_path):
     assert (result.warnings, result.needs_review) == (["tracked_changes"], True)
 
 
+JOINED = f"<w:p><w:pPr><w:rPr><w:del/></w:rPr></w:pPr>{t('1')}</w:p>"
+
+
 def test_former_format_is_not_the_format(tmp_path):
     change = '<w:pPrChange><w:pPr><w:pStyle w:val="berschrift1"/></w:pPr></w:pPrChange>'
     [section], result = run(tmp_path, p(f"<w:pPr>{change}</w:pPr>" + t("x")))
     assert section.headings == []
-    assert not result.needs_review
+    assert result.warnings == ["tracked_changes"]
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        # Accepting the changes joins a paragraph whose end was deleted to the next.
+        (JOINED + p(t("2")) + p(t("3")), ["12\n\n3"]),
+        (JOINED + table(cells("2")), ["1", "2\n"]),
+        (JOINED, ["1"]),
+        (table(["<w:tcPr><w:cellDel/></w:tcPr>" + p(t("99")), p(t("42"))]), ["42\n"]),
+        (p(t("10") + t("3", '<w:vertAlign w:val="superscript"/><w:rPrChange/>')), ["10³"]),
+    ],
+)  # fmt: skip
+def test_reads_changes_as_if_they_were_accepted(tmp_path, change, expected):
+    sections, result = run(tmp_path, change)
+    assert [s.content for s in sections] == expected
+    assert (result.warnings, result.needs_review) == (["tracked_changes"], True)
+
+
+def test_moved_up_digits_need_a_person(tmp_path):
+    [section], result = run(tmp_path, p(t("10") + t("3", '<w:position w:val="8"/>')))
+    assert section.content == "103"
+    assert (result.warnings, result.needs_review) == (["raised_text"], True)
+    for harmless in (t("3", '<w:position w:val="0"/>'), t("a", '<w:position w:val="8"/>')):
+        assert not run(tmp_path, p(harmless))[1].needs_review
+
+
+@pytest.mark.parametrize(
+    "box", ["<w:pict><v:shape>{}</v:shape></w:pict>", "<w:drawing>{}</w:drawing>"]
+)
+def test_boxes_on_hidden_text_are_hidden(tmp_path, box):
+    shown = t("secret", '<w:vanish w:val="0"/>')
+    secret = box.format(f"<w:txbxContent>{p(shown)}{table([p(shown)])}</w:txbxContent>")
+    [section], result = run(tmp_path, p(t("1") + r(secret, "<w:vanish/>")))
+    assert section.content == "1"
+    assert result.warnings == ["hidden_text", "nested_table"]
+
+
+@pytest.mark.parametrize(
+    ("alternatives", "expected", "warnings"),
+    [
+        ('<mc:Choice xmlns:z="urn:new" Requires="z"><z:x/></mc:Choice>'
+         "<mc:Fallback><w:t>.</w:t></mc:Fallback>", "1.2", []),
+        (f'<mc:Choice {SHAPE} Requires="s"><w:t>.</w:t></mc:Choice>'
+         "<mc:Fallback><w:t>x</w:t></mc:Fallback>", "1.2", []),
+        ('<mc:Choice xmlns:z="urn:new" Requires="z"><z:x/></mc:Choice>',
+         "1�2", ["extension_omitted"]),
+        ('<mc:Choice Requires="undeclared"><w:t>x</w:t></mc:Choice>', "1�2", ["extension_omitted"]),
+    ],
+)  # fmt: skip
+def test_takes_the_alternative_it_understands(tmp_path, alternatives, expected, warnings):
+    both = r(f"<mc:AlternateContent>{alternatives}</mc:AlternateContent>")
+    [section], result = run(tmp_path, p(t("1") + both + t("2")))
+    assert (section.content, result.warnings) == (expected, warnings)
+
+
+def test_ruby_text_is_not_mixed_into_the_text(tmp_path):
+    ruby = f"<w:ruby><w:rt>{t('ab')}</w:rt><w:rubyBase>{t('A')}</w:rubyBase></w:ruby>"
+    [section], result = run(tmp_path, p(t("x") + r(ruby)))
+    assert (section.content, result.warnings) == ("xA", ["reading_aids_omitted"])
+
+
+def test_floating_pictures_leave_no_mark(tmp_path):
+    content = '<a:graphicData uri="x/picture"><a:blip/></a:graphicData>'
+    for place, expected in (("anchor", "12"), ("inline", "1�2")):
+        [section], result = run(
+            tmp_path,
+            p(t("1") + r(f"<w:drawing><wp:{place}>{content}</wp:{place}></w:drawing>") + t("2")),
+        )
+        assert (section.content, result.warnings) == (expected, ["graphics_omitted"])
+
+
+def test_a_heading_covers_only_what_is_below_it(tmp_path):
+    names = {"berschrift1": "AB", "berschrift2": "c"}
+    heading = {name: p(t(name), style) for style, all_ in names.items() for name in all_}
+    body = heading["A"] + heading["B"] + heading["c"] + p(t("x")) + heading["A"]
+    sections, _ = run(tmp_path, body)
+    assert [(s.headings, s.block_start, s.block_end) for s in sections] == [
+        (["A"], 1, 1),
+        (["B", "c"], 2, 4),
+        (["A"], 5, 5),
+    ]
+
+
+def test_empty_tables_are_no_blocks_but_empty_rows_count(tmp_path):
+    body = table(cells("", "")) + p(t("x")) + table(cells("", ""), cells("1", ""), cells("", ""))
+    sections, _ = run(tmp_path, body)
+    assert [(s.block_start, s.row_start, s.row_end) for s in sections] == [
+        (1, None, None),
+        (2, 1, 3),
+    ]
+    assert rows(sections[1]) == [["", ""], ["1", ""], ["", ""]]
+
+
+def styles_package(links: dict[str, str], *headings: str) -> bytes:
+    styles = "".join(
+        f'<w:style w:styleId="{name}">'
+        + ('<w:name w:val="heading 1"/>' if name in headings else "")
+        + f'<w:basedOn w:val="{parent}"/></w:style>'
+        for name, parent in links.items()
+    )
+    parts = {"word/styles.xml": f'<w:styles xmlns:w="{W}">{styles}</w:styles>'}
+    return package(p(t("x"), "s0") + p(t("y")), **parts)
+
+
+def test_long_and_circular_chains_of_styles(tmp_path):
+    chain = {f"s{i}": f"s{i + 1}" for i in range(50_000)}
+    started = time.monotonic()
+    sections, _ = run(tmp_path, styles_package(chain | {"s50000": ""}, "s50000"))
+    assert sections[0].headings == ["x"]
+    sections, _ = run(tmp_path, styles_package(chain | {"s50000": "s0"}))
+    assert sections[0].headings == []
+    # Going through the chain again for every style would take hours.
+    assert time.monotonic() - started < 30
 
 
 def test_deleted_rows_are_left_out(tmp_path):
@@ -230,8 +370,8 @@ def test_text_boxes_are_read_once(tmp_path):
     box = f"<w:txbxContent>{p(t('box'))}{table(cells('1', '2'))}</w:txbxContent>"
     uri = 'uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"'
     both = (
-        f"<mc:AlternateContent><mc:Choice><w:drawing><a:graphicData {uri}>{box}"
-        f"</a:graphicData></w:drawing></mc:Choice>"
+        f'<mc:AlternateContent><mc:Choice {SHAPE} Requires="s">'
+        f"<w:drawing><a:graphicData {uri}>{box}</a:graphicData></w:drawing></mc:Choice>"
         f"<mc:Fallback><w:pict>{box}</w:pict></mc:Fallback></mc:AlternateContent>"
     )
     [section], result = run(tmp_path, p(t("be") + r(both) + t("fore")))
@@ -268,6 +408,25 @@ def twice() -> bytes:
     return out.getvalue()
 
 
+def bad_name() -> bytes:
+    content = package(p(t("a")), **{"zzzé": "x"})
+    return content.replace("zzzé".encode(), b"zzz\xff\xff")
+
+
+def far_away() -> bytes:
+    """The first entry claims to begin beyond any possible file."""
+    content = bytearray(package(p(t("a"))))
+    entry = content.index(b"PK\x01\x02")
+    content[entry + 42 : entry + 46] = b"\xff" * 4
+    extra = struct.pack("<HHQ", 1, 8, 2**63 + 5)
+    content[entry + 30 : entry + 32] = struct.pack("<H", len(extra))
+    name_end = entry + 46 + struct.unpack_from("<H", content, entry + 28)[0]
+    content[name_end:name_end] = extra
+    size = content.rindex(b"PK\x05\x06") + 12
+    struct.pack_into("<L", content, size, struct.unpack_from("<L", content, size)[0] + len(extra))
+    return bytes(content)
+
+
 def locked() -> bytes:
     content = bytearray(package(p(t("a"))))
     for start in (b"PK\x03\x04", b"PK\x01\x02"):
@@ -277,6 +436,9 @@ def locked() -> bytes:
     return bytes(content)
 
 
+BEFORE = '<w:gridBefore w:val="600"/>'
+WIDE = '<w:tcPr><w:gridSpan w:val="1000"/></w:tcPr>'
+XML = '<?xml version="1.0" encoding="{}"?><d/>'
 BOMB = '<!DOCTYPE d [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;">]>'
 FILE = '<!DOCTYPE d [<!ENTITY a SYSTEM "file:///etc/passwd">]>'
 OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + bytes(100)
@@ -296,19 +458,31 @@ OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + bytes(100)
         (locked, "encrypted_file"),
         (package(p(t("a")), zipfile.ZIP_LZMA), "malformed_file"),
         # A spreadsheet, or any other archive.
-        (package("", **{"word/document.xml": "<workbook/>"}), "content_mismatch"),
-        (package("", **{"_rels/.rels": relationships()}), "content_mismatch"),
-        (package("", **{"_rels/.rels": relationships(officeDocument="../x")}), "content_mismatch"),
-        (package("", **{"word/document.xml": BOMB + "<d>&b;</d>"}), "malformed_file"),
-        (package("", **{"word/document.xml": FILE + "<d>&a;</d>"}), "malformed_file"),
+        (main_part("<workbook/>"), "content_mismatch"),
+        (root(relationships()), "content_mismatch"),
+        (root(relationships(officeDocument="../x")), "content_mismatch"),
+        (main_part(BOMB + "<d>&b;</d>"), "malformed_file"),
+        (main_part(FILE + "<d>&a;</d>"), "malformed_file"),
         (package("", **{"word/styles.xml": BOMB + "<d>&b;</d>"}), "malformed_file"),
         (package("</w:p>"), "malformed_file"),
         (package("<w:tr/>"), "malformed_file"),
         (package("<w:tc/>"), "malformed_file"),
         (package("<w:txbxContent/>"), "malformed_file"),
-        (package("<w:p>" * 300), "too_large"),
+        # Next to text that could be read.
+        (package(p(t("a")) + "<w:t>99</w:t>"), "malformed_file"),
+        (package(p(t("a") + "<w:t>99</w:t>")), "malformed_file"),
+        (package(p(t("a")) + "</w:body><w:body>" + p(t("b"))), "malformed_file"),
+        (package("</w:body>" + p(t("b")) + "<w:body>"), "malformed_file"),
+        (root(relationships("urn:bogus/", officeDocument="word/document.xml")), "content_mismatch"),
+        (main_part(XML.format("xyz")), "malformed_file"),
+        (main_part(XML.format("shift_jis")), "malformed_file"),
+        (bad_name, "malformed_file"),
+        (far_away, "malformed_file"),
+        (package("<w:sdt>" * 300), "too_large"),
         (package(table(['<w:tcPr><w:gridSpan w:val="99999999999"/></w:tcPr>'])), "too_large"),
         (package(table([p(t("a"))] * 1001)), "too_large"),
+        (package(f"<w:tbl><w:tr><w:trPr>{BEFORE * 2}</w:trPr></w:tr></w:tbl>"), "too_large"),
+        (package(table([table(*[[WIDE + p(t("1"))]] * 1002)])), "too_large"),
         (package(p(t("a" * 1_000_001))), "too_large"),
         # Only a picture, as in a scanned document.
         (package(p(r("<w:pict><v:imagedata/></w:pict>"))), "no_text"),
@@ -334,12 +508,18 @@ def test_counts_what_it_unpacks(tmp_path, monkeypatch):
     "body",
     [
         "<w:p/>",
-        "<w:tr>" * 3,
+        "<w:pPr><w:r/></w:pPr>",
+        "<w:p><w:pPr><w:p/></w:pPr></w:p>",
+        "<w:tr></w:tr>" * 3,
         "<w:r><w:rPr><w:vanish/></w:rPr></w:r><w:t>x</w:t>",
         "<w:rPr><w:vanish/></w:rPr><w:pPr><w:pStyle/></w:pPr><w:sym/><w:tab/>",
         "<w:trPr><w:del/><w:gridBefore/></w:trPr>",
         "<w:tcPr><w:gridSpan/><w:vMerge/></w:tcPr>",
         "<mc:Choice/><mc:Fallback/><m:oMath/>",
+        # Found by damaging files at random.
+        "<w:p><w:r><w:rPr><w:t>1</w:t></w:rPr></w:r></w:p>",
+        "<w:p><w:r><w:rPr><mc:AlternateContent/></w:rPr></w:r></w:p>",
+        "<w:p><w:r><w:rPr><mc:AlternateContent><mc:Choice/></mc:AlternateContent></w:rPr></w:r></w:p>",
         "<w:p><w:p><w:tbl><w:p/><w:tr/></w:tbl></w:p></w:p>",
         "<w:tbl><w:tr><w:tbl/><w:tc><w:tr/></w:tc></w:tr></w:tbl>",
     ],
@@ -370,6 +550,31 @@ def test_unknown_formats_can_be_sent_again(cms):
     status = cms.status().json()
     assert (status["error_code"], status["retryable"]) == ("unsupported_format", True)
     assert cms.send(metadata=metadata).json()["job_id"] != first
+
+
+@pytest.mark.parametrize(
+    ("page", "rows_", "blocks"),
+    [
+        (None, (None, None), (None, None)),
+        (None, (None, None), (1, None)),
+        (None, (None, None), (None, 1)),
+        (None, (1, None), (1, 1)),
+        (None, (None, None), (2, 1)),
+        (None, (0, 1), (None, None)),
+        (0, (None, None), (None, None)),
+    ],
+)
+def test_database_refuses_a_section_without_a_complete_source(cms, session, page, rows_, blocks):
+    cms.send()
+    version = session.query(DocumentVersion).one()
+    session.add(
+        Section(
+            version_id=version.id, ordinal=0, content="x", page=page,
+            row_start=rows_[0], row_end=rows_[1], block_start=blocks[0], block_end=blocks[1],
+        )
+    )  # fmt: skip
+    with pytest.raises(IntegrityError):
+        session.flush()
 
 
 def test_too_much_memory_is_a_visible_failure(cms, monkeypatch):

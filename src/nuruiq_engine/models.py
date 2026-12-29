@@ -119,8 +119,13 @@ class Section(Base):
     __table_args__ = (
         UniqueConstraint("version_id", "ordinal"),
         CheckConstraint(
-            "page IS NOT NULL OR (row_start IS NOT NULL AND row_end >= row_start)"
-            " OR (block_start IS NOT NULL AND block_end >= block_start)",
+            # A comparison with NULL would pass, so both ends must be there or none.
+            "(row_start IS NULL) = (row_end IS NULL)"
+            " AND (block_start IS NULL) = (block_end IS NULL)"
+            " AND page >= 1 IS NOT FALSE"
+            " AND (row_start >= 1 AND row_end >= row_start) IS NOT FALSE"
+            " AND (block_start >= 1 AND block_end >= block_start) IS NOT FALSE"
+            " AND num_nonnulls(page, row_start, block_start) > 0",
             name="section_has_a_source",
         ),
     )

@@ -12,8 +12,16 @@ down_revision = "0002"
 branch_labels = None
 depends_on = None
 
-ROWS = "(row_start IS NOT NULL AND row_end >= row_start)"
-BLOCKS = "(block_start IS NOT NULL AND block_end >= block_start)"
+# A comparison with NULL would pass, so both ends must be there or none.
+SOURCE = """
+    (row_start IS NULL) = (row_end IS NULL)
+    AND (block_start IS NULL) = (block_end IS NULL)
+    AND page >= 1 IS NOT FALSE
+    AND (row_start >= 1 AND row_end >= row_start) IS NOT FALSE
+    AND (block_start >= 1 AND block_end >= block_start) IS NOT FALSE
+    AND num_nonnulls(page, row_start, block_start) > 0
+"""
+OLD_SOURCE = "page IS NOT NULL OR (row_start IS NOT NULL AND row_end >= row_start)"
 
 
 def upgrade() -> None:
@@ -23,17 +31,23 @@ def upgrade() -> None:
         "section",
         sa.Column("headings", postgresql.JSONB(), nullable=False, server_default="[]"),
     )
-    _source(f"page IS NOT NULL OR {ROWS} OR {BLOCKS}")
+    _replace_source(SOURCE)
     op.execute("UPDATE processing_job SET retryable = true WHERE error_code = 'unsupported_format'")
 
 
 def downgrade() -> None:
-    op.execute("DELETE FROM section WHERE page IS NULL AND row_start IS NULL")
-    _source(f"page IS NOT NULL OR {ROWS}")
+    # The old version has no place for these sections and could not make them.
+    op.execute("DELETE FROM section WHERE block_start IS NOT NULL")
+    op.execute(
+        "UPDATE processing_job SET status = 'failed', error_code = 'unsupported_format',"
+        " error_detail = NULL, source_format = NULL, warnings = '[]'"
+        " WHERE source_format ->> 'type' = 'docx'"
+    )
+    _replace_source(OLD_SOURCE)
     for column in ("headings", "block_end", "block_start"):
         op.drop_column("section", column)
 
 
-def _source(condition: str) -> None:
+def _replace_source(condition: str) -> None:
     op.drop_constraint("section_has_a_source", "section")
     op.create_check_constraint("section_has_a_source", "section", condition)

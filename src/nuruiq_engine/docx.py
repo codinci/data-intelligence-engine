@@ -3,12 +3,16 @@
 A DOCX file is a ZIP archive of XML files. It is read as a stream of events with
 the standard library, so a large document never sits in memory as a tree, and
 nothing is left out in silence: whatever cannot be turned into text leaves a
-warning, and a mark if it stood between other text.
+warning, and a mark if it stood between other text. A mark is safe: "1�2" is not a
+number, while "12" would be a wrong one.
+
+Files that break the rules of the format are refused, as Word does.
 
 Word files have no pages. Word makes them while it displays the file, and they
 differ between computers. So a section names its headings and its paragraphs.
 """
 
+import errno
 import posixpath
 import re
 import struct
@@ -50,6 +54,8 @@ PREFIXES = {
     _OFFICE + "wordprocessingml/2006/main": "w",
     _STRICT + "wordprocessingml/main": "w",
     _OFFICE + "drawingml/2006/main": "a",
+    _OFFICE + "drawingml/2006/wordprocessingDrawing": "wp",
+    _STRICT + "drawingml/wordprocessingDrawing": "wp",
     _STRICT + "drawingml/main": "a",
     _OFFICE + "officeDocument/2006/math": "m",
     _STRICT + "officeDocument/math": "m",
@@ -58,30 +64,83 @@ PREFIXES = {
     "urn:schemas-microsoft-com:vml": "v",
 }
 
-# What nobody sees in the document: former text and formats, and field codes.
-SKIPPED = {
-    "w:del", "w:moveFrom", "w:pPrChange", "w:rPrChange", "w:tblPrChange", "w:tblPrExChange",
-    "w:trPrChange", "w:tcPrChange", "w:sectPrChange", "w:tblGridChange", "w:instrText",
+MAIN_PART = "officeDocument"
+RELATIONSHIPS = {
+    prefix + kind: kind
+    for prefix in (
+        _OFFICE + "officeDocument/2006/relationships/",
+        _STRICT + "officeDocument/relationships/",
+    )
+    for kind in (MAIN_PART, "styles")
+}
+_MICROSOFT = "http://schemas.microsoft.com/office/"
+# Extensions whose text this module finds. For others the file has a fallback.
+UNDERSTOOD = {
+    *PREFIXES,
+    *(
+        f"{_MICROSOFT}word/2010/{name}"
+        for name in (
+            "wordml",
+            "wordprocessingCanvas",
+            "wordprocessingDrawing",
+            "wordprocessingGroup",
+            "wordprocessingShape",
+        )
+    ),
+    _MICROSOFT + "drawing/2010/main",
+}
+
+FORMAT_CHANGES = {
+    "w:pPrChange", "w:rPrChange", "w:tblPrChange", "w:tblPrExChange", "w:trPrChange",
+    "w:tcPrChange", "w:sectPrChange", "w:tblGridChange", "w:numberingChange",
 }  # fmt: skip
+# What nobody sees in the document: former text and formats, and field codes.
+SKIPPED = {"w:del", "w:moveFrom", "w:instrText", "w:rt"} | FORMAT_CHANGES
 TRACKED = {
     "w:ins", "w:del", "w:moveFrom", "w:moveTo", "w:cellIns", "w:cellDel", "w:cellMerge",
-}  # fmt: skip
+}  | FORMAT_CHANGES  # fmt: skip
 OMITTED = {
     "w:footnoteReference": "notes_omitted",
     "w:endnoteReference": "notes_omitted",
     "w:altChunk": "embedded_file_omitted",
     "w:subDoc": "embedded_file_omitted",
+    "w:contentPart": "graphics_omitted",
     "v:imagedata": "graphics_omitted",
+    "a:blip": "graphics_omitted",
+    # Computed by Word: page numbers and dates.
+    "w:pgNum": "symbols_unreadable",
+    **{
+        f"w:{unit}{length}": "symbols_unreadable"
+        for unit in ("day", "month", "year")
+        for length in ("Short", "Long")
+    },
 }
 CHARACTERS = {"w:tab": "\t", "w:ptab": "\t", "w:br": "\n", "w:cr": "\n", "w:noBreakHyphen": "-"}
 SHAPES = ("wordprocessingShape", "wordprocessingGroup", "wordprocessingCanvas")
 
-# "10" with a raised 3 is not 103.
+# What may directly contain what, apart from elements that are transparent.
+PLACES = {
+    "w:p": ("w:body", "w:tc", "w:txbxContent"),
+    "w:tbl": ("w:body", "w:tc", "w:txbxContent"),
+    "w:tr": ("w:tbl",),
+    "w:tc": ("w:tr",),
+    "w:r": ("w:p",),
+    "w:txbxContent": ("w:r",),
+}
+
+# Where the format of an element stands.
+OWNERS = {"w:rPr": "w:r", "w:pPr": "w:p", "w:trPr": "w:tr", "w:tcPr": "w:tc"}
+
+# "10" with a raised 3 is not 103, and log with a lowered 10 before a 5 is not log105.
 SUPERSCRIPT = str.maketrans("0123456789+-\u2212=()n", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿ")
+SUBSCRIPT = str.maketrans("0123456789+-\u2212=()", "₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎")
 # In these fonts "m" looks like "µ", or like a bomb.
 SYMBOL_FONTS = {"symbol", "webdings", "wingdings", "wingdings 2", "wingdings 3"}
 PRIVATE = re.compile("[\ue000-\uf8ff]")
-PRINTABLE = re.compile("[!-~]")
+VISIBLE = re.compile(r"\S")
+
+_DELETED_END = ["w:pPr", "w:rPr", "w:del"]
+_MOVED_END = ["w:pPr", "w:rPr", "w:moveFrom"]
 
 Attributes = dict[str, str]
 
@@ -103,8 +162,8 @@ def extract_docx(path: Path) -> Extraction:
         _sections(_blocks(path, main, _Document(levels))),
         {"type": "docx"},
         sorted(survey.warnings),
-        # What the authors have not agreed on is not a fact.
-        needs_review="tracked_changes" in survey.warnings,
+        # What the authors have not agreed on is not a fact, and "103" might be 10³.
+        needs_review=bool(survey.warnings & {"tracked_changes", "raised_text"}),
     )
 
 
@@ -115,12 +174,17 @@ class _Block:
     number: int
     headings: tuple[str, ...]
     text: str = ""
-    is_heading: bool = False
+    # Of a heading: 0 is the outermost.
+    level: int | None = None
     row: list[str] | None = None
 
 
 def _has_text(block: _Block) -> bool:
-    return any(value.strip() for value in block.row or [block.text])
+    return any(_is_text(value) for value in block.row or [block.text])
+
+
+def _is_text(value: str) -> bool:
+    return bool(value.replace(MARK, "").strip())
 
 
 def _sections(blocks: Iterator[_Block]) -> Iterator[ExtractedSection]:
@@ -152,9 +216,12 @@ def _sections(blocks: Iterator[_Block]) -> Iterator[ExtractedSection]:
                     or characters >= SECTION_CHARACTERS
                 )
             else:
-                # Several headings in a row belong to the text that follows.
+                # A chapter and its first part belong to the text that follows.
+                deeper = previous.level is not None and (
+                    block.level is None or block.level > previous.level
+                )
                 ends = characters >= TEXT_SECTION_CHARACTERS or (
-                    block.is_heading and not previous.is_heading
+                    block.level is not None and not deeper
                 )
             if ends:
                 yield section()
@@ -168,8 +235,13 @@ def _sections(blocks: Iterator[_Block]) -> Iterator[ExtractedSection]:
 
 @dataclass
 class _Run:
+    # The box that contains it hangs on hidden text.
+    concealed: bool = False
     hidden: bool = False
     raised: bool = False
+    lowered: bool = False
+    # Moved up by some points, which may be a power or only a matter of taste.
+    moved_up: bool = False
     symbols: bool = False
 
 
@@ -179,14 +251,18 @@ class _Paragraph:
     level: int | None = None
     # The text of boxes that are anchored here.
     boxes: list[str] = field(default_factory=list)
+    # Its end was deleted, so it continues in the next one.
+    continues: bool = False
 
 
 @dataclass
 class _Container:
-    """A cell or a text box: whatever collects paragraphs."""
+    """The body, a cell or a text box: whatever collects paragraphs."""
 
     parts: list[str] = field(default_factory=list)
+    unfinished: _Paragraph | None = None
     columns: int = 1
+    deleted: bool = False
 
 
 @dataclass
@@ -196,7 +272,8 @@ class _Table:
     cells: list[str] = field(default_factory=list)
     lines: list[str] = field(default_factory=list)
     row_deleted: bool = False
-    started: bool = False
+    # Rows before the first one with text. An empty table is no block.
+    blank: list[list[str]] | None = field(default_factory=list)
 
 
 class _Handler(Protocol):
@@ -214,6 +291,10 @@ class _Document:
         self.warnings: set[str] = set()
         self.path: list[str] = []
         self.skipped_at = 0
+        # The open elements that PLACES knows, and what they collect.
+        self.frames: list[str] = []
+        # For each element of the path, whether its end has something to do.
+        self.opened: list[bool] = []
         self.runs: list[_Run] = []
         self.paragraphs: list[_Paragraph] = []
         self.containers: list[_Container] = []
@@ -226,51 +307,143 @@ class _Document:
     # Events.
 
     def start(self, name: str, attributes: Attributes) -> None:
-        parent = self.path[-1] if self.path else ""
-        if not parent and name != "w:document":
+        if not self.path and name != "w:document":
             raise ExtractionError("content_mismatch", "This is not a Word document.")
         self.path.append(name)
+        self.opened.append(False)
         if len(self.path) > MAX_DEPTH:
             raise ExtractionError("too_large", "The document is nested too deeply.")
         if name in TRACKED:
             self.warnings.add("tracked_changes")
         if self.skipped_at:
             return
-        if self._is_skipped(name, parent):
+        parent, grandparent = self._ancestors()
+        if self._is_skipped(name, parent, attributes):
             self.skipped_at = len(self.path)
-            return
-        value = attributes.get("w:val", "")
-        if warning := OMITTED.get(name):
-            self.warnings.add(warning)
-        elif parent == "w:r" and name in CHARACTERS:
-            self._add(CHARACTERS[name])
-        elif parent == "w:rPr":
-            self._format_run(name, value, attributes)
-        elif parent == "w:pPr":
-            self._format_paragraph(name, value)
-        elif parent in ("w:trPr", "w:tcPr"):
-            self._format_cells(name, attributes)
-        else:
-            self._open(name, attributes)
+        elif parent in OWNERS:
+            # Only the properties of the element that is open, not of a control.
+            if self.frames and self.frames[-1] == grandparent == OWNERS[parent]:
+                self._format(parent, name, attributes)
+        elif warning := OMITTED.get(name):
+            self._omit(warning)
+        elif (name in CHARACTERS or name == "w:sym") and parent != "w:tabs":
+            self._require_run(parent)
+            if name == "w:sym":
+                self._add(MARK, readable=False)
+            else:
+                self._add(CHARACTERS[name])
+        elif name == "a:graphicData":
+            if not attributes.get("uri", "").endswith(SHAPES):
+                self._omit("graphics_omitted")
+        elif name == "mc:AlternateContent":
+            self.alternatives.append(False)
+            self.opened[-1] = True
+        elif name == "w:body" or name in PLACES:
+            self._open(name, parent)
 
     def text(self, data: str) -> None:
         if not self.skipped_at and self.path[-1] == "w:t":
+            self._require_run(self._ancestors()[0])
             self._add(data)
 
     def end(self, name: str) -> None:
         depth = len(self.path)
         self.path.pop()
+        opened = self.opened.pop()
         if self.skipped_at:
             if self.skipped_at == depth:
                 self.skipped_at = 0
-            return
+        elif opened and name == "mc:AlternateContent":
+            if not self.alternatives.pop():
+                self._omit("extension_omitted")
+        elif opened:
+            self.frames.pop()
+            self._close(name)
+
+    def _ancestors(self) -> tuple[str, str]:
+        """The two elements around this one. Alternatives are transparent."""
+        around = self.path[-3:-1]
+        if len(around) < 2 or around[0].startswith("mc:") or around[1].startswith("mc:"):
+            around = ["", "", *(name for name in self.path[:-1] if not name.startswith("mc:"))][-2:]
+        return around[1], around[0]
+
+    def _is_skipped(self, name: str, parent: str, attributes: Attributes) -> bool:
+        if name in SKIPPED:
+            around = self.frames[-1] if self.frames else ""
+            if name == "w:del" and parent == "w:trPr" and around == "w:tr":
+                self.tables[-1].row_deleted = True
+            elif self.path[-3:] in (_DELETED_END, _MOVED_END) and around == "w:p":
+                self.paragraphs[-1].continues = True
+            elif name == "w:rt":
+                self.warnings.add("reading_aids_omitted")
+            return True
+        if name in ("m:oMath", "m:oMathPara"):
+            # Its parts in a row would read "102" for ten squared.
+            self._omit("equations_omitted")
+            return True
+        if name in ("mc:Choice", "mc:Fallback"):
+            # The same content several times, for programs of different age.
+            if self.path[-2:-1] != ["mc:AlternateContent"] or not self.opened[-2]:
+                raise ExtractionError("malformed_file", "An alternative is out of place.")
+            understood = name == "mc:Fallback" or all(
+                uri in UNDERSTOOD for uri in attributes.get("Requires", "?").split()
+            )
+            if self.alternatives[-1] or not understood:
+                return True
+            self.alternatives[-1] = True
+        return False
+
+    # Structure.
+
+    def _open(self, name: str, parent: str) -> None:
+        if name == "w:body":
+            if parent != "w:document" or self.containers:
+                raise ExtractionError("malformed_file", "The document has two bodies.")
+            self.containers.append(_Container())
+        else:
+            around = self.frames[-1] if self.frames else ""
+            # In East Asian text a run can carry another one with its reading.
+            in_ruby = name == around == "w:r" and "w:rubyBase" in self.path
+            if around not in PLACES[name] and not in_ruby:
+                raise ExtractionError("malformed_file", f"An element {name} is out of place.")
+        match name:
+            case "w:p":
+                container = self.containers[-1]
+                before, container.unfinished = container.unfinished, None
+                self.paragraphs.append(
+                    _Paragraph(before.parts, boxes=before.boxes) if before else _Paragraph()
+                )
+            case "w:r":
+                outer = self.runs[-1] if self.runs else _Run()
+                self.runs.append(_Run(concealed=outer.concealed or outer.hidden))
+            case "w:tbl":
+                self._finish_paragraph(self.containers[-1])
+                nested = len(self.containers) > 1
+                if nested:
+                    self.warnings.add("nested_table")
+                self.tables.append(_Table(nested))
+            case "w:tr":
+                self.tables[-1].cells = []
+                self.tables[-1].row_deleted = False
+            case "w:tc" | "w:txbxContent":
+                self.containers.append(_Container())
+        self.frames.append(name)
+        self.opened[-1] = True
+
+    def _close(self, name: str) -> None:
         match name:
             case "w:r":
                 self.runs.pop()
             case "w:p":
-                self._end_paragraph(self.paragraphs.pop())
+                paragraph = self.paragraphs.pop()
+                self.containers[-1].unfinished = paragraph
+                if not paragraph.continues:
+                    self._finish_paragraph(self.containers[-1])
             case "w:tc":
-                self._end_cell(self.containers.pop())
+                self._finish_paragraph(self.containers[-1])
+                cell = self.containers.pop()
+                if not cell.deleted:
+                    self._add_cells("\n".join(cell.parts), cell.columns)
             case "w:tr":
                 self._end_row(self.tables[-1])
             case "w:tbl":
@@ -278,151 +451,120 @@ class _Document:
                 if table.nested:
                     self._deliver("\n".join(table.lines))
             case "w:txbxContent":
-                box = self.containers.pop()
-                self.paragraphs[-1].boxes.extend(box.parts)
-            case "mc:AlternateContent":
-                self.alternatives.pop()
+                self._finish_paragraph(self.containers[-1])
+                self.paragraphs[-1].boxes.extend(self.containers.pop().parts)
+            case "w:body":
+                # Stays, so that a second one is noticed.
+                self._finish_paragraph(self.containers[-1])
 
-    # Beginnings.
+    # Formats.
 
-    def _is_skipped(self, name: str, parent: str) -> bool:
-        if name in SKIPPED:
-            if name == "w:del" and parent == "w:trPr" and self.tables:
-                self.tables[-1].row_deleted = True
-            return True
-        if name in ("m:oMath", "m:oMathPara"):
-            # Its parts in a row would read "102" for ten squared.
-            self.warnings.add("equations_omitted")
-            if self.paragraphs:
-                self._add(MARK)
-            return True
-        if parent == "mc:AlternateContent":
-            # The same content several times, for programs of different age.
-            taken, self.alternatives[-1] = self.alternatives[-1], True
-            return taken
-        # The format of the paragraph mark, which is no text.
-        return name == "w:rPr" and parent == "w:pPr"
-
-    def _open(self, name: str, attributes: Attributes) -> None:
-        match name:
-            case "w:p":
-                self.paragraphs.append(_Paragraph())
-            case "w:r":
-                self.runs.append(_Run())
-            case "w:sym":
-                self._add_symbol()
-            case "w:tbl":
-                nested = bool(self.containers or self.paragraphs)
-                if nested:
-                    self.warnings.add("nested_table")
-                self.tables.append(_Table(nested))
-            case "w:tr":
-                table = self._table()
-                table.cells, table.row_deleted = [], False
-            case "w:tc":
-                self._table()
-                self.containers.append(_Container())
-            case "w:txbxContent":
-                if not self.paragraphs:
-                    raise ExtractionError("malformed_file", "A text box has no place.")
-                self.containers.append(_Container())
-            case "mc:AlternateContent":
-                self.alternatives.append(False)
-            case "a:graphicData":
-                if not attributes.get("uri", "").endswith(SHAPES):
-                    self.warnings.add("graphics_omitted")
-            case "a:blip":
-                self.warnings.add("graphics_omitted")
-
-    def _table(self) -> _Table:
-        if not self.tables:
-            raise ExtractionError("malformed_file", "A table row or cell has no table.")
-        return self.tables[-1]
-
-    def _format_run(self, name: str, value: str, attributes: Attributes) -> None:
-        if not self.runs:
-            return
-        run = self.runs[-1]
-        if name == "w:vanish":
-            run.hidden = value not in ("0", "false", "off")
-        elif name == "w:vertAlign":
-            run.raised = value == "superscript"
-        elif name == "w:rFonts":
-            fonts = {attributes.get("w:ascii", ""), attributes.get("w:hAnsi", "")}
-            run.symbols = any(font.lower() in SYMBOL_FONTS for font in fonts)
-
-    def _format_paragraph(self, name: str, value: str) -> None:
-        if not self.paragraphs:
-            return
-        if name == "w:pStyle":
-            self.paragraphs[-1].level = self.levels.get(value)
-        elif name == "w:outlineLvl":
-            self.paragraphs[-1].level = _level(value)
-
-    def _format_cells(self, name: str, attributes: Attributes) -> None:
-        if name == "w:gridBefore":
-            self._table().cells.extend([""] * _columns(attributes))
-        elif name == "w:gridSpan" and self.containers:
-            self.containers[-1].columns = _columns(attributes)
-            if self.containers[-1].columns > 1:
+    def _format(self, kind: str, name: str, attributes: Attributes) -> None:
+        value = attributes.get("w:val", "")
+        match kind:
+            case "w:rPr":
+                self._format_run(self.runs[-1], name, value, attributes)
+            case "w:pPr" if name == "w:pStyle":
+                self.paragraphs[-1].level = self.levels.get(value)
+            case "w:pPr" if name == "w:outlineLvl":
+                self.paragraphs[-1].level = _level(value)
+            case "w:trPr" if name == "w:gridBefore":
+                self._add_cells("", _columns(value))
+            case "w:tcPr" if name == "w:gridSpan":
+                self.containers[-1].columns = _columns(value)
+                if self.containers[-1].columns > 1:
+                    self.warnings.add("merged_cells")
+            case "w:tcPr" if name in ("w:vMerge", "w:hMerge"):
                 self.warnings.add("merged_cells")
-        elif name in ("w:vMerge", "w:hMerge"):
-            self.warnings.add("merged_cells")
+            case "w:tcPr" if name == "w:cellDel":
+                self.containers[-1].deleted = True
+
+    def _format_run(self, run: _Run, name: str, value: str, attributes: Attributes) -> None:
+        match name:
+            case "w:vanish":
+                run.hidden = value not in ("0", "false", "off")
+            case "w:vertAlign":
+                run.raised = value == "superscript"
+                run.lowered = value == "subscript"
+            case "w:position":
+                run.moved_up = value.lstrip("+0") != "" and not value.startswith("-")
+            case "w:rFonts":
+                fonts = {attributes.get("w:ascii", ""), attributes.get("w:hAnsi", "")}
+                run.symbols = any(font.lower() in SYMBOL_FONTS for font in fonts)
 
     # Text.
 
-    def _add(self, data: str) -> None:
-        if not self.paragraphs:
-            return
-        run = self.runs[-1] if self.runs else _Run()
-        if run.hidden:
+    def _require_run(self, parent: str) -> None:
+        if parent != "w:r" or not self.frames or self.frames[-1] != "w:r":
+            raise ExtractionError("malformed_file", "There is text outside of a run.")
+
+    def _add(self, data: str, *, readable: bool = True) -> None:
+        """Add text that a reader sees in the way a reader sees it."""
+        run = self.runs[-1]
+        if run.hidden or run.concealed:
             if data.strip():
                 self.warnings.add("hidden_text")
             return
-        readable = PRIVATE.sub(MARK, data)
+        shown = PRIVATE.sub(MARK, data)
         if run.symbols:
-            readable = PRINTABLE.sub(MARK, readable)
-        if readable != data:
+            shown = VISIBLE.sub(MARK, shown)
+        if shown != data or not readable:
             self.warnings.add("symbols_unreadable")
         if run.raised:
-            readable = readable.translate(SUPERSCRIPT)
-        self._count(readable)
-        self.paragraphs[-1].parts.append(readable)
+            shown = shown.translate(SUPERSCRIPT)
+        elif run.lowered:
+            shown = shown.translate(SUBSCRIPT)
+        elif run.moved_up and re.search(r"\d", shown):
+            self.warnings.add("raised_text")
+        self._count(len(shown))
+        self.paragraphs[-1].parts.append(shown)
 
-    def _add_symbol(self) -> None:
-        if not (self.runs and self.runs[-1].hidden):
-            self.warnings.add("symbols_unreadable")
-        self._add(MARK)
+    def _omit(self, warning: str) -> None:
+        """Leave a warning, and a mark if the content stood in a line of text."""
+        self.warnings.add(warning)
+        in_line = self.frames and self.frames[-1] in ("w:p", "w:r")
+        hidden = self.runs and (self.runs[-1].hidden or self.runs[-1].concealed)
+        if not in_line or hidden or "wp:anchor" in self.path:
+            return
+        parts = self.paragraphs[-1].parts
+        # A picture is announced by more than one element.
+        if parts[-1:] != [MARK]:
+            self._count(1)
+            parts.append(MARK)
 
-    def _count(self, text: str) -> None:
-        self.characters += len(text)
+    def _count(self, characters: int) -> None:
+        self.characters += characters
         if self.characters > MAX_RECORD_CHARACTERS:
             raise ExtractionError("too_large", "A paragraph or table row is too long.")
 
-    # Endings.
-
-    def _end_paragraph(self, paragraph: _Paragraph) -> None:
-        text = "".join(paragraph.parts)
-        self._deliver("\n".join([text, *paragraph.boxes]).strip("\n"), paragraph.level)
+    def _finish_paragraph(self, container: _Container) -> None:
+        paragraph, container.unfinished = container.unfinished, None
+        if paragraph is not None:
+            text = "\n".join(["".join(paragraph.parts), *paragraph.boxes]).strip("\n")
+            self._deliver(text, paragraph.level)
 
     def _deliver(self, text: str, level: int | None = None) -> None:
-        if not text.strip():
-            return
-        if self.containers:
-            self.containers[-1].parts.append(text)
-            return
-        self.number += 1
-        if level is not None:
-            self.headings = {k: v for k, v in self.headings.items() if k < level}
-            self.headings[level] = " ".join(text.split())[:MAX_HEADING_CHARACTERS]
-        self._finish(_Block(self.number, self._path_of_headings(), text, level is not None))
+        if len(self.containers) > 1:
+            # In a cell, a mark alone says that the value is not missing.
+            if text.strip():
+                self._count(1)
+                self.containers[-1].parts.append(text)
+        elif _is_text(text):
+            self.number += 1
+            if level is not None:
+                self.headings = {k: v for k, v in self.headings.items() if k < level}
+                self.headings[level] = " ".join(text.split())[:MAX_HEADING_CHARACTERS]
+            self._finish(_Block(self.number, self._path_of_headings(), text, level))
 
-    def _end_cell(self, cell: _Container) -> None:
-        # Its other columns are empty, so that the ones after it stay in place.
+    # Tables.
+
+    def _add_cells(self, text: str, columns: int) -> None:
+        # The other columns are empty, so that the ones after them stay in place.
         cells = self.tables[-1].cells
-        cells.extend(["\n".join(cell.parts), *[""] * (cell.columns - 1)])
-        if len(cells) > MAX_COLUMNS:
+        if len(cells) + columns > MAX_COLUMNS:
             raise ExtractionError("too_large", "A table has too many columns.")
+        self._count(columns)
+        cells.extend([text, *[""] * (columns - 1)][:columns])
 
     def _end_row(self, table: _Table) -> None:
         if table.row_deleted:
@@ -430,9 +572,15 @@ class _Document:
         if table.nested:
             table.lines.append("\t".join(table.cells))
             return
-        if not table.started:
-            table.started = True
+        if table.blank is not None:
+            if not any(cell.strip() for cell in table.cells):
+                table.blank.append(table.cells)
+                self.characters = 0
+                return
             self.number += 1
+            for cells in table.blank:
+                self._finish(_Block(self.number, self._path_of_headings(), row=cells))
+            table.blank = None
         self._finish(_Block(self.number, self._path_of_headings(), row=table.cells))
 
     def _path_of_headings(self) -> tuple[str, ...]:
@@ -443,8 +591,7 @@ class _Document:
         self.finished.append(block)
 
 
-def _columns(attributes: Attributes) -> int:
-    value = attributes.get("w:val", "")
+def _columns(value: str) -> int:
     if not re.fullmatch(r"[0-9]{1,4}", value) or int(value) > MAX_COLUMNS:
         raise ExtractionError("too_large", "A table has too many columns.")
     return int(value)
@@ -481,17 +628,17 @@ class _Styles:
     def text(self, data: str) -> None: ...
 
     def levels(self) -> dict[str, int]:
-        result = {}
-        for style in self.own.keys() | self.parents.keys():
-            ancestor, seen = style, set[str]()
-            # A style takes over what it does not set itself. Hostile ones go in circles.
-            while ancestor not in self.own and ancestor in self.parents and ancestor not in seen:
-                seen.add(ancestor)
-                ancestor = self.parents[ancestor]
-            level = self.own.get(ancestor)
-            if level is not None:
-                result[style] = level
-        return result
+        """A style takes over what it does not set itself. One that is based on
+        itself, in one step or many, takes over nothing."""
+        known = dict(self.own)
+        for style in self.parents:
+            chain: dict[str, None] = {}
+            while style in self.parents and style not in known and style not in chain:
+                chain[style] = None
+                style = self.parents[style]
+            # Remember the answer for the whole chain, or long ones take for ever.
+            known.update(dict.fromkeys(chain, known.get(style)))
+        return {style: level for style, level in known.items() if level is not None}
 
 
 class _Relationships:
@@ -500,8 +647,9 @@ class _Relationships:
 
     def start(self, name: str, attributes: Attributes) -> None:
         if name == "rel:Relationship" and attributes.get("TargetMode") != "External":
-            kind = attributes.get("Type", "").rsplit("/", 1)[-1]
-            self.targets.setdefault(kind, attributes.get("Target", ""))
+            kind = RELATIONSHIPS.get(attributes.get("Type", ""))
+            if kind:
+                self.targets.setdefault(kind, attributes.get("Target", ""))
 
     def end(self, name: str) -> None: ...
 
@@ -525,7 +673,7 @@ def _related(archive: zipfile.ZipFile, source: str, kind: str) -> str | None:
 
 
 def _main_part(archive: zipfile.ZipFile) -> str:
-    main = _related(archive, "", "officeDocument")
+    main = _related(archive, "", MAIN_PART)
     if main is None:
         raise ExtractionError("content_mismatch", "This is not a Word document.")
     return main
@@ -570,8 +718,19 @@ def _open(path: Path) -> Iterator[zipfile.ZipFile]:
                 # Programs would disagree on which one counts.
                 raise ExtractionError("malformed_file", "The archive has a name twice.")
             yield archive
-    except (zipfile.BadZipFile, zlib.error, EOFError, struct.error, NotImplementedError) as error:
+    except (
+        zipfile.BadZipFile,
+        zlib.error,
+        EOFError,
+        struct.error,
+        NotImplementedError,
+        UnicodeDecodeError,
+    ) as error:
         raise ExtractionError("malformed_file", "The archive is damaged.") from error
+    except OSError as error:
+        if error.errno != errno.EINVAL:
+            raise  # The disk, not the file.
+        raise ExtractionError("malformed_file", "The archive points outside itself.") from error
 
 
 def _parse(archive: zipfile.ZipFile, part: str, handler: _Handler, limit: int) -> Iterator[None]:
@@ -586,14 +745,44 @@ def _parse(archive: zipfile.ZipFile, part: str, handler: _Handler, limit: int) -
         # Word never writes one. It could define entities that grow without end.
         raise ExtractionError("malformed_file", "The XML has a document type.")
 
+    def check_encoding(_: str, encoding: str | None, __: int) -> None:
+        if encoding and encoding.lower() not in ("utf-8", "utf-16"):
+            raise ExtractionError("malformed_file", "The XML has an encoding that Word forbids.")
+
+    # Alternatives name what they need by prefix, so the prefixes matter there.
+    namespaces: dict[str | None, list[str]] = {}
+
     def start(name: str, attributes: Attributes) -> None:
-        handler.start(_short(name), {_short(key): value for key, value in attributes.items()})
+        short = {_short(key): value for key, value in attributes.items()}
+        if "Requires" in short:
+            short["Requires"] = " ".join(
+                (namespaces.get(prefix) or ["?"])[-1] for prefix in short["Requires"].split()
+            )
+        handler.start(_short(name), short)
 
     parser = expat.ParserCreate(namespace_separator=" ")
     parser.StartDoctypeDeclHandler = refuse_doctype
+    parser.XmlDeclHandler = check_encoding
+    parser.StartNamespaceDeclHandler = lambda prefix, uri: namespaces.setdefault(prefix, []).append(
+        uri or ""
+    )
+    parser.EndNamespaceDeclHandler = lambda prefix: namespaces[prefix].pop()
     parser.StartElementHandler = start
     parser.EndElementHandler = lambda name: handler.end(_short(name))
     parser.CharacterDataHandler = handler.text
+    try:
+        for chunk in _unpack(archive, info, limit):
+            parser.Parse(chunk, False)
+            yield
+        parser.Parse(b"", True)
+        yield
+    except expat.ExpatError as error:
+        if error.code == expat.errors.codes[expat.errors.XML_ERROR_NO_MEMORY]:
+            raise MemoryError from error
+        raise ExtractionError("malformed_file", f"The XML is damaged: {error}.") from error
+
+
+def _unpack(archive: zipfile.ZipFile, info: zipfile.ZipInfo, limit: int) -> Iterator[bytes]:
     # Counted here, because an archive can lie about sizes.
     size = 0
     try:
@@ -602,14 +791,10 @@ def _parse(archive: zipfile.ZipFile, part: str, handler: _Handler, limit: int) -
                 size += len(chunk)
                 if size > limit:
                     raise ExtractionError("too_large", "The document is too large.")
-                parser.Parse(chunk, False)
-                yield
-        parser.Parse(b"", True)
-        yield
-    except expat.ExpatError as error:
-        if error.code == expat.errors.codes[expat.errors.XML_ERROR_NO_MEMORY]:
-            raise MemoryError from error
-        raise ExtractionError("malformed_file", f"The XML is damaged: {error}.") from error
+                yield chunk
+    except (ValueError, OverflowError) as error:
+        # A position that no file can have.
+        raise ExtractionError("malformed_file", "The archive points outside itself.") from error
 
 
 @lru_cache(maxsize=1000)
