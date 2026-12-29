@@ -296,6 +296,21 @@ class _Field:
 
 
 @dataclass
+class _Story:
+    """The body or a text box. Neither fields nor their results reach into another."""
+
+    # The instruction that contains the whole story, if any.
+    around: _Field | None = None
+    fields: list[_Field] = field(default_factory=list)
+    # How much a reader has seen so far, only here.
+    seen: int = 0
+
+    def instruction(self) -> _Field | None:
+        """The instruction that is being read, such as the condition of an IF."""
+        return self.around or next((one for one in self.fields if one.in_code), None)
+
+
+@dataclass
 class _Table:
     # A table inside a cell or a box becomes part of the text there.
     nested: bool
@@ -335,9 +350,8 @@ class _Document:
         self.tables: list[_Table] = []
         self.alternatives: list[bool] = []
         self.objects: list[_Object] = []
-        # Open fields of the body and of each open box. None reaches into another.
-        self.stories: list[list[_Field]] = [[]]
-        self.seen = 0
+        # The body and the open boxes in it.
+        self.stories = [_Story()]
         self.headings: dict[int, str] = {}
         self.number = 0
         self.characters = 0
@@ -395,8 +409,10 @@ class _Document:
         if self.path[-1] == "w:t":
             self._require_run(self._ancestors()[0])
             self._add(data)
-        elif self.path[-1] == "w:instrText" and self.fields and len(self.fields[-1].code) < 100:
-            self.fields[-1].code += data[:100]
+        elif self.path[-1] == "w:instrText":
+            for innermost in self.stories[-1].fields[-1:]:
+                if len(innermost.code) < 100:
+                    innermost.code += data[:100]
 
     def end(self, name: str) -> None:
         depth = len(self.path)
@@ -414,9 +430,10 @@ class _Document:
         elif opened and name in OBJECTS:
             self._end_object(self.objects.pop())
         elif opened and name == "w:fldSimple":
-            if not self.fields[-1].simple:
+            fields = self.stories[-1].fields
+            if not fields[-1].simple:
                 raise ExtractionError("malformed_file", "Two fields overlap.")
-            self._end_field(self.fields.pop())
+            self._end_field(fields.pop())
         elif opened:
             self.frames.pop()
             self._close(name)
@@ -476,46 +493,39 @@ class _Document:
             # Its text follows after the paragraph.
             self._omit("text_box_moved")
 
-    @property
-    def fields(self) -> list[_Field]:
-        return self.stories[-1]
-
     def _start_field(self, name: str, attributes: Attributes) -> None:
-        if len(self.fields) == MAX_FIELD_DEPTH:
-            raise ExtractionError("too_large", "Fields are nested too deeply.")
-        if name == "w:fldSimple":
-            code = attributes.get("w:instr", "")
-            self.fields.append(_Field(self.seen, code, simple=True, in_code=False))
-            self.opened[-1] = True
-            return
+        story = self.stories[-1]
         kind = attributes.get("w:fldCharType")
-        if kind == "begin":
-            self.fields.append(_Field(self.seen))
-        elif self.fields and kind in ("separate", "end"):
-            if self.fields[-1].simple:
+        if name == "w:fldSimple" or kind == "begin":
+            if len(story.fields) == MAX_FIELD_DEPTH:
+                raise ExtractionError("too_large", "Fields are nested too deeply.")
+            simple = name == "w:fldSimple"
+            code = attributes.get("w:instr", "") if simple else ""
+            story.fields.append(_Field(story.seen, code, simple=simple, in_code=not simple))
+            self.opened[-1] = simple
+        elif story.fields and kind in ("separate", "end"):
+            if story.fields[-1].simple:
                 raise ExtractionError("malformed_file", "Two fields overlap.")
             if kind == "separate":
-                self.fields[-1].in_code = False
-                self.fields[-1].seen = self.seen
+                story.fields[-1].in_code = False
+                story.fields[-1].seen = story.seen
             else:
-                self._end_field(self.fields.pop())
+                self._end_field(story.fields.pop())
 
     def _end_field(self, ended: _Field) -> None:
         kind = (ended.code.split() or [""])[0].upper()
-        if self.seen == ended.seen and kind not in SILENT_FIELDS and not self._in_code():
+        if self.stories[-1].seen == ended.seen and kind not in SILENT_FIELDS:
             self._omit("fields_omitted")
 
     def _in_code(self) -> bool:
-        """Whether this is part of an instruction, such as the condition of an IF."""
-        for story in self.stories:
-            for around in story:
-                if around.in_code:
-                    around.swallowed = True
-                    return True
-        return False
+        """Whether content that comes now belongs to an instruction. That one is then marked."""
+        instruction = self.stories[-1].instruction()
+        if instruction:
+            instruction.swallowed = True
+        return instruction is not None
 
     def _end_story(self) -> None:
-        if any(unfinished.swallowed for unfinished in self.fields):
+        if any(unfinished.swallowed for unfinished in self.stories[-1].fields):
             # What followed would seem to be an instruction.
             raise ExtractionError("malformed_file", "A field has no end.")
 
@@ -554,7 +564,7 @@ class _Document:
             case "w:tc" | "w:txbxContent":
                 self.containers.append(_Container())
                 if name == "w:txbxContent":
-                    self.stories.append([])
+                    self.stories.append(_Story(self.stories[-1].instruction()))
                     if self.objects:
                         self.objects[-1].has_text = True
         self.frames.append(name)
@@ -642,7 +652,7 @@ class _Document:
         run = self.runs[-1]
         if self._in_code():
             return
-        self.seen += len(data)
+        self.stories[-1].seen += len(data)
         if run.hidden or run.concealed:
             if data.strip():
                 self.warnings.add("hidden_text")
@@ -673,7 +683,7 @@ class _Document:
         in_text = self.frames and self.frames[-1] in ("w:p", "w:r")
         in_format = not OWNERS.keys().isdisjoint(self.path[-4:])
         if in_line and in_text and not in_format and not hidden:
-            self.seen += 1
+            self.stories[-1].seen += 1
             self._count(1)
             self.paragraphs[-1].parts.append(MARK)
 

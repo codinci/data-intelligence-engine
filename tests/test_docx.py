@@ -1,5 +1,6 @@
 import csv
 import io
+import itertools
 import struct
 import subprocess
 import sys
@@ -371,6 +372,31 @@ def test_fields_that_span_paragraphs_and_stray_ends(tmp_path):
     assert text_of(tmp_path, p(t("1") + anchor + rest)) == "19A2\nBox"
     # Nothing is lost if a field without an end is the last thing.
     assert text_of(tmp_path, p(t("1") + edge["begin"])) == "1"
+
+
+def test_a_floating_box_does_not_change_the_text_around_it(tmp_path):
+    """Whatever parts of fields are in the box, and wherever it stands."""
+    begin, separate, end = (
+        r(f'<w:fldChar w:fldCharType="{kind}"/>') for kind in ("begin", "separate", "end")
+    )
+    around = [t("1"), begin, separate, end, t("2")]
+    for inner in itertools.product((t("Box"), begin, separate, end), repeat=2):
+        anchor = f"<w:drawing><wp:anchor>{box(p(''.join(inner)))}</wp:anchor></w:drawing>"
+        for place in range(len(around) + 1):
+            if inner == (begin, t("Box")) and place != 2:
+                continue  # Refused, because the field in the box has no end.
+            [section], result = run(
+                tmp_path, p("".join([*around[:place], r(anchor), *around[place:]]))
+            )
+            assert section.content.split("\n")[0] == "1�2"
+            assert result.warnings == ["fields_omitted"]
+
+
+def test_as_many_nested_fields_as_allowed(tmp_path):
+    nested = t("x")
+    for _ in range(100):
+        nested = field("QUOTE", nested)
+    assert text_of(tmp_path, p(nested)) == "x"
 
 
 def test_alternatives_inside_a_format(tmp_path):
