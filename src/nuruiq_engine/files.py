@@ -90,8 +90,13 @@ class FileStore:
         directories = list(self.root.glob("??"))
         random.shuffle(directories)
         for directory in directories:
-            for path in directory.iterdir():
-                yield path.name
+            try:
+                names = [path.name for path in directory.iterdir()]
+            except OSError:
+                # One directory must not keep the others.
+                log.warning("Could not read %s", directory, exc_info=True)
+                continue
+            yield from names
 
     def discard_abandoned(self) -> None:
         """Delete uploads that were cut off by a crash."""

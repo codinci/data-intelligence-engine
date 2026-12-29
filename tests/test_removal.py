@@ -231,6 +231,21 @@ def test_hourly_task_starts_elsewhere_each_time(cms):
     assert first == {file_of(CSV).name, file_of(OTHER).name}
 
 
+def test_hourly_task_survives_unreadable_directories(cms):
+    root = get_settings().files_path
+    orphan = file_of(OTHER)
+    orphan.parent.mkdir(parents=True)
+    orphan.write_bytes(OTHER)
+    # Listing a file fails, like listing a directory without permission.
+    (root / "xx").write_bytes(b"")
+    (root / "yy").mkdir(mode=0)
+    # The order is random, so make sure that the broken ones come first once.
+    for _ in range(20):
+        worker.discard_files()
+        assert not orphan.exists()
+        orphan.write_bytes(OTHER)
+
+
 def test_hourly_task_may_run_out_of_time(monkeypatch, caplog):
     def endless(_):
         raise SoftTimeLimitExceeded
