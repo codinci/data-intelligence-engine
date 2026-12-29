@@ -44,7 +44,7 @@ MAX_DEPTH = 256
 MAX_HEADING_CHARACTERS = 300
 # Small enough that a person finds the place.
 TEXT_SECTION_CHARACTERS = 4_000
-MAX_BLANK_ROWS = 100_000
+MAX_BLANK_CELLS = 1_000_000
 
 # What the authors have not agreed on is not a fact, and "103" might be 10³.
 DOUBTFUL = {"tracked_changes", "shifted_text", "struck_text"}
@@ -283,11 +283,15 @@ class _Object:
 
 @dataclass
 class _Field:
-    """Word shows its last result, or computes one if the file has none."""
+    """An instruction, and the result that Word showed last, if there is one."""
 
     # How much text there was before the result.
     seen: int
     code: str = ""
+    simple: bool = False
+    in_code: bool = True
+    # Whether the instruction contained text, for example the result of another field.
+    swallowed: bool = False
 
 
 @dataclass
@@ -299,6 +303,7 @@ class _Table:
     row_deleted: bool = False
     # Widths of the rows before the first one with text. An empty table is no block.
     blank: list[int] | None = field(default_factory=list)
+    blank_cells: int = 0
 
 
 class _Handler(Protocol):
@@ -383,7 +388,9 @@ class _Document:
             self._open(name, parent)
 
     def text(self, data: str) -> None:
-        if not self.skipped_at and self.path[-1] == "w:t":
+        if self.skipped_at:
+            return
+        if self.path[-1] == "w:t":
             self._require_run(self._ancestors()[0])
             self._add(data)
         elif self.path[-1] == "w:instrText" and self.fields and len(self.fields[-1].code) < 100:
@@ -405,6 +412,8 @@ class _Document:
         elif opened and name in OBJECTS:
             self._end_object(self.objects.pop())
         elif opened and name == "w:fldSimple":
+            if not self.fields[-1].simple:
+                raise ExtractionError("malformed_file", "Two fields overlap.")
             self._end_field(self.fields.pop())
         elif opened:
             self.frames.pop()
@@ -467,21 +476,34 @@ class _Document:
 
     def _start_field(self, name: str, attributes: Attributes) -> None:
         if name == "w:fldSimple":
-            self.fields.append(_Field(self.seen, attributes.get("w:instr", "")))
+            code = attributes.get("w:instr", "")
+            self.fields.append(_Field(self.seen, code, simple=True, in_code=False))
             self.opened[-1] = True
             return
-        match attributes.get("w:fldCharType"):
-            case "begin":
-                self.fields.append(_Field(self.seen))
-            case "separate" if self.fields:
+        kind = attributes.get("w:fldCharType")
+        if kind == "begin":
+            self.fields.append(_Field(self.seen))
+        elif self.fields and kind in ("separate", "end"):
+            if self.fields[-1].simple:
+                raise ExtractionError("malformed_file", "Two fields overlap.")
+            if kind == "separate":
+                self.fields[-1].in_code = False
                 self.fields[-1].seen = self.seen
-            case "end" if self.fields:
+            else:
                 self._end_field(self.fields.pop())
 
     def _end_field(self, ended: _Field) -> None:
         kind = (ended.code.split() or [""])[0].upper()
-        if self.seen == ended.seen and kind not in SILENT_FIELDS:
+        if self.seen == ended.seen and kind not in SILENT_FIELDS and not self._in_code():
             self._omit("fields_omitted")
+
+    def _in_code(self) -> bool:
+        """Whether this is part of an instruction, such as the condition of an IF."""
+        for around in self.fields:
+            if around.in_code:
+                around.swallowed = True
+                return True
+        return False
 
     # Structure.
 
@@ -548,6 +570,9 @@ class _Document:
             case "w:body":
                 # Stays, so that a second one is noticed.
                 self._finish_paragraph(self.containers[-1])
+                if any(open_.swallowed for open_ in self.fields):
+                    # The rest of the document would seem to be an instruction.
+                    raise ExtractionError("malformed_file", "A field has no end.")
 
     # Formats.
 
@@ -599,6 +624,8 @@ class _Document:
     def _add(self, data: str, *, readable: bool = True) -> None:
         """Add text that a reader sees in the way a reader sees it."""
         run = self.runs[-1]
+        if self._in_code():
+            return
         self.seen += len(data)
         if run.hidden or run.concealed:
             if data.strip():
@@ -623,6 +650,8 @@ class _Document:
 
     def _omit(self, warning: str, *, in_line: bool = True) -> None:
         """Leave a warning, and a mark if the content stood in a line of text."""
+        if self._in_code():
+            return
         hidden = self.runs and (self.runs[-1].hidden or self.runs[-1].concealed)
         self.warnings.add("hidden_text" if hidden else warning)
         in_text = self.frames and self.frames[-1] in ("w:p", "w:r")
@@ -675,7 +704,8 @@ class _Document:
         if table.blank is not None:
             if not any(cell.strip() for cell in table.cells):
                 table.blank.append(len(table.cells))
-                if len(table.blank) > MAX_BLANK_ROWS:
+                table.blank_cells += len(table.cells) + 1
+                if table.blank_cells > MAX_BLANK_CELLS:
                     raise ExtractionError("too_large", "A table has too many empty rows.")
                 self.characters = 0
                 return

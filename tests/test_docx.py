@@ -337,6 +337,37 @@ def test_takes_the_alternative_it_understands(tmp_path, alternatives, expected, 
     assert (section.content, result.warnings) == (expected, warnings)
 
 
+def test_instructions_of_fields_are_not_text(tmp_path):
+    """Not even the results of other fields that they contain."""
+    page = "</w:instrText></w:r>" + field("PAGE", t("9")) + "<w:r><w:instrText>"
+    for result, expected in ((t("A"), "1A2"), (None, "1�2")):
+        [section], extraction = run(tmp_path, p(t("1") + field(f"IF {page} = 9", result) + t("2")))
+        assert section.content == expected
+        assert extraction.warnings == (["fields_omitted"] if result is None else [])
+    # A field in the result of another one is text.
+    nested = field("TOC", t("x") + field("PAGEREF", t("7")))
+    assert text_of(tmp_path, p(t("1") + nested + t("2"))) == "1x72"
+
+
+def test_instructions_in_an_unused_alternative_do_not_matter(tmp_path):
+    code = (
+        '<mc:AlternateContent><mc:Choice xmlns:z="urn:new" Requires="z">'
+        "<w:instrText>XE foo </w:instrText></mc:Choice>"
+        "<mc:Fallback><w:instrText>PAGE</w:instrText></mc:Fallback></mc:AlternateContent>"
+    )
+    edges = [r(f'<w:fldChar w:fldCharType="{kind}"/>') for kind in ("begin", "end")]
+    assert text_of(tmp_path, p(t("1") + edges[0] + r(code) + edges[1] + t("2"))) == "1�2"
+
+
+def test_fields_that_span_paragraphs_and_stray_ends(tmp_path):
+    edge = {k: r(f'<w:fldChar w:fldCharType="{k}"/>') for k in ("begin", "separate", "end")}
+    toc = p(edge["begin"] + edge["separate"] + t("a")) + p(t("b") + edge["end"] + t("c"))
+    assert text_of(tmp_path, toc) == "a\n\nbc"
+    assert text_of(tmp_path, p(t("1") + edge["separate"] + edge["end"] + t("2"))) == "12"
+    # Nothing is lost if a field without an end is the last thing.
+    assert text_of(tmp_path, p(t("1") + edge["begin"])) == "1"
+
+
 def test_alternatives_inside_a_format(tmp_path):
     new = '<mc:Choice xmlns:z="urn:new" Requires="z"><z:x/></mc:Choice>'
     hide = f"<mc:AlternateContent>{new}<mc:Fallback><w:vanish/></mc:Fallback></mc:AlternateContent>"
@@ -394,7 +425,7 @@ def test_empty_tables_are_no_blocks_but_empty_rows_count(tmp_path):
 
 
 def test_many_blank_rows_before_the_first_text(tmp_path, monkeypatch):
-    monkeypatch.setattr(docx, "MAX_BLANK_ROWS", 3)
+    monkeypatch.setattr(docx, "MAX_BLANK_CELLS", 6)
     run(tmp_path, table(*[cells("")] * 3, cells("a")))
     with pytest.raises(ExtractionError):
         run(tmp_path, table(*[cells("")] * 4, cells("a")))
@@ -529,6 +560,7 @@ def locked() -> bytes:
     return bytes(content)
 
 
+BEGIN, END = (r(f'<w:fldChar w:fldCharType="{kind}"/>') for kind in ("begin", "end"))
 BEFORE = '<w:gridBefore w:val="600"/>'
 WIDE = '<w:tcPr><w:gridSpan w:val="1000"/></w:tcPr>'
 XML = '<?xml version="1.0" encoding="{}"?><d/>'
@@ -562,6 +594,10 @@ OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + bytes(100)
         (package("<w:tc/>"), "malformed_file"),
         (package("<w:txbxContent/>"), "malformed_file"),
         # Next to text that could be read.
+        (package(p(t("1") + BEGIN + t("2"))), "malformed_file"),
+        (package(p(t("1") + f"<w:fldSimple>{END}</w:fldSimple>")), "malformed_file"),
+        (package(p(t("1") + "<w:fldSimple>" + BEGIN + "</w:fldSimple>")), "malformed_file"),
+        (package(table(*[[WIDE + p("")]] * 1001, cells("a"))), "too_large"),
         (package(p(t("a")) + "<w:t>99</w:t>"), "malformed_file"),
         (package(p(t("a") + "<w:t>99</w:t>")), "malformed_file"),
         (package(p(t("a")) + "</w:body><w:body>" + p(t("b"))), "malformed_file"),
