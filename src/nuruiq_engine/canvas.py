@@ -2,7 +2,7 @@
 
 import math
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Iterator, Sequence
 from functools import cached_property
 from itertools import batched
 from typing import NamedTuple
@@ -17,12 +17,15 @@ from pdfminer.utils import (
 )
 
 from nuruiq_engine import shapes
+from nuruiq_engine.blending import FAINT, WHITE, Colour, Group, Layer, hides, stands_out
 from nuruiq_engine.layout import Glyph
 from nuruiq_engine.sections import ExtractionError
 
 MAX_GLYPHS = 200_000
 # How often characters, shapes and places are compared.
 MAX_EFFORT = 20_000_000
+# What it costs to mix a colour.
+MIX_EFFORT = 2
 CELLS = 50
 
 VISIBLE, UNSEEN, COVERED = range(3)
@@ -54,37 +57,6 @@ THICKEST_LINE = 3.0
 MAX_GROUND_POINTS = 100_000
 MAX_GROUNDS = 40
 
-# Fainter than this is as good as nothing, for the text and for what lies on top of it.
-FAINT = 0.05
-# With these ways of mixing colours, black hides everything, and with these white does.
-NORMAL = {"Normal", "Compatible"}
-DARKENING = {"Multiply", "Darken", "ColorBurn"}
-LIGHTENING = {"Screen", "Lighten", "ColorDodge"}
-MIXES: dict[str, Callable[[float, float], float]] = {
-    "Multiply": lambda one, other: one * other,
-    "Screen": lambda one, other: one + other - one * other,
-    "Darken": min,
-    "Lighten": max,
-}
-
-# Red, green and blue. None if it is unknown, or changes from place to place.
-Colour = tuple[float, float, float] | None
-WHITE = (1.0, 1.0, 1.0)
-BLACK = (0.0, 0.0, 0.0)
-
-
-class Group(NamedTuple):
-    """Drawings that are painted together first, and then as one onto the page."""
-
-    # Its first character, and what was painted before it.
-    first: int
-    painted: int
-    mode: str
-    # Whether what is below does not show through, apart from the mixing of colours.
-    is_solid: bool
-    # Whether its parts are not mixed with what is below.
-    is_isolated: bool
-
 
 class State(NamedTuple):
     """The part of the graphics state that decides what a reader sees."""
@@ -105,83 +77,30 @@ class State(NamedTuple):
         opacity = self.fill if paint == FILL else self.stroke
         return opacity >= 1 - FAINT and not self.is_masked
 
-    @property
-    def modes(self) -> tuple[str, ...]:
-        return self.mode, *(group.mode for group in self.groups)
-
-    @property
-    def keeps_colours(self) -> bool:
-        return NORMAL.issuperset(self.modes)
-
-    def stands_out(self, colour: Colour, below: Colour, number: int) -> bool:
-        """Whether a colour can be seen on another one, which was painted at that time."""
-        groups = list(reversed(self.groups))
-        modes = [self.mode, *(group.mode for group in groups)]
-        # What is below can be part of the same group, or of the page.
-        starts = [*(group.painted for group in groups), -1]
-        for mode, start in zip(modes, starts, strict=True):
-            if _vanishes(mode, colour):
-                return False
-            if number > start:
-                mixed = _mixed(mode, colour, below)
-                return mixed is None or mixed != below
-            if not _hides(mode, colour):
-                break
-        return True
-
-    def is_plain(self, paint: str) -> bool:
-        """Whether a colour appears on the page as it is."""
-        return (
-            self.is_solid(paint)
-            and self.keeps_colours
-            and all(group.is_solid for group in self.groups)
-        )
+    def layer(self, paint: str, colour: Colour) -> Layer:
+        opacity = min(1, max(0, self.fill if paint == FILL else self.stroke))
+        return Layer(colour, opacity, self.mode, self.is_masked, self.groups)
 
     def reach(self, paint: str, colour: Colour) -> range:
         """Which characters a shape hides if it lies on top of them, by their numbers."""
         nothing = range(0)
         if not self.is_solid(paint):
             return nothing
-        hides = _hides(self.mode, colour)
+        is_hiding = hides(self.mode, colour)
         first = self.groups[-1].first if self.groups else 0
-        reach = range(first, MAX_GLYPHS) if hides else nothing
+        reach = range(first, MAX_GLYPHS) if is_hiding else nothing
         for depth, group in reversed(list(enumerate(self.groups))):
-            if not hides and not group.is_isolated:
+            if not is_hiding and not group.is_isolated:
                 break
-            if not group.is_solid or not _hides(group.mode, colour):
+            if not group.is_solid or not hides(group.mode, colour):
                 break
             first = self.groups[depth - 1].first if depth else 0
             reach = range(first, reach.stop if reach else group.first)
-            hides = True
+            is_hiding = True
         return reach
 
     def shows(self, point: Point) -> bool:
         return shapes.contains(self.clip, point) and all(one.contains(point) for one in self.clips)
-
-
-def _hides(mode: str, colour: Colour) -> bool:
-    if colour and max(colour) <= 2 * FAINT and mode in DARKENING:
-        return True
-    if colour and min(colour) >= 1 - 2 * FAINT and mode in LIGHTENING:
-        return True
-    return mode in NORMAL
-
-
-def _vanishes(mode: str, colour: Colour) -> bool:
-    return (colour == WHITE and mode in DARKENING) or (colour == BLACK and mode in LIGHTENING)
-
-
-def _mixed(mode: str, colour: Colour, below: Colour) -> Colour:
-    """The colour of the page afterwards, or None if it is not certain."""
-    if mode in NORMAL:
-        return colour
-    if (below == BLACK and mode in DARKENING) or (below == WHITE and mode in LIGHTENING):
-        return below
-    mix = MIXES.get(mode)
-    if not mix or colour is None or below is None:
-        return None
-    red, green, blue = (round(mix(*pair), 1) for pair in zip(colour, below, strict=True))
-    return red, green, blue
 
 
 class _Ground:
@@ -192,16 +111,18 @@ class _Ground:
         path: Sequence[PathSegment],
         matrix: Matrix,
         area: Rect,
+        layer: Layer,
         clips: tuple[shapes.Shape, ...] = (),
-        colour: Colour = None,
         evenodd: bool = False,
         number: int = 0,
-        hides: bool = False,
+        has_holes: bool = False,
     ) -> None:
         self.path, self.matrix, self.evenodd = path, matrix, evenodd
-        # When it was painted, and whether it hides everything below it.
-        self.number, self.hides = number, hides
-        self.area, self.clips, self.colour = area, clips, colour
+        self.area, self.clips, self.layer = area, clips, layer
+        # Whether nothing below it matters any more.
+        self.is_plain = layer.is_plain
+        # When it was painted, and whether it shows what is below in some places.
+        self.number, self.has_holes = number, has_holes
 
     @cached_property
     def shape(self) -> shapes.Shape | None:
@@ -214,6 +135,18 @@ class _Ground:
             and self.shape is not None
             and self.shape.contains(point)
             and all(one.contains(point) for one in self.clips)
+        )
+
+    def hides(self, groups: Sequence[Group]) -> bool:
+        """Whether nothing shows any more that was painted before, as a part of these groups."""
+        colour, opacity, mode, is_masked, own = self.layer
+        same = sum(one is other for one, other in zip(own, groups, strict=False))
+        return (
+            not self.has_holes
+            and opacity >= 1 - FAINT
+            and not is_masked
+            and hides(mode, colour)
+            and all(group.is_solid and hides(group.mode, colour) for group in own[same:])
         )
 
 
@@ -236,10 +169,17 @@ class Canvas:
         # What is painted at each place on the grid, one on top of the other.
         self.grounds: dict[_Cell, list[_Ground]] = {}
         self.ground_points = 0
-        self.anything = _Ground(shapes.rectangle(area), MATRIX_IDENTITY, area)
+        self.anything = self._something(area)
+        # The colours that a place can have, unless some of them are mixed.
         self.colours: set[Colour] = {WHITE}
+        self.is_mixed = False
         # Counts what is painted.
         self.painted = 0
+
+    def _something(self, area: Rect, number: int = 0) -> _Ground:
+        """Nobody knows what is painted there. Then text on it counts as visible."""
+        path = shapes.rectangle(area)
+        return _Ground(path, MATRIX_IDENTITY, area, Layer(None), number=number, has_holes=True)
 
     def spend(self, effort: int) -> None:
         self.effort += effort
@@ -264,8 +204,8 @@ class Canvas:
             for row in range(first[1], last[1] + 1)
         }
 
-    def add(self, glyph: Glyph, visible: int, state: State, colours: Sequence[Colour]) -> int:
-        """A character in these colours, and how visible it is by itself."""
+    def add(self, glyph: Glyph, visible: int, state: State, layers: Sequence[Layer]) -> int:
+        """A character that is painted like this, and how visible it is by itself."""
         number = len(self.glyphs)
         if number == MAX_GLYPHS:
             raise ExtractionError("too_large", "A page has too much text.")
@@ -291,9 +231,11 @@ class Canvas:
         if is_outside:
             visible = COVERED
         elif visible == VISIBLE and (
-            not state.keeps_colours or (None not in colours and self.colours.issuperset(colours))
+            self.is_mixed
+            or not all(one.is_plain for one in layers)
+            or self.colours.issuperset(one.colour for one in layers)
         ):
-            visible = self._on_ground(_places(glyph)[:enough], state, colours)
+            visible = self._on_ground(_places(glyph)[:enough], layers)
         self.states.append(visible)
         if visible != COVERED:
             if hidden:
@@ -306,17 +248,18 @@ class Canvas:
         middle = _inside(self.glyphs[index], 0.5, 0.25)
         return any(shapes.contains(area, middle) for area in areas)
 
-    def _on_ground(self, points: list[Point], state: State, colours: Sequence[Colour]) -> int:
+    def _on_ground(self, points: list[Point], layers: Sequence[Layer]) -> int:
         """Nobody sees text in the colour of what it stands on."""
+        is_empty = True
+        for point in points:
+            below = self._below(point)
+            if any(self._stands_out(layer, below) for layer in layers):
+                return VISIBLE
+            is_empty &= not below
         if 2 * sum(map(self._is_on_text, points)) >= len(points):
             return VISIBLE
-        found = [self._ground(point) for point in points]
-        for ground in found:
-            below, number = (ground.colour, ground.number) if ground else (WHITE, 0)
-            if any(state.stands_out(colour, below, number) for colour in colours):
-                return VISIBLE
         # On the page itself it is like the text that a scanner adds.
-        return COVERED if any(found) else UNSEEN
+        return UNSEEN if is_empty else COVERED
 
     def _is_on_text(self, point: Point) -> bool:
         """Such as its own outline or shadow. To stand beside it is not enough."""
@@ -331,30 +274,39 @@ class Canvas:
                 return True
         return False
 
-    def is_covered(self, number: int, point: Point) -> bool:
+    def is_covered(self, layer: Layer, number: int, point: Point) -> bool:
         """Whether something that was painted at that time disappeared later."""
-        ground = self._ground(point, range(number + 1, sys.maxsize), hides=True)
-        return ground is not None
+        return any(
+            ground.number > number and ground.hides(layer.groups) for ground in self._at(point)
+        )
 
-    def stands_out(self, state: State, colour: Colour, number: int, point: Point) -> bool:
-        """Whether it could be seen on what was below it."""
-        ground = self._ground(point, range(number))
-        below, before = (ground.colour, ground.number) if ground else (WHITE, 0)
-        return state.stands_out(colour, below, before)
+    def stands_out(self, layer: Layer, number: int, point: Point) -> bool:
+        """Whether it could be seen on what was below it at that time."""
+        return self._stands_out(layer, self._below(point, number))
 
-    def _ground(
-        self, point: Point, numbers: range = range(sys.maxsize), *, hides: bool = False
-    ) -> _Ground | None:
-        """The last thing that was painted there, or the last one of these."""
+    def _stands_out(self, layer: Layer, below: list[Layer]) -> bool:
+        # Each group is mixed with those around it.
+        self.spend(MIX_EFFORT * sum((1 + len(one.groups)) ** 2 for one in (layer, *below)))
+        return stands_out(layer, below)
+
+    def _below(self, point: Point, number: int = sys.maxsize) -> list[Layer]:
+        """What was painted there before that time, as far as it can still be seen."""
+        found = []
+        for ground in self._at(point):
+            if ground.number < number:
+                found.append(ground.layer)
+                if ground.is_plain:
+                    break
+        return found[::-1]
+
+    def _at(self, point: Point) -> Iterator[_Ground]:
+        """What is painted at a place, from top to bottom."""
         for ground in reversed(self.grounds.get(self._cell(*point), ())):
             self.spend(1)
-            if ground.number not in numbers or (hides and not ground.hides):
-                continue
             if shapes.contains(ground.area, point):
                 self.spend(len(ground.path) + sum(len(one.edges) for one in ground.clips))
                 if ground.holds(point):
-                    return ground
-        return None
+                    yield ground
 
     def paint(
         self,
@@ -380,17 +332,17 @@ class Canvas:
         is_ground = min(area[2] - area[0], area[3] - area[1]) >= SMALLEST_GROUND
         if not reach and not is_ground:
             return
-        if has_holes or not state.is_plain(paint):
-            colour = None
+        layer = state.layer(paint, None if has_holes else colour)
         self.ground_points += len(points)
         top = ground = _Ground(
-            path, matrix, area, state.clips, colour, evenodd, self.painted, bool(reach)
+            path, matrix, area, layer, state.clips, evenodd, self.painted, has_holes
         )
         if self.ground_points > MAX_GROUND_POINTS:
-            # Too much to remember. Then text there counts as visible.
-            ground = _Ground(shapes.rectangle(area), MATRIX_IDENTITY, area, number=self.painted)
-        self.colours.add(ground.colour)
-        is_simple = len(points) == 4 and not state.clips and bool(reach)
+            # Too much to remember.
+            ground = self._something(area, self.painted)
+        self.colours.add(ground.layer.colour)
+        self.is_mixed |= not ground.is_plain and ground.layer.colour is not None
+        is_simple = len(points) == 4 and not state.clips and top.is_plain and not has_holes
         # Whoever asks about a line wants to know what is below it.
         is_simple &= min(area[2] - area[0], area[3] - area[1]) > THICKEST_LINE
         hides_all = is_simple and top.shape is not None and top.shape.is_rectangle
@@ -460,12 +412,12 @@ class Canvas:
         shape = shapes.shape(path, matrix, evenodd)
         if not shape:
             return
-        colour = None if has_holes else colour
+        layer = state.layer(paint, None if has_holes else colour)
         for index in state.letters:
             self.spend(1 + len(shape.edges))
             middle = _inside(self.glyphs[index], 0.5, 0.25)
             if self.states[index] != COVERED and shape.contains(middle) and state.shows(middle):
-                if self.stands_out(state, colour, self.painted, middle):
+                if self.stands_out(layer, self.painted, middle):
                     self.states[index] = VISIBLE
                 elif state.is_solid(paint):
                     # Now it looks like what is around it.

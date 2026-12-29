@@ -680,9 +680,16 @@ def test_a_rise_says_what_is_raised(tmp_path):
         assert (section.content, result.warnings) == (expected, [])
         # Another text on the same height changes nothing.
         assert expected in text_of(tmp_path, page + text("77", 300, 700 + rise))
+    # Nor do spaces, or a line above it that is closer.
+    for spaces in (0, 1, 2, 5):
+        page = f"BT /F 10 Tf 72 700 Td (10{' ' * spaces}) Tj /F 6 Tf 4 Ts (-3) Tj ET "
+        [section], result = run(tmp_path, page + text("22", y=710))
+        assert "".join(section.content.split()) == "2210⁻³"
+        assert result.warnings == []
     # Too far away, so it is a line of its own.
     page = "BT /F 10 Tf 72 700 Td (20) Tj 14 Ts (3) Tj ET"
-    assert text_of(tmp_path, page).split() == ["3", "20"]
+    [section], result = run(tmp_path, page)
+    assert (section.content.split(), result.warnings) == (["3", "20"], ["shifted_text"])
 
 
 def test_small_marks(tmp_path):
@@ -704,6 +711,14 @@ def test_the_charge_of_an_ion(tmp_path):
         page = text(name) + text(count, end, 698, 6) + text(charge, end + 3.34, 704, 6)
         [section], result = run(tmp_path, page + text("]", end + 3.34 * (1 + len(charge)) + 0.2))
         assert (section.content, result.warnings) == (expected + "]", [])
+
+
+def test_a_small_line_beside_something_large(tmp_path):
+    line = "for 2 children below the age of 14"
+    large = text("}", 60, 696, 40) + text(line, 90, 704, 9)
+    title = text("Title 7 ", y=600, size=17) + text(line, 122, 608)
+    [section], result = run(tmp_path, large + title)
+    assert (section.content.count(line), result.warnings) == (2, [])
 
 
 def test_the_first_number_stands_on_the_line(tmp_path):
@@ -749,6 +764,7 @@ def test_narrow_cells(tmp_path):
         "0.4 w 78.06 690 m 78.06 715 l S 1 g 77.5 689 1.2 27 re f 0 g",
         "0.4 w 78.06 690 m 78.06 715 l S 1 g 77.2 689 1.9 27 re f 0 g",
         "0.4 w 78.06 690 m 78.06 715 l S 1 G 0.8 w 78.06 690 m 78.06 715 l S",
+        "1.6 w 78.06 690 m 78.06 715 l S 1 g 77.06 689 2 27 re f 0 g",
         # Dots without a length have no ends here.
         "[0 6] 0 d 0.6 w 78.06 690 m 78.06 715 l S",
         "78.06 690 m 78.06 715 l S 1 g 50 690 100 30 re f 0 g " + text("4") + text("7", 78.56),
@@ -791,6 +807,10 @@ def test_layers_for_the_screen_and_for_paper(tmp_path):
         "/DeviceGray cs true sc",
         "/Odd gs",
         "[true 2] 0 d",
+        "/DeviceGray cs (x) sc",
+        "/DeviceRGB cs 1 0 sc",
+        "/DeviceRGB CS 0 (x) 0 SCN",
+        "1 " * 3000 + "g",
         "BT /F 10 Tf 72 600 Td [(2) true] TJ ET",
         "/Form Do",
     ],
@@ -825,6 +845,11 @@ def test_a_field_that_a_reader_draws_anew(tmp_path):
         assert (section.content, result.warnings) == ("42", expected)
 
 
+def dots(one: str) -> str:
+    """A border that is made of small marks."""
+    return "".join(one % (690 + 3 * n) for n in range(9))
+
+
 def test_what_divides_two_narrow_cells(tmp_path):
     for first, second, line, expected in (
         # A border can be a line or a narrow shape, whose middle does not have to be in the gap.
@@ -846,6 +871,15 @@ def test_what_divides_two_narrow_cells(tmp_path):
         ("4", "7", "0 1 0 rg 50 690 99 30 re f 1 G 77.75 690 m 77.75 715 l S 0 g ", "4  7"),
         ("4", "7", "0 1 0 rg 50 690 27.6 30 re 77.9 690 50 30 re f 1 G 0.3 w 0 g "
          "77.75 690 m 77.75 715 l S ", "4  7"),
+        # A white line inside of a black one leaves its sides.
+        ("4", "7", "0 G 1.5 w 77.75 690 m 77.75 715 l S 1 G 0.5 w 77.75 690 m 77.75 715 l S ",
+         "4  7"),
+        # Each dot is a shape or a line of its own.
+        ("4", "7", dots("77.45 %s 0.6 0.6 re f "), "4  7"),
+        ("4", "7", dots("q 0.6 w 1 0 0 1 77.75 %s cm 0 0 m 0 1 l S Q "), "4  7"),
+        ("4", "7", dots("0.6 w 1 J 77.75 %s m h S "), "4  7"),
+        ("4", ".7", dots("q 1 0 0 1 77.75 %s cm 0 0 m 0 .4 -.4 .4 -.4 0 c 0 -.4 .4 -.4 0 0 c "
+                         "f Q "), "4  .7"),
     ):  # fmt: skip
         page = line + text(first) + text(second, 77.94)
         [section], result = run(tmp_path, page)
@@ -869,7 +903,7 @@ def test_white_text_beside_a_number(tmp_path):
         # Any colour that darkens black, or lightens white.
         f"ET 77 690 40 20 re f BT /Blend gs 1 0 0 rg {place} (234) Tj",
         f"ET 1 0 0 rg 77 690 40 20 re f BT /Blend gs {place} (234) Tj",
-        f"/Lighter gs 1 0 0 rg {place} (234) Tj",
+        f"ET 1 g 77 690 40 20 re f BT /Lighter gs 1 0 0 rg {place} (234) Tj",
         # A fill or an outline that is not there at all has no colour.
         f"1 g /NoLine gs {place} 2 Tr (234) Tj",
         f"1 G /None gs {place} 2 Tr (234) Tj",
@@ -885,6 +919,51 @@ def test_white_text_on_black_in_a_group(tmp_path):
     group = form(COVER + "1 g " + text("234"), GROUP)
     [section], result = run(tmp_path, "/Blend gs /Group Do", objects={7: group})
     assert (section.content, result.warnings) == ("234", [])
+
+
+@pytest.mark.parametrize(
+    ("ground", "white", "black"),
+    [
+        # Which colours a reader sees: that of the text, on what is painted below it.
+        ("/Blend gs 0 g " + COVER, True, False),
+        ("/Blend gs 1 g " + COVER, False, True),
+        ("1 0 0 rg " + COVER + "/Blend gs 0 1 0 rg " + COVER, True, False),
+        ("0 g " + COVER + "/Lighter gs 1 g " + COVER, False, True),
+        ("0 g " + COVER + "/Blend gs 1 g " + COVER, True, False),
+        ("0 g " + COVER + "/Difference gs 1 g " + COVER, False, True),
+        ("/Clear gs 0 g " + COVER, True, True),
+        ("/Clear gs 1 g " + COVER, False, True),
+        ("/None gs 0 g " + COVER, False, True),
+        ("0 g " + COVER + "/Clear gs 1 g " + COVER, True, True),
+        # Below a group that mixes its parts only with each other.
+        ("0 g " + COVER + "/Blend gs /Alone Do ", True, False),
+        ("/Blend gs /Alone Do ", False, True),
+        ("0 g " + COVER + "/Alone Do ", False, True),
+        # Nobody knows the colour, but white that only darkens cannot be seen on any.
+        (SCAN + "/Blend gs 1 g " + COVER, True, True),
+    ],
+)
+def test_colours_that_are_mixed(tmp_path, ground, white, black):
+    alone = form("/Blend gs 1 g " + COVER, "/Group << /S /Transparency /I true >>")
+    for colour, is_seen in (("1 g ", white), ("0 g ", black)):
+        page = f"q {ground} Q 0 0 1 rg " + text("1", y=500) + colour + text("42")
+        [section], result = run(tmp_path, page, objects={10: alone})
+        assert section.content.split() == ["42"] * is_seen + ["1"], colour
+        assert result.warnings == ([] if is_seen else ["hidden_text"]), colour
+
+
+def test_text_that_only_lightens(tmp_path):
+    # An empty page is transparent, so that black text on it shows. White paper hides it.
+    assert text_of(tmp_path, "/Lighter gs " + text("42")) == "42"
+    page = text("1", y=500) + "1 g " + COVER + "0 g /Lighter gs " + text("42")
+    [section], result = run(tmp_path, page)
+    assert (section.content, result.warnings) == ("1", ["hidden_text"])
+
+
+def test_faint_text(tmp_path):
+    [section], result = run(tmp_path, text("1") + "/Clear gs 0.9 g " + text("42", 90))
+    assert (section.content, result.warnings) == ("1", ["hidden_text"])
+    assert text_of(tmp_path, "/Clear gs 0.5 g " + text("42")) == "42"
 
 
 def test_a_signed_exponent_between_two_lines(tmp_path):
@@ -923,6 +1002,17 @@ def test_a_clip_with_many_parts(tmp_path):
 
     seconds(100)
     assert seconds(2400) < 12 * seconds(400) + 0.2
+
+
+def test_many_operands_without_an_operator(tmp_path):
+    def seconds(count):
+        start = time.process_time()
+        _, result = run(tmp_path, text("47") + "1 " * 5000 + "1 g 1 " * count)
+        assert result.warnings == ["damaged_content"]
+        return time.process_time() - start
+
+    seconds(100)
+    assert seconds(40_000) < 12 * seconds(10_000) + 0.2
 
 
 def test_many_lines_beside_many_numbers(tmp_path):

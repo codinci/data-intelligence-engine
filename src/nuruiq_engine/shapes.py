@@ -86,6 +86,14 @@ def shape(path: Sequence[PathSegment], matrix: Matrix, evenodd: bool = False) ->
     return Shape(around, tuple(edges), evenodd, is_level)
 
 
+def small_parts(path: Sequence[PathSegment], matrix: Matrix, most: float) -> Iterator[Rect]:
+    """The areas around the parts of a path that are smaller than this, whatever their shape."""
+    for points, _ in _parts(path, matrix):
+        left, bottom, right, top = bounds(points)
+        if max(right - left, top - bottom) < most:
+            yield left, bottom, right, top
+
+
 def rectangles(path: Sequence[PathSegment], matrix: Matrix) -> Iterator[Rect]:
     """The parts of a path that are rectangles along the sides of the page."""
     for points, _ in _parts(path, matrix):

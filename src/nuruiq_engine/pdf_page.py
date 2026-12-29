@@ -39,19 +39,16 @@ from pdfminer.utils import (
 )
 
 from nuruiq_engine import shapes
+from nuruiq_engine.blending import FAINT, WHITE, Colour, Group, Layer
 from nuruiq_engine.canvas import (
     COVERED,
-    FAINT,
     FILL,
     SMALLEST_GROUND,
     STROKE,
     THICKEST_LINE,
     UNSEEN,
     VISIBLE,
-    WHITE,
     Canvas,
-    Colour,
-    Group,
     State,
 )
 from nuruiq_engine.layout import Glyph, Wall
@@ -64,6 +61,8 @@ DRAWING_EFFORT = 1_000
 FAR_AWAY = 1e6
 # A dash or a corner of a line also costs something.
 STROKE_EFFORT = 50
+# No operator takes more than a few. Whatever is longer than this is no list of them.
+MAX_OPERANDS = 1_000
 # Dashes and gaps that together are shorter than this look like a line, or like a screen that
 # hides nothing. It depends on how much of it they fill.
 SHORT_DASHES = 3.0
@@ -75,11 +74,15 @@ LONG_GAP = 5.0
 # than THICKEST_LINE do not divide a table.
 THICK = 0.5
 MAX_WALLS = 100_000
+# What is shorter is only a mark, or a part of a dotted line.
+SHORTEST_WALL = 2 * THICKEST_LINE
 SQUARE = shapes.rectangle((0, 0, 1, 1))
 
 # How each mode paints the characters. Four more modes also cut out what is drawn later.
 PAINTS = ((FILL,), (STROKE,), (FILL, STROKE), ())
 CUTTING = range(4, 8)
+# A colour space that the file does not describe.
+UNKNOWN = "unknown"
 EVEN_ODD, NONZERO = "even-odd", "nonzero"
 FORM, NOTE = LIT("Form"), LIT("Note")
 # What the operators need in front of them, where pdfminer accepts anything.
@@ -141,7 +144,9 @@ class Drawing(PDFDevice):
         self.clips_next: str | None = None
         self.cutting: list[int] = []
         # Lines along the sides of the page, which divide the cells of tables.
-        self.walls: dict[shapes.Edge, Wall] = {}
+        self.walls: dict[tuple[shapes.Edge, float, int], Wall] = {}
+        # And marks that are too small for that, by where they stand and how thick they are.
+        self.dots: dict[tuple[shapes.Edge, float], Wall] = {}
 
     def begin_page(self, page: PDFPage, ctm: Matrix) -> None:
         crop, media = page.cropbox, page.mediabox
@@ -183,12 +188,13 @@ class Drawing(PDFDevice):
             FILL: (self.state.fill, _colour(look.ncs, look.ncolor)),
             STROKE: (self.state.stroke, _colour(look.scs, look.scolor)),
         }
-        colours = [
-            colour
-            for opacity, colour in map(looks.__getitem__, PAINTS[state.render % 4])
+        layers = [
+            self.state.layer(paint, colour)
+            for paint in PAINTS[state.render % 4]
+            for opacity, colour in (looks[paint],)
             if opacity > FAINT
         ]
-        visible = VISIBLE if colours else UNSEEN
+        visible = VISIBLE if layers else UNSEEN
         if self.is_hidden or self.state.letters or not scaling:
             # Letters cut out of other letters cannot be read.
             visible = COVERED
@@ -218,9 +224,7 @@ class Drawing(PDFDevice):
                     far = not all(abs(value) < FAR_AWAY for value in (*glyph[:5], rise))
                     if far:
                         glyph = Glyph(0, 0, 1, 0, 1, text)
-                    number = self.canvas.add(
-                        glyph, COVERED if far else visible, self.state, colours
-                    )
+                    number = self.canvas.add(glyph, COVERED if far else visible, self.state, layers)
                     if state.render in CUTTING:
                         self.cutting.append(number)
                 advance += (state.charspace + (word_space if cid == 32 else 0)) * scaling
@@ -314,8 +318,9 @@ class Drawing(PDFDevice):
             self.canvas.painted += 1
             self.canvas.spend(len(path))
             self.paint(path, FILL, colour, evenodd=evenodd, has_holes=has_holes)
-            hides = not has_holes and self.state.is_plain(FILL)
-            self._note_walls(self._narrow_parts(path), None if has_holes else colour, hides=hides)
+            layer = self.state.layer(FILL, None if has_holes else colour)
+            self._note_walls(self._narrow_parts(path), layer, hides=not has_holes)
+            self._note_marks(path, layer)
         if stroke and self.state.stroke > FAINT:
             colour = _colour(graphicstate.scs, graphicstate.scolor)
             has_holes = graphicstate.scs.name == "Pattern"
@@ -332,12 +337,16 @@ class Drawing(PDFDevice):
         widest = pen.width * scale
         is_dashed = shapes.longest_gap(pen) * scale > LONG_GAP
         lines = shapes.dashes(path, matrix, pen) if is_dashed else shapes.lines(path, matrix)
+        layer = self.state.layer(STROKE, None if has_holes else colour)
         self._note_walls(
             ((line, widest) for line in lines),
-            None if has_holes else colour,
-            hides=not has_holes and not pen.dashes and self.state.is_plain(STROKE),
+            layer,
+            hides=not has_holes and not pen.dashes,
             is_dashed=is_dashed,
         )
+        if not is_dashed:
+            has_ends = pen.ends in (shapes.ROUND, shapes.SQUARE)
+            self._note_marks(path, layer, widest / 2, has_ends=has_ends)
         if 0 < sum(pen.dashes) * scale < SHORT_DASHES:
             has_holes |= shapes.density(pen) < DENSE
             pen = pen._replace(dashes=())
@@ -374,23 +383,55 @@ class Drawing(PDFDevice):
     def _note_walls(
         self,
         lines: Iterable[tuple[shapes.Edge, float]],
-        colour: Colour,
+        layer: Layer,
         *,
         hides: bool,
         is_dashed: bool = False,
     ) -> None:
         if self.is_hidden:
             return
-        look = Wall((0, 0), (0, 0), 0, self.canvas.painted, (self.state, colour), hides)
+        hides &= layer.is_plain
+        look = Wall((0, 0), (0, 0), 0, self.canvas.painted, (layer, None), hides, is_dashed)
         for line, thickness in lines:
             self.canvas.spend(STROKE_EFFORT if is_dashed else 1)
-            half = min(thickness, THICKEST_LINE) / 2
-            self._note_wall(line, look._replace(half=half, is_dash=is_dashed))
+            self._note_wall(line, look._replace(half=min(thickness, THICKEST_LINE) / 2))
+
+    def _note_marks(
+        self,
+        path: Sequence[PathSegment],
+        layer: Layer,
+        around: float = 0,
+        *,
+        has_ends: bool = True,
+    ) -> None:
+        """Small things that stand alone. Several of them can make a dotted line."""
+        if self.is_hidden:
+            return
+        look = Wall((0, 0), (0, 0), 0, self.canvas.painted, (layer, self.state), is_mark=True)
+        for area in shapes.small_parts(path, cast(Matrix, self.ctm), SHORTEST_WALL):
+            left, bottom, right, top = area
+            wide, high = right - left, top - bottom
+            if around and not has_ends and not (wide and high):
+                # A line is only thicker than its path, not longer.
+                wide, high = (wide, 2 * around) if wide else (2 * around * bool(high), high)
+            else:
+                wide, high = wide + 2 * around, high + 2 * around
+            x, y = (left + right) / 2, (bottom + top) / 2
+            self.canvas.spend(1)
+            if not (wide and high) or len(self.dots) >= MAX_WALLS:
+                continue
+            for edge, thick in (
+                (((x, y - high / 2), (x, y + high / 2)), wide),
+                (((x - wide / 2, y), (x + wide / 2, y)), high),
+            ):
+                if thick < THICKEST_LINE and math.dist(*edge) < 2 * SHORTEST_WALL:
+                    mark = look._replace(start=edge[0], end=edge[1], half=thick / 2)
+                    self.dots[edge, thick] = mark
 
     def _note_wall(self, line: shapes.Edge, look: Wall) -> None:
         (x0, y0), (x1, y1) = line
         width, height = abs(x1 - x0), abs(y1 - y0)
-        shortest = 0 if look.is_dash else 2 * THICKEST_LINE
+        shortest = 0 if look.is_dash else SHORTEST_WALL
         if min(width, height) > 0.1 or max(width, height) < shortest:
             return
         left, bottom, right, top = shapes.bounds(line)
@@ -402,9 +443,15 @@ class Drawing(PDFDevice):
         self.canvas.spend(sum(len(one.edges) for one in self.state.clips))
         for part in shapes.shown(((left, bottom), (right, top)), self.state.clips):
             self.canvas.spend(1)
-            self.walls[part] = look._replace(start=part[0], end=part[1])
+            # One line can be painted on top of another. Then a part of both can show.
+            time = 0 if look.hides else look.number
+            self.walls[part, look.half, time] = look._replace(start=part[0], end=part[1])
         if len(self.walls) > MAX_WALLS:
             raise ExtractionError("too_large", "A page has too many drawings.")
+
+    @property
+    def all_walls(self) -> list[Wall]:
+        return [*self.walls.values(), *self.dots.values()]
 
     def is_seen(self, wall: Wall, point: Point) -> bool:
         """A line in the colour of the page still shows if what is beside it has another one."""
@@ -414,10 +461,17 @@ class Drawing(PDFDevice):
         def across(far: float) -> list[Point]:
             return [(x + n, y) if is_upright else (x, y + n) for n in (0, -far, far)]
 
-        if all(self.canvas.is_covered(wall.number, one) for one in across(0.8 * wall.half)):
+        layer, state = cast(tuple[Layer, State | None], wall.look)
+        number = wall.number
+        if state:
+            # For small marks nobody has looked yet where they show.
+            self.canvas.spend(sum(len(one.edges) for one in state.clips))
+            if not state.shows(point):
+                return False
+        if all(self.canvas.is_covered(layer, number, one) for one in across(0.8 * wall.half)):
             return False
-        state, colour = cast(tuple[State, Colour], wall.look)
-        return any(self.canvas.stands_out(state, colour, wall.number, one) for one in across(1))
+        beside = across(wall.half + 0.3)[1:]
+        return any(self.canvas.stands_out(layer, number, one) for one in beside)
 
     # Where things show.
 
@@ -532,6 +586,9 @@ class Interpreter(PDFPageInterpreter):
         """What pdfminer does, but it passes over all that it does not understand."""
         if not isinstance(item, PSKeyword):
             self.push(cast(Any, item))
+            if len(self.argstack) > MAX_OPERANDS:
+                self._note_damage()
+                del self.argstack[: MAX_OPERANDS // 2]
             return
         name = str(keyword_name(item))
         for sign, word in (("*", "_a"), ('"', "_w"), ("'", "_q")):
@@ -549,6 +606,8 @@ class Interpreter(PDFPageInterpreter):
             method(*values)
         else:
             self._note_damage()
+        # Whatever is left belongs to nothing.
+        self.argstack = []
 
     def _note_damage(self) -> None:
         self.device.warnings.add("damaged_content")
@@ -621,7 +680,7 @@ class Interpreter(PDFPageInterpreter):
     def _change_space(self, space: str, colour: str, name: object) -> None:
         # pdfminer keeps the old one if it does not know the new one, and the colour as well.
         found = self.csmap.get(getattr(name, "name", ""))
-        setattr(self.graphicstate, space, found or PDFColorSpace("unknown", 1))
+        setattr(self.graphicstate, space, found or PDFColorSpace(UNKNOWN, 1))
         # Each kind starts with black. With inks that the file describes, it is not certain.
         first = None
         if found and found.name.startswith(("DeviceG", "DeviceR", "Cal", "ICC")):
@@ -631,17 +690,20 @@ class Interpreter(PDFPageInterpreter):
         setattr(self.graphicstate, colour, first)
 
     def do_scn(self) -> None:
-        self._check_colour()
+        self._check_colour(self.graphicstate.ncs)
         self.graphicstate.ncolor = cast(Any, None)
         super().do_scn()
 
     def do_SCN(self) -> None:
-        self._check_colour()
+        self._check_colour(self.graphicstate.scs)
         self.graphicstate.scolor = cast(Any, None)
         super().do_SCN()
 
-    def _check_colour(self) -> None:
-        if any(isinstance(one, bool) for one in self.argstack):
+    def _check_colour(self, space: PDFColorSpace) -> None:
+        values = self.argstack[-space.ncomponents :]
+        if space.name not in ("Pattern", UNKNOWN) and (
+            len(values) < space.ncomponents or not all(map(_is_number, values))
+        ):
             self._note_damage()
 
     def do_w(self, linewidth: object) -> None:
@@ -734,9 +796,9 @@ class Interpreter(PDFPageInterpreter):
                     self.device.marks[-1] = True
                 group = Group(
                     len(self.device.canvas.glyphs),
-                    self.device.canvas.painted,
                     state.mode,
-                    state.is_solid(FILL),
+                    min(1, state.fill),
+                    state.is_masked,
                     bool(resolve1(together.get("I"))),
                 )
                 self.device.state = State(

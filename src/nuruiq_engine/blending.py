@@ -1,0 +1,206 @@
+"""Which colour a place on a page has, once several things are painted there."""
+
+from collections.abc import Callable, Sequence
+from typing import NamedTuple
+
+# Fainter than this is as good as nothing, for the text and for what lies on top of it.
+FAINT = 0.05
+# With these ways of mixing colours, black hides everything, and with these white does.
+NORMAL = {"Normal", "Compatible"}
+DARKENING = {"Multiply", "Darken", "ColorBurn"}
+LIGHTENING = {"Screen", "Lighten", "ColorDodge"}
+MIXES: dict[str, Callable[[float, float], float]] = {
+    "Multiply": lambda one, other: one * other,
+    "Screen": lambda one, other: one + other - one * other,
+    "Darken": min,
+    "Lighten": max,
+    "Difference": lambda one, other: abs(one - other),
+}
+
+# Red, green and blue. None if it is unknown, or changes from place to place.
+Colour = tuple[float, float, float] | None
+WHITE = (1.0, 1.0, 1.0)
+BLACK = (0.0, 0.0, 0.0)
+
+
+class Group(NamedTuple):
+    """Drawings that are painted together first, and then as one onto the page."""
+
+    # Its first character.
+    first: int
+    mode: str
+    opacity: float
+    # Whether only a part of it shows.
+    is_masked: bool
+    # Whether its parts are not mixed with what is below.
+    is_isolated: bool
+
+    @property
+    def is_solid(self) -> bool:
+        """Whether what is below does not show through, apart from the mixing of colours."""
+        return self.opacity >= 1 - FAINT and not self.is_masked
+
+
+class Layer(NamedTuple):
+    """Something that is painted, and how."""
+
+    colour: Colour
+    opacity: float = 1
+    mode: str = "Normal"
+    is_masked: bool = False
+    groups: tuple[Group, ...] = ()
+
+    @property
+    def is_plain(self) -> bool:
+        """Whether its colour appears on the page as it is."""
+        return (
+            self.opacity >= 1 - FAINT
+            and not self.is_masked
+            and self.mode in NORMAL
+            and all(group.is_solid and group.mode in NORMAL for group in self.groups)
+        )
+
+
+# A colour, or an object of its own for each one that is unknown. It equals only itself.
+_Shade = object
+# And how much it hides of what is below.
+_Paint = tuple[_Shade, float]
+_NOTHING: _Paint = WHITE, 0.0
+_PAPER: _Paint = WHITE, 1.0
+
+
+class _Level(NamedTuple):
+    """What is painted so far in a group, or on the page itself."""
+
+    group: Group | None
+    paint: _Paint
+
+
+def hides(mode: str, colour: Colour) -> bool:
+    """Whether nothing of what is below can be seen through a colour."""
+    if colour and max(colour) <= 2 * FAINT and mode in DARKENING:
+        return True
+    if colour and min(colour) >= 1 - 2 * FAINT and mode in LIGHTENING:
+        return True
+    return mode in NORMAL
+
+
+def stands_out(layer: Layer, below: Sequence[Layer]) -> bool:
+    """Whether it changes what a reader sees. If that is unknown, it does."""
+    if layer.is_plain and below and below[-1].is_plain:
+        return layer.colour is None or layer.colour != below[-1].colour
+    # What nobody would see as a whole does not show in part either.
+    layer = layer._replace(is_masked=False)
+    # Where nothing is painted, a page is transparent. But some programs start with white.
+    return any(_stands_out(layer, below, start) for start in (_NOTHING, _PAPER))
+
+
+def _stands_out(layer: Layer, below: Sequence[Layer], start: _Paint) -> bool:
+    levels = [_Level(None, start)]
+    for one in below:
+        _enter(levels, one.groups)
+        _add(levels, one)
+    _enter(levels, layer.groups)
+    without = levels[:]
+    _add(levels, layer)
+    while not _is_same(levels, without):
+        if len(levels) == 1:
+            return True
+        # It can still disappear together with its group.
+        _close(levels)
+        _close(without)
+    return False
+
+
+def _enter(levels: list[_Level], groups: tuple[Group, ...]) -> None:
+    """Finish the groups that ended before this, and start the others."""
+    same = 0
+    for level, group in zip(levels[1:], groups, strict=False):
+        if level.group is not group:
+            break
+        same += 1
+    while len(levels) > same + 1:
+        _close(levels)
+    levels += [_Level(group, _NOTHING) for group in groups[same:]]
+
+
+def _close(levels: list[_Level]) -> None:
+    group, (shade, opacity) = levels.pop()
+    if group:
+        _paint(levels, shade, opacity * group.opacity, group.mode, group.is_masked)
+
+
+def _add(levels: list[_Level], layer: Layer) -> None:
+    shade = object() if layer.colour is None else layer.colour
+    _paint(levels, shade, layer.opacity, layer.mode, layer.is_masked)
+
+
+def _paint(levels: list[_Level], shade: _Shade, opacity: float, mode: str, is_masked: bool) -> None:
+    if not opacity:
+        return
+    below = _below(levels)
+    shade = _mixed(mode, shade, below)
+    if is_masked:
+        if shade == below[0] and below[1] >= 1 - FAINT:
+            return
+        # Nobody knows how much of it shows.
+        shade, opacity = object(), 1
+    level = levels[-1]
+    levels[-1] = level._replace(paint=_over((shade, opacity), level.paint))
+
+
+def _below(levels: list[_Level]) -> _Paint:
+    """What the next thing is mixed with."""
+    result = _NOTHING
+    for group, paint in levels:
+        result = paint if group and group.is_isolated else _over(paint, result)
+    return result
+
+
+def _over(above: _Paint, below: _Paint) -> _Paint:
+    (one, opacity), (other, before) = above, below
+    if not opacity:
+        return below
+    together = opacity + before - opacity * before
+    if not before or opacity >= 1 - FAINT or one == other:
+        return one, together
+    return _between(other, one, opacity / together), together
+
+
+def _between(one: _Shade, other: _Shade, part: float) -> _Shade:
+    if not isinstance(one, tuple) or not isinstance(other, tuple):
+        return object()
+    return tuple(a + (b - a) * part for a, b in zip(one, other, strict=True))
+
+
+def _mixed(mode: str, shade: _Shade, below: _Paint) -> _Shade:
+    other, before = below
+    if mode in NORMAL or not before:
+        return shade
+    mixed: _Shade
+    if (
+        (shade == WHITE and mode in DARKENING)
+        or (shade == BLACK and mode in LIGHTENING)
+        or (other == BLACK and mode in DARKENING)
+        or (other == WHITE and mode in LIGHTENING)
+    ):
+        mixed = other
+    elif mode in MIXES and isinstance(shade, tuple) and isinstance(other, tuple):
+        mixed = tuple(MIXES[mode](*pair) for pair in zip(shade, other, strict=True))
+    else:
+        mixed = object()
+    return mixed if before >= 1 - FAINT else _between(shade, mixed, before)
+
+
+def _is_same(levels: list[_Level], others: list[_Level]) -> bool:
+    one, other = levels[-1].paint, others[-1].paint
+    if len(levels) == 1:
+        one, other = _over(one, _PAPER), _over(other, _PAPER)
+    if abs(one[1] - other[1]) >= FAINT:
+        return False
+    if one[0] == other[0]:
+        return True
+    if not isinstance(one[0], tuple) or not isinstance(other[0], tuple):
+        return False
+    # A little less, because sums of such numbers are not exact.
+    return all(abs(a - b) < 0.99 * FAINT for a, b in zip(one[0], other[0], strict=True))

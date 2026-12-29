@@ -11,7 +11,7 @@ import unicodedata
 from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from collections.abc import Callable, Collection, Iterable, Iterator
-from itertools import accumulate, groupby
+from itertools import accumulate, groupby, product
 from operator import attrgetter, itemgetter
 from statistics import median
 from typing import NamedTuple
@@ -25,6 +25,8 @@ WALL_GAP = 0.05
 NUMBER_GAP = 0.1
 # In points.
 SAME_PLACE = 0.05
+# No small mark is longer than this, and the dots of a line are closer to each other.
+MARK_CELL = 12.0
 SAME_LINE = 0.15
 # Lines are further apart than this, and raised characters closer.
 RAISED = 0.7
@@ -40,7 +42,12 @@ UNCLEAR_WORD = 1.5
 SMALLER = 0.85
 # Longer text of the same size, or far away, is a line of its own.
 MAX_RAISED = 5
+# So is smaller text that is longer than this, or that stands beside a much larger character.
+LONGEST_RAISED = 20
+SMALLEST = 0.35
 MAX_STEPS = 3
+# Nobody looks for a number behind more spaces than this.
+MAX_SPACES = 50
 MARKS = frozenset(chr(mark) for table in (SUPERSCRIPT, SUBSCRIPT) for mark in table.values())
 # Nothing is raised from these.
 NO_BASE = frozenset("([{<>=+/|\N{MULTIPLICATION SIGN}\N{DIVISION SIGN}\N{PLUS-MINUS SIGN}")
@@ -87,6 +94,8 @@ class Wall(NamedTuple):
     # Whether it hides a line below it, and whether it is only a dash of one.
     hides: bool = False
     is_dash: bool = False
+    # Or something small, which can be a dot of one.
+    is_mark: bool = False
 
 
 class _Char(NamedTuple):
@@ -110,6 +119,8 @@ class _Segment(NamedTuple):
 
 
 _Line = list[_Segment]
+# Where a line stands, from which height to which, and the line itself.
+_Upright = tuple[float, float, float, Wall]
 _IsSeen = Callable[[Wall, _Point], bool]
 DIGITS = frozenset("0123456789")
 SIGNS = frozenset("+-\N{MINUS SIGN}\N{EN DASH}\N{HYPHEN}\N{NON-BREAKING HYPHEN}")
@@ -174,10 +185,17 @@ class _Walls:
         self.turn, self.is_seen = turn, is_seen
         found: dict[float, list[tuple[float, float, Wall]]] = defaultdict(list)
         self.widest = 0.0
+        # The small ones, by the places on a grid.
+        self.marks: dict[tuple[int, int], list[_Upright]] = defaultdict(list)
         for wall in walls:
             (first, low), (second, high) = turn(wall.start), turn(wall.end)
             low, high = min(low, high), max(low, high)
-            if abs(first - second) < high - low:
+            if abs(first - second) >= high - low:
+                continue
+            if wall.is_mark:
+                cell = int(first // MARK_CELL), int(low // MARK_CELL)
+                self.marks[cell].append((round((first + second) / 2, 2), low, high, wall))
+            else:
                 found[round((first + second) / 2, 2)].append((low, high, wall))
                 self.widest = max(self.widest, wall.half)
         self.places = sorted(found)
@@ -197,8 +215,10 @@ class _Walls:
             return False  # The line crosses a word.
         middle = one.baseline + 0.3 * one.size
         found = list(self._near(one, other, slack))
+        if is_number:
+            found += self._marks_near(one, other, slack)
         for place, low, high, wall in found:
-            if not wall.is_dash and not low <= middle <= high:
+            if not (wall.is_dash or wall.is_mark) and not low <= middle <= high:
                 continue
             height = min(max(middle, low), high)
             if not self.is_seen(wall, self.turn.back(place, height)):
@@ -212,15 +232,14 @@ class _Walls:
                 for there, bottom, top, later in found
             ):
                 continue
-            if gap < WALL_GAP * other.size:
-                # One number that is crossed by a line, or two in narrow cells.
+            if gap < WALL_GAP * other.size or wall.is_mark:
+                # One number that is crossed by a line, or two in narrow cells. And a mark
+                # can be a part of a line, or not.
                 warnings.add("overlapping_text")
             return gap > 0.01 * other.size
         return False
 
-    def _near(
-        self, one: _Char, other: _Char, slack: float
-    ) -> Iterator[tuple[float, float, float, Wall]]:
+    def _near(self, one: _Char, other: _Char, slack: float) -> Iterator[_Upright]:
         """The lines that reach the gap between two characters, at any height of a digit."""
         bottom, top = one.baseline, one.baseline + DIGIT_HEIGHT * one.size
         left, right = one.end - slack, other.start + slack
@@ -238,6 +257,38 @@ class _Walls:
                 # Only a thick line reaches the gap from further away.
                 if high >= bottom and wall.half >= max(left - place, place - right):
                     yield place, low, high, wall
+
+    def _marks_near(self, one: _Char, other: _Char, slack: float) -> Iterator[_Upright]:
+        if not self.marks:
+            return
+        bottom, top = one.baseline, one.baseline + DIGIT_HEIGHT * one.size
+        left, right = one.end - slack, other.start + slack
+        columns = range(int(left // MARK_CELL) - 1, int(right // MARK_CELL) + 2)
+        rows = range(int(bottom // MARK_CELL) - 2, int(top // MARK_CELL) + 2)
+        self._spend(len(columns) * len(rows))
+        found = []
+        for cell in product(columns, rows):
+            marks = self.marks.get(cell, ())
+            self._spend(len(marks))
+            found += [
+                (place, low, high, wall)
+                for place, low, high, wall in marks
+                if wall.half >= max(left - place, place - right)
+            ]
+        found.sort(key=itemgetter(0, 1))
+        for number, mark in enumerate(found):
+            place, low, high, _ = mark
+            # One alone can be anything. It takes another one above or below it.
+            beside = found[max(0, number - 1) : number] + found[number + 1 : number + 2]
+            if (
+                low <= top
+                and high >= bottom
+                and any(
+                    abs(there - place) < SAME_PLACE and (above >= high or below <= low)
+                    for there, above, below, _ in beside
+                )
+            ):
+                yield mark
 
     def _spend(self, effort: int = 1) -> None:
         self.effort += effort
@@ -269,7 +320,7 @@ def _rows(chars: list[_Char], warnings: set[str]) -> list[list[_Char]]:
     """Characters on the same baseline, from top to bottom, each row from left to right."""
     plain = [char for char in chars if not char.rise]
     if 0 < len(plain) < len(chars):
-        plain += _with_marked([char for char in chars if char.rise], _by_baseline(plain))
+        plain += _with_marked([char for char in chars if char.rise], _by_baseline(plain), warnings)
         chars = plain
     rows = _by_baseline(chars)
     for _ in range(MAX_STEPS):
@@ -294,7 +345,7 @@ def _by_baseline(chars: list[_Char]) -> list[list[_Char]]:
     return rows
 
 
-def _with_marked(chars: list[_Char], rows: list[list[_Char]]) -> list[_Char]:
+def _with_marked(chars: list[_Char], rows: list[list[_Char]], warnings: set[str]) -> list[_Char]:
     """Characters that the file itself moves up or down, back in their line where they have one."""
     result: list[_Char] = []
     order = sorted(chars, key=lambda char: (char.rise, char.rise - char.baseline, char.start))
@@ -314,7 +365,13 @@ def _with_marked(chars: list[_Char], rows: list[list[_Char]]) -> list[_Char]:
             )
             neighbour = next(near, None)
             most = FAR_RAISED if len(group) <= MAX_RAISED else RAISED
+            if neighbour is None:
+                # Not close to anything, but nothing except spaces stands between them.
+                before = (_before(first, row, starts) for starts, row in lines[low:high])
+                neighbour = next((one for one in before if one), None)
             if neighbour is None or abs(first.rise) > most * neighbour.size:
+                if low < high and any(map(_is_digit, group)):
+                    warnings.add("shifted_text")
                 result += group
                 continue
             is_smaller = first.size < SMALLER * neighbour.size
@@ -322,6 +379,19 @@ def _with_marked(chars: list[_Char], rows: list[list[_Char]]) -> list[_Char]:
                 group = _shifted(group, neighbour.baseline)
             result += group
     return result
+
+
+def _before(char: _Char, row: list[_Char], starts: list[float]) -> _Char | None:
+    """What stands in another row before a smaller character, if only spaces follow it."""
+    after = char.start
+    last = bisect_left(starts, after)
+    for found in reversed(row[max(0, last - MAX_SPACES) : last]):
+        if abs(after - found.end) >= TOUCHING * char.size:
+            break
+        if not found.text.isspace():
+            return found if char.size < SMALLER * found.size and found.text not in NO_BASE else None
+        after = found.start
+    return None
 
 
 def _shifted(group: list[_Char], baseline: float) -> list[_Char]:
@@ -356,7 +426,12 @@ def _with_raised(rows: list[list[_Char]], warnings: set[str]) -> tuple[list[list
                         and height < FAR_RAISED * neighbour.size
                     ):
                         places.append((height, other, neighbour))
-            smaller = [one for one in places if group[0].size < SMALLER * one[2].size]
+            smaller = [
+                one
+                for one in places
+                if SMALLEST * one[2].size <= group[0].size < SMALLER * one[2].size
+                and len(group) <= LONGEST_RAISED
+            ]
             place = min(smaller, default=None, key=itemgetter(0))
             if place is None:
                 # Raised without being made smaller.
@@ -368,9 +443,16 @@ def _with_raised(rows: list[list[_Char]], warnings: set[str]) -> tuple[list[list
             if place is None or place[0] >= RAISED * place[2].size:
                 kept[number].extend(group)
                 continue
+            if place[0] < SAME_PLACE:
+                moved.append((place[1], group))
+                continue
             has_digits = any(map(_is_digit, group))
             if has_digits and place[0] <= SAME_LINE * place[2].size:
                 # Hardly raised at all.
+                warnings.add("shifted_text")
+            origin, line = group[0].baseline - group[0].rise, rows[place[1]][0].baseline
+            if has_digits and group[0].rise and abs(origin - line) > SAME_LINE * place[2].size:
+                # The file itself says that it belongs to another line.
                 warnings.add("shifted_text")
             if has_digits and any(
                 other != place[1]
@@ -432,11 +514,17 @@ def _neighbours(
 ) -> Iterator[tuple[_Char, float]]:
     """The characters before and after a group in another row, and how far away they are."""
     place = after = bisect_left(starts, group[0].start)
+    first, last = max(0, place - MAX_SPACES), min(len(row), place + MAX_SPACES)
+
     # Whether there is a space in between makes no difference to a reader.
-    reach = TOUCHING * group[0].size / SMALLER
-    while place and row[place - 1].text.isspace() and group[0].start - starts[place - 1] < reach:
+    def is_narrow(space: _Char, width: float) -> bool:
+        # The space can be as large as the number that something is raised from.
+        reach = TOUCHING * min(max(group[0].size, space.size), 2 * group[0].size) / SMALLER
+        return space.text.isspace() and width < reach
+
+    while place > first and is_narrow(row[place - 1], group[0].start - starts[place - 1]):
         place -= 1
-    while after < len(row) and row[after].text.isspace() and starts[after] < group[-1].end + reach:
+    while after < last and is_narrow(row[after], starts[after] - group[-1].end):
         after += 1
     if place and not row[place - 1].text.isspace() and row[place - 1].text not in NO_BASE:
         base = place - 1
