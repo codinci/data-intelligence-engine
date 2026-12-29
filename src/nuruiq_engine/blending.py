@@ -1,5 +1,6 @@
 """Which colour a place on a page has, once several things are painted there."""
 
+import math
 from collections.abc import Callable, Sequence
 from typing import NamedTuple
 
@@ -9,18 +10,74 @@ FAINT = 0.05
 NORMAL = {"Normal", "Compatible"}
 DARKENING = {"Multiply", "Darken", "ColorBurn"}
 LIGHTENING = {"Screen", "Lighten", "ColorDodge"}
+# With these, black and white below stay as they are.
+KEEPING = {"Overlay", "SoftLight", "Hue", "Saturation", "Color"}
+
+# Red, green and blue. None if it is unknown, or changes from place to place.
+Colour = tuple[float, float, float] | None
+WHITE = (1.0, 1.0, 1.0)
+BLACK = (0.0, 0.0, 0.0)
+_Rgb = tuple[float, ...]
+
+
+def _hard_light(one: float, other: float) -> float:
+    return 2 * one * other if one <= 0.5 else 1 - 2 * (1 - one) * (1 - other)
+
+
+def _soft_light(one: float, other: float) -> float:
+    if one <= 0.5:
+        return other - (1 - 2 * one) * other * (1 - other)
+    lighter = ((16 * other - 12) * other + 4) * other if other <= 0.25 else math.sqrt(other)
+    return other + (2 * one - 1) * (lighter - other)
+
+
+# How the standard mixes red, green and blue one by one: of the new colour and the one below.
 MIXES: dict[str, Callable[[float, float], float]] = {
     "Multiply": lambda one, other: one * other,
     "Screen": lambda one, other: one + other - one * other,
     "Darken": min,
     "Lighten": max,
     "Difference": lambda one, other: abs(one - other),
+    "Exclusion": lambda one, other: one + other - 2 * one * other,
+    "ColorDodge": lambda one, other: min(1, other / (1 - one)) if one < 1 else 1,
+    "ColorBurn": lambda one, other: 1 - min(1, (1 - other) / one) if one else 0,
+    "HardLight": _hard_light,
+    "Overlay": lambda one, other: _hard_light(other, one),
+    "SoftLight": _soft_light,
 }
 
-# Red, green and blue. None if it is unknown, or changes from place to place.
-Colour = tuple[float, float, float] | None
-WHITE = (1.0, 1.0, 1.0)
-BLACK = (0.0, 0.0, 0.0)
+
+def _brightness(colour: _Rgb) -> float:
+    return sum(part * much for part, much in zip(colour, (0.3, 0.59, 0.11), strict=True))
+
+
+def _with_brightness(colour: _Rgb, much: float) -> _Rgb:
+    more = much - _brightness(colour)
+    colour = tuple(part + more for part in colour)
+    low, high = min(colour), max(colour)
+    if low < 0:
+        colour = tuple(much + (part - much) * much / (much - low) for part in colour)
+    if high > 1:
+        colour = tuple(much + (part - much) * (1 - much) / (high - much) for part in colour)
+    return colour
+
+
+def _with_strength(colour: _Rgb, other: _Rgb) -> _Rgb:
+    """As far from grey as another colour."""
+    low, high = min(colour), max(colour)
+    much = max(other) - min(other)
+    return tuple((part - low) * much / (high - low) if high > low else 0 for part in colour)
+
+
+# And how it mixes whole colours.
+WHOLE_MIXES: dict[str, Callable[[_Rgb, _Rgb], _Rgb]] = {
+    "Hue": lambda one, other: _with_brightness(_with_strength(one, other), _brightness(other)),
+    "Saturation": lambda one, other: _with_brightness(
+        _with_strength(other, one), _brightness(other)
+    ),
+    "Color": lambda one, other: _with_brightness(one, _brightness(other)),
+    "Luminosity": lambda one, other: _with_brightness(other, _brightness(one)),
+}
 
 
 class Group(NamedTuple):
@@ -51,13 +108,17 @@ class Layer(NamedTuple):
     groups: tuple[Group, ...] = ()
 
     @property
+    def modes(self) -> tuple[str, ...]:
+        return self.mode, *(group.mode for group in self.groups)
+
+    @property
     def is_plain(self) -> bool:
         """Whether its colour appears on the page as it is."""
         return (
             self.opacity >= 1 - FAINT
             and not self.is_masked
-            and self.mode in NORMAL
-            and all(group.is_solid and group.mode in NORMAL for group in self.groups)
+            and NORMAL.issuperset(self.modes)
+            and all(group.is_solid for group in self.groups)
         )
 
 
@@ -85,17 +146,19 @@ def hides(mode: str, colour: Colour) -> bool:
     return mode in NORMAL
 
 
-def stands_out(layer: Layer, below: Sequence[Layer]) -> bool:
+def stands_out(layer: Layer, below: Sequence[Layer], above: Sequence[Layer] = ()) -> bool:
     """Whether it changes what a reader sees. If that is unknown, it does."""
-    if layer.is_plain and below and below[-1].is_plain:
+    if layer.is_plain and below and below[-1].is_plain and not above:
         return layer.colour is None or layer.colour != below[-1].colour
     # What nobody would see as a whole does not show in part either.
     layer = layer._replace(is_masked=False)
     # Where nothing is painted, a page is transparent. But some programs start with white.
-    return any(_stands_out(layer, below, start) for start in (_NOTHING, _PAPER))
+    return any(_stands_out(layer, below, above, start) for start in (_NOTHING, _PAPER))
 
 
-def _stands_out(layer: Layer, below: Sequence[Layer], start: _Paint) -> bool:
+def _stands_out(
+    layer: Layer, below: Sequence[Layer], above: Sequence[Layer], start: _Paint
+) -> bool:
     levels = [_Level(None, start)]
     for one in below:
         _enter(levels, one.groups)
@@ -103,7 +166,12 @@ def _stands_out(layer: Layer, below: Sequence[Layer], start: _Paint) -> bool:
     _enter(levels, layer.groups)
     without = levels[:]
     _add(levels, layer)
-    while not _is_same(levels, without):
+    for one in above:
+        for some in (levels, without):
+            _enter(some, one.groups)
+            _add(some, one)
+    # The difference can also be below a group that began later.
+    while not all(map(_is_same, levels, without)):
         if len(levels) == 1:
             return True
         # It can still disappear together with its group.
@@ -183,18 +251,21 @@ def _mixed(mode: str, shade: _Shade, below: _Paint) -> _Shade:
         or (shade == BLACK and mode in LIGHTENING)
         or (other == BLACK and mode in DARKENING)
         or (other == WHITE and mode in LIGHTENING)
+        or (other in (BLACK, WHITE) and mode in KEEPING)
     ):
         mixed = other
     elif mode in MIXES and isinstance(shade, tuple) and isinstance(other, tuple):
         mixed = tuple(MIXES[mode](*pair) for pair in zip(shade, other, strict=True))
+    elif mode in WHOLE_MIXES and isinstance(shade, tuple) and isinstance(other, tuple):
+        mixed = WHOLE_MIXES[mode](shade, other)
     else:
         mixed = object()
     return mixed if before >= 1 - FAINT else _between(shade, mixed, before)
 
 
-def _is_same(levels: list[_Level], others: list[_Level]) -> bool:
-    one, other = levels[-1].paint, others[-1].paint
-    if len(levels) == 1:
+def _is_same(level: _Level, without: _Level) -> bool:
+    one, other = level.paint, without.paint
+    if not level.group:
         one, other = _over(one, _PAPER), _over(other, _PAPER)
     if abs(one[1] - other[1]) >= FAINT:
         return False

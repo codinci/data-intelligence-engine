@@ -42,9 +42,10 @@ UNCLEAR_WORD = 1.5
 SMALLER = 0.85
 # Longer text of the same size, or far away, is a line of its own.
 MAX_RAISED = 5
-# So is smaller text that is longer than this, or that stands beside a much larger character.
+# So is smaller text that is longer than this.
 LONGEST_RAISED = 20
-SMALLEST = 0.35
+# Beside something this much larger, such as a bracket, it can also be a line of its own.
+SMALLEST = 0.3
 MAX_STEPS = 3
 # Nobody looks for a number behind more spaces than this.
 MAX_SPACES = 50
@@ -429,8 +430,7 @@ def _with_raised(rows: list[list[_Char]], warnings: set[str]) -> tuple[list[list
             smaller = [
                 one
                 for one in places
-                if SMALLEST * one[2].size <= group[0].size < SMALLER * one[2].size
-                and len(group) <= LONGEST_RAISED
+                if group[0].size < SMALLER * one[2].size and len(group) <= LONGEST_RAISED
             ]
             place = min(smaller, default=None, key=itemgetter(0))
             if place is None:
@@ -449,6 +449,8 @@ def _with_raised(rows: list[list[_Char]], warnings: set[str]) -> tuple[list[list
             has_digits = any(map(_is_digit, group))
             if has_digits and place[0] <= SAME_LINE * place[2].size:
                 # Hardly raised at all.
+                warnings.add("shifted_text")
+            if has_digits and group[0].size < SMALLEST * place[2].size:
                 warnings.add("shifted_text")
             origin, line = group[0].baseline - group[0].rise, rows[place[1]][0].baseline
             if has_digits and group[0].rise and abs(origin - line) > SAME_LINE * place[2].size:

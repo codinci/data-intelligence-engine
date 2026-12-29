@@ -721,6 +721,13 @@ def test_a_small_line_beside_something_large(tmp_path):
     assert (section.content.count(line), result.warnings) == (2, [])
 
 
+def test_a_small_exponent_of_a_large_number(tmp_path):
+    for size, warnings in ((9, []), (8, []), (6, ["shifted_text"])):
+        page = text("10", size=24) + text("-3", 98.7, 713, size)
+        [section], result = run(tmp_path, page)
+        assert (section.content, result.warnings) == ("10⁻³", warnings)
+
+
 def test_the_first_number_stands_on_the_line(tmp_path):
     for base, raised, expected in (
         ("10", "-12", "10⁻¹²"), ("1", "23", "1²³"), ("10", "6", "10⁶"), ("7", "12345", "7¹²³⁴⁵"),
@@ -809,6 +816,7 @@ def test_layers_for_the_screen_and_for_paper(tmp_path):
         "[true 2] 0 d",
         "/DeviceGray cs (x) sc",
         "/DeviceRGB cs 1 0 sc",
+        "/DeviceGray cs 0 1 sc",
         "/DeviceRGB CS 0 (x) 0 SCN",
         "1 " * 3000 + "g",
         "BT /F 10 Tf 72 600 Td [(2) true] TJ ET",
@@ -950,6 +958,52 @@ def test_colours_that_are_mixed(tmp_path, ground, white, black):
         [section], result = run(tmp_path, page, objects={10: alone})
         assert section.content.split() == ["42"] * is_seen + ["1"], colour
         assert result.warnings == ([] if is_seen else ["hidden_text"]), colour
+
+
+@pytest.mark.parametrize(
+    ("above", "shown"),
+    [
+        # In the colour of the text, or not. Or both become black.
+        ("/Blend gs 1 0 0 rg " + COVER, False),
+        ("/Blend gs 1 1 0 rg " + COVER, True),
+        ("/Blend gs 0 1 1 rg " + COVER, True),
+        ("/Lighter gs 0 1 1 rg " + COVER, True),
+        ("/Lighter gs 1 0 0 rg " + COVER, True),
+        ("/Blend gs 1 0 0 rg 50 650 25 100 re f", True),
+        ("/Blend gs /Group Do", False),
+        # A highlight, as programs write it.
+        ("/Blend gs /Yellow Do", True),
+        ("/Blend gs /Yellow Do /Yellow Do", True),
+        ("/Clear gs 1 0 0 rg " + COVER, True),
+        ("/Full gs /Blend gs 1 0 0 rg " + COVER + "0 g " + COVER, False),
+    ],
+)
+def test_colours_that_are_mixed_later(tmp_path, above, shown):
+    page = f"1 0 0 rg {text('42')} 0 0 1 rg {text('1', y=500)} q {above} Q"
+    objects = {
+        7: form("1 0 0 rg " + COVER, GROUP),
+        12: form("1 1 0 rg " + COVER + COVER, GROUP),
+    }
+    [section], result = run(tmp_path, page.replace("/Yellow", "/White"), objects=objects)
+    assert section.content.split() == ["42"] * shown + ["1"]
+    assert result.warnings == ([] if shown else ["hidden_text"])
+
+
+@pytest.mark.parametrize("mode", ["Overlay", "SoftLight", "Hue", "Saturation", "Color"])
+def test_modes_that_keep_black_and_white(tmp_path, mode):
+    objects = {17: f"<< /Type /ExtGState /BM /{mode} >>".encode()}
+    for ground, colour, shown in (
+        ("0 g ", "1 g ", False),
+        ("0 g ", "1 0 0 rg ", False),
+        ("1 g ", "0 g ", False),
+        ("0.2 0.4 0.9 rg ", "0.9 0.6 0.1 rg ", True),
+        # Nobody knows the colour of this one.
+        ("/Pattern cs /P scn ", "1 0 0 rg ", True),
+    ):
+        page = f"0 0 1 rg {text('1', y=500)} {ground} {COVER} /Blend gs {colour}" + text("42")
+        [section], result = run(tmp_path, page, objects=objects)
+        assert section.content.split() == ["42"] * shown + ["1"], (ground, colour)
+        assert result.warnings == ([] if shown else ["hidden_text"])
 
 
 def test_text_that_only_lightens(tmp_path):

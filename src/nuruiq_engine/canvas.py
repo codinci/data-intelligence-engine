@@ -17,7 +17,16 @@ from pdfminer.utils import (
 )
 
 from nuruiq_engine import shapes
-from nuruiq_engine.blending import FAINT, WHITE, Colour, Group, Layer, hides, stands_out
+from nuruiq_engine.blending import (
+    FAINT,
+    NORMAL,
+    WHITE,
+    Colour,
+    Group,
+    Layer,
+    hides,
+    stands_out,
+)
 from nuruiq_engine.layout import Glyph
 from nuruiq_engine.sections import ExtractionError
 
@@ -158,6 +167,9 @@ class Canvas:
         self.area = area
         self.glyphs: list[Glyph] = []
         self.states: list[int] = []
+        # When and how each of them was painted, and where something above it mixes with it.
+        self.looks: list[tuple[int, Sequence[Layer]]] = []
+        self.tinted: set[_Cell] = set()
         self.effort = 0
         self.cell = max(area[2] - area[0], area[3] - area[1], 1.0) / CELLS
         # Characters that are not covered so far, by the places on a grid that they touch,
@@ -237,6 +249,7 @@ class Canvas:
         ):
             visible = self._on_ground(_places(glyph)[:enough], layers)
         self.states.append(visible)
+        self.looks.append((self.painted, layers))
         if visible != COVERED:
             if hidden:
                 self.covered[number] = hidden * (BY_BAR | BY_ANY) * (1 | WITHOUT_PICTURES)
@@ -261,6 +274,28 @@ class Canvas:
         # On the page itself it is like the text that a scanner adds.
         return UNSEEN if is_empty else COVERED
 
+    def finish(self) -> None:
+        """Leave out what disappeared because something above it mixed with it."""
+        if not self.tinted:
+            return
+        for index, glyph in enumerate(self.glyphs):
+            if self.states[index] != VISIBLE or glyph.text.isspace():
+                continue
+            points = _places(glyph)
+            if any(self._cell(*point) in self.tinted for point in points) and not any(
+                self._stays(point, *self.looks[index]) for point in points
+            ):
+                self.states[index] = COVERED
+
+    def _stays(self, point: Point, number: int, layers: Sequence[Layer]) -> bool:
+        above = []
+        for ground in self._at(point):
+            if ground.number <= number:
+                break
+            above.append(ground.layer)
+        below = self._below(point, number + 1)
+        return any(self._stands_out(layer, below, above[::-1]) for layer in layers)
+
     def _is_on_text(self, point: Point) -> bool:
         """Such as its own outline or shadow. To stand beside it is not enough."""
         for index in self.uncovered.get(self._cell(*point), ()):
@@ -284,10 +319,13 @@ class Canvas:
         """Whether it could be seen on what was below it at that time."""
         return self._stands_out(layer, self._below(point, number))
 
-    def _stands_out(self, layer: Layer, below: list[Layer]) -> bool:
+    def _stands_out(
+        self, layer: Layer, below: Sequence[Layer], above: Sequence[Layer] = ()
+    ) -> bool:
         # Each group is mixed with those around it.
-        self.spend(MIX_EFFORT * sum((1 + len(one.groups)) ** 2 for one in (layer, *below)))
-        return stands_out(layer, below)
+        every = (layer, *below, *above)
+        self.spend(MIX_EFFORT * sum((1 + len(one.groups)) ** 2 for one in every))
+        return stands_out(layer, below, above)
 
     def _below(self, point: Point, number: int = sys.maxsize) -> list[Layer]:
         """What was painted there before that time, as far as it can still be seen."""
@@ -342,6 +380,7 @@ class Canvas:
             ground = self._something(area, self.painted)
         self.colours.add(ground.layer.colour)
         self.is_mixed |= not ground.is_plain and ground.layer.colour is not None
+        is_tint = is_ground and colour is not None and not NORMAL.issuperset(layer.modes)
         is_simple = len(points) == 4 and not state.clips and top.is_plain and not has_holes
         # Whoever asks about a line wants to know what is below it.
         is_simple &= min(area[2] - area[0], area[3] - area[1]) > THICKEST_LINE
@@ -351,6 +390,8 @@ class Canvas:
             for row in range(first[1], last[1] + 1):
                 self.spend(1)
                 cell = column, row
+                if is_tint:
+                    self.tinted.add(cell)
                 if is_ground:
                     is_inside = first[0] < column < last[0] and first[1] < row < last[1]
                     below = self.grounds.setdefault(cell, [])

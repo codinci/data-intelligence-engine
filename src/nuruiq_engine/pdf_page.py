@@ -160,6 +160,7 @@ class Drawing(PDFDevice):
 
     def seen(self, warnings: set[str]) -> list[Glyph]:
         """The characters that a reader sees."""
+        self.canvas.finish()
         seen = []
         for index, (glyph, state) in enumerate(
             zip(self.canvas.glyphs, self.canvas.states, strict=True)
@@ -700,9 +701,9 @@ class Interpreter(PDFPageInterpreter):
         super().do_SCN()
 
     def _check_colour(self, space: PDFColorSpace) -> None:
-        values = self.argstack[-space.ncomponents :]
+        values = self.argstack
         if space.name not in ("Pattern", UNKNOWN) and (
-            len(values) < space.ncomponents or not all(map(_is_number, values))
+            len(values) != space.ncomponents or not all(map(_is_number, values))
         ):
             self._note_damage()
 
