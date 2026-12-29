@@ -11,6 +11,7 @@ from itertools import islice
 from pathlib import Path
 
 from nuruiq_engine.docx import extract_docx
+from nuruiq_engine.pdf import extract_pdf
 from nuruiq_engine.sections import (
     MAX_COLUMNS,
     MAX_RECORD_CHARACTERS,
@@ -189,4 +190,8 @@ def _sections(records: Iterator[list[str]]) -> Iterator[ExtractedSection]:
         yield section()
 
 
-EXTRACTORS: dict[str, Callable[[Path], Extraction]] = {".csv": extract_csv, ".docx": extract_docx}
+EXTRACTORS: dict[str, Callable[[Path], Extraction]] = {
+    ".csv": extract_csv,
+    ".docx": extract_docx,
+    ".pdf": extract_pdf,
+}

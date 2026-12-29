@@ -12,6 +12,15 @@ ROWS_PER_SECTION = 200
 # A section also ends here, so that wide rows do not fill the memory.
 SECTION_CHARACTERS = 200_000
 
+# Stands for something that was there and could not be read.
+MARK = "\N{REPLACEMENT CHARACTER}"
+
+# "10" with a raised 3 is not 103, and log with a lowered 10 before a 5 is not log105.
+SUPERSCRIPT = str.maketrans("0123456789+-\u2212=()n", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿ")
+SUBSCRIPT = str.maketrans("0123456789+-\u2212=()", "₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎")
+# In these fonts "m" looks like "µ", or like a bomb.
+SYMBOL_FONTS = {"symbol", "webdings", "wingdings", "wingdings 2", "wingdings 3"}
+
 
 class ExtractionError(Exception):
     """The file itself is the problem, so trying again cannot help."""
@@ -23,7 +32,7 @@ class ExtractionError(Exception):
 
 @dataclass(frozen=True)
 class ExtractedSection:
-    """Has a place in the file: rows of a table, blocks, or both."""
+    """Has a place in the file: a page, or rows of a table, blocks, or both."""
 
     ordinal: int
     content: str
@@ -35,6 +44,8 @@ class ExtractedSection:
     block_end: int | None = None
     # The headings above it, from the outermost to the nearest.
     headings: list[str] = field(default_factory=list)
+    # Counted from 1, whatever number is printed on it.
+    page: int | None = None
 
 
 @dataclass
