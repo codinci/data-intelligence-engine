@@ -24,6 +24,8 @@ from nuruiq_engine.blending import (
     Colour,
     Group,
     Layer,
+    coarse,
+    coarse_around,
     hides,
     stands_out,
 )
@@ -184,6 +186,7 @@ class Canvas:
         self.anything = self._something(area)
         # The colours that a place can have, unless some of them are mixed.
         self.colours: set[Colour] = {WHITE}
+        self.coarse_colours = set(coarse_around(WHITE))
         self.is_mixed = False
         # Counts what is painted.
         self.painted = 0
@@ -245,7 +248,7 @@ class Canvas:
         elif visible == VISIBLE and (
             self.is_mixed
             or not all(one.is_plain for one in layers)
-            or self.colours.issuperset(one.colour for one in layers)
+            or self.coarse_colours.issuperset(coarse(one.colour) for one in layers)
         ):
             visible = self._on_ground(_places(glyph)[:enough], layers)
         self.states.append(visible)
@@ -378,7 +381,9 @@ class Canvas:
         if self.ground_points > MAX_GROUND_POINTS:
             # Too much to remember.
             ground = self._something(area, self.painted)
-        self.colours.add(ground.layer.colour)
+        if ground.layer.colour not in self.colours:
+            self.colours.add(ground.layer.colour)
+            self.coarse_colours.update(coarse_around(ground.layer.colour))
         self.is_mixed |= not ground.is_plain and ground.layer.colour is not None
         is_tint = is_ground and colour is not None and not NORMAL.issuperset(layer.modes)
         is_simple = len(points) == 4 and not state.clips and top.is_plain and not has_holes
@@ -460,6 +465,7 @@ class Canvas:
             if self.states[index] != COVERED and shape.contains(middle) and state.shows(middle):
                 if self.stands_out(layer, self.painted, middle):
                     self.states[index] = VISIBLE
+                    self.looks[index] = self.painted, [layer]
                 elif state.is_solid(paint):
                     # Now it looks like what is around it.
                     self.states[index] = UNSEEN

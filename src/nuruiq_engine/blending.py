@@ -1,7 +1,8 @@
 """Which colour a place on a page has, once several things are painted there."""
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from itertools import product
 from typing import NamedTuple
 
 # Fainter than this is as good as nothing, for the text and for what lies on top of it.
@@ -15,6 +16,8 @@ KEEPING = {"Overlay", "SoftLight", "Hue", "Saturation", "Color"}
 
 # Red, green and blue. None if it is unknown, or changes from place to place.
 Colour = tuple[float, float, float] | None
+# The same in tenths, to find similar ones quickly.
+Coarse = tuple[int, ...] | None
 WHITE = (1.0, 1.0, 1.0)
 BLACK = (0.0, 0.0, 0.0)
 _Rgb = tuple[float, ...]
@@ -139,9 +142,11 @@ class _Level(NamedTuple):
 
 def hides(mode: str, colour: Colour) -> bool:
     """Whether nothing of what is below can be seen through a colour."""
-    if colour and max(colour) <= 2 * FAINT and mode in DARKENING:
+    # Nearly black is not enough to burn everything, nor nearly white to dodge it.
+    limit = 0 if mode in ("ColorBurn", "ColorDodge") else 2 * FAINT
+    if colour and max(colour) <= limit and mode in DARKENING:
         return True
-    if colour and min(colour) >= 1 - 2 * FAINT and mode in LIGHTENING:
+    if colour and min(colour) >= 1 - limit and mode in LIGHTENING:
         return True
     return mode in NORMAL
 
@@ -149,7 +154,7 @@ def hides(mode: str, colour: Colour) -> bool:
 def stands_out(layer: Layer, below: Sequence[Layer], above: Sequence[Layer] = ()) -> bool:
     """Whether it changes what a reader sees. If that is unknown, it does."""
     if layer.is_plain and below and below[-1].is_plain and not above:
-        return layer.colour is None or layer.colour != below[-1].colour
+        return not _is_close(layer.colour, below[-1].colour)
     # What nobody would see as a whole does not show in part either.
     layer = layer._replace(is_masked=False)
     # Where nothing is painted, a page is transparent. But some programs start with white.
@@ -269,9 +274,28 @@ def _is_same(level: _Level, without: _Level) -> bool:
         one, other = _over(one, _PAPER), _over(other, _PAPER)
     if abs(one[1] - other[1]) >= FAINT:
         return False
-    if one[0] == other[0]:
-        return True
-    if not isinstance(one[0], tuple) or not isinstance(other[0], tuple):
+    return one[0] is other[0] or _is_close(one[0], other[0])
+
+
+def _is_close(one: _Shade, other: _Shade) -> bool:
+    """Whether nobody sees the difference between two colours."""
+    if not isinstance(one, tuple) or not isinstance(other, tuple):
         return False
     # A little less, because sums of such numbers are not exact.
-    return all(abs(a - b) < 0.99 * FAINT for a, b in zip(one[0], other[0], strict=True))
+    return all(abs(a - b) < 0.99 * FAINT for a, b in zip(one, other, strict=True))
+
+
+def coarse(colour: Colour) -> Coarse:
+    return tuple(map(_tenth, colour)) if colour else None
+
+
+def coarse_around(colour: Colour) -> Iterator[Coarse]:
+    """The coarse colours of everything that looks the same."""
+    if colour is None:
+        yield None
+        return
+    yield from product(*({_tenth(part - FAINT), _tenth(part + FAINT)} for part in colour))
+
+
+def _tenth(part: float) -> int:
+    return math.floor(part * 10)

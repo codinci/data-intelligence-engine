@@ -1006,6 +1006,31 @@ def test_modes_that_keep_black_and_white(tmp_path, mode):
         assert result.warnings == ([] if shown else ["hidden_text"])
 
 
+@pytest.mark.parametrize(
+    ("mode", "ground", "colour", "shown"),
+    [
+        # Little is left of the difference if the colours are rounded.
+        ("ColorDodge", ".04 g ", ".94 g ", True),
+        ("ColorBurn", ".96 g ", ".06 g ", True),
+        ("Saturation", "1 0 0 rg ", ".509804 .505882 .505882 rg ", True),
+        ("Hue", "1 0 0 rg ", ".509804 .505882 .505882 rg ", False),
+        ("Normal", ".97 g ", "1 g ", False),
+        ("Normal", ".9 g ", "1 g ", True),
+    ],
+)
+def test_colours_are_exact(tmp_path, mode, ground, colour, shown):
+    objects = {17: f"<< /Type /ExtGState /BM /{mode} >>".encode()}
+    page = f"0 0 1 rg {text('1', y=500)} {ground} {COVER} /Blend gs {colour}" + text("42")
+    [section], result = run(tmp_path, page, objects=objects)
+    assert section.content.split() == ["42"] * shown + ["1"]
+    assert result.warnings == ([] if shown else ["hidden_text"])
+
+
+def test_a_highlight_over_letters_that_were_cut_out(tmp_path):
+    cut = f"q 7 Tr {text('42')} 0 g {COVER} Q "
+    assert text_of(tmp_path, cut + "/Blend gs 1 1 0 rg " + COVER) == "42"
+
+
 def test_text_that_only_lightens(tmp_path):
     # An empty page is transparent, so that black text on it shows. White paper hides it.
     assert text_of(tmp_path, "/Lighter gs " + text("42")) == "42"
