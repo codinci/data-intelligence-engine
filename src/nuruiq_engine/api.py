@@ -7,7 +7,7 @@ from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import IO, Annotated
 
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Path, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -115,12 +115,14 @@ async def register_document(
 
 
 def _register(document: DocumentIn, file: IO[bytes], settings: Settings) -> tuple[JobOut, bool]:
-    stored = FileStore(settings.files_path).save(file)
-    if stored != (document.file.sha256, document.file.bytes):
-        raise Problem(422, "file_mismatch", "The file does not match its metadata.")
-    with session_factory().begin() as session:
-        job, created = jobs.register(session, document, correlation_id.get())
-        result = _job_out(job, document.document_uuid, document.revision_id)
+    files = FileStore(settings.files_path)
+    with files.receive(file) as incoming:
+        if (incoming.sha256, incoming.size) != (document.file.sha256, document.file.bytes):
+            raise Problem(422, "file_mismatch", "The file does not match its metadata.")
+        with session_factory().begin() as session:
+            job, created = jobs.register(session, document, correlation_id.get())
+            result = _job_out(job, document.document_uuid, document.revision_id)
+            files.keep(session, incoming)
     # After the commit: a worker must be able to see the job.
     if created:
         dispatch(job.id)
@@ -139,8 +141,31 @@ def document_status(document_uuid: uuid.UUID) -> JobOut:
             .limit(1)
         ).first()
     if row is None:
-        raise Problem(404, "unknown_document", "This document was never registered.")
+        raise Problem(404, "unknown_document", "The engine does not have this document.")
     return _job_out(row[0], document_uuid, row[1])
+
+
+@app.delete(
+    "/v1/documents/{document_uuid}/revisions/{revision_id}",
+    status_code=204,
+    dependencies=[Depends(verified_body)],
+)
+def remove_document(
+    document_uuid: uuid.UUID,
+    revision_id: Annotated[int, Path(gt=0, lt=2**63)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> None:
+    """Withdraw a document: this revision and everything before it."""
+    with session_factory().begin() as session:
+        hashes = jobs.remove(session, document_uuid, revision_id)
+    log.info("Document removed", extra={"document_uuid": document_uuid, "revision_id": revision_id})
+    # After the commit, one by one. What fails here is found by the worker.
+    for sha256 in hashes:
+        try:
+            with session_factory().begin() as session:
+                FileStore(settings.files_path).discard_unused(session, sha256)
+        except Exception:
+            log.warning("Could not delete a file yet", extra={"sha256": sha256}, exc_info=True)
 
 
 def _job_out(job: ProcessingJob, document_uuid: uuid.UUID, revision_id: int) -> JobOut:

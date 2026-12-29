@@ -23,11 +23,13 @@ CSV = b"country,year,value\nA,2020,1.5\nB,2021,\n"
 
 
 @pytest.fixture(autouse=True)
-def clean_stores():
+def clean_stores(tmp_path, monkeypatch):
     # The tests erase everything, so refuse any database that is not for tests.
     assert get_settings().database_url.endswith("_test")
     with session_factory().begin() as session:
         session.execute(text("TRUNCATE document, used_nonce RESTART IDENTITY CASCADE"))
+    # Not the files of other tests either. The worker shares this object.
+    monkeypatch.setattr(get_settings(), "files_path", tmp_path / "files")
 
 
 @pytest.fixture
@@ -103,6 +105,9 @@ class Cms:
             body,
             headers={"Content-Type": "multipart/form-data; boundary=b"},
         )
+
+    def remove(self, revision_id: int = 1) -> Response:
+        return self.request("DELETE", f"/v1/documents/{self.document_uuid}/revisions/{revision_id}")
 
     def status(self) -> Response:
         return self.request("GET", f"/v1/documents/{self.document_uuid}/status")
