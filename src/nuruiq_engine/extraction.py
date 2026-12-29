@@ -7,51 +7,28 @@ import io
 import re
 from collections import Counter
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
 from itertools import islice
 from pathlib import Path
-from typing import Any
 
-ROWS_PER_SECTION = 200
+from nuruiq_engine.docx import extract_docx
+from nuruiq_engine.sections import (
+    MAX_COLUMNS,
+    MAX_RECORD_CHARACTERS,
+    ROWS_PER_SECTION,
+    SECTION_CHARACTERS,
+    ExtractedSection,
+    Extraction,
+    ExtractionError,
+    table_text,
+)
+
 MAX_ROWS = 1_000_000
-MAX_COLUMNS = 1_000
 MAX_FIELD_CHARACTERS = 100_000
-MAX_RECORD_CHARACTERS = 1_000_000
-# A section also ends here, so that wide rows do not fill the memory.
-SECTION_CHARACTERS = 200_000
 # In order of preference when two fit equally well: text and decimal numbers
 # contain commas more often than they contain the others.
 DELIMITERS = "\t;|,"
 
 csv.field_size_limit(MAX_FIELD_CHARACTERS)
-
-
-class ExtractionError(Exception):
-    """The file itself is the problem, so trying again cannot help."""
-
-    def __init__(self, code: str, detail: str) -> None:
-        super().__init__(detail)
-        self.code, self.detail = code, detail
-
-
-@dataclass(frozen=True)
-class ExtractedSection:
-    ordinal: int
-    row_start: int
-    row_end: int
-    content: str
-
-
-@dataclass
-class Extraction:
-    """Sections are produced lazily: a large table never sits in memory."""
-
-    sections: Iterator[ExtractedSection]
-    # How the file was read, so that a person can check and repeat it.
-    source_format: dict[str, Any]
-    warnings: list[str] = field(default_factory=list)
-    # The text may be wrong. Do not use it until a person has looked.
-    needs_review: bool = False
 
 
 def extract(path: Path, file_name: str) -> Extraction:
@@ -199,9 +176,7 @@ def _sections(records: Iterator[list[str]]) -> Iterator[ExtractedSection]:
     first, ordinal, characters = 1, 0, 0
 
     def section() -> ExtractedSection:
-        out = io.StringIO(newline="")
-        csv.writer(out, lineterminator="\n").writerows(rows)
-        return ExtractedSection(ordinal, first, first + len(rows) - 1, out.getvalue())
+        return ExtractedSection(ordinal, table_text(rows), first, first + len(rows) - 1)
 
     for record in records:
         rows.append(record)
@@ -214,4 +189,4 @@ def _sections(records: Iterator[list[str]]) -> Iterator[ExtractedSection]:
         yield section()
 
 
-EXTRACTORS: dict[str, Callable[[Path], Extraction]] = {".csv": extract_csv}
+EXTRACTORS: dict[str, Callable[[Path], Extraction]] = {".csv": extract_csv, ".docx": extract_docx}

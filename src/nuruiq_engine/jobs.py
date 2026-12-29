@@ -15,10 +15,10 @@ from sqlalchemy import delete, insert, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
-from nuruiq_engine.extraction import Extraction
 from nuruiq_engine.models import Document, DocumentVersion, JobStatus, ProcessingJob, Section
 from nuruiq_engine.problems import Problem
 from nuruiq_engine.schemas import DocumentIn
+from nuruiq_engine.sections import Extraction
 
 log = logging.getLogger(__name__)
 

@@ -2,7 +2,7 @@
 
 Receives published documents from the CMS and turns them into text with a known source. Python 3.13, FastAPI, Celery, PostgreSQL and Redis.
 
-**Today:** signed registration and removal, CSV extraction, retries and status. DOCX, PDF, indicators, search and AI come later; a PDF or DOCX currently ends as `failed` with `unsupported_format`.
+**Today:** signed registration and removal, extraction of CSV and DOCX, retries and status. PDF, indicators, search and AI come later; a PDF currently ends as `failed` with `unsupported_format`.
 
 Start it through `data-intelligence-infrastructure`. The variables are in [.env.example](.env.example).
 
@@ -14,7 +14,8 @@ Start it through `data-intelligence-infrastructure`. The variables are in [.env.
 | `signing.py` | Signature, timestamp, nonce (in PostgreSQL) and body hash |
 | `jobs.py` | Registration, removal, claims, leases and results. All decisions about state |
 | `worker.py` | Celery tasks: process one job, find lost jobs, delete unused files |
-| `extraction.py` | Files to sections of text |
+| `extraction.py`, `docx.py` | Files to sections of text |
+| `sections.py` | What an extractor returns: text, its place, warnings |
 | `files.py` | Files stored under their SHA-256 |
 | `migrations/` | Alembic; the only way the schema changes |
 
@@ -26,7 +27,10 @@ PostgreSQL holds the state; a Celery message only says "look at job X". A worker
 |---|---|
 | The file is unreadable, or not what it claims to be | `failed` at once, not retryable |
 | A table can be read in more than one way | `needs_review`, with the reading that was used in `source_format` |
+| A Word file has tracked changes | `needs_review`, read as if all were accepted |
+| No extractor for this format yet | `failed`, retryable, because a later version may have one |
 | Anything unexpected | Up to 5 attempts, 10 s to 5 min apart, then `failed`, retryable |
+| More than 256 MB of memory | `failed` with `too_large`, not retryable |
 | Longer than 2 minutes | `failed` with `timeout`, retryable |
 | Five workers died on it | `failed` with `worker_lost`, retryable |
 

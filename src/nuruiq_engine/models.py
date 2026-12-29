@@ -119,7 +119,8 @@ class Section(Base):
     __table_args__ = (
         UniqueConstraint("version_id", "ordinal"),
         CheckConstraint(
-            "page IS NOT NULL OR (row_start IS NOT NULL AND row_end >= row_start)",
+            "page IS NOT NULL OR (row_start IS NOT NULL AND row_end >= row_start)"
+            " OR (block_start IS NOT NULL AND block_end >= block_start)",
             name="section_has_a_source",
         ),
     )
@@ -131,6 +132,11 @@ class Section(Base):
     # Records of a table, counted from 1, including the header.
     row_start: Mapped[int | None]
     row_end: Mapped[int | None]
+    # Paragraphs and tables that are not empty, for files without pages.
+    block_start: Mapped[int | None]
+    block_end: Mapped[int | None]
+    # The headings above the text, from the outermost to the nearest.
+    headings: Mapped[list[str]] = mapped_column(server_default="[]")
     content: Mapped[str]
 
 

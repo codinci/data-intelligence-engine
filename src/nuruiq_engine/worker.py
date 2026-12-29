@@ -1,6 +1,7 @@
 """Celery application and tasks."""
 
 import logging
+import resource
 import uuid
 from datetime import timedelta
 from itertools import batched
@@ -8,16 +9,17 @@ from typing import Any
 
 from celery import Celery
 from celery.exceptions import SoftTimeLimitExceeded
-from celery.signals import setup_logging
+from celery.signals import setup_logging, worker_process_init
 from sqlalchemy import select
 
 from nuruiq_engine import jobs
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
-from nuruiq_engine.extraction import ExtractionError, extract
+from nuruiq_engine.extraction import extract
 from nuruiq_engine.files import FileStore
 from nuruiq_engine.logs import configure_logging, correlation_id
 from nuruiq_engine.models import DocumentVersion, ProcessingJob
+from nuruiq_engine.sections import ExtractionError
 from nuruiq_engine.signing import forget_old_nonces
 
 log = logging.getLogger(__name__)
@@ -47,6 +49,13 @@ app.conf.update(
 @setup_logging.connect
 def _setup_logging(**_: Any) -> None:  # noqa: ANN401
     configure_logging(settings.log_level)
+
+
+@worker_process_init.connect
+def limit_memory(**_: Any) -> None:  # noqa: ANN401
+    """Turn a file that fills the memory into an error that a person can see."""
+    hard = resource.getrlimit(resource.RLIMIT_DATA)[1]
+    resource.setrlimit(resource.RLIMIT_DATA, (settings.memory_limit_bytes, hard))
 
 
 def dispatch(job_id: uuid.UUID, countdown: float = 0) -> None:
@@ -84,8 +93,13 @@ def process(job_id: str) -> None:
     except jobs.LeaseLost:
         log.warning("Job is gone or was taken over", extra=context)
     except ExtractionError as error:
-        _fail(job, error.code, error.detail, retryable=error.code == "worker_lost")
+        # A later version of the engine may read more formats.
+        retryable = error.code in ("worker_lost", "unsupported_format")
+        _fail(job, error.code, error.detail, retryable)
         log.warning("Job failed", extra={**context, "error_code": error.code})
+    except MemoryError:
+        _fail(job, "too_large", "Processing needs too much memory.", retryable=False)
+        log.warning("Job failed", extra={**context, "error_code": "too_large"})
     except SoftTimeLimitExceeded:
         _fail(job, "timeout", "Processing took too long.", retryable=True)
         log.warning("Job failed", extra={**context, "error_code": "timeout"})
