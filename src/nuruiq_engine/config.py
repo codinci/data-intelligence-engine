@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     max_attempts: int = 5
     soft_time_limit_seconds: int = 120
     hard_time_limit_seconds: int = 150
+    # Per worker process. Without it, a hostile file ends the whole container.
+    memory_limit_bytes: int = 256 * 1024 * 1024
     # A queued job untouched for this long has lost its message.
     stale_after_seconds: int = 600
 

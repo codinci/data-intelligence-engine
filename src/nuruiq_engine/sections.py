@@ -1,0 +1,56 @@
+"""What every extractor produces: text, and where it came from."""
+
+import csv
+import io
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field
+from typing import Any
+
+MAX_COLUMNS = 1_000
+MAX_RECORD_CHARACTERS = 1_000_000
+ROWS_PER_SECTION = 200
+# A section also ends here, so that wide rows do not fill the memory.
+SECTION_CHARACTERS = 200_000
+
+
+class ExtractionError(Exception):
+    """The file itself is the problem, so trying again cannot help."""
+
+    def __init__(self, code: str, detail: str) -> None:
+        super().__init__(detail)
+        self.code, self.detail = code, detail
+
+
+@dataclass(frozen=True)
+class ExtractedSection:
+    """Has a place in the file: rows of a table, blocks, or both."""
+
+    ordinal: int
+    content: str
+    # Records of a table, counted from 1, including the header.
+    row_start: int | None = None
+    row_end: int | None = None
+    # Paragraphs and tables that are not empty, counted from 1.
+    block_start: int | None = None
+    block_end: int | None = None
+    # The headings above it, from the outermost to the nearest.
+    headings: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Extraction:
+    """Sections are produced lazily: a large table never sits in memory."""
+
+    sections: Iterator[ExtractedSection]
+    # How the file was read, so that a person can check and repeat it.
+    source_format: dict[str, Any]
+    warnings: list[str] = field(default_factory=list)
+    # The text may be wrong. Do not use it until a person has looked.
+    needs_review: bool = False
+
+
+def table_text(rows: Iterable[list[str]]) -> str:
+    """Tables are stored as CSV, whatever file they came from."""
+    out = io.StringIO(newline="")
+    csv.writer(out, lineterminator="\n").writerows(rows)
+    return out.getvalue()

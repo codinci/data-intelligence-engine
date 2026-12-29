@@ -24,6 +24,9 @@ services:
 
   tests:
     build: { context: ., target: dev }
+    # A test that takes too much must not take the computer with it.
+    mem_limit: 768m
+    memswap_limit: 768m
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
