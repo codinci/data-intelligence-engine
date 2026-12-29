@@ -364,6 +364,11 @@ def test_fields_that_span_paragraphs_and_stray_ends(tmp_path):
     toc = p(edge["begin"] + edge["separate"] + t("a")) + p(t("b") + edge["end"] + t("c"))
     assert text_of(tmp_path, toc) == "a\n\nbc"
     assert text_of(tmp_path, p(t("1") + edge["separate"] + edge["end"] + t("2"))) == "12"
+    # A field in a text box ends there, and not in the text around it.
+    inner = box(p(t("Box") + edge["begin"]))
+    anchor = r(f"<w:drawing><wp:anchor>{inner}</wp:anchor></w:drawing>")
+    rest = t("9") + edge["separate"] + t("A") + edge["end"] + t("2")
+    assert text_of(tmp_path, p(t("1") + anchor + rest)) == "19A2\nBox"
     # Nothing is lost if a field without an end is the last thing.
     assert text_of(tmp_path, p(t("1") + edge["begin"])) == "1"
 
@@ -608,6 +613,8 @@ OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + bytes(100)
         (bad_name, "malformed_file"),
         (far_away, "malformed_file"),
         (package("<w:sdt>" * 300), "too_large"),
+        (package(p(BEGIN * 101)), "too_large"),
+        (package(p(t("1") + r(f"<w:pict>{box(p(BEGIN + t('2')))}</w:pict>"))), "malformed_file"),
         (package(table(['<w:tcPr><w:gridSpan w:val="99999999999"/></w:tcPr>'])), "too_large"),
         (package(table([p(t("a"))] * 1001)), "too_large"),
         (package(f"<w:tbl><w:tr><w:trPr>{BEFORE * 2}</w:trPr></w:tr></w:tbl>"), "too_large"),
@@ -637,6 +644,8 @@ def test_counts_what_it_unpacks(tmp_path, monkeypatch):
     "body",
     [
         "<w:p/>",
+        "</w:body><w:fldSimple/><w:fldChar/><w:drawing/><w:sym/><w:body>",
+        '</w:body><w:fldSimple/><w:fldChar w:fldCharType="begin"/><w:body>',
         "<w:pPr><w:r/></w:pPr>",
         "<w:p><w:pPr><w:p/></w:pPr></w:p>",
         "<w:tr></w:tr>" * 3,

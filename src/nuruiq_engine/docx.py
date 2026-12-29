@@ -41,6 +41,7 @@ CHUNK = 64 * 1024
 MAX_XML_BYTES = 100 * 1024 * 1024
 MAX_PART_BYTES = 10 * 1024 * 1024
 MAX_DEPTH = 256
+MAX_FIELD_DEPTH = 100
 MAX_HEADING_CHARACTERS = 300
 # Small enough that a person finds the place.
 TEXT_SECTION_CHARACTERS = 4_000
@@ -334,7 +335,8 @@ class _Document:
         self.tables: list[_Table] = []
         self.alternatives: list[bool] = []
         self.objects: list[_Object] = []
-        self.fields: list[_Field] = []
+        # Open fields of the body and of each open box. None reaches into another.
+        self.stories: list[list[_Field]] = [[]]
         self.seen = 0
         self.headings: dict[int, str] = {}
         self.number = 0
@@ -474,7 +476,13 @@ class _Document:
             # Its text follows after the paragraph.
             self._omit("text_box_moved")
 
+    @property
+    def fields(self) -> list[_Field]:
+        return self.stories[-1]
+
     def _start_field(self, name: str, attributes: Attributes) -> None:
+        if len(self.fields) == MAX_FIELD_DEPTH:
+            raise ExtractionError("too_large", "Fields are nested too deeply.")
         if name == "w:fldSimple":
             code = attributes.get("w:instr", "")
             self.fields.append(_Field(self.seen, code, simple=True, in_code=False))
@@ -499,11 +507,17 @@ class _Document:
 
     def _in_code(self) -> bool:
         """Whether this is part of an instruction, such as the condition of an IF."""
-        for around in self.fields:
-            if around.in_code:
-                around.swallowed = True
-                return True
+        for story in self.stories:
+            for around in story:
+                if around.in_code:
+                    around.swallowed = True
+                    return True
         return False
+
+    def _end_story(self) -> None:
+        if any(unfinished.swallowed for unfinished in self.fields):
+            # What followed would seem to be an instruction.
+            raise ExtractionError("malformed_file", "A field has no end.")
 
     # Structure.
 
@@ -539,8 +553,10 @@ class _Document:
                 self.tables[-1].row_deleted = False
             case "w:tc" | "w:txbxContent":
                 self.containers.append(_Container())
-                if name == "w:txbxContent" and self.objects:
-                    self.objects[-1].has_text = True
+                if name == "w:txbxContent":
+                    self.stories.append([])
+                    if self.objects:
+                        self.objects[-1].has_text = True
         self.frames.append(name)
         self.opened[-1] = True
 
@@ -567,12 +583,12 @@ class _Document:
             case "w:txbxContent":
                 self._finish_paragraph(self.containers[-1])
                 self.paragraphs[-1].boxes.extend(self.containers.pop().parts)
+                self._end_story()
+                self.stories.pop()
             case "w:body":
                 # Stays, so that a second one is noticed.
                 self._finish_paragraph(self.containers[-1])
-                if any(open_.swallowed for open_ in self.fields):
-                    # The rest of the document would seem to be an instruction.
-                    raise ExtractionError("malformed_file", "A field has no end.")
+                self._end_story()
 
     # Formats.
 
