@@ -45,7 +45,15 @@ def short(observation):
             "The annual rainfall in Ethiopia was 1,493.03 mm in 2018.",
             ("total", "1493.03", "2018", "ET"),
         ),
-        ("In 2020 the water in Nepal had a pH of 7.2.", ("ph", "7.2", "2020", "NP")),
+        (
+            "Forest area in Kenya fell by 500 ha to 4,500 ha in 2020.",
+            ("area", "4500", "2020", "KE"),
+        ),
+        (
+            "In 2020, the annual rainfall of Kenya was estimated to be 700 mm (Table 3).",
+            ("total", "700", "2020", "KE"),
+        ),
+        ("In 2020 Nepal had a mean pH of 7.2.", ("ph", "7.2", "2020", "NP")),
     ],
 )
 def test_figures_in_sentences(text, expected):
@@ -65,6 +73,7 @@ def test_figures_in_sentences(text, expected):
         "Forest area in Kenya fell by 5,000 ha in 2020.",
         "In 2020 forest area in Kenya saw a decrease of 5,000 ha.",
         "In 2020 forest cover in Kenya was 3% higher.",
+        "Forest area in Kenya fell 500 ha in 2020.",
         # Parts, and other things
         "The forest area in Kenya that is privately owned was 5,000 ha in 2020.",
         "In 2020, household waste generated in Kenya was 5,000 tonnes.",
@@ -154,6 +163,38 @@ def test_sentences_in_other_languages_are_not_read():
     assert read("In 2022, the forest area of Ireland was 808,848 ha.", language="fr") == []
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "In 2020, forest area in Kenya was 500 ha (target).",
+        "In 2020, the forest area of Kenya was not 500 ha.",
+        "Forest area in Kenya and Uganda was 500 ha in 2020.",
+        "The annual rainfall in Kenya was 800 mm in 2020 and 2021 combined.",
+        "The annual rainfall in Kenya was 800 mm in 2020 and 2021.",
+        "In 2020 the forest area of Kenya was 500 ha, according to our model.",
+    ],
+)
+def test_with_a_word_that_is_not_understood_nothing_is_certain(text):
+    assert not any(found.is_certain for found in read(text))
+
+
+def test_a_part_after_the_whole_is_left_out():
+    found = read("In 2020, forest area in Kenya was 500 ha, including 100 ha of plantations.")
+    assert [o.value for o in found] == [500]
+
+
+def test_a_year_before_a_colon_belongs_to_what_follows():
+    first, second = read("In 2020, forest area in Kenya was 500 ha (2019: 400 ha).")
+    assert (short(first)[2], short(second)[2]) == ("2020", "2019")
+
+
+def test_the_quote_of_a_long_sentence_has_the_figure():
+    text = "In 2020, " + "the report stated that " * 24 + "forest area in Kenya was 500 ha."
+    (found,) = read(text)
+    assert found.quote.endswith("forest area in Kenya was 500 ha.")
+    assert len(found.quote) <= 500
+
+
 # --- Tables ------------------------------------------------------------------
 
 PAGE = """
@@ -231,6 +272,64 @@ def test_other_numbers_in_tables_are_no_figures(content):
     assert read(content, row_start=1, row_end=content.count("\n")) == []
 
 
+def test_an_empty_cell_does_not_move_the_others():
+    page = """
+Table 1: Forest area (ha)
+Country         2010      2020      2021
+Kenya            500       600
+Uganda                     700       800
+"""
+    assert [short(o) for o in read(page)] == [
+        ("area", "500", "2010", "KE"),
+        ("area", "600", "2020", "KE"),
+        ("area", "700", "2020", "UG"),
+        ("area", "800", "2021", "UG"),
+    ]
+
+
+def test_a_title_can_name_its_source():
+    found = read(PAGE.replace("Forest area by country", "Forest area by country (NFI, 2022)"))
+    assert all(o.is_certain for o in found)
+
+
+@pytest.mark.parametrize("title", ["Projected forest area (ha)", "Forest area (ha) in thousands"])
+def test_with_a_title_that_is_not_understood_nothing_is_certain(title):
+    found = read(
+        f"{title},,\nCountry,2010,2020\nKenya,500,600\nUganda,700,800\n", row_start=1, row_end=4
+    )
+    assert len(found) == 4
+    assert not any(o.is_certain for o in found)
+
+
+def test_a_header_with_two_lines():
+    found = read(
+        "Forest area (ha),,Forest area target (ha)\n"
+        "Country,2010,2020\nKenya,500,600\nUganda,700,800\n",
+        row_start=1,
+        row_end=4,
+    )
+    assert [short(o) for o in found if o.is_certain] == [
+        ("area", "500", "2010", "KE"),
+        ("area", "700", "2010", "UG"),
+    ]
+    assert not any(o.value in (600, 800) for o in found)
+
+
+def test_a_second_table_below_the_first():
+    content = """Country,Year,Forest area (ha)
+Kenya,2020,500
+Country,Year,Population
+Uganda,2020,45000000
+Country,Year,Forest area (ha)
+Uganda,2020,700
+"""
+    found = read(content, row_start=1, row_end=6)
+    assert [(o.value, o.row) for o in found] == [(500, 2), (700, 6)]
+    table = "{},,\nCountry,2010,2020\nKenya,{},{}\n"
+    titled = table.format("Forest area (ha)", 500, 600) + table.format("Population", 5, 6)
+    assert [o.value for o in read(titled, row_start=1, row_end=6)] == [500, 600]
+
+
 def test_a_note_mark_is_no_digit():
     content = "Country,Year,Forest area (ha)\nKenya,2020,2544¹⁴\nUganda,2020,600\n"
     found = read(content, row_start=1, row_end=3)
@@ -248,6 +347,15 @@ def test_tables_are_read_in_other_languages_with_a_doubt():
 # --- Hostile text ------------------------------------------------------------
 
 
+def test_a_wide_table_takes_no_longer_than_its_size():
+    content = ",".join(f"c{i}" for i in range(20_000)) + "\n" + "1\n" * 20_000
+    begin = time.perf_counter()
+    read(content, "KE", row_start=1, row_end=20_001)
+    read("pH " + "(" * 60 + "x" * 60, "KE")
+    read("Table 1\n\n" + ("9" * 4_500 + "  Kenya  5  6\n") * 2, "KE")
+    assert time.perf_counter() - begin < 20
+
+
 @pytest.mark.parametrize(
     "unit",
     [
@@ -260,6 +368,7 @@ def test_tables_are_read_in_other_languages_with_a_doubt():
         "excluding ",
         "^1",
         " ",
+        "((pH (",
     ],
 )
 @pytest.mark.parametrize("source", [{"page": 1}, {"row_start": 1, "row_end": 1}])

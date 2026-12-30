@@ -1,5 +1,6 @@
 """Figures in sentences."""
 
+import itertools
 import re
 from bisect import bisect_left
 from collections.abc import Iterator, Sequence
@@ -16,7 +17,15 @@ from nuruiq_engine.finder import (
 )
 from nuruiq_engine.folding import Folded
 from nuruiq_engine.places import Place, find_places
-from nuruiq_engine.reading import NUMBER, YEAR, Amount, Period, find_periods, to_decimal
+from nuruiq_engine.reading import (
+    NUMBER,
+    YEAR,
+    Amount,
+    Period,
+    Written,
+    find_periods,
+    to_decimal,
+)
 
 MAX_SENTENCE = 1_500
 MAX_QUOTE = 500
@@ -38,7 +47,8 @@ CHANGE_BEFORE = re.compile(
     r"|gain of|loss of|change of"
     r"|difference of|increased|decreased|declined|reduced|grew|\bup|\bdown|additional|extra"
     r"|a further|another|saving of"
-    r"|savings of|more than doubled)\s*(?:of\s+)?(?:an?\s+)?(?:about|around|approximately|over"
+    r"|savings of|more than doubled|fell|rose|gained|lost|dropped|shrank|shrunk|expanded)"
+    r"\s*(?:of\s+)?(?:an?\s+)?(?:about|around|approximately|over"
     r"|almost|nearly|some|roughly|only|just|more than|less than|at least|up to"
     r"|an estimated)?\s*\(?$"
 )
@@ -131,9 +141,28 @@ ASIDE = re.compile(r"\([^()]*\d[^()]*\)")
 LIST = re.compile(r"^\s*(?:±[^,;]{0,20})?(?:,|and|,\s*and)\s*$")
 # What stands between a name and a number without a unit: "pH values were 7.2".
 LINK = (
-    r"(?:\s*\([^)]*\)|\s+(?:values?|levels?|index|was|is|were|are|of|at|averaged?|a|an|the|mean"
-    r"|recorded|as|to|be|stood|number|=)|\s*[:=(])*\s*"
+    rf"(?:\s*\((?!\s*(?:{NUMBER})\s*\))[^()]{{0,60}}\)"
+    r"|\s+(?:values?|levels?|index|was|is|were|are|of|at|averaged?|a|an|the|mean"
+    r"|recorded|as|to|be|stood|number|=)\b|\s*[:=(])*+\s*"
 )
+
+# Words that change nothing about what a number means. With any other word in the sentence, a
+# person has to look.
+PLAIN = re.compile(
+    r"(?i:\b(?:an?|the|of(?! which)|in|on|at|for|and|or|with|as|was|were|is|are|had|has|have|been"
+    r"|its|it|total|totals|overall|annual|mean|average|averaged|national|country|land|area|surface"
+    r"|territory|nationally|value|values|level|levels|concentration|concentrations"
+    r"|amounted to|equal to|equivalent to|corresponding to|equals?|stood|reached|covered|covers"
+    r"|covering|accounted|accounts|made up|makes up|recorded|measured|reported|estimated"
+    r"|calculated|during|year|about|around|approximately|roughly|nearly|almost|over|under"
+    r"|more than|less than|at least|at most|up to|above|below|exceeded|respectively|per cent"
+    r"|percent|generated|produced"
+    # The change itself is no figure, and what it leads to is one.
+    r"|(?:increased|decreased|declined|rose|fell|grew|dropped)(?: slightly)? (?:by|from|to)"
+    r"|from|to be|to|(?<!of )which|represents?|representing|share)\b)"
+    r"|\[[\d ,–-]+\]|\((?:see )?(?:Table|Figure|Fig\.) [\dA-Z.]+\)|\^\d+|'s\b|[^\w%(\[^]+|[(\[^]"
+)
+LISTED = re.compile(r"\s*(?:,|/|–|&|,?\s*(?:and|or))\s*(?:(?:in|for|of) )?(?:the )?")
 
 
 @dataclass(frozen=True)
@@ -209,11 +238,20 @@ def observe_text(
                 reading,
                 context,
                 raw_text=" ".join(content[first:last].split()),
-                quote=" ".join(content[slice(*q)].split())[:MAX_QUOTE],
+                quote=_quote(content, *q, last),
                 method="text",
                 position=first,
             )
         previous = sentence
+
+
+def _quote(content: str, start: int, end: int, figure: int) -> str:
+    """The sentence, or as much of it as fits before the end of the figure and a bit after."""
+    text = " ".join(content[start:end].split())
+    if len(text) <= MAX_QUOTE:
+        return text
+    text = " ".join(content[start : min(end, figure + MAX_QUOTE // 5)].split())
+    return text[-MAX_QUOTE:]
 
 
 def _read(
@@ -284,7 +322,23 @@ def _read(
         if place is None and previous and len({p.text for p in previous.places}) == 1:
             place = previous.places[0]
             doubts.append("place_from_context")
+        units = vocabulary.units.labels(text)
+        if _rest(sentence, [*(a for a, _ in found), *units], target):
+            doubts.append("sentence_not_understood")
         yield target, amount, Reading(period, place, tuple(doubts))
+
+
+def _rest(sentence: Sentence, amounts: Sequence[Amount | Written], target: Target) -> str:
+    """What is left of a sentence without everything that is understood."""
+    text = sentence.text
+    spans = [match.span() for match in target.named(text)]
+    spans += [match.span() for match in (target.whole.finditer(text) if target.whole else [])]
+    spans += [(amount.start, amount.end) for amount in amounts]
+    spans += [(period.start, period.end) for period in sentence.periods]
+    spans += [(place.start, place.end) for place in sentence.places]
+    for start, end in spans:
+        text = text[:start] + " " * (end - start) + text[end:]
+    return PLAIN.sub(" ", text).strip()
 
 
 def _together(
@@ -412,18 +466,29 @@ def _nearest[T: (Period, Place)](
         for list_ in (before, after):
             if len(list_) == count > 1:
                 return list_[index], True
+    # "In Kenya and Uganda" and "in 2020 and 2021": the amount may be about both.
+    listed = {
+        id(item)
+        for one, other in itertools.pairwise(items)
+        if LISTED.fullmatch(text, one.end, other.start)
+        for item in (one, other)
+    }
     # "8.8% in 2021"
     for item in items:
         between = text[amount.end : item.start]
+        if text[item.end : item.end + 1] == ":":
+            # "500 ha (2019: 400 ha)": it begins something else.
+            continue
         if amount.end <= item.start < stop and (
             DIRECT.match(between) or IN_BRACKETS.match(between)
         ):
-            return item, False
+            return item, id(item) in listed
     earlier = [item for item in items if item.end <= amount.start]
     if earlier:
         last = earlier[-1]
         close = last.start >= begin and not re.search(r"[,;:]", text[last.end : amount.start])
-        return last, len({item.text for item in earlier}) > 1 and not close
+        is_guess = len({item.text for item in earlier}) > 1 and not close
+        return last, is_guess or id(last) in listed
     # A period after the next amount belongs to that one, if there is a choice.
     later = [item for item in items if item.start >= amount.end]
     return (later[0], True) if later else (None, False)

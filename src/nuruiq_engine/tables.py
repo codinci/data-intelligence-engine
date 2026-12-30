@@ -51,6 +51,16 @@ NEUTRAL = re.compile(
     r"|surface|within|percent|weight|quantity|generated|generation|produced|production|total"
     r"|recorded|measured|n|s|e)\b)|\^\d+|[^\w%^]+|_"
 )
+# Words of a title that say nothing about the numbers either.
+TITLE = re.compile(
+    r"(?i:\b(?:tables?|tab|county|counties|province|provinces|district|districts|state|states"
+    r"|regions|city|cities|station|stations|site|sites|type|summary|statistics|selected|main"
+    r"|between|since|during|over|its|their|this|with|is|are|was|were|which|has|have"
+    r"|comparison|development|evolution|respectively|various|different|each|every|other|land|also|shows?)\b)"
+    r"|\b[A-Z]?\d{1,3}\b"
+)
+# Where it is from: "(NFI, 2022)", of which the year is understood already.
+SOURCE = re.compile(r"\([A-Z]{2,6}, *\)")
 # Columns whose contents say nothing about the numbers beside them.
 IGNORED = re.compile(
     r"(?i:\b(?:code|codes|id|iso\d?|notes?|comments?|remarks?|source|sources|footnotes?|rank|no"
@@ -62,7 +72,7 @@ NO_VALUES = re.compile(
     r"|standard|standards|deviation|standard error|cv|variance"
     r"|coefficient|confidence|ci|percentile|samples?|observations?|obs|count|limits?|guidelines?"
     r"|permissible|desirable|allowable|thresholds?"
-    r"|targets?|baseline|projected|projections?|forecast|change|changes|growth|increase|decrease"
+    r"|targets?|planned|expected|BAU|scenarios?|baseline|projected|projections?|forecast|change|changes|growth|increase|decrease"
     r"|difference|trend|slope|p-value|ranking)\b)"
 )
 # A cell that says something about a value but is none: "<0.05", "6.5-8.5".
@@ -171,7 +181,7 @@ class TableReader:
             periods[0] if periods else None,
             places[0] if places else None,
             tuple(several),
-            NEUTRAL.sub(" ", "".join(rest)).strip(),
+            NEUTRAL.sub(" ", SOURCE.sub(" ", "".join(rest))).strip(),
         )
 
     def read(self, grid: Grid) -> Iterator[Observation]:
@@ -196,10 +206,12 @@ class TableReader:
                 ignored.add(column)
 
         rows = list(grid.rows)
-        for column in grid.columns:
-            cells = [row.cells[column] for row in rows if row.cells.get(column, "").strip()]
-            if cells and all(NOTED_YEAR.fullmatch(fold(cell).strip()) for cell in cells):
-                times.add(column)
+        is_year: dict[int, bool] = {}
+        for row in rows:
+            for column, cell in row.cells.items():
+                if cell.strip() and is_year.get(column, True):
+                    is_year[column] = bool(NOTED_YEAR.fullmatch(fold(cell).strip()))
+        times |= {column for column, only in is_year.items() if only and column in grid.columns}
 
         for row in rows:
             numbers: dict[int, tuple[Decimal, bool, bool]] = {}
@@ -318,6 +330,8 @@ class TableReader:
                 # Only the caption names the measure, so this is a part of it.
                 return None
             doubts.append("label_not_understood")
+        if NO_VALUES.search(caption.text) or TITLE.sub(" ", caption.rest).strip():
+            doubts.append("title_not_understood")
 
         period = next((label for label in everything if label.period), None)
         place = next((label for label in everything if label.place), None)
@@ -457,11 +471,15 @@ class Columns:
     fit between them, or it is left out: a value in the wrong year is worse than none.
     """
 
-    def __init__(self, rows: Sequence[list[Token]]) -> None:
+    def __init__(self, rows: Sequence[list[Token]], years: list[Token]) -> None:
         numbers = [[token for token in row if token.is_number] for row in rows]
         counts = Counter(map(len, numbers))
         # The usual number of cells. Of two that are as common, the larger.
         self.count = max(counts, key=lambda n: (counts[n] * n, n))
+        if len(years) > self.count:
+            # Most rows have a cell without anything, so the header shows where the columns are.
+            self.count = len(years)
+            numbers = [years]
         self.full = [row for row in numbers if len(row) == self.count]
         self.spans = [
             (min(token.start for token in column), max(token.end for token in column))
@@ -530,13 +548,24 @@ def _without_index(rows: list[list[Token]], block: list[int]) -> None:
     """The numbers 1, 2, 3 before the labels of the rows are part of the labels."""
     numbered = [i for i in block if len(rows[i]) > 2 and not rows[i][1].is_number]
     first = [rows[i][0].text.rstrip(".") for i in numbered]
-    if len(first) < 2 or len(first) * 2 < len(block) or not all(text.isdecimal() for text in first):
+    if len(first) < 2 or len(first) * 2 < len(block):
+        return
+    if not all(re.fullmatch(r"[0-9]{1,4}", text) for text in first):
         return
     values = list(map(int, first))
     if any(b <= a or b - a > 3 for a, b in itertools.pairwise(values)):
         return
     for i in numbered:
         del rows[i][0]
+
+
+def _years(rows: list[list[Token]], block: list[int]) -> list[Token]:
+    """The years above the rows, if they are the header."""
+    for line in range(block[0] - 1, max(block[0] - MAX_HEADER_LINES, -1), -1):
+        years = [token for token in rows[line] if NOTED_YEAR.fullmatch(fold(token.text))]
+        if len(years) > 1:
+            return years
+    return []
 
 
 def _grid(
@@ -546,8 +575,9 @@ def _grid(
     if len(block) < 2:
         return None
     _without_index(rows, block)
-    columns = Columns([rows[i] for i in block])
-    if len(columns.full) < 2 and len(block) > 2:
+    years = _years(rows, block)
+    columns = Columns([rows[i] for i in block], years)
+    if len(columns.full) < 2 and len(block) > 2 and columns.full != [years]:
         return None
 
     headers: dict[int, list[str]] = {i: [] for i in range(columns.count)}

@@ -42,6 +42,10 @@ DOUBTS = {
     "part_in_title": 0.2,
     # The sentence also does, or it has a target or a limit, but not beside the number.
     "part_in_sentence": 0.2,
+    # The sentence or the title has words that are not understood. "Not 5 ha" and "5 ha
+    # (planned)" would be wrong, so nothing is certain with a word that could be such a one.
+    "sentence_not_understood": 0.2,
+    "title_not_understood": 0.2,
     # It stands in the sentence before.
     "measure_from_context": 0.2,
     "period_from_context": 0.2,
@@ -109,7 +113,7 @@ COMMON = frozenset(["than", "that", "this", "from", "with", "were", "was", "thos
 WITHOUT = re.compile(
     r"(?i:\b(?:excluding|excludes?|excluded|excl\.?|including|includes?|incl\.?|except(?: for)?"
     r"|without|with or without|other than))"
-    r"(?: [^,.;:()]{0,40})?\s*$"
+    r"(?: [^,.;:()\d]{0,40})?\s*$"
 )
 
 

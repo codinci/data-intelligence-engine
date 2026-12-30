@@ -2,13 +2,24 @@
 
 import csv
 import io
+import re
 from collections.abc import Iterator
 
 from nuruiq_engine.domains import Pack
 from nuruiq_engine.finder import WORTHLESS, Context, Observation, Vocabulary
+from nuruiq_engine.folding import fold
 from nuruiq_engine.prose import observe_text
+from nuruiq_engine.reading import CELL, YEAR
 from nuruiq_engine.sections import MAX_RECORD_CHARACTERS, ExtractedSection
-from nuruiq_engine.tables import Grid, Row, TableReader, find_grids, find_header
+from nuruiq_engine.tables import (
+    MISSING,
+    NO_NUMBER,
+    Grid,
+    Row,
+    TableReader,
+    find_grids,
+    find_header,
+)
 
 
 class Finder:
@@ -23,6 +34,7 @@ class Finder:
         self.tables = TableReader(self.vocabulary, context)
         self._title = ""
         self._columns: dict[int, str] = {}
+        self._group = ""
         # The block of the table that is being read. A CSV file is one table.
         self._table: tuple[int | None, int] | None = None
         self._before = ""
@@ -49,18 +61,26 @@ class Finder:
         start = 0
         if self._table != (section.block_start, first):
             start = find_header(rows)
-            above = [" ".join(filter(None, row)) for row in rows[:start]]
-            self._title = " ".join([*section.headings[-1:], self._last_line(section), *above])
-            self._columns = dict(enumerate(rows[start])) if rows else {}
+            above = [row for row in rows[:start] if any(cell.strip() for cell in row)]
+            # A line with several cells is a part of the header, and one with a single cell a title.
+            titles = [" ".join(row) for row in above if _filled(row) == 1]
+            self._title = " ".join([*section.headings[-1:], self._last_line(section), *titles])
+            self._columns = _join([*(row for row in above if _filled(row) > 1), *rows[start:][:1]])
+            self._group = ""
             start += 1
         self._table = (section.block_start, first + len(rows))
-        yield from self.tables.read(
-            Grid(
-                self._title,
-                self._columns,
-                (Row(first + i, dict(enumerate(row))) for i, row in enumerate(rows[start:], start)),
-            )
-        )
+        found: list[Row] = []
+        for i, row in enumerate(rows[start:], start):
+            if _is_header(row):
+                # Another table below the first, without a title that we could know.
+                yield from self.tables.read(Grid(self._title, self._columns, found))
+                found, self._columns, self._group = [], _join([row]), self._group or " "
+            elif _filled(row) == 1 and not any(map(_is_value, row)):
+                # "Africa", or the title of what follows. It holds for the rows below.
+                self._group = " ".join(row).strip()
+            else:
+                found.append(Row(first + i, dict(enumerate(row)), group=self._group))
+        yield from self.tables.read(Grid(self._title, self._columns, found))
 
     def _last_line(self, section: ExtractedSection) -> str:
         """The paragraph above a table in a Word file is often its title."""
@@ -68,6 +88,34 @@ class Finder:
             return ""
         lines = self._before.strip().splitlines()
         return lines[-1] if lines and len(lines[-1]) < 300 else ""
+
+
+def _filled(row: list[str]) -> int:
+    return sum(1 for cell in row if cell.strip())
+
+
+def _is_value(cell: str) -> bool:
+    """A number, or what stands for one that is missing."""
+    text = fold(cell).strip()
+    return bool(text) and any(p.fullmatch(text) for p in (CELL, MISSING, NO_NUMBER))
+
+
+def _is_header(row: list[str]) -> bool:
+    """Whether a record names columns: only words, or words and at least two years."""
+    values = [fold(cell).strip() for cell in row if _is_value(cell)]
+    years = [value for value in values if re.fullmatch(YEAR, value)]
+    return _filled(row) > 1 and len(years) == len(values) != 1
+
+
+def _join(rows: list[list[str]]) -> dict[int, str]:
+    """The columns of a header with one or more lines. A text goes on over empty cells."""
+    columns: dict[int, str] = {}
+    for line, row in enumerate(rows):
+        above = ""
+        for i, cell in enumerate(row):
+            above = cell if cell.strip() or line == len(rows) - 1 else above
+            columns[i] = f"{columns.get(i, '')} {above}".strip()
+    return columns
 
 
 def _records(content: str) -> list[list[str]]:
