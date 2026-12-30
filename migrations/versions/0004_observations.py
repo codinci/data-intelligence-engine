@@ -11,6 +11,8 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # Empty: nobody has looked for figures in it. That is so for all documents from before.
+    op.add_column("document_version", sa.Column("figures_version", sa.SmallInteger()))
     op.create_table(
         "observation",
         sa.Column("id", sa.BigInteger(), sa.Identity(), primary_key=True),
@@ -58,9 +60,11 @@ def upgrade() -> None:
     op.create_index("observation_version_status", "observation", ["version_id", "status", "id"])
     op.create_index("observation_section", "observation", ["section_id"])
     op.create_index(
-        "observation_subject", "observation", ["indicator_key", "measure_key", "place_code"]
+        "observation_subject",
+        "observation",
+        ["indicator_key", "measure_key", "place_code", "unit", "period", "value", "id"],
+        postgresql_where=sa.text("status <> 'rejected' AND place_code IS NOT NULL"),
     )
-    op.create_index("observation_period", "observation", ["period"], postgresql_using="gist")
     op.create_table(
         "observation_review",
         sa.Column("id", sa.BigInteger(), sa.Identity(), primary_key=True),
@@ -91,3 +95,4 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.drop_table("observation_review")
     op.drop_table("observation")
+    op.drop_column("document_version", "figures_version")

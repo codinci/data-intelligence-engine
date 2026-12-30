@@ -53,14 +53,15 @@ class JobOut(BaseModel):
     error_detail: str | None
     retryable: bool
     warnings: list[str]
-    # How many figures there are by status, once the document was read.
+    # How many figures there are by status. Nothing if nobody has looked for them.
     observations: dict[str, int] | None = None
 
 
 class ObservationQuery(BaseModel):
     """Sent as a body, because a signature does not cover the query of a URL."""
 
-    model_config = ConfigDict(extra="forbid")
+    # Strict: "true" is not the number 1.
+    model_config = ConfigDict(extra="forbid", strict=True)
 
     status: ObservationStatus | None = None
     # The last id of the page before.
@@ -69,7 +70,7 @@ class ObservationQuery(BaseModel):
 
 
 class ReviewIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True)
 
     ids: Annotated[list[Annotated[int, Field(gt=0, lt=2**63)]], Field(min_length=1, max_length=100)]
     decision: Literal["confirmed", "rejected"]
@@ -120,6 +121,6 @@ class ObservationOut(BaseModel):
 class ObservationsOut(BaseModel):
     document_uuid: uuid.UUID
     revision_id: int
-    counts: dict[str, int]
+    counts: dict[str, int] | None
     items: list[ObservationOut]
     next: int | None

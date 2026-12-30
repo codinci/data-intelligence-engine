@@ -5,11 +5,11 @@ import threading
 import uuid
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from nuruiq_engine import jobs, observation_store, worker
 from nuruiq_engine.db import session_factory
-from nuruiq_engine.models import Observation, ObservationReview, Section
+from nuruiq_engine.models import DocumentVersion, Observation, ObservationReview, Section
 from tests.conftest import Cms
 
 REPORT = b"""Country,Year,Forest area (ha),Remark
@@ -99,9 +99,48 @@ def test_nothing_in_a_doubtful_file_is_accepted(cms):
     assert status["observations"]["accepted"] == 0
 
 
-@pytest.mark.parametrize(("domain", "total"), [("environment", 2), (None, 2), ("agriculture", 0)])
-def test_the_domain_says_what_to_look_for(cms, domain, total):
-    assert sum(publish(cms, domain=domain)["observations"].values()) == total
+@pytest.mark.parametrize("domain", ["environment", None])
+def test_the_domain_says_what_to_look_for(cms, domain):
+    assert sum(publish(cms, domain=domain)["observations"].values()) == 2
+
+
+def test_a_domain_without_a_pack_is_not_searched(cms):
+    status = publish(cms, domain="agriculture")
+    assert (status["status"], status["warnings"]) == ("completed", ["domain_unsupported"])
+    # Not zero: nobody has looked.
+    assert status["observations"] is None
+    assert (figures(cms)["counts"], figures(cms)["items"]) == (None, [])
+
+
+def test_documents_from_before_were_not_searched(cms, session):
+    publish(cms)
+    session.execute(update(DocumentVersion).values(figures_version=None))
+    session.commit()
+    assert cms.status().json()["observations"] is None
+    worker.process(cms.reprocess().json()["job_id"])
+    assert cms.status().json()["observations"]["accepted"] == 1
+
+
+def test_a_note_at_the_end_is_about_the_sections_before(cms, monkeypatch):
+    monkeypatch.setattr("nuruiq_engine.extraction.ROWS_PER_SECTION", 2)
+    rows = "Kenya,2020,500\nUganda,2020,600\nNepal,2020,700\nGhana,2020,800\n"
+    publish(cms, f"Country,Year,Forest area (ha)\n{rows}".encode())
+    assert figures(cms)["counts"]["accepted"] == 4
+    publish(
+        cms, f"Country,Year,Forest area (ha)\n{rows}Note: in thousands,,\n".encode(), revision_id=2
+    )
+    answer = figures(cms)
+    assert answer["counts"]["accepted"] == 0
+    assert [o["doubts"] for o in answer["items"]] == [["note_not_understood"]] * 4
+    assert all(0.6 < o["confidence"] < 0.7 for o in answer["items"])
+
+
+def test_a_table_that_was_not_read_to_its_end_is_not_certain(cms, monkeypatch):
+    monkeypatch.setattr("nuruiq_engine.extraction.ROWS_PER_SECTION", 2)
+    monkeypatch.setattr(observation_store, "MAX_OBSERVATIONS", 1)
+    status = publish(cms, REPORT.replace(b",700", b"2020,700"))
+    assert status["warnings"] == ["figures_incomplete"]
+    assert status["observations"]["accepted"] == 0
 
 
 def test_the_country_of_a_document_is_a_hint(cms):
@@ -147,6 +186,26 @@ def test_a_decision_holds_when_the_file_is_read_again(cms, session):
     other = Cms(cms.client)
     publish(other)
     assert figures(other)["counts"]["confirmed"] == 0
+
+
+def test_a_decision_is_about_one_figure_only(cms):
+    content = (
+        b"Country,Year,Forest area (ha),Forest area (ha)\nKenya,2020,500,500\nUganda,2021,6,7\n"
+    )
+    publish(cms, content)
+    decide(cms, "confirmed", figures(cms)["items"][0]["id"])
+    states = [o["status"] == "confirmed" for o in figures(cms)["items"]]
+    assert states == [True, False, False, False]
+    worker.process(cms.reprocess().json()["job_id"])
+    assert [o["status"] == "confirmed" for o in figures(cms)["items"]] == states
+
+
+def test_a_decision_does_not_hold_for_another_sentence(cms, monkeypatch):
+    publish(cms)
+    decide(cms, "confirmed", figures(cms)["items"][0]["id"])
+    monkeypatch.setattr("nuruiq_engine.tables.MAX_QUOTE", 20)
+    worker.process(cms.reprocess().json()["job_id"])
+    assert figures(cms)["counts"]["confirmed"] == 0
 
 
 def test_a_decision_does_not_hold_for_what_is_read_in_another_way(cms, monkeypatch):
@@ -203,6 +262,36 @@ def test_conflicting_figures_are_kept_and_reported(cms):
     assert len(figures(cms)["items"][0]["conflicts"]) == 1
     other.remove()
     assert figures(cms)["items"][0]["conflicts"] == []
+
+
+@pytest.mark.parametrize(
+    ("mine", "other", "is_conflict"),
+    [
+        ("100", "99", False),
+        ("100", "98.9", True),
+        ("100", "101", False),
+        ("100", "101.1", True),
+        ("0", "0", False),
+        ("0", "0.1", True),
+        ("-100", "-99", False),
+        ("-100", "-98.9", True),
+        ("-100", "-101.1", True),
+        ("-100", "100", True),
+    ],
+)
+def test_values_that_were_rounded_agree(cms, mine, other, is_conflict):
+    rows = f"Kenya,2020,{mine}\nKenya,2020,{other}\n"
+    publish(cms, f"Country,Year,Annual greenhouse gas emissions (t CO2e)\n{rows}".encode())
+    items = figures(cms)["items"]
+    assert [len(o["conflicts"]) for o in items] == [int(is_conflict)] * 2
+
+
+def test_no_more_than_five_conflicts(cms):
+    rows = "".join(f"Kenya,2020,{i}00\n" for i in range(1, 21))
+    publish(cms, f"Country,Year,Forest area (ha)\n{rows}".encode())
+    items = figures(cms)["items"]
+    assert {len(o["conflicts"]) for o in items} == {5}
+    assert all(c["id"] != o["id"] for o in items for c in o["conflicts"])
 
 
 def test_an_old_revision_contradicts_nothing(cms):
@@ -262,6 +351,8 @@ def test_the_text_is_stored_when_there_is_no_time_for_figures(cms, session, monk
         b'{"status": "queued"}',
         b'{"query": "x"}',
         b'{"after": 99999999999999999999}',
+        b'{"after": true}',
+        b'{"limit": "5"}',
     ],
 )
 def test_wrong_queries_are_refused(cms, body):
@@ -280,10 +371,45 @@ def test_wrong_decisions_are_refused(cms, change):
     assert post(cms, "review", body).status_code == 422
 
 
+def test_true_is_no_figure(cms):
+    publish(cms)
+    figure = figures(cms)["items"][0]["id"]
+    assert decide(cms, "confirmed", True).status_code == 422
+    assert decide(cms, "confirmed", f"{figure}").status_code == 422
+    assert decide(cms, "confirmed", figure).status_code == 200
+
+
+def test_what_a_client_made_up_is_not_repeated(cms):
+    answer = post(cms, "search", {"private quote": 0, "limit": 0})
+    assert answer.json()["detail"] == "Invalid: an unknown field, limit"
+
+
 def test_figures_need_a_signature(cms):
     publish(cms)
     path = f"/v1/documents/{cms.document_uuid}/observations/search"
     assert cms.client.post(path, content=b"{}").status_code == 401
+
+
+def test_deciding_and_reading_again_do_not_block_each_other(cms, monkeypatch):
+    """A decision holds a figure when the worker wants to delete all of them."""
+    publish(cms)
+    ids = [o["id"] for o in figures(cms)["items"]]
+    job_id = cms.reprocess().json()["job_id"]
+    thread = threading.Thread(target=lambda: worker.process(job_id))
+    decided = observation_store.counts
+
+    def slow(*args):
+        thread.start()
+        thread.join(1)
+        assert thread.is_alive()
+        return decided(*args)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(observation_store, "counts", slow)
+        assert decide(cms, "confirmed", *ids).status_code == 200
+    thread.join(20)
+    assert cms.status().json()["status"] == "completed"
+    assert figures(cms)["counts"]["confirmed"] == 2
 
 
 def test_a_decision_waits_for_the_file_that_is_read_again(cms, session):

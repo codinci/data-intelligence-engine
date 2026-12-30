@@ -220,8 +220,11 @@ def complete(
         warnings=extraction.warnings,
         source_format=extraction.source_format,
     )
+    # Before its figures, as whoever decides about them does.
+    version = session.get_one(
+        DocumentVersion, job.version_id, with_for_update={"key_share": True}, populate_existing=True
+    )
     session.execute(delete(Section).where(Section.version_id == job.version_id))
-    version = session.get_one(DocumentVersion, job.version_id)
     collector = Collector(session, version, doubtful=extraction.needs_review, deadline=deadline)
     count = 0
     for batch in batched(extraction.sections, 10, strict=False):
@@ -233,11 +236,11 @@ def complete(
             collector.read(section, section_id)
         count += len(batch)
     collector.finish()
-    if collector.is_incomplete:
+    if collector.warnings:
         session.execute(
             update(ProcessingJob)
             .where(ProcessingJob.id == job.id)
-            .values(warnings=[*extraction.warnings, "figures_incomplete"])
+            .values(warnings=[*extraction.warnings, *collector.warnings])
             .execution_options(synchronize_session=False)
         )
     return count, collector.count

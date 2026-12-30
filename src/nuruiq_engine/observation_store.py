@@ -10,13 +10,13 @@ from datetime import date
 from decimal import Decimal
 from itertools import batched
 
-from sqlalchemy import case, func, insert, select, update
-from sqlalchemy.dialects.postgresql import Range, distinct_on
+from sqlalchemy import func, insert, literal, select, true, union_all, update
+from sqlalchemy.dialects.postgresql import JSONB, Range, distinct_on
 from sqlalchemy.orm import Session, aliased
 
 from nuruiq_engine import finder
 from nuruiq_engine.domains import packs
-from nuruiq_engine.finder import Context
+from nuruiq_engine.finder import DOUBTS, Context
 from nuruiq_engine.models import (
     Document,
     DocumentVersion,
@@ -40,8 +40,8 @@ from nuruiq_engine.sections import ExtractedSection
 SCHEMA_VERSION = 1
 # More than any report has. A table with a million rows is not reviewed figure by figure.
 MAX_OBSERVATIONS = 50_000
-# Values that are nearer than this are one value that was rounded: 8.8% and 8.83%.
-AGREEMENT = Decimal("0.01")
+# Values that differ by less than 1% are one value that was rounded: 8.8% and 8.83%.
+AGREEMENT = Decimal("0.99")
 MAX_CONFLICTS = 5
 
 
@@ -53,8 +53,8 @@ class Collector:
     ) -> None:
         self.session, self.version, self.deadline = session, version, deadline
         self.count = 0
-        # Whether a part of the document was not searched. That must not stay hidden.
-        self.is_incomplete = False
+        # What was not searched, as a warning. It must not stay hidden.
+        self.warnings: list[str] = []
         meta = version.meta
         countries = meta.get("countries") or []
         published = meta.get("publication_date")
@@ -67,15 +67,21 @@ class Collector:
         known, domain = packs(), meta.get("domain")
         chosen = known.values() if domain is None else [known[domain]] if domain in known else []
         self.finders = [(pack, Finder(pack, context)) for pack in chosen]
+        if not self.finders:
+            self.warnings.append("domain_unsupported")
 
     def read(self, section: ExtractedSection, section_id: int) -> None:
-        if self.is_incomplete:
+        if self.warnings:
+            return
+        # The text is worth more than the figures, so they do not use up its time.
+        if time.monotonic() > self.deadline:
+            self._stop()
             return
         rows: list[dict[str, object]] = []
         for pack, reader in self.finders:
             for found in reader.read(section):
                 if self.count + len(rows) >= MAX_OBSERVATIONS:
-                    self.is_incomplete = True
+                    self.warnings.append("figures_incomplete")
                     break
                 rows.append(
                     self._row(f"{pack.key}.{found.indicator_key}", found, section)
@@ -84,8 +90,44 @@ class Collector:
         for batch in batched(rows, 1000, strict=False):
             self.session.execute(insert(Observation), list(batch))
         self.count += len(rows)
-        # The text is worth more than the figures, so they do not use up its time.
-        self.is_incomplete |= bool(self.finders) and time.monotonic() > self.deadline
+        if self.warnings:
+            self._stop()
+        self._add_late_doubts()
+
+    def _stop(self) -> None:
+        self.warnings = ["figures_incomplete"]
+        for _, reader in self.finders:
+            reader.stop()
+        self._add_late_doubts()
+
+    def _add_late_doubts(self) -> None:
+        """A note can be about tables that were stored already."""
+        doubt = "note_not_understood"
+        for pack, reader in self.finders:
+            if reader.doubted_since is None:
+                continue
+            sections = select(Section.id).where(
+                Section.version_id == self.version.id, Section.ordinal >= reader.doubted_since
+            )
+            self.session.execute(
+                update(Observation)
+                .where(
+                    Observation.version_id == self.version.id,
+                    Observation.section_id.in_(sections),
+                    Observation.method == "table",
+                    Observation.indicator_key.startswith(f"{pack.key}.", autoescape=True),
+                    ~Observation.doubts.contains([doubt]),
+                )
+                .values(
+                    doubts=literal([doubt], JSONB).op("||")(Observation.doubts),
+                    confidence=func.round(
+                        Observation.confidence * Decimal(str(1 - DOUBTS[doubt])), 2
+                    ),
+                    status=ObservationStatus.NEEDS_REVIEW,
+                )
+                .execution_options(synchronize_session=False)
+            )
+            reader.doubted_since = None
 
     def _row(
         self, indicator_key: str, found: finder.Observation, section: ExtractedSection
@@ -111,8 +153,12 @@ class Collector:
             *said.values(),
             found.period_start,
             found.period_end,
+            found.quote,
+            # Two columns can say the same.
+            section.ordinal,
             section.page,
             section.block_start,
+            found.position,
         ]
         text = json.dumps([None if part is None else str(part) for part in seen])
         return said | {
@@ -130,6 +176,7 @@ class Collector:
 
     def finish(self) -> None:
         """Apply what people decided when the file was read before."""
+        self.version.figures_version = SCHEMA_VERSION if self.finders else None
         latest = (
             select(ObservationReview.fingerprint, ObservationReview.decision)
             .ext(distinct_on(ObservationReview.fingerprint))
@@ -151,10 +198,13 @@ class Collector:
         )
 
 
-def counts(session: Session, version_id: int) -> dict[str, int]:
+def counts(session: Session, version: DocumentVersion) -> dict[str, int] | None:
+    """How many figures there are by status, or nothing if nobody looked for them."""
+    if version.figures_version is None:
+        return None
     rows = session.execute(
         select(Observation.status, func.count())
-        .where(Observation.version_id == version_id)
+        .where(Observation.version_id == version.id)
         .group_by(Observation.status)
     )
     found = {status: count for status, count in rows}
@@ -171,8 +221,9 @@ def _newest(session: Session, document_uuid: uuid.UUID, lock: bool = False) -> D
         )
     )
     if lock:
-        # Two people who decide about the same figures take turns.
-        statement = statement.with_for_update(of=Document)
+        # Two people who decide about the same figures take turns, and so does a worker that
+        # reads the file again. It locks this row first as well.
+        statement = statement.with_for_update(of=DocumentVersion, key_share=True)
     version = session.scalar(statement)
     if version is None:
         raise Problem(404, "unknown_document", "The engine does not have this document.")
@@ -181,6 +232,8 @@ def _newest(session: Session, document_uuid: uuid.UUID, lock: bool = False) -> D
 
 def search(session: Session, document_uuid: uuid.UUID, query: ObservationQuery) -> ObservationsOut:
     """The figures of the newest revision, in the order of the document."""
+    # All parts of the answer are from the same moment.
+    session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
     version = _newest(session, document_uuid)
     statement = (
         select(Observation, Section.page, Section.block_start, Section.headings)
@@ -197,7 +250,7 @@ def search(session: Session, document_uuid: uuid.UUID, query: ObservationQuery) 
     return ObservationsOut(
         document_uuid=document_uuid,
         revision_id=version.revision_id,
-        counts=counts(session, version.id),
+        counts=counts(session, version),
         items=[_out(*row, conflicts[row[0].id]) for row in page],
         next=page[-1][0].id if len(rows) > query.limit else None,
     )
@@ -262,44 +315,43 @@ def _conflicts(session: Session, ids: Sequence[int]) -> dict[int, list[ConflictO
     From all documents, also restricted ones: the CMS decides who may see them.
     """
     mine, other = aliased(Observation), aliased(Observation)
-    largest = case(
-        (func.abs(mine.value) > func.abs(other.value), func.abs(mine.value)),
-        else_=func.abs(other.value),
-    )
-    pairs = (
-        select(
-            mine.id.label("mine"),
-            other.id.label("other"),
-            func.row_number().over(partition_by=mine.id, order_by=other.id).label("number"),
-        )
-        .join(
-            other,
-            (other.indicator_key == mine.indicator_key)
-            & (other.measure_key == mine.measure_key)
-            & (other.unit == mine.unit)
-            & (other.place_code == mine.place_code)
-            & (other.period == mine.period)
-            & (func.abs(other.value - mine.value) > AGREEMENT * largest),
-        )
+    ends = (mine.value * AGREEMENT, mine.value / AGREEMENT)
+    same = (
+        select(other.id, other.value)
         .join(DocumentVersion, DocumentVersion.id == other.version_id)
         .join(Document, Document.id == DocumentVersion.document_id)
         .where(
-            mine.id.in_(ids),
-            mine.status != ObservationStatus.REJECTED,
+            other.indicator_key == mine.indicator_key,
+            other.measure_key == mine.measure_key,
+            other.unit == mine.unit,
+            other.place_code == mine.place_code,
+            other.period == mine.period,
             other.status != ObservationStatus.REJECTED,
             DocumentVersion.revision_id == Document.latest_revision_id,
         )
-        .subquery()
+        .correlate(mine)
+        .limit(MAX_CONFLICTS)
     )
+    # The index has the values in their order, so each half ends after a few rows, however many
+    # figures there are.
+    lower = same.where(other.value < func.least(*ends)).order_by(other.value, other.id)
+    higher = same.where(other.value > func.greatest(*ends)).order_by(
+        other.value.desc(), other.id.desc()
+    )
+    pairs = union_all(lower.subquery().select(), higher.subquery().select()).lateral()
     found: dict[int, list[ConflictOut]] = defaultdict(list)
     for mine_id, one, page, document_id in session.execute(
-        select(pairs.c.mine, Observation, Section.page, DocumentVersion.document_id)
-        .join(Observation, Observation.id == pairs.c.other)
+        select(mine.id, Observation, Section.page, DocumentVersion.document_id)
+        .select_from(mine)
+        .join(pairs, true())
+        .join(Observation, Observation.id == pairs.c.id)
         .join(Section, Section.id == Observation.section_id)
         .join(DocumentVersion, DocumentVersion.id == Observation.version_id)
-        .where(pairs.c.number <= MAX_CONFLICTS)
-        .order_by(pairs.c.mine, pairs.c.other)
+        .where(mine.id.in_(ids), mine.status != ObservationStatus.REJECTED)
+        .order_by(mine.id, Observation.id)
     ):
+        if len(found[mine_id]) == MAX_CONFLICTS:
+            continue
         found[mine_id].append(
             ConflictOut(
                 document_uuid=document_id,
@@ -314,11 +366,10 @@ def _conflicts(session: Session, ids: Sequence[int]) -> dict[int, list[ConflictO
     return found
 
 
-def review(session: Session, document_uuid: uuid.UUID, given: ReviewIn) -> dict[str, int]:
+def review(session: Session, document_uuid: uuid.UUID, given: ReviewIn) -> dict[str, int] | None:
     """Record a decision about some figures of the newest revision, or about none of them."""
     version = _newest(session, document_uuid, lock=True)
     ids = sorted(set(given.ids))
-    # First, because it waits for a worker that is reading the file again.
     fingerprints = session.scalars(
         update(Observation)
         .where(Observation.version_id == version.id, Observation.id.in_(ids))
@@ -338,14 +389,7 @@ def review(session: Session, document_uuid: uuid.UUID, given: ReviewIn) -> dict[
                 "decision": given.decision,
                 "reviewer": given.reviewer,
             }
-            for fingerprint in sorted(set(fingerprints))
+            for fingerprint in sorted(fingerprints)
         ],
     )
-    # The same statement twice on a page is one statement.
-    session.execute(
-        update(Observation)
-        .where(Observation.version_id == version.id, Observation.fingerprint.in_(fingerprints))
-        .values(status=given.decision)
-        .execution_options(synchronize_session=False)
-    )
-    return counts(session, version.id)
+    return counts(session, version)

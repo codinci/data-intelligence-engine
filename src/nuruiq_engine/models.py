@@ -60,7 +60,7 @@ class Document(Base):
 
 
 class DocumentVersion(Base):
-    """One published revision with its file. Never changes once written."""
+    """One published revision with its file. Of it, only the version of the figures changes."""
 
     __tablename__ = "document_version"
     __table_args__ = (
@@ -78,6 +78,8 @@ class DocumentVersion(Base):
     # What the CMS said about this revision, as received.
     meta: Mapped[dict[str, Any]]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # The schema version of its observations. Empty if nobody has looked for any.
+    figures_version: Mapped[int | None] = mapped_column(SmallInteger)
 
 
 class ProcessingJob(Base):
@@ -173,8 +175,18 @@ class Observation(Base):
         CheckConstraint("confidence BETWEEN 0 AND 1", name="observation_confidence"),
         Index("observation_version_status", "version_id", "status", "id"),
         Index("observation_section", "section_id"),
-        Index("observation_subject", "indicator_key", "measure_key", "place_code"),
-        Index("observation_period", "period", postgresql_using="gist"),
+        Index(
+            "observation_subject",
+            "indicator_key",
+            "measure_key",
+            "place_code",
+            "unit",
+            "period",
+            "value",
+            "id",
+            # What a person rejected contradicts nothing.
+            postgresql_where=text("status <> 'rejected' AND place_code IS NOT NULL"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)

@@ -108,8 +108,7 @@ async def register_document(
         try:
             document = DocumentIn.model_validate_json(metadata)
         except ValidationError as error:
-            fields = sorted({".".join(map(str, e["loc"])) or "metadata" for e in error.errors()})
-            raise Problem(422, "invalid_metadata", "Invalid: " + ", ".join(fields)) from error
+            raise Problem(422, "invalid_metadata", _invalid(error, "metadata")) from error
         if document.file.bytes > settings.max_file_bytes:
             raise Problem(413, "file_too_large", f"The limit is {settings.max_file_bytes} bytes.")
 
@@ -141,7 +140,7 @@ def _register(document: DocumentIn, file: IO[bytes], settings: Settings) -> tupl
 def document_status(document_uuid: uuid.UUID) -> JobOut:
     with session_factory()() as session:
         row = session.execute(
-            select(ProcessingJob, DocumentVersion.revision_id)
+            select(ProcessingJob, DocumentVersion)
             .join(DocumentVersion)
             .where(DocumentVersion.document_id == document_uuid)
             .order_by(DocumentVersion.revision_id.desc(), ProcessingJob.created_at.desc())
@@ -149,9 +148,9 @@ def document_status(document_uuid: uuid.UUID) -> JobOut:
         ).first()
         if row is None:
             raise Problem(404, "unknown_document", "The engine does not have this document.")
-        result = _job_out(row[0], document_uuid, row[1])
+        result = _job_out(row[0], document_uuid, row[1].revision_id)
         if row[0].status in (JobStatus.COMPLETED, JobStatus.NEEDS_REVIEW):
-            result.observations = observation_store.counts(session, row[0].version_id)
+            result.observations = observation_store.counts(session, row[1])
     return result
 
 
@@ -164,7 +163,7 @@ def search_observations(document_uuid: uuid.UUID, body: Body) -> ObservationsOut
 
 
 @app.post("/v1/documents/{document_uuid}/observations/review")
-def review_observations(document_uuid: uuid.UUID, body: Body) -> dict[str, dict[str, int]]:
+def review_observations(document_uuid: uuid.UUID, body: Body) -> dict[str, dict[str, int] | None]:
     """Store what a person decided about some figures. All of them, or none."""
     given = _parsed(ReviewIn, body)
     with session_factory().begin() as session:
@@ -189,8 +188,18 @@ def _parsed[T: BaseModel](model: type[T], body: IO[bytes]) -> T:
     try:
         return model.model_validate_json(content)
     except ValidationError as error:
-        fields = sorted({".".join(map(str, e["loc"])) or "body" for e in error.errors()})
-        raise Problem(422, "invalid_request", "Invalid: " + ", ".join(fields)) from error
+        raise Problem(422, "invalid_request", _invalid(error, "body")) from error
+
+
+def _invalid(error: ValidationError, whole: str) -> str:
+    """Which fields are wrong. What a client made up is not repeated."""
+    fields = {
+        "an unknown field"
+        if e["type"] == "extra_forbidden"
+        else ".".join(map(str, e["loc"])) or whole
+        for e in error.errors()
+    }
+    return "Invalid: " + ", ".join(sorted(fields))
 
 
 @app.post(
