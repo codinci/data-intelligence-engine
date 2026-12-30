@@ -22,7 +22,7 @@ from nuruiq_engine.reading import Amount, Period, Units
 CERTAIN = 0.95
 ACCEPTED = 0.8
 # Below this there are so many doubts that it is not worth the time of a person.
-WORTHLESS = 0.1
+WORTHLESS = 0.05
 DOUBTS = {
     # The text of the document may be wrong.
     "doubtful_text": 0.5,
@@ -38,7 +38,7 @@ DOUBTS = {
     "several_measures": 0.2,
     "several_periods": 0.2,
     "several_places": 0.2,
-    # The same sentence or row gives another value for the same thing.
+    # The same sentence or table gives another value for the same thing.
     "several_values": 0.3,
     # Nobody can have measured it when the document was published.
     "in_future": 0.5,
@@ -62,7 +62,10 @@ DOUBTS = {
     "label_not_understood": 0.3,
     # 1,234 has four digits in English, and one in German.
     "decimal_comma": 0.3,
-    # The number has a mark that points to a note.
+    # A note beside the number can say anything: "projected", "from another year". So can one
+    # that a "*" points to.
+    "note_not_understood": 0.3,
+    # The number or one of its labels has a raised digit, mostly for its source.
     "marked_value": 0.1,
     "approximate": 0.05,
 }
@@ -258,7 +261,7 @@ def assemble(
 
 
 def without_contradictions(found: list[Observation]) -> list[Observation]:
-    """The figures of one sentence or row, with a doubt if two are about the same thing."""
+    """The figures of a sentence or table, with a doubt if two are about the same thing."""
 
     def about(one: Observation) -> tuple[object, ...]:
         place = one.place_code or one.place_text

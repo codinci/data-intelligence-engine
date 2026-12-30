@@ -2,18 +2,21 @@
 
 import csv
 import io
-import re
 from collections.abc import Iterator
 
 from nuruiq_engine.domains import Pack
 from nuruiq_engine.finder import WORTHLESS, Context, Observation, Vocabulary
 from nuruiq_engine.folding import fold
 from nuruiq_engine.prose import observe_text
-from nuruiq_engine.reading import CELL, YEAR
+from nuruiq_engine.reading import CELL
 from nuruiq_engine.sections import MAX_RECORD_CHARACTERS, ExtractedSection
 from nuruiq_engine.tables import (
     MISSING,
     NO_NUMBER,
+    NOTED_YEAR,
+    PLACES,
+    TIMES,
+    YEARS,
     Grid,
     Row,
     TableReader,
@@ -71,16 +74,19 @@ class Finder:
         self._table = (section.block_start, first + len(rows))
         found: list[Row] = []
         for i, row in enumerate(rows[start:], start):
-            if _is_header(row):
+            if _is_header(row, self._columns):
                 # Another table below the first, without a title that we could know.
                 yield from self.tables.read(Grid(self._title, self._columns, found))
                 found, self._columns, self._group = [], _join([row]), self._group or " "
-            elif _filled(row) == 1 and not any(map(_is_value, row)):
-                # "Africa", or the title of what follows. It holds for the rows below.
+            elif _filled(row) == 1 and _is_group(row, self._columns):
+                # "Africa", "2020" or the title of what follows. It holds for the rows below.
                 self._group = " ".join(row).strip()
             else:
                 found.append(Row(first + i, dict(enumerate(row)), group=self._group))
-        yield from self.tables.read(Grid(self._title, self._columns, found))
+        # What stands below the last number is perhaps a note about all of them.
+        last = found[-1].number or 0 if found else first
+        notes = " ".join(" ".join(row) for row in rows[last - first + 1 :] if found)
+        yield from self.tables.read(Grid(self._title, self._columns, found, notes))
 
     def _last_line(self, section: ExtractedSection) -> str:
         """The paragraph above a table in a Word file is often its title."""
@@ -100,11 +106,28 @@ def _is_value(cell: str) -> bool:
     return bool(text) and any(p.fullmatch(text) for p in (CELL, MISSING, NO_NUMBER))
 
 
-def _is_header(row: list[str]) -> bool:
-    """Whether a record names columns: only words, or words and at least two years."""
-    values = [fold(cell).strip() for cell in row if _is_value(cell)]
-    years = [value for value in values if re.fullmatch(YEAR, value)]
-    return _filled(row) > 1 and len(years) == len(values) != 1
+def _is_header(row: list[str], columns: dict[int, str]) -> bool:
+    """Whether a record names columns: only words, or words and years."""
+    values = {i: fold(cell).strip() for i, cell in enumerate(row) if _is_value(cell)}
+    if _filled(row) < 2 or not all(map(YEARS.fullmatch, values.values())):
+        return False
+    if len(values) != 1:
+        return True
+    # "Country, 2021, Target", but not "Kenya, 2020, (no number)" below "Country, Year, Area".
+    (column,) = values
+    first = next(cell.strip() for cell in row if cell.strip())
+    if any(p.fullmatch(first) for p in (PLACES, TIMES)) or first == columns.get(0, "").strip():
+        return True
+    return _filled(row) > 2 and not TIMES.search(columns.get(column, ""))
+
+
+def _is_group(row: list[str], columns: dict[int, str]) -> bool:
+    """Whether the only cell of a record is about the records below it."""
+    column = next(i for i, cell in enumerate(row) if cell.strip())
+    if not _is_value(row[column]):
+        return True
+    is_year = NOTED_YEAR.fullmatch(fold(row[column]).strip())
+    return is_year is not None and not TIMES.search(columns.get(column, ""))
 
 
 def _join(rows: list[list[str]]) -> dict[int, str]:

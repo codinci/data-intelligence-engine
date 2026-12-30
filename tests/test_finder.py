@@ -176,6 +176,14 @@ def test_sentences_in_other_languages_are_not_read():
         "In 2020, forest area in Kenya was 500 ha and 300 ha.",
         "In 2020 the forest area of Kenya was reported in 2021 as 500 ha.",
         "In 2090 the forest area of Kenya was 500 ha.",
+        "In 2020, annual rainfall in Kenya was 800 mm or below.",
+        "In 2020, annual rainfall in Kenya was 800 mm (or more).",
+        "In 2020, annual rainfall in Kenya was 800 mm at most.",
+        "In 2020, annual rainfall in Kenya was above the average of 800 mm.",
+        "The forest area of Kenya is to be 500 ha in 2020.",
+        "Up to 2020, forest area in Kenya was 500 ha.",
+        "Was the forest area of Kenya 500 ha in 2020?",
+        "Between 2010 and 2020, forest area in Kenya rose to 500 ha.",
     ],
 )
 def test_with_a_word_that_is_not_understood_nothing_is_certain(text):
@@ -337,6 +345,124 @@ def test_with_a_title_that_is_not_understood_nothing_is_certain(title):
     assert not any(o.is_certain for o in found)
 
 
+def table(first, *rows):
+    content = "\n".join([first, *rows]) + "\n"
+    return read(content, row_start=1, row_end=1 + len(rows))
+
+
+@pytest.mark.parametrize(
+    ("header", "cell", "doubt"),
+    [
+        ("Notes", "Projected", "note_not_understood"),
+        ("Remarks", "from 2018", "note_not_understood"),
+        ("Scenario", "High", "note_not_understood"),
+        ("Projected", "x", "note_not_understood"),
+        ("Source", "Forecast by the ministry", "note_not_understood"),
+        ("Year", "2019", "several_periods"),
+        ("Region", "Highlands", "several_places"),
+        ("Partner", "Uganda", "several_places"),
+        ("Month", "5", "label_not_understood"),
+        ("Quarter", "Q1", "label_not_understood"),
+        ("Unit", "km2", "label_not_understood"),
+        ("Notes", "Revised", None),
+        ("Notes", "", None),
+        ("Source", "FAO 2020", None),
+        ("Population", "53000000", None),
+    ],
+)
+def test_the_other_cells_of_a_row_count_too(header, cell, doubt):
+    found = table(f"Country,Year,Forest area (ha),{header}", f"Kenya,2020,500,{cell}")
+    assert [(o.value, o.period_text) for o in found if o.unit == "ha"] == [(500, "2020")]
+    assert found[0].doubts == ([doubt] if doubt else [])
+    assert found[0].is_certain == (doubt is None)
+
+
+@pytest.mark.parametrize("header", ["Fiscal year", "Published", "Year*"])
+def test_a_year_of_something_else_is_not_certain(header):
+    found = table(f"Country,{header},Forest area (ha)", "Kenya,2020,500", "Uganda,2020,600")
+    assert not any(o.is_certain for o in found)
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Forest area (100 ha)",
+        "Other forest area (ha)",
+        "Forest area (ha)*",
+        "Forest area (ha per year)",
+        "Forest area ± (ha)",
+        "Forest area in Uganda (ha)",
+    ],
+)
+def test_a_title_with_more_to_say_is_not_certain(title):
+    found = table(f"{title},,", "Country,2010,2020", "Kenya,500,600", "Nepal,700,800")
+    assert len(found) == 4
+    assert not any(o.is_certain for o in found)
+
+
+def test_a_title_can_have_a_number():
+    found = table("Table 3.2: Forest area (ha),,", "Country,2010,2020", "Kenya,500,600")
+    assert all(o.is_certain for o in found)
+
+
+def test_rows_that_contradict_each_other_are_not_certain():
+    found = table("Country,Year,Forest area (ha)", "Kenya,2020,500", "Kenya,2020,600")
+    assert [o.doubts for o in found] == [["several_values"]] * 2
+
+
+def test_a_note_below_a_table_is_about_all_of_it():
+    rows = ["Country,2010,2020", "Kenya,500,600", "Uganda,700,800"]
+    found = table("Forest area (ha),,", *rows, "Note: 2020 is projected,,")
+    assert len(found) == 4
+    assert not any(o.is_certain for o in found)
+    page = "Table 1: Forest area (ha)\nCountry   2010   2020\nKenya      500    600\n"
+    page += "Uganda     700    800\n\n* Values for 2020 are targets.\n"
+    assert not any(o.is_certain for o in read(page))
+
+
+@pytest.mark.parametrize("header", ["Country   2021   2022", "Country   2021   Target"])
+def test_a_header_between_the_rows_of_a_page(header):
+    page = "Table 1: Forest area (ha)\nCountry   2019   2020\nKenya      500    600\n"
+    page += f"Nepal      501    601\n{header}\nUganda     700    800\nChina      701    801\n"
+    found = [o for o in read(page) if o.is_certain]
+    assert [short(o)[2:] for o in found] == [
+        ("2019", "KE"),
+        ("2020", "KE"),
+        ("2019", "NP"),
+        ("2020", "NP"),
+    ]
+
+
+def test_words_beside_the_numbers_of_a_page():
+    page = "Table 1: Forest area (ha)\nCountry   2019   2020\nKenya      500    600   planned\n"
+    page += "Nepal      501    601\n"
+    found = read(page)
+    assert [o.place_code for o in found if o.is_certain] == ["NP", "NP"]
+
+
+@pytest.mark.parametrize(
+    ("header", "expected"),
+    [
+        ("Country,2021,Target", [("area", "700", "2021", "UG")]),
+        ("Country,2021-22,2022-23", []),
+        ("2021,,", []),
+    ],
+)
+def test_a_header_between_the_rows_of_a_file(header, expected):
+    rows = ["Country,2019,2020", "Kenya,500,600", header, "Uganda,700,800"]
+    found = table("Forest area (ha),,", *rows)
+    assert [short(o) for o in found if o.is_certain and o.place_code == "UG"] == expected
+
+
+def test_the_quote_of_a_long_row_has_the_figure():
+    title = "Forest area " * 50
+    header = f"Country,Year,{title}(ha)"
+    (found,) = table(f"{title},,", header, "Kenya,2020,583")
+    assert found.quote.endswith("| 583")
+    assert "Kenya | 2020" in found.quote
+    assert len(found.quote) <= 500
+
+
 def test_a_header_with_two_lines():
     found = read(
         "Forest area (ha),,Forest area target (ha)\n"
@@ -388,6 +514,12 @@ def test_a_wide_table_takes_no_longer_than_its_size():
     begin = time.perf_counter()
     read(content, "KE", row_start=1, row_end=20_001)
     read("pH " + "(" * 60 + "x" * 60, "KE")
+    years = "        " + "  ".join(["2001"] * 9_999)
+    read(f"{years}\n" + ("Kenya     " + "     ".join(["5"] * 9_998) + "\n") * 2, "KE")
+    texts, numbers = ["Kenya"] * 500, ["5"] * 500
+    rows = [["Country"] * 500 + ["2020"] * 500, *[texts + numbers] * 38]
+    content = "Forest area (ha)\n" + "\n".join(map(",".join, rows))
+    assert read(content, row_start=1, row_end=40)
     read("Table 1\n\n" + ("9" * 4_500 + "  Kenya  5  6\n") * 2, "KE")
     assert time.perf_counter() - begin < 20
 

@@ -75,6 +75,12 @@ BOUND = re.compile(
     r"|higher than|lower than|in excess of|beyond|a maximum of|a minimum of|greater than"
     r"|as (?:high|low|much|little) as)|[<>≤≥])\s*(?:an?\s+)?$"
 )
+BOUND_AFTER = re.compile(
+    r"\s*(?:\([^()]*\)\s*)?,?\s*(?:(?:or|and)\s+(?:more|less|above|below|over|under|higher|lower"
+    r"|fewer|greater|so|thereabouts|beyond|up|upwards?)|at (?:most|least|best|worst)|plus|maximum"
+    r"|minimum)\b",
+    re.IGNORECASE,
+)
 APPROXIMATE = re.compile(
     r"(?i:\b(?:about|around|approximately|roughly|some|circa|an estimated|c\.)|[~≈])\s*$"
 )
@@ -92,6 +98,11 @@ DIRECT = re.compile(
 IN_BRACKETS = re.compile(r"^\s*\(\s*(?:(?:in|during|for|as of)\s+)?$")
 # "Of the total area, 5 ha are ..." is about parts, whatever comes.
 OF_WHOLE = re.compile(r"\W*Of (?:the|this|these|those|all|total)\b[^,.;]*,")
+# "Rose to 5 ha between 2010 and 2020": it was as much only at the end.
+CHANGED = re.compile(
+    r"\b(?:increased|decreased|declined|rose|risen|fell|fallen|grew|grown|dropped|reached)\b",
+    re.IGNORECASE,
+)
 # A new thought, or the reason for something. What it names is not what was counted.
 CLAUSE = re.compile(
     r";|,?\s+\b(?:but|while|whilst|whereas|although|though|however)\b|,\s+(?:and|with"
@@ -148,20 +159,22 @@ LINK = (
 )
 
 # Words that change nothing about what a number means. With any other word in the sentence, a
-# person has to look.
+# person has to look. "Over" and "about" are understood only before an amount, and not in "5 ha
+# or above".
 PLAIN = re.compile(
-    r"(?i:\b(?:an?|the|of(?! which)|in|on|at|for|and|or|with|as|was|were|is|are|had|has|have|been"
+    r"(?i:\b(?:(?:estimated|calculated|reported|measured) to be"
+    r"|an?|the|of(?! which)|in|on|at|for|and|with|as|was|were|is|are|had|has|have|been"
     r"|its|it|total|totals|overall|annual|mean|average|averaged|national|country|land|area|surface"
     r"|territory|nationally|value|values|level|levels|concentration|concentrations"
     r"|amounted to|equal to|equivalent to|corresponding to|equals?|stood|reached|covered|covers"
     r"|covering|accounted|accounts|made up|makes up|recorded|measured|reported|estimated"
-    r"|calculated|during|year|about|around|approximately|roughly|nearly|almost|over|under"
-    r"|more than|less than|at least|at most|up to|above|below|exceeded|respectively|per cent"
+    r"|calculated|during|year|respectively|per cent"
     r"|percent|generated|produced"
     # The change itself is no figure, and what it leads to is one.
     r"|(?:increased|decreased|declined|rose|fell|grew|dropped)(?: slightly)? (?:by|from|to)"
-    r"|from|to be|to|(?<!of )which|represents?|representing|share)\b)"
-    r"|\[[\d ,–-]+\]|\((?:see )?(?:Table|Figure|Fig\.) [\dA-Z.]+\)|\^\d+|'s\b|[^\w%(\[^]+|[(\[^]"
+    r"|from|to|(?<!of )which|represents?|representing|share)\b)"
+    r"|\[[\d ,–-]+\]|\((?:see )?(?:Table|Figure|Fig\.) [\dA-Z.]+\)|\^\d+|'s\b"
+    r"|[^\w%(\[^+<>≤≥±~≈×?]+|[(\[^]"
 )
 LISTED = re.compile(r"\s*(?:,|/|–|&|,?\s*(?:and|or))\s*(?:(?:in|for|of) )?(?:the )?")
 
@@ -325,7 +338,9 @@ def _read(
         ):
             doubts.append("several_values")
         period, several = _nearest(years, text, amount, begin, stop, together)
-        doubts += ["several_periods"] * several
+        is_long = period is not None and (period.until - period.first).days > 366
+        if several or (is_long and CHANGED.search(text)):
+            doubts.append("several_periods")
         if period is None and previous and len({p.text for p in previous.periods}) == 1:
             period = previous.periods[0]
             doubts.append("period_from_context")
@@ -346,6 +361,9 @@ def _rest(sentence: Sentence, amounts: Sequence[Amount | Written], target: Targe
     spans = [match.span() for match in target.named(text)]
     spans += [match.span() for match in (target.whole.finditer(text) if target.whole else [])]
     spans += [(amount.start, amount.end) for amount in amounts]
+    for amount in amounts:
+        found = [p.search(text[: amount.start]) for p in (BOUND, APPROXIMATE)]
+        spans += [match.span() for match in found if match]
     spans += [(period.start, period.end) for period in sentence.periods]
     spans += [(place.start, place.end) for place in sentence.places]
     for start, end in spans:
@@ -382,7 +400,7 @@ def _qualify(before: str, after: str) -> list[str] | None:
     ):
         return None
     doubts = []
-    if BOUND.search(before) or TO.search(before):
+    if BOUND.search(before) or TO.search(before) or BOUND_AFTER.match(after):
         doubts.append("bound")
     if APPROXIMATE.search(before):
         doubts.append("approximate")

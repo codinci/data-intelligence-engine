@@ -7,9 +7,10 @@ a part of that area, and such a number is left out.
 
 import itertools
 import re
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from functools import lru_cache
 
@@ -46,20 +47,26 @@ NEUTRAL = re.compile(
     r"(?i:\b(?:total|totals|all|overall|annual|annually|yearly|average|averages|mean|value"
     r"|values|amount|number|figure|figures|estimate"
     r"|estimates|estimated|year|years|calendar|date|period|time|country|countries|or|area|areas"
-    r"|region|national|territory|and|of|the|in|per|by|for|from|at|to|on"
+    r"|region|national|territory|and|of|the|in|by|for|from|at|to|on"
     r"|a|an|as|unit|units|indicator|name|with|net|territorial|percentage|share|proportion"
     r"|provisional|revised|final|latest|data|sources|source"
-    r"|surface|within|percent|weight|quantity|generated|generation|produced|production|total"
-    r"|recorded|measured|n|s|e)\b)|\^\d+|[^\w%^]+|_"
+    r"|surface|within|percent|per cent|weight|quantity|generated|generation|produced|production"
+    r"|recorded|measured|n|s|e)\b)|\^\d+|[^\w%^+<>≤≥±~≈×]+|_"
 )
 # Words of a title that say nothing about the numbers either.
 TITLE = re.compile(
     r"(?i:\b(?:tables?|tab|county|counties|province|provinces|district|districts|state|states"
     r"|regions|city|cities|station|stations|site|sites|type|summary|statistics|selected|main"
     r"|between|since|during|over|its|their|this|with|is|are|was|were|which|has|have"
-    r"|comparison|development|evolution|respectively|various|different|each|every|other|land|also|shows?)\b)"
-    r"|\b[A-Z]?\d{1,3}\b"
+    r"|comparison|development|evolution|respectively|various|different|each|land|also|shows?)\b)"
 )
+# "Table 3.2" and "4.1 Forest area", but not "100 ha".
+NUMBERING = re.compile(
+    r"(?i:\b(?:tables?|tab|annex|appendix)\b\.?)\s{0,9}[A-Z]?\d{1,3}(?:[.-]\d{1,3}){0,3}[a-z]?\b"
+    r"|^\W*\d{1,2}(?:\.\d{1,2}){0,3}\.?(?=\s+[A-Z][a-z])"
+)
+# Marks that point to a note: "Forest area¹", "2020*".
+MARKS = re.compile(rf"[*†‡§]|(?:(?<=[A-Za-z]{{4}})|(?<=\b{YEAR}))\^\d{{1,2}}(?!\d)")
 # Where it is from: "(NFI, 2022)", of which the year is understood already.
 SOURCE = re.compile(r"\([A-Z]{2,6}, *\)")
 # Columns whose contents say nothing about the numbers beside them.
@@ -67,6 +74,8 @@ IGNORED = re.compile(
     r"(?i:\b(?:code|codes|id|iso\d?|notes?|comments?|remarks?|source|sources|footnotes?|rank|no"
     r"|url|reference|references|last updated|income ?group)\b)"
 )
+# Of these, the ones that can say something about them after all.
+NOTES = re.compile(r"(?i:\b(?:notes?|comments?|remarks?|footnotes?)\b)")
 # Numbers that are about the values, or that are allowed or planned and not measured.
 NO_VALUES = re.compile(
     r"(?i:\b(?:min|minimum|max|maximum|lowest|highest|peak|range|median|sd|s\.d|std|stdev"
@@ -82,15 +91,21 @@ NO_NUMBER = re.compile(
     rf"|(?:{NUMBER})\s?%?\s*[–—-]\s*(?:{NUMBER})\s?%?"
     r"|(?i:neg\.?|negligible|bdl|b\.d\.l\.?|trace)"
 )
+# "2020*" and "2019-20".
+YEARS = re.compile(rf"(?:{YEAR})(?:\s?[/–—-]\s?\d\d(?:\d\d)?)?(?:\^\d+|[*†‡])*")
 NOTED_YEAR = re.compile(rf"(?:{YEAR})(?:\^\d+|[*†‡])*")
 CODES = re.compile(r"(?i:\b(?:code|iso\d?|iso2|iso3|alpha)\b)")
 PLACES = re.compile(
     r"(?i:\b(?:country|countries|area|areas|region|regions|territory|economy|nation|state|county"
     r"|counties|province|district|city|station|site|location|place|geography|entity)\b)"
 )
-TIMES = re.compile(r"(?i:\b(?:year|years|date|period|time|month)\b)")
+TIMES = re.compile(
+    r"(?i:\b(?:year|years|date|period|time|month)\b|^\W*(?:quarter|season|week|day|hour)\W*$)"
+)
 # A column for one month of many years. The value of a year is not in it.
 MONTHLY = re.compile(rf"\W*(?:\w+ )?{MONTH}(?:\s?[–-]\s?{MONTH})?\W*")
+# What stands below a table and is about it.
+FOOTNOTE = re.compile(r"\W*Notes?\b|\s*(?:[*†‡]|\(?[a-z\d]{1,2}[.)]\s|\^\d)", re.IGNORECASE)
 MISSING = re.compile(r"(?i:\.{2,3}|…|-+|–|—|n/?a|n\.a\.?|na|nd|x|:|null|none|)")
 
 
@@ -108,6 +123,10 @@ class Label:
     place: Place | None = None
     several: tuple[str, ...] = ()
     rest: str = ""
+    # The same if the label is the title of the table.
+    title: str = ""
+    # The signs that point to notes.
+    marks: str = ""
 
 
 @dataclass
@@ -121,6 +140,8 @@ class Row:
     group: str = ""
     # A text below the row. It may belong to its label, or begin something new.
     below: str = ""
+    # What stands to the right of the numbers.
+    beside: str = ""
 
 
 @dataclass
@@ -128,6 +149,27 @@ class Grid:
     caption: str
     columns: dict[int, str]
     rows: Iterable[Row]
+    # The text below it, if that is about the table.
+    notes: str = ""
+
+
+class Around:
+    """What the labels of a row say together, for all of its numbers. The first counts most."""
+
+    def __init__(self, labels: Sequence[Label], headers: Sequence[Label]) -> None:
+        self.targets = tuple(dict.fromkeys(label.targets for label in labels if label.targets))
+        self.others = {target for label in labels for target in label.others}
+        self.units = tuple(dict.fromkeys(label.units for label in labels if label.units))
+        # Those above the labels say nothing certain about the numbers, but may contradict.
+        self.more_units = {label.units for label in headers if label.units}
+        self.period = next((label for label in labels if label.period), None)
+        self.place = next((label for label in labels if label.place), None)
+        self.days = {(p.first, p.until) for label in labels if (p := label.period)}
+        self.places = {q.code or q.text for label in labels if (q := label.place)}
+        self.is_understood = not any(label.rest for label in labels)
+        self.strange = next((label for label in labels if label.rest[:1].isupper()), None)
+        self.marks = "".join(label.marks for label in labels)
+        self.texts = {label.text.strip().lower() for label in labels}
 
 
 class TableReader:
@@ -169,9 +211,8 @@ class TableReader:
             # "% of land area" below a title that says "Forest area".
             wholes = [t.whole for t in self.vocabulary.fitting(base) if t.whole]
             spans += [match.span() for whole in wholes for match in whole.finditer(folded)]
-        rest = list(folded)
-        for start, end in spans:
-            rest[start:end] = " " * (end - start)
+        rest = _without(folded, spans)
+        numbering = [match.span() for match in NUMBERING.finditer(folded)]
         several = ["several_periods"] * (len({p.text for p in periods}) > 1)
         several += ["several_places"] * (len({p.text for p in places}) > 1)
         return Label(
@@ -182,12 +223,36 @@ class TableReader:
             periods[0] if periods else None,
             places[0] if places else None,
             tuple(several),
-            NEUTRAL.sub(" ", SOURCE.sub(" ", "".join(rest))).strip(),
+            _strange(rest),
+            TITLE.sub(" ", _strange(_without(rest, numbering))).strip(),
+            "".join(MARKS.findall(folded)),
         )
+
+    def _is_plain_note(self, text: str) -> bool:
+        """Whether a note changes nothing. "2019" beside the year 2020 would."""
+        note = self.label(text)
+        says = note.rest or note.period or note.place or note.units or note.others or note.marks
+        return not says and not NO_VALUES.search(text)
+
+    def _is_plain_header(self, text: str) -> bool:
+        """Whether the years or places below it are those of the values.
+
+        They are not with "Fiscal year", "Published" or "Country of origin".
+        """
+        label = self.label(text)
+        return not label.marks and not PLACES.sub("", TIMES.sub("", label.rest)).strip()
 
     def read(self, grid: Grid) -> Iterator[Observation]:
         """All figures of a table, row by row."""
+        found = list(self._read(grid))
+        if NO_VALUES.search(grid.notes):
+            # "Figures for 2020 are projected."
+            found = [replace(o, doubts=["note_not_understood", *o.doubts]) for o in found]
+        yield from without_contradictions(found)
+
+    def _read(self, grid: Grid) -> Iterator[Observation]:
         caption = self.label(grid.caption)
+        items = _items(grid.caption)
         ignored: set[int] = set()
         codes: set[int] = set()
         places: set[int] = set()
@@ -206,6 +271,7 @@ class TableReader:
             elif IGNORED.search(header):
                 ignored.add(column)
 
+        notes = {column for column, header in grid.columns.items() if NOTES.search(header)}
         rows = list(grid.rows)
         is_year: dict[int, bool] = {}
         for row in rows:
@@ -217,8 +283,13 @@ class TableReader:
         for row in rows:
             numbers: dict[int, tuple[Decimal, bool, bool]] = {}
             texts: list[tuple[int, str]] = []
+            remarks = [row.beside] if row.beside else []
             for column, cell in row.cells.items():
-                if column in ignored or MISSING.fullmatch(cell.strip()):
+                if MISSING.fullmatch(cell.strip()) and not (column in ignored and cell in "xX:"):
+                    continue
+                if column in ignored:
+                    if self._is_remark(grid.columns[column], cell, column in notes):
+                        remarks.append(cell)
                     continue
                 if NO_NUMBER.fullmatch(fold(cell).strip()):
                     continue
@@ -232,39 +303,51 @@ class TableReader:
             ):
                 continue
             labels = self._row_labels(texts, codes, places)
-            group = self.label(row.group) if row.group else None
+            labels += [self.label(row.group)] if row.group else []
+            headers = {column: grid.columns.get(column, "") for column, _ in texts}
+            around = Around(labels, [self.label(header) for header in headers.values()])
+            always = ("note_not_understood",) * (not all(map(self._is_plain_note, remarks)))
+            if not all(self._is_plain_header(headers[c]) for c in headers if c in times | places):
+                always += ("label_not_understood",)
             about = " | ".join(
                 " ".join(text.split())
-                for text in (grid.caption, row.group, *(cell for _, cell in texts))
+                for text in (grid.caption, row.group, *(cell for _, cell in texts), *remarks)
                 if text.strip()
-            )
-            observations = []
+            )[-MAX_QUOTE:]
             for column, (value, percent, marked) in numbers.items():
                 above = self.label(grid.columns.get(column, ""))
-                found = self._figure(value, percent, above, labels, group, caption)
+                found = self._figure(value, percent, above, around, caption, items)
                 if found is None:
                     continue
                 target, amount, reading = found
                 raw = " ".join(row.cells[column].split())
-                doubts = reading.doubts + ("marked_value",) * marked
+                doubts = reading.doubts + always + _noted(raw if marked else "")
                 if row.below[:1].isalnum() and target in self.label(row.below).others:
                     # Perhaps the second line of the label of this row.
                     doubts += ("label_not_understood",)
                 if "," in raw and not self.context.is_english:
                     doubts += ("decimal_comma",)
-                one = assemble(
+                yield assemble(
                     target,
                     amount,
                     Reading(reading.period, reading.place, doubts),
                     self.context,
                     raw_text=f"{raw} {amount.unit}" if amount.unit and not percent else raw,
-                    quote=f"{about} | {above.text} | {raw}"[:MAX_QUOTE],
+                    # The figure stands at the end, and is never cut off.
+                    quote=f"{about} | {above.text[: MAX_QUOTE // 2]} | {raw}"[-MAX_QUOTE:],
                     method="table",
                     position=row.positions.get(column, column + 1),
                     row=row.number,
                 )
-                observations.append(one)
-            yield from without_contradictions(observations)
+
+    def _is_remark(self, header: str, cell: str, is_note: bool) -> bool:
+        """Whether a cell of a column without values says something about those beside it."""
+        if is_note:
+            return True
+        if NO_VALUES.search(header):
+            # "High" below "Scenario", but not the number below "Minimum".
+            return not any(p.fullmatch(fold(cell).strip()) for p in (CELL, NO_NUMBER))
+        return NO_VALUES.search(cell) is not None
 
     def _row_labels(
         self, texts: list[tuple[int, str]], codes: set[int], places: set[int]
@@ -286,7 +369,7 @@ class TableReader:
                 and NEUTRAL.sub("", fold(text))
             ):
                 # A place that we do not know, such as "Asia & Pacific". "Total" is none.
-                label = Label(text, place=Place(text, 0, len(text), None))
+                label = replace(label, place=Place(text, 0, len(text), None), rest="")
             labels.append(label)
         return labels
 
@@ -295,14 +378,15 @@ class TableReader:
         value: Decimal,
         percent: bool,
         header: Label,
-        row: list[Label],
-        group: Label | None,
+        around: Around,
         caption: Label,
+        items: set[str],
     ) -> tuple[Target, Amount, Reading] | None:
-        near = [header, *row, *([group] if group else [])]
-        everything = [*near, caption]
-        units = next((label.units for label in everything if label.units), ())
-        named = [t for label in everything for t in label.targets]
+        """What a number says. "items" are the parts of the title, if it is a list."""
+        stated = [u for u in (header.units, *around.units, caption.units) if u]
+        units = stated[0] if stated else ()
+        names = [header.targets, *around.targets, caption.targets]
+        named = {target for targets in names for target in targets}
         # "In millions of tonnes and percent": the first that a measure can have.
         unit = next(
             (u for u in units if any(t.fits(u[2]) for t in named)), units[-1:] and units[-1]
@@ -313,14 +397,14 @@ class TableReader:
         # The nearest label that names a measure decides.
         targets: tuple[Target, ...] = ()
         named_near = False
-        for label in everything:
-            fitting = tuple(t for t in label.targets if t.fits(unit[2] if unit else None))
+        for i, candidates in enumerate(names):
+            fitting = tuple(t for t in candidates if t.fits(unit[2] if unit else None))
             if fitting:
-                targets, named_near = fitting, label is not caption
+                targets, named_near = fitting, i < len(names) - 1
                 break
-        targets = tuple(t for t in targets if not any(t in label.others for label in near))
+        targets = tuple(t for t in targets if t not in header.others and t not in around.others)
         whole = tuple(t for t in targets if t not in caption.others)
-        listed = any(_is_listed(label.text, caption.text) for label in near)
+        listed = not items.isdisjoint({header.text.strip().lower(), *around.texts})
         if not whole and not named_near and not listed:
             return None
         doubts: list[str] = ["part_in_title"] * (not whole)
@@ -329,23 +413,29 @@ class TableReader:
             return None
         doubts += ["several_measures"] * (len(targets) > 1)
 
-        if any(label.rest for label in near):
+        if header.rest or not around.is_understood:
             if not named_near:
                 # Only the caption names the measure, so this is a part of it.
                 return None
             doubts.append("label_not_understood")
-        others = [label.units for label in everything if label.units]
-        if not percent and any(unit not in units for units in others):
+        if not percent and any(unit not in units for units in (*stated, *around.more_units)):
             # The title says "thousand ha", and the column "ha".
             doubts.append("label_not_understood")
-        if NO_VALUES.search(caption.text) or TITLE.sub(" ", caption.rest).strip():
+        if NO_VALUES.search(caption.text) or caption.title:
             doubts.append("title_not_understood")
+        doubts += _noted(header.marks + around.marks + caption.marks)
 
-        period = next((label for label in everything if label.period), None)
-        place = next((label for label in everything if label.place), None)
+        period = next((x for x in (header, around.period, caption) if x and x.period), None)
+        place = next((x for x in (header, around.place, caption) if x and x.place), None)
+        # A year in the row and another one above the column.
+        if len(around.days | {(p.first, p.until) for p in [header.period] if p}) > 1:
+            doubts.append("several_periods")
+        places = around.places | {p.code or p.text for p in [header.place] if p}
+        if len(places) > 1 or not _is_within(place, caption):
+            doubts.append("several_places")
         if place is None:
             # "Bungo" can be a place that we do not know. It is not the whole country.
-            strange = next((label for label in near if label.rest[:1].isupper()), None)
+            strange = header if header.rest[:1].isupper() else around.strange
             if strange:
                 name = " ".join(strange.text.split())
                 place = Label(name, place=Place(name, 0, len(name), None))
@@ -367,10 +457,36 @@ class TableReader:
         )
 
 
-def _is_listed(text: str, title: str) -> bool:
-    """Whether the title is a list with this label in it: "Generation, Recycling and ..."."""
+def _without(text: str, spans: Iterable[tuple[int, int]]) -> str:
+    rest = list(text)
+    for start, end in spans:
+        rest[start:end] = " " * (end - start)
+    return "".join(rest)
+
+
+def _is_within(place: Label | None, title: Label) -> bool:
+    """Whether a place can be in a table with this title. Uganda is not in one about Kenya."""
+    if not place or not place.place or not title.place or title.several:
+        return True
+    here, there = place.place.code, title.place.code
+    return not here or not there or here[:2] == there[:2]
+
+
+def _noted(marks: str) -> tuple[str, ...]:
+    """A raised digit is mostly for a source, and any other mark for something to know."""
+    has_sign = re.search(r"[*†‡§]", marks) is not None
+    return ("note_not_understood",) * has_sign + ("marked_value",) * bool(marks and not has_sign)
+
+
+def _strange(text: str) -> str:
+    """The words that are not understood."""
+    return NEUTRAL.sub(" ", SOURCE.sub(" ", MARKS.sub(" ", text))).strip()
+
+
+def _items(title: str) -> set[str]:
+    """What a title lists, if it does: "Generation, Recycling and ..."."""
     items = [item.strip().lower() for item in re.split(r"[,.:;]| and ", title)]
-    return len(items) > 2 and len(text) > 3 and text.strip().lower() in items
+    return {item for item in items if len(item) > 3} if len(items) > 2 else set()
 
 
 # --- Records of a file -------------------------------------------------------
@@ -437,11 +553,12 @@ def find_grids(content: str) -> Iterator[tuple[Grid, tuple[int, int]]]:
     is_data = [
         sum(token.is_number for token in row) >= 1
         and any(CELL.fullmatch(fold(token.text)) for token in row)
-        and not all(re.fullmatch(YEAR, token.text) for token in row if token.is_number)
+        and not _are_years(row)
         and _is_aligned(row)
         for row in rows
     ]
-    at = 0
+    # What stands above it belongs to the table before.
+    floor = at = 0
     while at < len(lines):
         if not is_data[at]:
             at += 1
@@ -450,14 +567,20 @@ def find_grids(content: str) -> Iterator[tuple[Grid, tuple[int, int]]]:
         for i in range(at + 1, len(lines)):
             if is_data[i]:
                 block.append(i)
-            elif i - block[-1] > 3 or _is_prose(rows[i]):
+            elif i - block[-1] > 3 or _is_prose(rows[i]) or _are_years(rows[i], 2):
+                # The years are the header of another table.
                 break
-        grid = _grid(lines, rows, offsets, block)
+        grid = _grid(lines, rows, offsets, block, floor)
         last = block[-1]
         if grid:
             first, table = grid
             yield table, (offsets[first], offsets[last + 1])
-        at = last + 1
+        floor = at = last + 1
+
+
+def _are_years(row: list[Token], least: int = 0) -> bool:
+    numbers = [token for token in row if token.is_number]
+    return len(numbers) >= least and all(YEARS.fullmatch(fold(t.text)) for t in numbers)
 
 
 def _is_aligned(row: list[Token]) -> bool:
@@ -497,29 +620,35 @@ class Columns:
             sum(token.start + token.end for token in column) / len(column) / 2
             for column in zip(*self.full, strict=True)
         ]
+        self.starts, self.ends = [s[0] for s in self.spans], [s[1] for s in self.spans]
         # In the middle of them, because a row can be shifted.
         self.left = sorted(row[0].start for row in self.full)[len(self.full) // 2]
         # Columns with something else than numbers, such as "5-7".
-        self.others = [
-            (token.start, token.end)
+        self.others = {
+            i
             for row in rows
             for token in row
             if not token.is_number and token.start > self.left
-        ]
+            for i in range(token.start, token.end)
+        }
 
     def nearest(self, token: Token) -> int:
         middle = (token.start + token.end) / 2
-        return min(range(self.count), key=lambda i: abs(self.middles[i] - middle))
+        after = bisect_left(self.middles, middle)
+        around = range(max(after - 1, 0), min(after + 1, self.count))
+        return min(around, key=lambda i: abs(self.middles[i] - middle))
+
+    def under(self, token: Token, margin: int = 0) -> range:
+        """The columns below a part of the header. They stand in their order."""
+        first = bisect_right(self.ends, token.start + margin)
+        return range(first, max(first, bisect_left(self.starts, token.end - margin)))
 
     def place(self, row: list[Token]) -> dict[int, Token] | None:
         numbers = [token for token in row if token.is_number]
         if len(numbers) > self.count:
             # A dash that stands between the columns, such as the unit of a pH value.
             numbers = [
-                token
-                for token in numbers
-                if CELL.fullmatch(fold(token.text))
-                or any(token.start < end and start < token.end for start, end in self.spans)
+                token for token in numbers if CELL.fullmatch(fold(token.text)) or self.under(token)
             ]
         if len(numbers) == self.count:
             return dict(enumerate(numbers))
@@ -534,8 +663,8 @@ class Columns:
 
     def over(self, token: Token) -> list[tuple[int, str]]:
         """Which columns a part of the header stands over, with its words."""
-        under = [s for s in self.spans if token.start + 1 < s[1] and s[0] + 1 < token.end]
-        if not under and any(token.start < s[1] and s[0] < token.end for s in self.others):
+        under = self.under(token, margin=1)
+        if not under and not self.others.isdisjoint(range(token.start, token.end)):
             return []
         if len(under) < 2:
             return [(self.nearest(token), token.text)]
@@ -549,7 +678,7 @@ class Columns:
                 for w in words
             ]
         # It says something about all of them.
-        return [(i, token.text) for i, span in enumerate(self.spans) if span in under]
+        return [(i, token.text) for i in under]
 
 
 def _without_index(rows: list[list[Token]], block: list[int]) -> None:
@@ -567,9 +696,9 @@ def _without_index(rows: list[list[Token]], block: list[int]) -> None:
         del rows[i][0]
 
 
-def _years(rows: list[list[Token]], block: list[int]) -> list[Token]:
+def _years(rows: list[list[Token]], block: list[int], floor: int) -> list[Token]:
     """The years above the rows, if they are the header."""
-    for line in range(block[0] - 1, max(block[0] - MAX_HEADER_LINES, -1), -1):
+    for line in range(block[0] - 1, max(block[0] - MAX_HEADER_LINES, floor - 1), -1):
         years = [token for token in rows[line] if NOTED_YEAR.fullmatch(fold(token.text))]
         if len(years) > 1:
             return years
@@ -577,13 +706,17 @@ def _years(rows: list[list[Token]], block: list[int]) -> list[Token]:
 
 
 def _grid(
-    lines: list[str], rows: list[list[Token]], offsets: list[int], block: list[int]
+    lines: list[str],
+    rows: list[list[Token]],
+    offsets: list[int],
+    block: list[int],
+    floor: int,
 ) -> tuple[int, Grid] | None:
-    """The table of these rows."""
+    """The table of these rows. Its header and its title are not above the line "floor"."""
     if len(block) < 2:
         return None
     _without_index(rows, block)
-    years = _years(rows, block)
+    years = _years(rows, block, floor)
     columns = Columns([rows[i] for i in block], years)
     if len(columns.full) < 2 and len(block) > 2 and columns.full != [years]:
         return None
@@ -595,7 +728,7 @@ def _grid(
     named: set[int] = set()
     first = block[0]
     line, taken, blank = block[0] - 1, 0, 0
-    while line >= 0 and taken < MAX_HEADER_LINES and blank < 2:
+    while line >= floor and taken < MAX_HEADER_LINES and blank < 2:
         tokens = rows[line]
         if not tokens:
             blank += 1
@@ -611,6 +744,7 @@ def _grid(
             and line < block[0] - 1
             and named
             and len(lines[line].strip()) < columns.left
+            and line > floor
             and any(token.start >= columns.left for token in rows[line - 1])
         ):
             # The name of the first column, between two lines about the others.
@@ -658,7 +792,7 @@ def _grid(
 
     caption: list[str] = []
     top = line
-    while top >= 0 and len(caption) < MAX_CAPTION_LINES:
+    while top >= floor and len(caption) < MAX_CAPTION_LINES:
         text = lines[top].strip()
         if not text and caption:
             break
@@ -673,11 +807,24 @@ def _grid(
     found_rows = list(_rows(lines, rows, offsets, block, first, columns))
     if not found_rows:
         return None
-    return max(top, 0) if TABLE.match(title) else line + 1, Grid(
+    return max(top, floor) if TABLE.match(title) else line + 1, Grid(
         f"{title} {unit}".strip(),
         {i + 1: " ".join(words) for i, words in headers.items()} | {0: " ".join(stub)},
         found_rows,
+        _footnotes(lines, block[-1] + 1),
     )
+
+
+def _footnotes(lines: list[str], line: int) -> str:
+    """The lines below a table that are notes."""
+    while line < len(lines) and not lines[line].strip():
+        line += 1
+    found: list[str] = []
+    while line < len(lines) and len(found) < MAX_HEADER_LINES and lines[line].strip():
+        found.append(lines[line])
+        line += 1
+    first = next((i for i, text in enumerate(found) if FOOTNOTE.match(fold(text))), len(found))
+    return " ".join(found[first:])
 
 
 def _is_rest(text: str, label: str) -> bool:
@@ -706,7 +853,11 @@ def _rows(
 
     for i in range(first, block[-1] + 1):
         if i not in known:
-            if i not in used and (text := text_of(i)):
+            # Without what goes on to the right of the table. A line over the numbers is perhaps
+            # another header, and changes what they are.
+            over = [token for token in rows[i] if token.start <= columns.middles[-1]]
+            text = " ".join(token.text for token in over)
+            if text and (i not in used or over[-1].end > columns.left):
                 group = text
             continue
         placed = columns.place(rows[i])
@@ -735,4 +886,5 @@ def _rows(
             {column + 1: offsets[i] + token.start for column, token in placed.items()},
             group,
             below,
+            " ".join(t.text for t in rows[i] if not t.is_number and t.start >= start),
         )
