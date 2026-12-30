@@ -13,11 +13,13 @@ from nuruiq_engine.reading import CELL
 from nuruiq_engine.sections import MAX_RECORD_CHARACTERS, ExtractedSection
 from nuruiq_engine.tables import (
     ABRIDGED,
+    FOOTNOTE,
     MAX_LABEL,
     MISSING,
     NO_NUMBER,
     NOTE,
     NOTE_CELL,
+    NOTE_RECORD,
     NOTED_YEAR,
     PLACES,
     TIMES,
@@ -102,6 +104,7 @@ class Finder:
         notes: list[str] = []
         # What stands below the last number is perhaps a note about all of them.
         below: list[str] = []
+        last = max((i for i, row in enumerate(rows) if any(map(_is_value, row))), default=0)
         for i, row in enumerate(rows[start:], start):
             text = " ".join(filter(None, map(str.strip, row)))[: MAX_LABEL + 1]
             if not text:
@@ -116,10 +119,12 @@ class Finder:
                 }
                 continue
             is_note = NOTE.match(text) and not any(map(_is_value, row))
-            if is_note or NOTE_CELL.fullmatch(first_cell):
+            if is_note or NOTE_RECORD.match(text) or NOTE_CELL.fullmatch(first_cell):
                 notes.append(text)
             elif is_header := _is_header(row, self._columns):
-                # Another table below the first, without a title that we could know.
+                # Another table below the first, without a title that we could know. If it has no
+                # numbers, it is perhaps a note in several cells.
+                notes += [line for line in below if FOOTNOTE.match(line)] + [text] * (i > last)
                 self._add_notes(notes)
                 yield from self.tables.read(Grid(self._title, self._columns, found, self._note))
                 found, notes, below = [], [], []
@@ -132,6 +137,10 @@ class Finder:
                 self._group = text
             elif _filled(row) == 1 and _is_group(row, self._columns):
                 # "Africa", "2020" or the title of what follows. It holds for the rows below.
+                self._group = text
+                below.append(text)
+            elif not any(map(_is_value, row)):
+                # "Kenya, projected"
                 self._group = text
                 below.append(text)
             else:

@@ -113,6 +113,8 @@ INSIDE = re.compile(
 IDENTIFIER = re.compile(rf"{CODES.pattern}|(?i:\b(?:ids?|identifiers?|no|numbers?)\b)")
 # These codes are about the measure, which has a name too.
 SERIES = re.compile(r"(?i:\b(?:series|indicator)\b)")
+# What a column with the names of measures or their parts is called.
+NAMES = re.compile(r"(?i:\b(?:variables?|items?|elements?|measures?|categor(?:y|ies)|types?)\b)")
 PLACES = re.compile(
     r"(?i:\b(?:country|countries|area|areas|region|regions|territory|economy|nation|state|county"
     r"|counties|province|district|city|station|site|location|place|geography|entity)\b)"
@@ -127,6 +129,8 @@ NOTE_WORD = r"\W*(?:Notes?|Remarks?|Comments?|N\.?B\.?)\b"
 SOURCE_WORD = r"\W*(?:Data )?Sources?\b"
 NOTE = re.compile(rf"{NOTE_WORD}|\s*[*†‡]", re.IGNORECASE)
 SOURCES = re.compile(rf"{SOURCE_WORD}\s*:", re.IGNORECASE)
+# Whatever else is in such a record, it is no figure.
+NOTE_RECORD = re.compile(rf"(?:{NOTE_WORD}|{SOURCE_WORD}|\W*Units?)\s*:", re.IGNORECASE)
 # A cell with only "Note:", and the text in the next one.
 UNIT_CELL = re.compile(r"\W*Units?\W*", re.IGNORECASE)
 NOTE_CELL = re.compile(rf"(?:{NOTE_WORD}|{SOURCE_WORD})\W*|{UNIT_CELL.pattern}", re.IGNORECASE)
@@ -330,7 +334,8 @@ class TableReader:
         They are not with "Fiscal year", "Published" or "Country of origin".
         """
         label = self.label(text)
-        return not label.marks and not PLACES.sub("", TIMES.sub("", label.rest)).strip()
+        says = label.marks or label.period or label.units
+        return not says and not PLACES.sub("", TIMES.sub("", label.rest)).strip()
 
     def read(self, grid: Grid) -> Iterator[Observation]:
         """All figures of a table, row by row."""
@@ -355,6 +360,8 @@ class TableReader:
                 if cell.strip() and is_year.get(column, True):
                     is_year[column] = bool(NOTED_YEAR.fullmatch(fold(cell).strip()))
         for column, only in is_year.items():
+            if column not in columns:
+                continue
             # An area of 1900 ha is no year.
             is_label = kinds[column] is Kind.PLACE and not INSIDE.search(columns[column])
             if only and column in unclear and (is_label or kinds[column] is Kind.VALUE):
@@ -363,7 +370,13 @@ class TableReader:
         unknown = {
             column
             for column, header in columns.items()
-            if self.label(header).rest and not self.label(header).targets
+            if NAMES.sub("", self.label(header).rest).strip() and not self.label(header).targets
+        }
+        # An "x" there is a mark, and not a missing value.
+        marked_columns = {
+            column
+            for column, kind in kinds.items()
+            if kind in (Kind.STATISTIC, Kind.NOTE) or column in unknown
         }
         # Whether the years and places of a column are those of the values.
         is_strange = {
@@ -379,7 +392,12 @@ class TableReader:
             remarks = [row.beside] if row.beside else []
             is_noted = False
             for column, cell in row.cells.items():
-                kind, text = kinds.get(column, Kind.VALUE), fold(cell).strip()
+                text = fold(cell).strip()
+                if column not in columns:
+                    # More cells than the header has. Nothing says what they are about.
+                    is_noted = is_noted or bool(text)
+                    continue
+                kind = kinds[column]
                 if kind is Kind.CODE:
                     # "NA" is Namibia, and "BAU" no place at all.
                     if from_code(text):
@@ -388,11 +406,7 @@ class TableReader:
                         remarks += [cell] if text else []
                     continue
                 if MISSING.fullmatch(text):
-                    # An "x" below "Projected" is not a missing value.
-                    is_mark = text in ("x", "X") and (
-                        kind in (Kind.STATISTIC, Kind.NOTE) or column in unknown & unclear
-                    )
-                    is_noted = is_noted or is_mark
+                    is_noted = is_noted or (text in ("x", "X") and column in marked_columns)
                     continue
                 number = read_cell(text)
                 if kind is Kind.IDENTIFIER or (
@@ -400,6 +414,9 @@ class TableReader:
                 ):
                     texts.append((column, cell))
                     continue
+                if kind is Kind.STATISTIC and YEARS.fullmatch(text) and column in unclear:
+                    # "Target year: 2030"
+                    is_noted = True
                 if number and kind in (Kind.STATISTIC, Kind.VALUE, Kind.PLACE):
                     is_noted = is_noted or (column in unclear and is_flag(number[0]))
                     is_noted = is_noted or (kind is Kind.VALUE and column in unknown)
@@ -415,6 +432,8 @@ class TableReader:
                     numbers[column] = number
                 elif not NO_NUMBER.fullmatch(text):
                     texts.append((column, cell))
+                    # "Unit per capita", with "ha" below it.
+                    is_noted = is_noted or (column in unknown and kind is Kind.VALUE)
                 elif column in unknown:
                     is_noted = True
             if not numbers or any(
@@ -575,8 +594,8 @@ class TableReader:
         if NO_VALUES.search(caption.text) or caption.title:
             doubts.append("title_not_understood")
         for label in (header, caption):
-            if len({(s, base) for _, s, base in label.units}) > len({b for _, _, b in label.units}):
-                # "Thousand ha", and then "ha".
+            if len(set(label.units)) > len({base for _, _, base in label.units}):
+                # "Thousand ha" or "Mha", and then "ha".
                 doubts.append("label_not_understood")
         doubts += _noted(header.marks + around.marks + caption.marks)
 
@@ -627,7 +646,10 @@ def _is_within(place: Label | None, title: Label) -> bool:
     if not place or not place.place or not title.place or title.several:
         return True
     here, there = place.place.code, title.place.code
-    return not here or not there or here[:2] == there[:2]
+    if there is None:
+        # A title about a basin or a region that we do not know.
+        return place.place.text == title.place.text
+    return not here or here[:2] == there[:2]
 
 
 def _covers(title: Label, label: Label) -> bool:
@@ -683,7 +705,8 @@ SHORT_NOTE = 8
 # "x 1000" is a note, and no row with a missing value.
 SCALE = re.compile(r"\s*[x×*]\s*10*(?:[ ,]000)*(?:\^\d+)?\s*")
 PAGE_NUMBER = re.compile(r"\s*(?:Page )?\d{1,4}\s*")
-HEADING = re.compile(r"\s*\d{1,2}(?:\.\d{1,2})*\.?\s+[A-Z][a-z]")
+# "4.2 Water quality", but "1. Values in thousands" is a note.
+HEADING = re.compile(r"\s*\d{1,2}(?:\.\d{1,2})+\.?\s+[A-Z][a-z]")
 # A text this far to the right of the last column is not above it.
 BESIDE = 8
 
@@ -1023,6 +1046,13 @@ def footnotes(lines: list[str], line: int) -> list[str]:
     return notes
 
 
+# Such a line can be about the rows below it as well.
+ABOUT_NEXT = re.compile(
+    rf"{NO_VALUES.pattern}|{ABOUT_VALUES.pattern}"
+    r"|(?i:\b(?:thousands?|millions?|modell?ed|per|excluding|including|of which)\b)"
+)
+
+
 def _is_rest(text: str, label: str) -> bool:
     """Whether a line is the end of the label above: "Oxygen (in %" and "saturation)"."""
     open_ = label.count("(") > label.count(")")
@@ -1065,8 +1095,9 @@ def _rows(
             token.text for token in rows[i] if not token.is_number and token.start < start
         )
         if label and _is_rest(below, label):
+            if not ABOUT_NEXT.search(below):
+                used.add(i + 1)
             label, below = f"{label} {below}", ""
-            used.add(i + 1)
         if not label and not NOTED_YEAR.fullmatch(
             fold(min(placed.values(), key=lambda t: t.start).text)
         ):
