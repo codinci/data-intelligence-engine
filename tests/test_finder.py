@@ -359,8 +359,16 @@ def table(first, *rows):
         ("Projected", "x", "note_not_understood"),
         ("Projected", "1", "note_not_understood"),
         ("Scenario", "4.5", "note_not_understood"),
+        ("Scenario code", "RCP4.5", "note_not_understood"),
+        ("Status code", "P", "note_not_understood"),
+        ("Code", "BAU", "note_not_understood"),
         ("Imputed", "1", "note_not_understood"),
-        ("Multiplier", "1000", "note_not_understood"),
+        ("Projected", "1.0", "note_not_understood"),
+        ("Multiplier", "1000.0", "note_not_understood"),
+        ("Scale factor", "0.4047", "note_not_understood"),
+        ("Exponent", "0.001", "note_not_understood"),
+        ("ISO2", "NA", "several_places"),
+        ("Series Code", "AG.LND.FRST.K2", None),
         ("Country code", "UG", "several_places"),
         ("Country code", "KE", None),
         ("Minimum", "400", None),
@@ -425,6 +433,9 @@ def test_rows_that_contradict_each_other_are_not_certain():
         ["Note: Values are in thousands of hectares.,,"],
         ["Note: Values are forecasts.,,", ",,"],
         ["Note:,Values are forecasts.,"],
+        ["Note:,2020,Projected"],
+        ["Unit: thousand ha,,"],
+        ["Source: national forecasts,,"],
         [",,", "All values are planned,,"],
         ["Source: forecast by the ministry,,"],
     ],
@@ -439,8 +450,19 @@ def test_a_note_below_a_table_is_about_all_of_it(note):
 
 def test_notes_on_a_page_are_about_the_whole_table():
     page = "Table 1: Forest area (ha)\nCountry   2010   2020\nKenya      500    600\n"
-    page += "Uganda     700    800\n\n* Values for 2020 are targets.\n"
-    assert not any(o.is_certain for o in read(page))
+    page += "Uganda     700    800\n\n"
+    assert len(read(page)) == 4
+    for note in [
+        "* Values for 2020 are targets.",
+        "Source: FAO. Values for 2020 are projected.",
+        "Source: FAO. Figures in thousand ha.",
+        "Source: FAO\nUnits: thousand ha",
+        "Remarks: 2020 is projected.",
+        "Note: the values for 2020\nare projected.",
+    ]:
+        assert not any(o.is_certain for o in read(f"{page}{note}\n")), note
+    for note in ["Source: FAO.", "Units: ha", "Uganda is a country."]:
+        assert all(o.is_certain for o in read(f"{page}{note}\n")), note
 
 
 @pytest.mark.parametrize("header", ["Country   2021   2022", "Country   2021   Target"])
@@ -524,6 +546,14 @@ def test_a_header_with_two_lines():
     assert not any(o.value in (600, 800) for o in found)
 
 
+def test_a_line_of_units_belongs_to_the_header():
+    found = table("Forest area,,", "Country,2010,2020", "Unit,ha,thousand ha", "Kenya,500,600")
+    assert [(*short(o), o.is_certain) for o in found] == [
+        ("area", "500", "2010", "KE", True),
+        ("area", "600000", "2020", "KE", True),
+    ]
+
+
 def test_a_second_table_below_the_first():
     content = """Country,Year,Forest area (ha)
 Kenya,2020,500
@@ -556,20 +586,38 @@ def test_tables_are_read_in_other_languages_with_a_doubt():
 # --- Hostile text ------------------------------------------------------------
 
 
-def test_a_wide_table_takes_no_longer_than_its_size():
-    content = ",".join(f"c{i}" for i in range(20_000)) + "\n" + "1\n" * 20_000
+TAIL = "\nCountry,Year,Value\nKenya,2020,500"
+WIDE = {
+    "columns": ",".join(f"c{i}" for i in range(20_000)) + "\n" + "1\n" * 20_000,
+    "labels": "\n".join(
+        [
+            "Forest area (ha)",
+            ",".join(["Country"] * 500 + ["2020"] * 500),
+            *[",".join(["Kenya"] * 500 + ["5"] * 500)] * 38,
+        ]
+    ),
+    "years": "Year," * 20_000 + "Value\n" + ("1," * 20_000 + "5\n") * 2,
+    "long label": "A," + "x" * 90_000 + "," * 90_000 + TAIL,
+    "long header": "Source " + "x" * 90_000 + ",Value\n" + "a,1\n" * 25_000,
+    "long year": "Year " + "x" * 90_000 + ",Value\n" + "2001,1\n" * 15_000,
+    "long scenario": "Scenario " + "x" * 90_000 + ",Value\n" + "a,1\n" * 25_000,
+    "long title": "Forest " + "x" * 90_000 + ",\nCountry,Year\n" + "a,1\n" * 25_000,
+    "long group": "Country,2020\n" + "x " * 45_000 + ",\n" + "a,1\n" * 25_000,
+}
+
+
+@pytest.mark.parametrize("name", WIDE)
+def test_a_wide_table_takes_no_longer_than_its_size(name):
     begin = time.perf_counter()
-    read(content, "KE", row_start=1, row_end=20_001)
-    read("pH " + "(" * 60 + "x" * 60, "KE")
+    read(WIDE[name], "KE", row_start=1, row_end=WIDE[name].count("\n") + 1)
+    assert time.perf_counter() - begin < 20
+
+
+def test_a_wide_page_takes_no_longer_than_its_size():
+    begin = time.perf_counter()
     years = "        " + "  ".join(["2001"] * 9_999)
     read(f"{years}\n" + ("Kenya     " + "     ".join(["5"] * 9_998) + "\n") * 2, "KE")
-    texts, numbers = ["Kenya"] * 500, ["5"] * 500
-    rows = [["Country"] * 500 + ["2020"] * 500, *[texts + numbers] * 38]
-    content = "Forest area (ha)\n" + "\n".join(map(",".join, rows))
-    assert read(content, row_start=1, row_end=40)
-    read("Year," * 20_000 + "Value\n" + ("1," * 20_000 + "5\n") * 2, row_start=1, row_end=3)
-    tail = "\nCountry,Year,Value\nKenya,2020,500"
-    read("A," + "x" * 90_000 + "," * 90_000 + tail, row_start=1, row_end=3)
+    read("pH " + "(" * 60 + "x" * 60, "KE")
     read("Table 1\n\n" + ("9" * 4_500 + "  Kenya  5  6\n") * 2, "KE")
     assert time.perf_counter() - begin < 20
 

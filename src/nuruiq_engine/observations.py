@@ -17,9 +17,11 @@ from nuruiq_engine.tables import (
     MISSING,
     NO_NUMBER,
     NOTE,
+    NOTE_CELL,
     NOTED_YEAR,
     PLACES,
     TIMES,
+    UNIT_CELL,
     YEARS,
     Grid,
     Row,
@@ -81,10 +83,19 @@ class Finder:
         # What stands below the last number is perhaps a note about all of them.
         below: list[str] = []
         for i, row in enumerate(rows[start:], start):
-            text = " ".join(filter(None, map(str.strip, row)))
+            text = " ".join(filter(None, map(str.strip, row)))[: MAX_LABEL + 1]
             if not text:
                 continue
-            if NOTE.match(text) and not any(map(_is_value, row)):
+            first_cell = next(cell for cell in row if cell.strip())
+            if not found and UNIT_CELL.fullmatch(first_cell):
+                # The second line of the header: "Unit, ha, %".
+                units = _join([row])
+                self._columns = {
+                    i: f"{header} {units.get(i, '')}".strip() for i, header in self._columns.items()
+                }
+                continue
+            is_note = NOTE.match(text) and not any(map(_is_value, row))
+            if is_note or NOTE_CELL.fullmatch(first_cell):
                 notes.append(text)
             elif is_header := _is_header(row, self._columns):
                 # Another table below the first, without a title that we could know.
@@ -127,7 +138,7 @@ def _is_header(row: list[str], columns: dict[int, str]) -> bool | None:
     if _filled(row) < 2 or not all(map(YEARS.fullmatch, values.values())):
         return False
     first = next(cell.strip() for cell in row if cell.strip())
-    if any(p.fullmatch(first) for p in (PLACES, TIMES)) or first == columns.get(0, "").strip():
+    if any(p.fullmatch(first) for p in (PLACES, TIMES)) or first == columns.get(0, ""):
         return True
     # "Kenya, 2020, 1900" is a record too, and "Kenya, 2020, (no number)" as well.
     if from_name(fold(first)) or any(TIMES.search(columns.get(column, "")) for column in values):
@@ -156,7 +167,8 @@ def _join(rows: list[list[str]]) -> dict[int, str]:
                 above = ABRIDGED
             above = cell if cell.strip() or line == len(rows) - 1 else above
             columns[i] = f"{columns.get(i, '')} {above}".strip()
-    return columns
+    # Longer ones are not understood, and would be looked at again for every record.
+    return {i: text[: MAX_LABEL + 1] for i, text in columns.items()}
 
 
 def _records(content: str) -> list[list[str]]:

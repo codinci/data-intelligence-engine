@@ -5,6 +5,7 @@ be understood. "Conifers" beside a number in a table of forest area says that it
 a part of that area, and such a number is left out.
 """
 
+import enum
 import itertools
 import re
 from bisect import bisect_left, bisect_right
@@ -73,24 +74,25 @@ MARKS = re.compile(rf"[*†‡§]|(?:(?<=[A-Za-z]{{4}})|(?<=\b{YEAR}))\^\d{{1,2}
 SOURCE = re.compile(r"\([A-Z]{2,6}, *\)")
 # Columns whose contents say nothing about the numbers beside them.
 IGNORED = re.compile(
-    r"(?i:\b(?:code|codes|id|iso\d?|notes?|comments?|remarks?|source|sources|footnotes?|rank|no"
-    r"|url|reference|references|last updated|income ?group)\b)"
+    r"(?i:\b(?:id|source|sources|rank|no|url|reference|references|last updated|income ?group)\b)"
 )
-# Of these, the ones that can say something about them after all.
+# Columns whose contents can say anything about them. A number below "Scenario" is its name, and
+# one below "Multiplier" changes the value.
 NOTES = re.compile(r"(?i:\b(?:notes?|comments?|remarks?|footnotes?)\b)")
+ABOUT_VALUES = re.compile(
+    r"(?i:\b(?:scenarios?|variants?|multipliers?|multiply|scale|scaling|factors?|conversion)\b)"
+)
 # Numbers that are about the values, or that are allowed or planned and not measured.
 NO_VALUES = re.compile(
     r"(?i:\b(?:min|minimum|max|maximum|lowest|highest|peak|range|median|sd|s\.d|std|stdev"
     r"|standard|standards|deviation|standard error|cv|variance"
     r"|coefficient|confidence|ci|percentile|samples?|observations?|obs|count|limits?|guidelines?"
     r"|permissible|desirable|allowable|thresholds?"
-    r"|targets?|planned|expected|BAU|scenarios?|baseline|projected|projections?|forecast|change|changes|growth|increase|decrease"
+    r"|targets?|planned|expected|BAU|scenarios?|baseline|projected|projections?"
+    r"|forecasts?|forecasted|expectations?|plans?|predicted|predictions?|assumed|assumptions?|goals?"
+    r"|simulated|simulations?|hypothetical|change|changes|growth|increase|decrease"
     r"|difference|trend|slope|p-value|ranking)\b)"
 )
-# A number below "Scenario" is its name. Below "Imputed", 1 can stand for "yes", and 1000 below
-# "Multiplier" is about the number beside it.
-SCENARIO = re.compile(r"(?i:\bscenarios?\b)")
-FLAG = re.compile(r"\d|10+|1,000|1,000,000")
 # A cell that says something about a value but is none: "<0.05", "6.5-8.5".
 NO_NUMBER = re.compile(
     rf"[<>≤≥]\s*(?:{NUMBER})\s?%?|(?:{NUMBER})\s?%?\s*[<>≤≥]"
@@ -100,7 +102,7 @@ NO_NUMBER = re.compile(
 # "2020*" and "2019-20".
 YEARS = re.compile(rf"(?:{YEAR})(?:\s?[/–—-]\s?\d\d(?:\d\d)?)?(?:\^\d+|[*†‡])*")
 NOTED_YEAR = re.compile(rf"(?:{YEAR})(?:\^\d+|[*†‡])*")
-CODES = re.compile(r"(?i:\b(?:code|iso\d?|iso2|iso3|alpha)\b)")
+CODES = re.compile(r"(?i:\b(?:codes?|iso\d?|alpha(?:-?[23])?|series)\b)")
 PLACES = re.compile(
     r"(?i:\b(?:country|countries|area|areas|region|regions|territory|economy|nation|state|county"
     r"|counties|province|district|city|station|site|location|place|geography|entity)\b)"
@@ -111,10 +113,40 @@ TIMES = re.compile(
 # A column for one month of many years. The value of a year is not in it.
 MONTHLY = re.compile(rf"\W*(?:\w+ )?{MONTH}(?:\s?[–-]\s?{MONTH})?\W*")
 # What stands below a table and is about it.
-NOTE = re.compile(r"\W*(?:Notes?|Remarks?)\b|\s*[*†‡]", re.IGNORECASE)
-SOURCES = re.compile(r"\W*(?:Data )?Sources?\s*:", re.IGNORECASE)
-FOOTNOTE = re.compile(r"\W*Notes?\b|\s*(?:[*†‡]|\(?[a-z\d]{1,2}[.)]\s|\^\d)", re.IGNORECASE)
+NOTE_WORD = r"\W*(?:Notes?|Remarks?|Comments?|N\.?B\.?)\b"
+SOURCE_WORD = r"\W*(?:Data )?Sources?\b"
+NOTE = re.compile(rf"{NOTE_WORD}|\s*[*†‡]", re.IGNORECASE)
+SOURCES = re.compile(rf"{SOURCE_WORD}\s*:", re.IGNORECASE)
+# A cell with only "Note:", and the text in the next one.
+UNIT_CELL = re.compile(r"\W*Units?\W*", re.IGNORECASE)
+NOTE_CELL = re.compile(rf"(?:{NOTE_WORD}|{SOURCE_WORD})\W*|{UNIT_CELL.pattern}", re.IGNORECASE)
+FOOTNOTE = re.compile(
+    rf"{NOTE_WORD}|{SOURCE_WORD}|\W*(?:Units?|Values?|Figures|Numbers|Data|All)\b"
+    r"|\s*(?:[*†‡]|\(?[a-z\d]{1,2}[.)]\s|\^\d)",
+    re.IGNORECASE,
+)
 MISSING = re.compile(r"(?i:\.{2,3}|…|-+|–|—|n/?a|n\.a\.?|na|nd|x|:|null|none|)")
+
+
+class Kind(enum.Enum):
+    """What a column has."""
+
+    # Figures, or labels of the rows.
+    VALUE = enum.auto()
+    TIME = enum.auto()
+    PLACE = enum.auto()
+    CODE = enum.auto()
+    # Every word in it must be understood.
+    NOTE = enum.auto()
+    # Its numbers are no figures. Its words say something about those beside them.
+    STATISTIC = enum.auto()
+    HARMLESS = enum.auto()
+
+
+def is_flag(number: Decimal) -> bool:
+    """1 can stand for "yes", and 1000 or 0.01 for a scale."""
+    is_digit = number == number.to_integral_value() and abs(number) < 10
+    return is_digit or number.normalize().as_tuple().digits == (1,)
 
 
 @dataclass(frozen=True)
@@ -188,7 +220,7 @@ class TableReader:
 
     def _label(self, text: str) -> Label:
         if len(text) > MAX_LABEL:
-            return Label(text[:MAX_LABEL], rest="...")
+            return Label(text[:MAX_LABEL], rest="...", title="...")
         folded = fold(text)
         targets = tuple(t for t in self.vocabulary.targets if t.named(folded))
         # "Municipal waste generated" also contains "waste generated".
@@ -236,17 +268,21 @@ class TableReader:
             "".join(MARKS.findall(folded)),
         )
 
-    def _is_plain_note(self, text: str) -> bool:
-        """Whether a note changes nothing. "2019" beside the year 2020 would."""
-        note = self.label(text)
-        says = note.rest or note.period or note.place or note.units or note.others or note.marks
-        return not says and not NO_VALUES.search(text)
+    def _is_plain_note(self, text: str, caption: Label | None = None) -> bool:
+        """Whether a note changes nothing. "2019" beside the year 2020 would.
 
-    def _is_plain_footnote(self, text: str) -> bool:
+        It may repeat the unit of the title.
+        """
+        note = self.label(text)
+        says = note.rest or note.period or note.place or note.others or note.marks
+        units = note.units if caption is None or note.units != caption.units else ()
+        return not says and not units and not NO_VALUES.search(text)
+
+    def _is_plain_footnote(self, text: str, caption: Label) -> bool:
         """The same for a text below the table, which often names its source."""
         if SOURCES.match(text):
             return not NO_VALUES.search(text) and not self.label(text).units
-        return self._is_plain_note(NOTE.sub("", text, count=1))
+        return self._is_plain_note(NOTE.sub("", text, count=1), caption)
 
     def _is_plain_header(self, text: str) -> bool:
         """Whether the years or places below it are those of the values.
@@ -259,7 +295,8 @@ class TableReader:
     def read(self, grid: Grid) -> Iterator[Observation]:
         """All figures of a table, row by row."""
         found = list(self._read(grid))
-        if not all(map(self._is_plain_footnote, grid.notes)):
+        caption = self.label(grid.caption)
+        if not all(self._is_plain_footnote(note, caption) for note in grid.notes):
             # "Figures for 2020 are projected", "Values are in thousands".
             found = [replace(o, doubts=["note_not_understood", *o.doubts]) for o in found]
         yield from without_contradictions(found)
@@ -267,80 +304,84 @@ class TableReader:
     def _read(self, grid: Grid) -> Iterator[Observation]:
         caption = self.label(grid.caption)
         items = _items(grid.caption)
-        ignored: set[int] = set()
-        codes: set[int] = set()
-        places: set[int] = set()
-        times: set[int] = set()
-        for column, header in grid.columns.items():
-            if CODES.search(header):
-                codes.add(column)
-            elif NO_VALUES.search(header) or MONTHLY.fullmatch(header):
-                ignored.add(column)
-            elif self.label(header).targets:
-                continue
-            elif TIMES.search(header):
-                times.add(column)
-            elif PLACES.search(header):
-                places.add(column)
-            elif IGNORED.search(header):
-                ignored.add(column)
-
-        notes = {column for column, header in grid.columns.items() if NOTES.search(header)}
+        columns = {i: header[: MAX_LABEL + 1] for i, header in grid.columns.items()}
+        kinds = {column: self._kind(header) for column, header in columns.items()}
+        # Nothing says what a number in such a column counts.
+        unclear = {column for column, header in columns.items() if self._is_unclear(header)}
+        title = " ".join(grid.caption[: 2 * MAX_LABEL].split())
         rows = list(grid.rows)
-        is_scenario = {column for column, header in grid.columns.items() if SCENARIO.search(header)}
         is_year: dict[int, bool] = {}
         for row in rows:
             for column, cell in row.cells.items():
                 if cell.strip() and is_year.get(column, True):
                     is_year[column] = bool(NOTED_YEAR.fullmatch(fold(cell).strip()))
         for column, only in is_year.items():
-            above = self.label(grid.columns.get(column, ""))
             # An area of 1900 ha is no year.
-            is_value = above.targets or above.units or above.period
-            if only and column in grid.columns and not is_value:
-                times.add(column)
+            if only and column in unclear and kinds[column] in (Kind.VALUE, Kind.PLACE):
+                kinds[column] = Kind.TIME
+        # Whether the years and places of a column are those of the values.
+        is_strange = {
+            column
+            for column, kind in kinds.items()
+            if kind in (Kind.TIME, Kind.PLACE) and not self._is_plain_header(columns[column])
+        }
 
-        no_values, about_values = times | codes, times | places
         for row in rows:
+            group = row.group[: MAX_LABEL + 1]
             numbers: dict[int, tuple[Decimal, bool, bool]] = {}
             texts: list[tuple[int, str]] = []
             remarks = [row.beside] if row.beside else []
+            is_noted = False
             for column, cell in row.cells.items():
-                if MISSING.fullmatch(cell.strip()) and not (column in ignored and cell in "xX:"):
-                    continue
-                if column in ignored:
-                    is_note = column in notes or column in is_scenario
-                    if is_note or self._is_remark(grid.columns[column], cell):
+                kind, text = kinds.get(column, Kind.VALUE), fold(cell).strip()
+                if kind is Kind.CODE:
+                    # "NA" is Namibia, and "BAU" no place at all.
+                    if from_code(text):
+                        texts.append((column, cell))
+                    elif NO_VALUES.search(text):
                         remarks.append(cell)
                     continue
-                if NO_NUMBER.fullmatch(fold(cell).strip()):
+                # An "x" below "Projected" is not a missing value.
+                is_missing = MISSING.fullmatch(text) is not None
+                if is_missing and (kind is not Kind.STATISTIC or text not in ("x", "X")):
                     continue
-                number = None if column in no_values else read_cell(fold(cell))
-                if number is None:
+                number = read_cell(text)
+                if (
+                    kind in (Kind.STATISTIC, Kind.VALUE, Kind.PLACE)
+                    and column in unclear
+                    and number
+                ):
+                    is_noted = is_noted or is_flag(number[0])
+                if kind is Kind.NOTE:
+                    remarks.append(cell)
+                elif kind is Kind.HARMLESS:
+                    remarks += [cell] if NO_VALUES.search(cell) else []
+                elif kind is Kind.STATISTIC:
+                    remarks += [] if number or NO_NUMBER.fullmatch(text) else [cell]
+                elif kind is Kind.TIME:
                     texts.append((column, cell))
-                else:
+                elif number:
                     numbers[column] = number
+                elif not NO_NUMBER.fullmatch(text):
+                    texts.append((column, cell))
             if not numbers or any(
-                NO_VALUES.search(text) for column, text in texts if column not in codes
+                NO_VALUES.search(text) for column, text in texts if kinds.get(column) != Kind.CODE
             ):
                 continue
-            labels = self._row_labels(texts, codes, places)
-            labels += [self.label(row.group)] if row.group else []
-            headers = {column: grid.columns.get(column, "") for column, _ in texts}
-            around = Around(labels, [self.label(header) for header in headers.values()])
-            is_noted = not all(map(self._is_plain_note, remarks)) or any(
-                self._is_flag(grid.columns.get(column, ""), row.cells[column]) for column in numbers
-            )
+            labels = self._row_labels(texts, kinds)
+            labels += [self.label(group)] if group else []
+            above_texts = [self.label(columns.get(column, "")) for column, _ in texts]
+            around = Around(labels, above_texts)
+            is_noted = is_noted or not all(map(self._is_plain_note, remarks))
             always = ("note_not_understood",) * is_noted
-            if not all(self._is_plain_header(headers[c]) for c in headers if c in about_values):
-                always += ("label_not_understood",)
+            always += ("label_not_understood",) * any(column in is_strange for column, _ in texts)
             about = " | ".join(
                 " ".join(text.split())
-                for text in (grid.caption, row.group, *(cell for _, cell in texts), *remarks)
+                for text in (title, group, *(cell for _, cell in texts), *remarks)
                 if text.strip()
             )[-MAX_QUOTE:]
             for column, (value, percent, marked) in numbers.items():
-                above = self.label(grid.columns.get(column, ""))
+                above = self.label(columns.get(column, ""))
                 found = self._figure(value, percent, above, around, caption, items)
                 if found is None:
                     continue
@@ -365,37 +406,46 @@ class TableReader:
                     row=row.number,
                 )
 
-    def _is_remark(self, header: str, cell: str) -> bool:
-        """Whether a cell of a column without values says something about those beside it."""
-        if not NO_VALUES.search(header):
-            return NO_VALUES.search(cell) is not None
-        # "Yes" or 1 below "Projected", but not 500 below "Minimum".
-        is_number = any(p.fullmatch(fold(cell).strip()) for p in (CELL, NO_NUMBER))
-        return not is_number or self._is_flag(header, cell)
+    def _kind(self, header: str) -> Kind:
+        """What the cells of a column are. Whatever is not known here stays a value or a label."""
+        label = self.label(header)
+        if ABOUT_VALUES.search(header) and not (label.targets or label.units):
+            return Kind.NOTE
+        if NO_VALUES.search(header) or MONTHLY.fullmatch(header):
+            return Kind.STATISTIC
+        if CODES.search(header):
+            strange = CODES.sub("", PLACES.sub("", label.rest)).strip()
+            return Kind.NOTE if strange else Kind.CODE
+        if label.targets:
+            return Kind.VALUE
+        if NOTES.search(header):
+            return Kind.NOTE
+        if TIMES.search(header):
+            return Kind.TIME
+        if PLACES.search(header):
+            return Kind.PLACE
+        return Kind.HARMLESS if IGNORED.search(header) else Kind.VALUE
 
-    def _is_flag(self, header: str, cell: str) -> bool:
-        """Whether a number is perhaps a sign for something, because nothing says what it counts."""
-        if not header.strip() or not FLAG.fullmatch(fold(cell).strip()):
-            return False
+    def _is_unclear(self, header: str) -> bool:
         above = self.label(header)
-        return not (above.units or above.targets or above.period or above.place)
+        return bool(header.strip()) and not (
+            above.units or above.targets or above.period or above.place
+        )
 
-    def _row_labels(
-        self, texts: list[tuple[int, str]], codes: set[int], places: set[int]
-    ) -> list[Label]:
+    def _row_labels(self, texts: list[tuple[int, str]], kinds: dict[int, Kind]) -> list[Label]:
         labels = []
         by_code = {
             code: Label(text, place=Place(text, 0, len(text), code))
             for column, text in texts
-            if column in codes and (code := from_code(text))
+            if kinds.get(column) == Kind.CODE and (code := from_code(fold(text).strip()))
         }
         for column, text in texts:
-            if column in codes:
+            if kinds.get(column) == Kind.CODE:
                 continue
             label = self.label(text)
             is_known = label.place and not label.rest
             if (
-                column in places
+                kinds.get(column) == Kind.PLACE
                 and not label.others
                 and not is_known
                 and NEUTRAL.sub("", fold(text))
@@ -865,15 +915,20 @@ def _grid(
 
 
 def _footnotes(lines: list[str], line: int) -> list[str]:
-    """The lines below a table that are notes."""
+    """The notes below a table. Each begins with a mark or with a word such as "Source"."""
     while line < len(lines) and not lines[line].strip():
         line += 1
     found: list[str] = []
     while line < len(lines) and len(found) < MAX_HEADER_LINES and lines[line].strip():
         found.append(lines[line])
         line += 1
-    first = next((i for i, text in enumerate(found) if FOOTNOTE.match(fold(text))), len(found))
-    return [" ".join(found[first:])] if found[first:] else []
+    notes: list[str] = []
+    for text in found:
+        if FOOTNOTE.match(fold(text)):
+            notes.append(text)
+        elif notes:
+            notes[-1] += f" {text.strip()}"
+    return notes
 
 
 def _is_rest(text: str, label: str) -> bool:
