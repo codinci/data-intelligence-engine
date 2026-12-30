@@ -45,6 +45,9 @@ class FileStore:
     def path(self, sha256: str) -> Path:
         return self.root / sha256[:2] / sha256
 
+    def has(self, sha256: str) -> bool:
+        return self.path(sha256).is_file()
+
     @contextmanager
     def receive(self, source: IO[bytes]) -> Iterator[Incoming]:
         """Write a stream to disk. The file disappears unless it is kept."""

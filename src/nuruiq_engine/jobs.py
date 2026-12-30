@@ -11,10 +11,11 @@ from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from itertools import batched
 
-from sqlalchemy import delete, insert, or_, select, update
+from sqlalchemy import delete, func, insert, or_, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
+from nuruiq_engine.files import FileStore
 from nuruiq_engine.models import Document, DocumentVersion, JobStatus, ProcessingJob, Section
 from nuruiq_engine.problems import Problem
 from nuruiq_engine.schemas import DocumentIn
@@ -79,6 +80,32 @@ def register(
     return _new_job(session, version.id, correlation_id), True
 
 
+def reprocess(
+    session: Session,
+    files: FileStore,
+    document_uuid: uuid.UUID,
+    revision_id: int,
+    correlation_id: str,
+) -> tuple[ProcessingJob, bool]:
+    """Read the file of the newest revision again. Returns the job and whether it is new."""
+    # Requests for one document take turns from here.
+    known = session.scalar(select(Document).where(Document.id == document_uuid).with_for_update())
+    version = None
+    if known and known.latest_revision_id == revision_id:
+        version = session.scalar(
+            select(DocumentVersion).where(
+                DocumentVersion.document_id == known.id, DocumentVersion.revision_id == revision_id
+            )
+        )
+    if version is None or not files.has(version.sha256):
+        # Then the CMS sends it, with its file, and asks again.
+        raise Problem(404, "unknown_document", "This revision or its file is not here.")
+    job = latest_job(session, version.id)
+    if job.status in (JobStatus.QUEUED, JobStatus.PROCESSING):
+        return job, False
+    return _new_job(session, version.id, correlation_id), True
+
+
 def remove(session: Session, document_uuid: uuid.UUID, revision_id: int) -> set[str]:
     """Withdraw a document up to a revision. Returns the hashes of its files.
 
@@ -120,7 +147,12 @@ def remove(session: Session, document_uuid: uuid.UUID, revision_id: int) -> set[
 
 
 def _new_job(session: Session, version_id: int, correlation_id: str) -> ProcessingJob:
-    job = ProcessingJob(version_id=version_id, correlation_id=correlation_id)
+    job = ProcessingJob(
+        version_id=version_id,
+        correlation_id=correlation_id,
+        # Not when the transaction began: it may have waited for the job before this one.
+        created_at=func.clock_timestamp(),
+    )
     session.add(job)
     session.flush()
     return job
@@ -186,6 +218,8 @@ def fail(session: Session, job: ProcessingJob, code: str, detail: str, retryable
         error_detail=detail[:500],
         retryable=retryable,
     )
+    # An earlier job may have left some. A failure never comes with text.
+    session.execute(delete(Section).where(Section.version_id == job.version_id))
 
 
 def release(session: Session, job: ProcessingJob) -> None:

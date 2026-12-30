@@ -12,7 +12,7 @@ Start it through `data-intelligence-infrastructure`. The variables are in [.env.
 |---|---|
 | `api.py`, `schemas.py` | HTTP endpoints and the ingestion contract |
 | `signing.py` | Signature, timestamp, nonce (in PostgreSQL) and body hash |
-| `jobs.py` | Registration, removal, claims, leases and results. All decisions about state |
+| `jobs.py` | Registration, reprocessing, removal, claims, leases and results. All decisions about state |
 | `worker.py` | Celery tasks: process one job, find lost jobs, delete unused files |
 | `extraction.py`, `docx.py`, `pdf.py` | Files to sections of text |
 | `pdf_page.py` | Follows the drawing commands of a PDF page |
