@@ -129,6 +129,7 @@ def test_a_missing_period_stays_missing():
 
 def test_several_figures_in_a_sentence():
     found = read("Forest area in Kenya was 4,000,000 ha in 2010 and 5,000,000 ha in 2020.")
+    assert all(o.is_certain for o in found)
     assert [short(o) for o in found] == [
         ("area", "4000000", "2010", "KE"),
         ("area", "5000000", "2020", "KE"),
@@ -172,10 +173,35 @@ def test_sentences_in_other_languages_are_not_read():
         "The annual rainfall in Kenya was 800 mm in 2020 and 2021 combined.",
         "The annual rainfall in Kenya was 800 mm in 2020 and 2021.",
         "In 2020 the forest area of Kenya was 500 ha, according to our model.",
+        "In 2020, forest area in Kenya was 500 ha and 300 ha.",
+        "In 2020 the forest area of Kenya was reported in 2021 as 500 ha.",
+        "In 2090 the forest area of Kenya was 500 ha.",
     ],
 )
 def test_with_a_word_that_is_not_understood_nothing_is_certain(text):
     assert not any(found.is_certain for found in read(text))
+
+
+def test_figures_of_two_places_in_a_sentence():
+    found = read(
+        "In 2020, waste generated in Kenya was 5 million tonnes and in Uganda 3 million tonnes."
+    )
+    assert [short(o) for o in found] == [
+        ("total", "5000000", "2020", "KE"),
+        ("total", "3000000", "2020", "UG"),
+    ]
+
+
+def test_an_amount_beside_another_may_share_its_year():
+    found = read("Forest area in Kenya was 500 ha in 2010, 600 ha and 700 ha in 2020.")
+    assert not any(o.is_certain for o in found if o.value != 500)
+
+
+def test_nothing_is_measured_after_the_publication():
+    section = ExtractedSection(0, "In 2020 the forest area of Kenya was 500 ha.", page=1)
+    finder = Finder(packs()["environment"], Context(None, "en", published=date(2018, 5, 1)))
+    (found,) = finder.read(section)
+    assert found.doubts == ["in_future"]
 
 
 def test_a_part_after_the_whole_is_left_out():
@@ -285,6 +311,16 @@ Uganda                     700       800
         ("area", "700", "2020", "UG"),
         ("area", "800", "2021", "UG"),
     ]
+
+
+def test_columns_without_a_header_are_not_certain():
+    page = "Table 1: Forest area (ha), 2020\n\nKenya     500    600\nUganda    700    800\n"
+    assert not any(o.is_certain for o in read(page))
+
+
+def test_units_that_differ_are_not_certain():
+    content = "Country,Forest area (ha),Year,Unit\nKenya,5,2020,thousand ha\nUganda,7,2020,Mha\n"
+    assert not any(o.is_certain for o in read(content, row_start=1, row_end=3))
 
 
 def test_a_title_can_name_its_source():

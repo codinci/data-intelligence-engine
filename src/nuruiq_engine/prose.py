@@ -14,6 +14,7 @@ from nuruiq_engine.finder import (
     Target,
     Vocabulary,
     assemble,
+    without_contradictions,
 )
 from nuruiq_engine.folding import Folded
 from nuruiq_engine.places import Place, find_places
@@ -229,10 +230,11 @@ def observe_text(
             )
         ]
         sentence = Sentence(part, start, periods, find_places(part, context.country))
+        observations = []
         for target, amount, reading in _read(sentence, previous, vocabulary):
             first, last = folded.span(start + amount.start, start + amount.end)
             q = folded.span(start, end)
-            yield assemble(
+            one = assemble(
                 target,
                 amount,
                 reading,
@@ -242,6 +244,8 @@ def observe_text(
                 method="text",
                 position=first,
             )
+            observations.append(one)
+        yield from without_contradictions(observations)
         previous = sentence
 
 
@@ -312,6 +316,14 @@ def _read(
         doubts += more
 
         together = _together(found, i, text)
+        # "5 ha and 6 ha in 2020": the first is perhaps also about 2020.
+        beside = [found[k][0] for k in (i - 1, i + 1) if 0 <= k < len(found)]
+        if any(
+            other.base == amount.base
+            and LIST.match(text[min(other.end, amount.end) : max(other.start, amount.start)])
+            for other in beside
+        ):
+            doubts.append("several_values")
         period, several = _nearest(years, text, amount, begin, stop, together)
         doubts += ["several_periods"] * several
         if period is None and previous and len({p.text for p in previous.periods}) == 1:
@@ -473,21 +485,32 @@ def _nearest[T: (Period, Place)](
         if LISTED.fullmatch(text, one.end, other.start)
         for item in (one, other)
     }
+    # In "4 ha in 2010 and 5 ha in 2020", 2010 belongs to the first amount.
+    taken = {
+        id(item)
+        for item in items
+        if 0 < begin <= item.start < amount.start and DIRECT.match(text[begin : item.start])
+    }
+    free = [item for item in items if begin <= item.start < amount.start and id(item) not in taken]
     # "8.8% in 2021"
     for item in items:
         between = text[amount.end : item.start]
-        if text[item.end : item.end + 1] == ":":
-            # "500 ha (2019: 400 ha)": it begins something else.
+        if text[item.end : item.end + 1] == ":" or re.search(r"\b(?:and|or|but)\b", between):
+            # "500 ha (2019: 400 ha)", "5 t in Kenya and in Uganda 3 t": it begins something else.
             continue
         if amount.end <= item.start < stop and (
             DIRECT.match(between) or IN_BRACKETS.match(between)
         ):
-            return item, id(item) in listed
+            # "In 2020, it was 5 ha in 2010" is not understood.
+            other = any(one.text != item.text for one in free)
+            return item, other or id(item) in listed
     earlier = [item for item in items if item.end <= amount.start]
     if earlier:
         last = earlier[-1]
         close = last.start >= begin and not re.search(r"[,;:]", text[last.end : amount.start])
-        is_guess = len({item.text for item in earlier}) > 1 and not close
+        # What stands before the amount in front of this one belongs to that.
+        near = {item.text for item in free}
+        is_guess = len(near) > 1 or (len({item.text for item in earlier}) > 1 and not close)
         return last, is_guess or id(last) in listed
     # A period after the next amount belongs to that one, if there is a choice.
     later = [item for item in items if item.start >= amount.end]

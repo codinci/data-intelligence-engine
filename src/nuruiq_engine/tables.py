@@ -20,6 +20,7 @@ from nuruiq_engine.finder import (
     Target,
     Vocabulary,
     assemble,
+    without_contradictions,
 )
 from nuruiq_engine.folding import fold
 from nuruiq_engine.places import Place, find_places, from_code, from_name
@@ -237,6 +238,7 @@ class TableReader:
                 for text in (grid.caption, row.group, *(cell for _, cell in texts))
                 if text.strip()
             )
+            observations = []
             for column, (value, percent, marked) in numbers.items():
                 above = self.label(grid.columns.get(column, ""))
                 found = self._figure(value, percent, above, labels, group, caption)
@@ -250,7 +252,7 @@ class TableReader:
                     doubts += ("label_not_understood",)
                 if "," in raw and not self.context.is_english:
                     doubts += ("decimal_comma",)
-                yield assemble(
+                one = assemble(
                     target,
                     amount,
                     Reading(reading.period, reading.place, doubts),
@@ -261,6 +263,8 @@ class TableReader:
                     position=row.positions.get(column, column + 1),
                     row=row.number,
                 )
+                observations.append(one)
+            yield from without_contradictions(observations)
 
     def _row_labels(
         self, texts: list[tuple[int, str]], codes: set[int], places: set[int]
@@ -329,6 +333,10 @@ class TableReader:
             if not named_near:
                 # Only the caption names the measure, so this is a part of it.
                 return None
+            doubts.append("label_not_understood")
+        others = [label.units for label in everything if label.units]
+        if not percent and any(unit not in units for units in others):
+            # The title says "thousand ha", and the column "ha".
             doubts.append("label_not_understood")
         if NO_VALUES.search(caption.text) or TITLE.sub(" ", caption.rest).strip():
             doubts.append("title_not_understood")

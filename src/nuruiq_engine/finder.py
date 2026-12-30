@@ -8,8 +8,8 @@ is kept with the reasons for the doubt, and waits for a person.
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass, field
-from datetime import date
+from dataclasses import dataclass, field, replace
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from nuruiq_engine.domains import Indicator, Measure, Pack, is_exact
@@ -38,6 +38,10 @@ DOUBTS = {
     "several_measures": 0.2,
     "several_periods": 0.2,
     "several_places": 0.2,
+    # The same sentence or row gives another value for the same thing.
+    "several_values": 0.3,
+    # Nobody can have measured it when the document was published.
+    "in_future": 0.5,
     # The title of the table also names a part of it, or something else.
     "part_in_title": 0.2,
     # The sentence also does, or it has a target or a limit, but not beside the number.
@@ -173,6 +177,7 @@ class Context:
     language: str | None = None
     # The text itself may be wrong, so nothing in it is certain.
     doubtful: bool = False
+    published: date | None = None
 
     @property
     def is_english(self) -> bool:
@@ -220,6 +225,8 @@ def assemble(
         doubts.append("period_missing")
     elif period.split:
         doubts.append("split_year")
+    if period and period.first > (context.published or datetime.now(UTC).date()):
+        doubts.append("in_future")
     if place is None and context.country:
         code = context.country
         doubts.append("place_from_document")
@@ -248,3 +255,19 @@ def assemble(
         row=row,
         doubts=sorted(set(doubts), key=lambda doubt: -DOUBTS[doubt]),
     )
+
+
+def without_contradictions(found: list[Observation]) -> list[Observation]:
+    """The figures of one sentence or row, with a doubt if two are about the same thing."""
+
+    def about(one: Observation) -> tuple[object, ...]:
+        place = one.place_code or one.place_text
+        return one.indicator_key, one.measure_key, one.period_start, one.period_end, place
+
+    values: dict[tuple[object, ...], set[Decimal]] = {}
+    for one in found:
+        values.setdefault(about(one), set()).add(one.value)
+    return [
+        replace(one, doubts=[*one.doubts, "several_values"]) if len(values[about(one)]) > 1 else one
+        for one in found
+    ]
