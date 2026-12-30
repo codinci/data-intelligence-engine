@@ -6,7 +6,7 @@ version = "1.0.0"
 name = "Environment"
 
 # --- Units -------------------------------------------------------------------
-# A space in a spelling may be missing in a document or be a line break. Spellings with
+# A space in a spelling may be missing in a document, or be a line break, "-" or "of". Spellings with
 # capitals or signs, or of up to three letters, must match exactly: "Mt" is not "mt".
 
 [[units]]
@@ -53,77 +53,119 @@ spellings = ["short ton", "short tons", "U.S. short tons", "US short tons"]
 local = { US = ["ton", "tons"] }
 equals = { factor = "0.90718474", unit = "t" }
 
+# Greenhouse gases as CO₂e, the CO₂ alone, and the carbon in it, which weighs less: 5 Mt C is
+# about 18 Mt CO₂. No measure takes carbon, but without the unit "5 Mt C" would be 5 Mt.
 [[units]]
 symbol = "t CO₂e"
 spellings = [
-  "t CO2e", "t CO2 e", "t CO2-e", "t CO2-eq", "t CO2 eq", "t CO2 equivalent",
-  "tonnes CO2e", "tonnes of CO2e", "tonnes CO2 eq", "tonnes CO2 equivalent", "tonnes of CO2 equivalent",
-  "tonnes carbon dioxide equivalent", "tonnes of carbon dioxide equivalent",
-  "metric tons of carbon dioxide equivalent", "metric tons of CO2 equivalent", "metric tons CO2e",
+  "t CO2 e", "tonne CO2 e", "tonnes CO2 e", "metric ton CO2 e", "metric tons CO2 e", "metric tonne CO2 e", "metric tonnes CO2 e",
+  "t CO2 eq", "tonne CO2 eq", "tonnes CO2 eq", "metric ton CO2 eq", "metric tons CO2 eq", "metric tonne CO2 eq", "metric tonnes CO2 eq",
+  "t CO2 eq.", "tonne CO2 eq.", "tonnes CO2 eq.", "metric ton CO2 eq.", "metric tons CO2 eq.", "metric tonne CO2 eq.", "metric tonnes CO2 eq.",
+  "t CO2 equivalent", "tonne CO2 equivalent", "tonnes CO2 equivalent", "metric ton CO2 equivalent", "metric tons CO2 equivalent", "metric tonne CO2 equivalent", "metric tonnes CO2 equivalent",
+  "t CO2 equivalents", "tonne CO2 equivalents", "tonnes CO2 equivalents", "metric ton CO2 equivalents", "metric tons CO2 equivalents", "metric tonne CO2 equivalents", "metric tonnes CO2 equivalents",
+  "t carbon dioxide equivalent", "tonne carbon dioxide equivalent", "tonnes carbon dioxide equivalent", "metric ton carbon dioxide equivalent", "metric tons carbon dioxide equivalent", "metric tonne carbon dioxide equivalent", "metric tonnes carbon dioxide equivalent",
+  "t carbon dioxide equivalents", "tonne carbon dioxide equivalents", "tonnes carbon dioxide equivalents", "metric ton carbon dioxide equivalents", "metric tons carbon dioxide equivalents", "metric tonne carbon dioxide equivalents", "metric tonnes carbon dioxide equivalents",
 ]
 
 [[units]]
 symbol = "kt CO₂e"
 spellings = [
-  "kt CO2e", "kt CO2 e", "kt CO2-e", "kt CO2-eq", "kt CO2 eq", "kt CO2 equivalent",
-  "Gg CO2e", "Gg CO2 e", "Gg CO2-e", "Gg CO2-eq", "Gg CO2 eq", "Gg CO2 equivalent",
-  "kilotonnes CO2e", "kilotonnes of CO2e", "kilotonnes CO2 equivalent", "kilotonnes of CO2 equivalent",
-  "kilotonnes of carbon dioxide equivalent",
+  "kt CO2 e", "Gg CO2 e", "kilotonne CO2 e", "kilotonnes CO2 e", "kiloton CO2 e", "kilotons CO2 e",
+  "kt CO2 eq", "Gg CO2 eq", "kilotonne CO2 eq", "kilotonnes CO2 eq", "kiloton CO2 eq", "kilotons CO2 eq",
+  "kt CO2 eq.", "Gg CO2 eq.", "kilotonne CO2 eq.", "kilotonnes CO2 eq.", "kiloton CO2 eq.", "kilotons CO2 eq.",
+  "kt CO2 equivalent", "Gg CO2 equivalent", "kilotonne CO2 equivalent", "kilotonnes CO2 equivalent", "kiloton CO2 equivalent", "kilotons CO2 equivalent",
+  "kt CO2 equivalents", "Gg CO2 equivalents", "kilotonne CO2 equivalents", "kilotonnes CO2 equivalents", "kiloton CO2 equivalents", "kilotons CO2 equivalents",
+  "kt carbon dioxide equivalent", "Gg carbon dioxide equivalent", "kilotonne carbon dioxide equivalent", "kilotonnes carbon dioxide equivalent", "kiloton carbon dioxide equivalent", "kilotons carbon dioxide equivalent",
+  "kt carbon dioxide equivalents", "Gg carbon dioxide equivalents", "kilotonne carbon dioxide equivalents", "kilotonnes carbon dioxide equivalents", "kiloton carbon dioxide equivalents", "kilotons carbon dioxide equivalents",
 ]
 equals = { factor = "1000", unit = "t CO₂e" }
 
 [[units]]
 symbol = "Mt CO₂e"
 spellings = [
-  "Mt CO2e", "Mt CO2 e", "Mt CO2-e", "Mt CO2-eq", "Mt CO2 eq", "Mt CO2 equivalent", "MMT CO2e", "MMT CO2 eq.",
-  "Tg CO2e", "Tg CO2 eq", "megatonnes CO2e", "megatonnes of CO2e", "megatonnes of CO2 equivalent",
-  "megatonnes of carbon dioxide equivalent",
+  "Mt CO2 e", "MMT CO2 e", "Tg CO2 e", "megatonne CO2 e", "megatonnes CO2 e", "megaton CO2 e", "megatons CO2 e",
+  "Mt CO2 eq", "MMT CO2 eq", "Tg CO2 eq", "megatonne CO2 eq", "megatonnes CO2 eq", "megaton CO2 eq", "megatons CO2 eq",
+  "Mt CO2 eq.", "MMT CO2 eq.", "Tg CO2 eq.", "megatonne CO2 eq.", "megatonnes CO2 eq.", "megaton CO2 eq.", "megatons CO2 eq.",
+  "Mt CO2 equivalent", "MMT CO2 equivalent", "Tg CO2 equivalent", "megatonne CO2 equivalent", "megatonnes CO2 equivalent", "megaton CO2 equivalent", "megatons CO2 equivalent",
+  "Mt CO2 equivalents", "MMT CO2 equivalents", "Tg CO2 equivalents", "megatonne CO2 equivalents", "megatonnes CO2 equivalents", "megaton CO2 equivalents", "megatons CO2 equivalents",
+  "Mt carbon dioxide equivalent", "MMT carbon dioxide equivalent", "Tg carbon dioxide equivalent", "megatonne carbon dioxide equivalent", "megatonnes carbon dioxide equivalent", "megaton carbon dioxide equivalent", "megatons carbon dioxide equivalent",
+  "Mt carbon dioxide equivalents", "MMT carbon dioxide equivalents", "Tg carbon dioxide equivalents", "megatonne carbon dioxide equivalents", "megatonnes carbon dioxide equivalents", "megaton carbon dioxide equivalents", "megatons carbon dioxide equivalents",
 ]
 equals = { factor = "1000000", unit = "t CO₂e" }
 
 [[units]]
 symbol = "Gt CO₂e"
-spellings = ["Gt CO2e", "Gt CO2 e", "Gt CO2-e", "Gt CO2-eq", "Gt CO2 eq", "gigatonnes of CO2e", "gigatonnes of CO2 equivalent"]
+spellings = [
+  "Gt CO2 e", "Pg CO2 e", "gigatonne CO2 e", "gigatonnes CO2 e", "gigaton CO2 e", "gigatons CO2 e",
+  "Gt CO2 eq", "Pg CO2 eq", "gigatonne CO2 eq", "gigatonnes CO2 eq", "gigaton CO2 eq", "gigatons CO2 eq",
+  "Gt CO2 eq.", "Pg CO2 eq.", "gigatonne CO2 eq.", "gigatonnes CO2 eq.", "gigaton CO2 eq.", "gigatons CO2 eq.",
+  "Gt CO2 equivalent", "Pg CO2 equivalent", "gigatonne CO2 equivalent", "gigatonnes CO2 equivalent", "gigaton CO2 equivalent", "gigatons CO2 equivalent",
+  "Gt CO2 equivalents", "Pg CO2 equivalents", "gigatonne CO2 equivalents", "gigatonnes CO2 equivalents", "gigaton CO2 equivalents", "gigatons CO2 equivalents",
+  "Gt carbon dioxide equivalent", "Pg carbon dioxide equivalent", "gigatonne carbon dioxide equivalent", "gigatonnes carbon dioxide equivalent", "gigaton carbon dioxide equivalent", "gigatons carbon dioxide equivalent",
+  "Gt carbon dioxide equivalents", "Pg carbon dioxide equivalents", "gigatonne carbon dioxide equivalents", "gigatonnes carbon dioxide equivalents", "gigaton carbon dioxide equivalents", "gigatons carbon dioxide equivalents",
+]
 equals = { factor = "1000000000", unit = "t CO₂e" }
 
 [[units]]
 symbol = "t CO₂"
-spellings = ["t CO2", "tonnes CO2", "tonnes of CO2", "tonnes of carbon dioxide", "metric tons of CO2", "metric tons of carbon dioxide"]
+spellings = [
+  "t CO2", "tonne CO2", "tonnes CO2", "metric ton CO2", "metric tons CO2", "metric tonne CO2", "metric tonnes CO2",
+  "t carbon dioxide", "tonne carbon dioxide", "tonnes carbon dioxide", "metric ton carbon dioxide", "metric tons carbon dioxide", "metric tonne carbon dioxide", "metric tonnes carbon dioxide",
+]
 
 [[units]]
 symbol = "kt CO₂"
-spellings = ["kt CO2", "Gg CO2", "kilotonnes CO2", "kilotonnes of CO2", "kilotonnes of carbon dioxide"]
+spellings = [
+  "kt CO2", "Gg CO2", "kilotonne CO2", "kilotonnes CO2", "kiloton CO2", "kilotons CO2",
+  "kt carbon dioxide", "Gg carbon dioxide", "kilotonne carbon dioxide", "kilotonnes carbon dioxide", "kiloton carbon dioxide", "kilotons carbon dioxide",
+]
 equals = { factor = "1000", unit = "t CO₂" }
 
 [[units]]
 symbol = "Mt CO₂"
-spellings = ["Mt CO2", "Tg CO2", "megatonnes of CO2", "megatonnes of carbon dioxide"]
+spellings = [
+  "Mt CO2", "MMT CO2", "Tg CO2", "megatonne CO2", "megatonnes CO2", "megaton CO2", "megatons CO2",
+  "Mt carbon dioxide", "MMT carbon dioxide", "Tg carbon dioxide", "megatonne carbon dioxide", "megatonnes carbon dioxide", "megaton carbon dioxide", "megatons carbon dioxide",
+]
 equals = { factor = "1000000", unit = "t CO₂" }
 
 [[units]]
 symbol = "Gt CO₂"
-spellings = ["Gt CO2", "gigatonnes of CO2", "gigatonnes of carbon dioxide"]
+spellings = [
+  "Gt CO2", "Pg CO2", "gigatonne CO2", "gigatonnes CO2", "gigaton CO2", "gigatons CO2",
+  "Gt carbon dioxide", "Pg carbon dioxide", "gigatonne carbon dioxide", "gigatonnes carbon dioxide", "gigaton carbon dioxide", "gigatons carbon dioxide",
+]
 equals = { factor = "1000000000", unit = "t CO₂" }
 
-# Carbon weighs less than the CO₂ that it is in, so none of the measures takes this unit. It is
-# here because "5 Mt C" would be read as 5 Mt without it.
 [[units]]
 symbol = "t C"
-spellings = ["t C", "tonnes C", "tonnes of C", "tonnes of carbon", "metric tons of carbon"]
+spellings = [
+  "t C", "tonne C", "tonnes C", "metric ton C", "metric tons C", "metric tonne C", "metric tonnes C",
+  "t carbon", "tonne carbon", "tonnes carbon", "metric ton carbon", "metric tons carbon", "metric tonne carbon", "metric tonnes carbon",
+]
 
 [[units]]
 symbol = "kt C"
-spellings = ["kt C", "Gg C"]
+spellings = [
+  "kt C", "Gg C", "kilotonne C", "kilotonnes C", "kiloton C", "kilotons C",
+  "kt carbon", "Gg carbon", "kilotonne carbon", "kilotonnes carbon", "kiloton carbon", "kilotons carbon",
+]
 equals = { factor = "1000", unit = "t C" }
 
 [[units]]
 symbol = "Mt C"
-spellings = ["Mt C", "Tg C", "megatonnes of carbon"]
+spellings = [
+  "Mt C", "MMT C", "Tg C", "megatonne C", "megatonnes C", "megaton C", "megatons C",
+  "Mt carbon", "MMT carbon", "Tg carbon", "megatonne carbon", "megatonnes carbon", "megaton carbon", "megatons carbon",
+]
 equals = { factor = "1000000", unit = "t C" }
 
 [[units]]
 symbol = "Gt C"
-spellings = ["Gt C", "Pg C", "gigatonnes of carbon"]
+spellings = [
+  "Gt C", "Pg C", "gigatonne C", "gigatonnes C", "gigaton C", "gigatons C",
+  "Gt carbon", "Pg carbon", "gigatonne carbon", "gigatonnes carbon", "gigaton carbon", "gigatons carbon",
+]
 equals = { factor = "1000000000", unit = "t C" }
 
 [[units]]

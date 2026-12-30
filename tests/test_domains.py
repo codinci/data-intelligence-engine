@@ -69,6 +69,8 @@ def test_a_pack_of_another_domain_needs_no_code():
         ('spellings = ["person", "people"]', "spellings = []", "set bare"),
         ('names = ["cases"]', "names = []", "at least 1"),
         ("format = 1", "format = 2", "format"),
+        ("format = 1", "format = true", "whole number"),
+        ('spellings = ["k people"]', 'spellings = ["k"]\nlocal = { KEN = ["K"] }', "match pattern"),
         ('version = "1.0.0"', 'version = "1"', "version"),
         ('key = "cases"', 'key = "New Cases"', "key"),
     ],

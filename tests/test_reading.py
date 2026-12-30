@@ -25,6 +25,11 @@ def units():
         ("384,900 kt", "384900000", "t"),
         ("12 per cent", "12", "%"),
         ("5 Mt C", "5000000", "t C"),
+        ("5 Mt of carbon", "5000000", "t C"),
+        ("5 Mt of carbon dioxide", "5000000", "t CO₂"),
+        ("5 tonnes of carbon dioxide equivalents", "5", "t CO₂e"),
+        ("5 Mt CO₂-equivalents", "5000000", "t CO₂e"),
+        ("5 million tonnes CO₂e", "5000000", "t CO₂e"),
         ("7.5 ± 0.2 µg/m³", "7.5", "µg/m³"),
         ("7.5 μg m⁻³", "7.5", "µg/m³"),
         ("0.02 mg/m³", "20", "µg/m³"),
@@ -80,6 +85,13 @@ def test_amounts_are_converted_exactly(units, text, value, base):
         "5·2 t",
         "5'000 ha",
         "5 mm a day",
+        "5 t CO₂e capita⁻¹",
+        "5 Mt CO₂ eq. per capita",
+        "5 Mt CO₂-equivalent (per person)",
+        "1, 234 ha",
+        "1,\n234 ha",
+        "1  x 5 ha",
+        "5 MİLLİON ha",
         "5 t ha⁻¹ yr⁻¹",
     ],
 )
@@ -107,6 +119,10 @@ def test_a_scale_is_no_part_of_a_number(units):
     for text in ("2,000 ha", "2 000 ha", "2  000 ha"):
         assert [unit.scale for unit in units.labels(text)] == [None]
     assert [unit.scale for unit in units.labels("('000 ha)")] == ["'000"]
+    (unit,) = units.labels(fold("Area (10³ ha)"))
+    assert units.convert(Decimal(5), unit.scale, unit.symbol) == (5000, "ha")
+    for text in ("t CO₂e/ha", "t CO₂e per ha", "kg per 100 ha", "kg/ha"):
+        assert units.labels(fold(text)) == []
     assert [unit.scale for unit in units.labels("(1,000 ha)")] == ["1,000"]
 
 
@@ -150,6 +166,7 @@ def test_a_ton_is_known_in_a_document_about_the_united_states():
         ("year ending 15  March\n2024", date(2023, 3, 16), date(2024, 3, 16)),
         ("year ending March 15, 2024", date(2023, 3, 16), date(2024, 3, 16)),
         ("March 15th, 2024", date(2024, 3, 15), date(2024, 3, 16)),
+        ("YEAR ENDING 15TH MARCH 2024", date(2023, 3, 16), date(2024, 3, 16)),
         ("MARCH 2022", date(2022, 3, 1), date(2022, 4, 1)),
         ("Market 2022", date(2022, 1, 1), date(2023, 1, 1)),
     ],
@@ -159,8 +176,11 @@ def test_periods(text, first, until):
     assert (period.first, period.until, period.split) == (first, until, "/" in text)
 
 
-def test_where_a_financial_year_starts_is_not_known():
-    (period,) = find_periods("in the financial year 2023")
+@pytest.mark.parametrize(
+    "text", ["the financial year 2023", "FY 2023", "2024–25 financial year", "2024–25", "2024-25"]
+)
+def test_where_a_financial_year_starts_is_not_known(text):
+    (period,) = find_periods(text)
     assert period.split
 
 
@@ -182,6 +202,11 @@ def test_where_a_financial_year_starts_is_not_known():
         "the first three quarters of 2024",
         "the 1990's",
         "January to March 2024",
+        "January-March 2024",
+        "JANUARY TO MARCH 2024",
+        "15-20 March 2024",
+        "2024 Q1",
+        "Q1 of 2024",
         "10–12 May 2024",
         "the first half of 2024",
     ],
