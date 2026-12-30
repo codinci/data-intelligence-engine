@@ -172,7 +172,7 @@ def _no_overlap(units: dict[str, list[str]]) -> None:
     for symbol, spellings in units.items():
         for spelling in spellings:
             # Between words, a document can have nothing, "-" or "of".
-            text = re.sub(r"[\s-]+(?:of\s+)?", "", fold(spelling))
+            text = re.sub(r"[\s-]+(?:of[\s-]+)?", "", fold(spelling))
             exact = is_exact(fold(spelling))
             for other, unit, other_exact in seen.setdefault(text.lower(), []):
                 if unit != symbol and (text == other or not (exact and other_exact)):

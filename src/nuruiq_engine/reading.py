@@ -203,7 +203,7 @@ class Units:
             self._symbols[name] = symbol
             # "t CO2e" also stands for "tCO2e", "t-CO2e" and "t of CO2e".
             words = re.split(r"[\s-]+(?!\d)", spelling)
-            pattern = r"[\s-]{0,9}(?:of\s{1,9})?".join(map(re.escape, words))
+            pattern = r"[\s-]{0,9}(?:of[\s-]{1,9})?".join(map(re.escape, words))
             patterns.append(f"(?P<{name}>{pattern if is_exact(spelling) else f'(?i:{pattern})'})")
         # Looking at one letter first saves most of the time.
         letters = {c for spelling, _ in spellings for c in (spelling[0], spelling[0].swapcase())}
