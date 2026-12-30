@@ -121,7 +121,7 @@ def _register(document: DocumentIn, file: IO[bytes], settings: Settings) -> tupl
         if (incoming.sha256, incoming.size) != (document.file.sha256, document.file.bytes):
             raise Problem(422, "file_mismatch", "The file does not match its metadata.")
         with session_factory().begin() as session:
-            job, created = jobs.register(session, document, correlation_id.get())
+            job, created = jobs.register(session, files, document, correlation_id.get())
             result = _job_out(job, document.document_uuid, document.revision_id)
             files.keep(session, incoming)
     # After the commit: a worker must be able to see the job.
@@ -152,11 +152,17 @@ def document_status(document_uuid: uuid.UUID) -> JobOut:
     dependencies=[Depends(verified_body)],
 )
 def reprocess_document(
-    document_uuid: uuid.UUID, revision_id: Revision, response: Response
+    document_uuid: uuid.UUID,
+    revision_id: Revision,
+    response: Response,
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> JobOut:
     """Read the file again, for example with a newer version of the engine."""
+    files = FileStore(settings.files_path)
     with session_factory().begin() as session:
-        job, created = jobs.reprocess(session, document_uuid, revision_id, correlation_id.get())
+        job, created = jobs.reprocess(
+            session, files, document_uuid, revision_id, correlation_id.get()
+        )
         result = _job_out(job, document_uuid, revision_id)
     if created:
         dispatch(job.id)
