@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from nuruiq_engine.domains import Pack
 from nuruiq_engine.finder import WORTHLESS, Context, Observation, Vocabulary
 from nuruiq_engine.folding import fold
+from nuruiq_engine.places import from_name
 from nuruiq_engine.prose import observe_text
 from nuruiq_engine.reading import CELL
 from nuruiq_engine.sections import MAX_RECORD_CHARACTERS, ExtractedSection
@@ -111,14 +112,13 @@ def _is_header(row: list[str], columns: dict[int, str]) -> bool:
     values = {i: fold(cell).strip() for i, cell in enumerate(row) if _is_value(cell)}
     if _filled(row) < 2 or not all(map(YEARS.fullmatch, values.values())):
         return False
-    if len(values) != 1:
-        return True
-    # "Country, 2021, Target", but not "Kenya, 2020, (no number)" below "Country, Year, Area".
-    (column,) = values
     first = next(cell.strip() for cell in row if cell.strip())
     if any(p.fullmatch(first) for p in (PLACES, TIMES)) or first == columns.get(0, "").strip():
         return True
-    return _filled(row) > 2 and not TIMES.search(columns.get(column, ""))
+    # "Kenya, 2020, 1900" is a record too, and "Kenya, 2020, (no number)" as well.
+    if from_name(fold(first)) or any(TIMES.search(columns.get(column, "")) for column in values):
+        return False
+    return len(values) != 1 or _filled(row) > 2
 
 
 def _is_group(row: list[str], columns: dict[int, str]) -> bool:

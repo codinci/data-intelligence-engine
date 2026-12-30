@@ -278,7 +278,12 @@ class TableReader:
             for column, cell in row.cells.items():
                 if cell.strip() and is_year.get(column, True):
                     is_year[column] = bool(NOTED_YEAR.fullmatch(fold(cell).strip()))
-        times |= {column for column, only in is_year.items() if only and column in grid.columns}
+        for column, only in is_year.items():
+            above = self.label(grid.columns.get(column, ""))
+            # An area of 1900 ha is no year.
+            is_value = above.targets or above.units or above.period
+            if only and column in grid.columns and not is_value:
+                times.add(column)
 
         for row in rows:
             numbers: dict[int, tuple[Decimal, bool, bool]] = {}
@@ -579,7 +584,10 @@ def find_grids(content: str) -> Iterator[tuple[Grid, tuple[int, int]]]:
 
 
 def _are_years(row: list[Token], least: int = 0) -> bool:
+    """Whether a line has years and no other numbers. "Kenya  1900  2000" has values."""
     numbers = [token for token in row if token.is_number]
+    if row and not row[0].is_number and from_name(fold(row[0].text)):
+        return False
     return len(numbers) >= least and all(YEARS.fullmatch(fold(t.text)) for t in numbers)
 
 

@@ -454,6 +454,16 @@ def test_a_header_between_the_rows_of_a_file(header, expected):
     assert [short(o) for o in found if o.is_certain and o.place_code == "UG"] == expected
 
 
+def test_values_that_look_like_years():
+    found = table("Country,Year,Forest area (ha)", "Kenya,2019,1900", "Kenya,2020,2000")
+    assert [(o.value, o.period_text) for o in found] == [(1900, "2019"), (2000, "2020")]
+    found = table("Forest area (ha),,", "Country,2019,2020", "Kenya,1900,2000", "Nepal,5,6")
+    assert [o.value for o in found if o.is_certain] == [1900, 2000, 5, 6]
+    page = "Table 1: Forest area (ha)\nCountry   2019   2020\nKenya     1900   2000\n"
+    page += "Nepal        5      6\n"
+    assert [o.value for o in read(page) if o.is_certain] == [1900, 2000, 5, 6]
+
+
 def test_the_quote_of_a_long_row_has_the_figure():
     title = "Forest area " * 50
     header = f"Country,Year,{title}(ha)"
