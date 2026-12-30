@@ -15,6 +15,7 @@ from sqlalchemy import select
 from nuruiq_engine import jobs
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
+from nuruiq_engine.domains import packs
 from nuruiq_engine.extraction import extract
 from nuruiq_engine.files import FileStore
 from nuruiq_engine.logs import configure_logging, correlation_id
@@ -24,6 +25,8 @@ from nuruiq_engine.signing import forget_old_nonces
 
 log = logging.getLogger(__name__)
 settings = get_settings()
+# A mistake in a domain pack stops the worker and the API here, and not a job later.
+packs()
 
 app = Celery("nuruiq", broker=settings.redis_url)
 app.conf.update(

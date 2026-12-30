@@ -29,17 +29,32 @@ KINDS = (
     "|Town|Village|Basin|Catchment|River|Lake|Reservoir|Dam|Delta|Estuary|Bay|Island|Islands|Mountains?|Hills|Forest"
     "|National Park|Reserve|Station|Airport|Valley|Plateau|Coast"
 )
-WORD = r"[A-Z\u00c0-\u00de][\w'/-]*"
-# "Lodwar station", "River Tana", "in Kampala": a place, whether we know it or not.
-SOMEWHERE = re.compile(
-    rf"\b(?P<kind>{WORD}(?: {WORD}){{0,3}} (?:{KINDS}|{KINDS.lower()}))\b(?! [A-Z])"
-    rf"|\b(?P<water>(?:Lake|River|Mount|Mt\.?(?! CO)|Port|City of|Gulf of) {WORD}(?: {WORD})?)"
-    rf"|\b(?:in|at|near|around|across|within|of|for|from) (?:the )?(?:city |town "
-    rf"|village )?(?:of )?"
-    rf"(?P<name>{WORD}(?: {WORD}){{0,2}})\b(?!,? et al)"
-    # The authors know where it is, and we do not.
-    rf"|\b(?P<here>(?:study|sampling|monitoring|project) (?:area|site|sites|region|district"
-    rf"|station|stations))\b"
+# A name before one of these is the same place as the name alone: "Nakuru County". The city of
+# Mexico and the coast of Kenya are not.
+OFFICIAL = re.compile(r" (?:County|Province|State|Region|Prefecture|Department|county|province)$")
+# With a limit, or a long line of capitals would be read again from each of its letters.
+WORD = r"[A-Z\u00c0-\u00de][\w'/-]{0,40}"
+SIDE = (
+    r"(?:[Nn]orth|[Ss]outh|[Ee]ast|[Ww]est|[Cc]entral|[Uu]pper|[Ll]ower|[Cc]oastal|[Rr]ural"
+    r"|[Uu]rban)(?:-?(?:east|west))?(?:ern)?"
+)
+# "Lodwar station", "River Tana", "in Kampala": a place, whether we know it or not. Each is
+# searched on its own, because "in Mount Kenya" is found by two of them.
+SOMEWHERE = [
+    re.compile(pattern)
+    for pattern in (
+        rf"\b(?P<kind>{WORD}(?: {WORD}){{0,3}} (?:{KINDS}|{KINDS.lower()}))\b(?! [A-Z])",
+        rf"\b(?P<water>(?:Lake|River|Mount|Mt\.?(?! CO)|Port|City of|Gulf of) {WORD}(?: {WORD})?)",
+        # A part of a country: "northern Kenya".
+        rf"\b(?P<side>{SIDE}(?: and {SIDE})? {WORD}(?: {WORD})?)",
+        # The authors know where it is, and we do not.
+        r"\b(?P<here>(?:study|sampling|monitoring|project) (?:area|site|sites|region|district"
+        r"|station|stations))\b",
+    )
+]
+NAME = re.compile(
+    rf"\b(?:in|at|near|around|across|within|of|for|from) (?:the )?(?:city |town |village )?"
+    rf"(?:of )?(?P<name>{WORD}(?: {WORD}){{0,2}})\b(?!,? et al)"
 )
 # Capitals after "in" or "for" that are no places.
 NO_PLACES = re.compile(
@@ -114,7 +129,9 @@ def from_name(text: str, country: str | None = None) -> str | None:
     """For a text that is nothing but a name, as in a table."""
     text = " ".join(text.split())
     names = _names(country)
-    return names.get(text) or names.get(re.sub(rf" (?:{KINDS}|city|county)$", "", text))
+    # Only a part of a country can have such a word: "Kenya Region" is not Kenya.
+    part = names.get(OFFICIAL.sub("", text), "")
+    return names.get(text) or (part if "-" in part else None)
 
 
 def find_places(text: str, country: str | None = None) -> list[Place]:
@@ -122,33 +139,52 @@ def find_places(text: str, country: str | None = None) -> list[Place]:
     known = [
         Place(name := " ".join(match[0].split()), *match.span(), _names(country).get(name))
         for match in _pattern(country).finditer(text)
-        # "World Bank", "Arab World", "East Asia & Pacific": other names with a region in them.
-        if match[0] not in _regions()
-        or not (
-            re.match(r"(?: &|,)? [A-Z]", text[match.end() :])
-            or re.search(r"(?:[A-Z][\w']*|&) $", text[: match.start()])
-        )
+        if match[0] not in _regions() or not _is_in_a_name(text, *match.span())
     ]
-    found = []
-    for match in SOMEWHERE.finditer(text):
-        group = match.lastgroup or "name"
-        start, end = match.span(group)
-        if group == "name":
-            if NO_PLACES.match(match[group]) or re.fullmatch(KINDS, match[group]):
-                continue
-            if any(place.start < end and start < place.end for place in known):
-                continue
-        elif group == "kind" and (
-            NO_NAMES.match(match[group]) or re.fullmatch(KINDS, match[group].split()[0])
-        ):
-            continue
-        elif from_name(match[group], country):
-            # "Nakuru County" is the Nakuru that we know, and "Lake Turkana" is not Turkana.
-            continue
-        elif any(place.start <= start and end <= place.end for place in known):
-            # "Caicos Islands" in "Turks and Caicos Islands"
-            continue
-        found.append(Place(match[group], start, end, None))
-    # A larger name wins: "Lake Turkana", "Kenya Coast".
-    known = [k for k in known if not any(f.start <= k.start and k.end <= f.end for f in found)]
-    return sorted(known + found, key=lambda place: place.start)
+    found = [
+        Place(match[group], *match.span(group), None)
+        for pattern in SOMEWHERE
+        for group in pattern.groupindex
+        for match in pattern.finditer(text)
+        if _is_somewhere(match[group], group, country)
+    ]
+    # Capitals after "in" can go on with something else: "in Kenya Forest Service".
+    named = [
+        Place(match["name"], *match.span("name"), None)
+        for match in NAME.finditer(text)
+        if not NO_PLACES.match(match["name"]) and not re.fullmatch(KINDS, match["name"])
+    ]
+    # A larger name wins: "Lake Turkana" and "Kenya Coast" are places of their own.
+    placed: list[Place] = []
+    ordered = sorted([*known, *found], key=lambda p: (p.start, -p.end)) + named
+    for place in sorted(ordered, key=lambda p: p.start):
+        last = placed[-1] if placed else None
+        if last is None or place.start >= last.end:
+            placed.append(place)
+        elif place.end > last.end and last.code is None:
+            placed[-1] = Place(text[last.start : place.end], last.start, place.end, None)
+    return placed
+
+
+def _is_in_a_name(text: str, start: int, end: int) -> bool:
+    """ "World Bank", "Arab World", "East Asia & Pacific": other names with a region in them."""
+    return bool(
+        re.match(r"(?: &|,)? [A-Z]", text[end : end + 4])
+        or re.search(r"(?:\b[A-Z][\w']*|&) $", text[max(0, start - 30) : start])
+    )
+
+
+def _is_somewhere(text: str, group: str, country: str | None) -> bool:
+    if group == "kind" and (NO_NAMES.match(text) or re.fullmatch(KINDS, text.split()[0])):
+        return False
+    if group == "side":
+        # "Northern Ireland" is known. "Northern Kenya" is not, and it is not Kenya.
+        pattern = _pattern(country)
+        return not pattern.match(text) and any(
+            pattern.match(text, word.end()) for word in re.finditer(r"[\w-]+ ", text)
+        )
+    if re.search(" [Ff]orest$", text) and from_name(text[:-7], country):
+        # "Kenya forest area"
+        return False
+    # "Nakuru County" is the Nakuru that we know, and "Lake Turkana" is not Turkana.
+    return from_name(text, country) is None

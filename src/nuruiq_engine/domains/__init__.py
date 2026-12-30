@@ -13,12 +13,29 @@ from functools import cached_property, lru_cache
 from importlib.resources import files
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
+
+from nuruiq_engine.folding import fold
 
 Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,62}$")]
 Name = Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
-# Written as text in the file, because a TOML number would be a binary fraction.
-Exact = Annotated[Decimal, Field(allow_inf_nan=False)]
+
+
+def _no_fraction(value: object) -> object:
+    if isinstance(value, float):
+        raise ValueError("write a number with a fraction as text, or it is not exact")
+    return value
+
+
+# A TOML number with a fraction is a binary one, so it is written as text.
+Exact = Annotated[Decimal, BeforeValidator(_no_fraction), Field(allow_inf_nan=False, max_digits=40)]
 
 
 class Part(BaseModel):
@@ -90,12 +107,8 @@ class Pack(Part):
     def _is_consistent(self) -> Self:
         units = {unit.symbol: unit for unit in self.units}
         _unique("unit", (unit.symbol for unit in self.units))
-        _unique("spelling", (s for unit in self.units for s in set(map(plain, unit.spellings))))
-        for country in {country for unit in self.units for country in unit.local}:
-            _unique(
-                f"spelling in {country}",
-                (s for u in self.units for s in set(map(plain, u.written(country)))),
-            )
+        for country in {None, *(country for unit in self.units for country in unit.local)}:
+            _no_overlap({unit.symbol: unit.written(country) for unit in self.units})
         _unique("indicator", (indicator.key for indicator in self.indicators))
         for unit in self.units:
             if unit.equals:
@@ -123,15 +136,22 @@ class Pack(Part):
         }
 
 
-def plain(spelling: str) -> str:
-    """Spellings that would match the same text are the same."""
-    text = re.sub(r"\s", "", spelling)
-    return text if is_exact(spelling) else text.lower()
-
-
 def is_exact(spelling: str) -> bool:
-    """A symbol, whose capitals matter. "Mt" is a million tonnes, and "mt" could be anything."""
-    return len(spelling) <= 3 or spelling != spelling.lower()
+    """A symbol, whose capitals matter: "Mt" is a million tonnes, and "mg/l" is no "Mg/l"."""
+    is_words = all(letter.isalpha() or letter in " .'-" for letter in spelling)
+    return len(spelling) <= 3 or spelling != spelling.lower() or not is_words
+
+
+def _no_overlap(units: dict[str, list[str]]) -> None:
+    """No text may be a spelling of two units. Words match with any capitals, symbols do not."""
+    seen: dict[str, list[tuple[str, str, bool]]] = {}
+    for symbol, spellings in units.items():
+        for spelling in spellings:
+            text, exact = re.sub(r"\s", "", fold(spelling)), is_exact(fold(spelling))
+            for other, unit, other_exact in seen.setdefault(text.lower(), []):
+                if unit != symbol and (text == other or not (exact and other_exact)):
+                    raise ValueError(f"'{spelling}' is a spelling of {unit} and of {symbol}")
+            seen[text.lower()].append((text, symbol, exact))
 
 
 def _unique(what: str, values: Iterable[str]) -> None:
@@ -146,11 +166,17 @@ def read_pack(source: str) -> Pack:
 
 @lru_cache
 def packs() -> dict[str, Pack]:
-    """All packs of this engine, by key. The file name is the key."""
+    """All packs of this engine, by key. The file name is the key.
+
+    Read when the engine starts, so that a mistake in one stops it.
+    """
     found = {}
     for file in files(__name__).iterdir():
         if file.name.endswith(".toml"):
-            pack = read_pack(file.read_text(encoding="utf-8"))
+            try:
+                pack = read_pack(file.read_text(encoding="utf-8"))
+            except ValueError as error:
+                raise ValueError(f"{file.name}: {error}") from error
             if file.name != f"{pack.key}.toml":
                 raise ValueError(f"{file.name} contains the pack '{pack.key}'")
             found[pack.key] = pack

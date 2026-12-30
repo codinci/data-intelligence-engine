@@ -7,7 +7,7 @@ name = "Environment"
 
 # --- Units -------------------------------------------------------------------
 # A space in a spelling may be missing in a document or be a line break. Spellings with
-# capitals, or of up to three letters, must match exactly: "Mt" is not "mt".
+# capitals or signs, or of up to three letters, must match exactly: "Mt" is not "mt".
 
 [[units]]
 symbol = "%"
@@ -131,7 +131,7 @@ spellings = ["mm", "millimetre", "millimetres", "millimeter", "millimeters"]
 [[units]]
 symbol = "µg/m³"
 spellings = [
-  "µg/m3", "µg m-3", "µg m3", "ug/m3", "µg per m3", "micrograms per cubic metre", "micrograms per cubic meter",
+  "µg/m3", "µg m-3", "ug/m3", "µg per m3", "micrograms per cubic metre", "micrograms per cubic meter",
   "microgrammes per cubic metre",
 ]
 

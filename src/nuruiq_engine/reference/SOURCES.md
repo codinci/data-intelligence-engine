@@ -3,7 +3,7 @@
 | Rows | Source | Licence |
 |---|---|---|
 | Countries: codes and names | [i18n-iso-countries](https://www.npmjs.com/package/i18n-iso-countries) | MIT, Copyright (c) 2016 widdix GmbH |
-| Countries: names as in World Bank data | [World Bank](https://data.worldbank.org) | CC BY 4.0 |
+| Countries: names as in World Bank data | World Bank, [World Development Indicators](https://api.worldbank.org/v2/en/indicator/AG.LND.FRST.ZS?downloadformat=csv), changed: only the names that differ were taken, and joined with the other rows | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Parts of countries (ISO 3166-2) | [iso-3166](https://www.npmjs.com/package/iso-3166) 4.4.0 | MIT, Copyright (c) 2020 Titus Wormer |
 | Regions (UN M49), other spellings | Written by hand | MIT, as the engine |
 

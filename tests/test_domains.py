@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
+from nuruiq_engine import domains
 from nuruiq_engine.domains import packs, read_pack
 
 PACK = """
@@ -60,8 +61,10 @@ def test_a_pack_of_another_domain_needs_no_code():
         ('factor = "1000"', 'factor = "0"', "greater than 0"),
         ('unit = "person" }', 'unit = "human" }', "not a base unit"),
         ('  unit = "person"', '  unit = "thousand people"', "not a base unit"),
-        ('spellings = ["k people"]', 'spellings = ["People"]', None),
-        ('spellings = ["k people"]', 'spellings = ["people"]', "defined twice"),
+        ('spellings = ["k people"]', 'spellings = ["people"]', "a spelling of person and of"),
+        ('spellings = ["k people"]', 'spellings = ["People"]', "a spelling of person and of"),
+        ('spellings = ["k people"]', 'spellings = ["\uff50eople"]', "a spelling of person and of"),
+        ('factor = "1000"', "factor = 0.1234567890123456789", "as text"),
         ('spellings = ["person", "people"]', "spellings = []", "set bare"),
         ('names = ["cases"]', "names = []", "at least 1"),
         ("format = 1", "format = 2", "format"),
@@ -72,9 +75,6 @@ def test_a_pack_of_another_domain_needs_no_code():
 def test_a_mistake_in_a_pack_is_found_when_it_is_read(old, new, problem):
     assert old in PACK
     source = PACK.replace(old, new, 1)
-    if problem is None:
-        read_pack(source)
-        return
     with pytest.raises(ValidationError, match=problem):
         read_pack(source)
 
@@ -87,9 +87,21 @@ def test_a_unit_can_have_another_name_in_one_country():
     assert "tons" not in ton.written(None)
 
 
+def test_symbols_may_differ_only_in_capitals():
+    source = PACK.replace('["person", "people"]', '["person", "Mp"]').replace("k people", "mp")
+    assert len(read_pack(source).units) == 2
+
+
+def test_the_file_with_the_mistake_is_named(monkeypatch, tmp_path):
+    (tmp_path / "wrong.toml").write_text(PACK.replace("format = 1", "format = 2"))
+    monkeypatch.setattr(domains, "files", lambda _: tmp_path)
+    with pytest.raises(ValueError, match=r"^wrong\.toml: "):
+        domains.packs.__wrapped__()
+
+
 def test_a_country_cannot_use_a_name_for_two_units():
     twice = PACK.replace(
         'spellings = ["k people"]', 'spellings = ["k people"]\nlocal = { KE = ["people"] }'
     )
-    with pytest.raises(ValidationError, match="spelling in KE is defined twice"):
+    with pytest.raises(ValidationError, match="'people' is a spelling of person and of"):
         read_pack(twice)
