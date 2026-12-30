@@ -19,6 +19,9 @@ Start it through `data-intelligence-infrastructure`. The variables are in [.env.
 | `canvas.py`, `blending.py`, `shapes.py` | Which characters a reader sees, once everything is painted |
 | `layout.py` | Characters on a page to lines, words and columns |
 | `sections.py` | What an extractor returns: text, its place, warnings |
+| `domains/`, `reading.py`, `places.py` | Domain packs, and how numbers, units, periods and places are read |
+| `observations.py`, `prose.py`, `tables.py`, `finder.py` | Figures in the text, with every reason to doubt them |
+| `observation_store.py` | Stored figures, decisions of people, conflicts |
 | `files.py` | Files stored under their SHA-256 |
 | `migrations/` | Alembic; the only way the schema changes |
 

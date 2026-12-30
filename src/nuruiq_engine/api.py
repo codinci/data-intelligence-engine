@@ -11,19 +11,25 @@ from fastapi import Depends, FastAPI, Path, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from sqlalchemy import select, text
 from starlette.datastructures import FormData, UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
-from nuruiq_engine import jobs
+from nuruiq_engine import jobs, observation_store
 from nuruiq_engine.config import Settings, get_settings
 from nuruiq_engine.db import session_factory
 from nuruiq_engine.files import FileStore
 from nuruiq_engine.logs import configure_logging, correlation_id
-from nuruiq_engine.models import DocumentVersion, ProcessingJob
+from nuruiq_engine.models import DocumentVersion, JobStatus, ProcessingJob
 from nuruiq_engine.problems import Problem, handle_problem, handle_validation, problem_response
-from nuruiq_engine.schemas import DocumentIn, JobOut
+from nuruiq_engine.schemas import (
+    DocumentIn,
+    JobOut,
+    ObservationQuery,
+    ObservationsOut,
+    ReviewIn,
+)
 from nuruiq_engine.signing import verified_body
 from nuruiq_engine.worker import dispatch
 
@@ -141,9 +147,50 @@ def document_status(document_uuid: uuid.UUID) -> JobOut:
             .order_by(DocumentVersion.revision_id.desc(), ProcessingJob.created_at.desc())
             .limit(1)
         ).first()
-    if row is None:
-        raise Problem(404, "unknown_document", "The engine does not have this document.")
-    return _job_out(row[0], document_uuid, row[1])
+        if row is None:
+            raise Problem(404, "unknown_document", "The engine does not have this document.")
+        result = _job_out(row[0], document_uuid, row[1])
+        if row[0].status in (JobStatus.COMPLETED, JobStatus.NEEDS_REVIEW):
+            result.observations = observation_store.counts(session, row[0].version_id)
+    return result
+
+
+@app.post("/v1/documents/{document_uuid}/observations/search")
+def search_observations(document_uuid: uuid.UUID, body: Body) -> ObservationsOut:
+    """The figures in the newest revision, page by page."""
+    query = _parsed(ObservationQuery, body)
+    with session_factory()() as session:
+        return observation_store.search(session, document_uuid, query)
+
+
+@app.post("/v1/documents/{document_uuid}/observations/review")
+def review_observations(document_uuid: uuid.UUID, body: Body) -> dict[str, dict[str, int]]:
+    """Store what a person decided about some figures. All of them, or none."""
+    given = _parsed(ReviewIn, body)
+    with session_factory().begin() as session:
+        counts = observation_store.review(session, document_uuid, given)
+    log.info(
+        "Figures reviewed",
+        extra={
+            "document_uuid": document_uuid,
+            "decision": given.decision,
+            "figures": len(given.ids),
+            "reviewer": given.reviewer,
+        },
+    )
+    return {"counts": counts}
+
+
+def _parsed[T: BaseModel](model: type[T], body: IO[bytes]) -> T:
+    # Far more than a query or a hundred ids need.
+    content = body.read(64 * 1024 + 1)
+    if len(content) > 64 * 1024:
+        raise Problem(413, "body_too_large", "The limit is 64 KiB.")
+    try:
+        return model.model_validate_json(content)
+    except ValidationError as error:
+        fields = sorted({".".join(map(str, e["loc"])) or "body" for e in error.errors()})
+        raise Problem(422, "invalid_request", "Invalid: " + ", ".join(fields)) from error
 
 
 @app.post(
