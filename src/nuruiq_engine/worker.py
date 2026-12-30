@@ -34,8 +34,9 @@ app.conf.update(
     worker_prefetch_multiplier=1,
     task_soft_time_limit=settings.soft_time_limit_seconds,
     task_time_limit=settings.hard_time_limit_seconds,
-    # Give memory back after unusually large files.
+    # Give memory back after unusually large files, or the next one would lack it.
     worker_max_tasks_per_child=100,
+    worker_max_memory_per_child=settings.memory_limit_bytes // 2 // 1024,
     broker_connection_retry_on_startup=True,
     # Fail quickly when Redis is away; the sweeper repeats lost messages.
     broker_transport_options={"socket_timeout": 5, "socket_connect_timeout": 5},

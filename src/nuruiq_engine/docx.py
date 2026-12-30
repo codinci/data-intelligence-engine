@@ -27,10 +27,14 @@ from typing import Protocol
 from xml.parsers import expat
 
 from nuruiq_engine.sections import (
+    MARK,
     MAX_COLUMNS,
     MAX_RECORD_CHARACTERS,
     ROWS_PER_SECTION,
     SECTION_CHARACTERS,
+    SUBSCRIPT,
+    SUPERSCRIPT,
+    SYMBOL_FONTS,
     ExtractedSection,
     Extraction,
     ExtractionError,
@@ -49,9 +53,6 @@ MAX_BLANK_CELLS = 1_000_000
 
 # What the authors have not agreed on is not a fact, and "103" might be 10³.
 DOUBTFUL = {"tracked_changes", "shifted_text", "struck_text"}
-
-# Stands for something that was there and could not be read.
-MARK = "\N{REPLACEMENT CHARACTER}"
 
 _OFFICE = "http://schemas.openxmlformats.org/"
 _STRICT = "http://purl.oclc.org/ooxml/"
@@ -139,11 +140,6 @@ SILENT_FIELDS = {"XE", "TC", "TA", "RD", "SET", "ASK", "PRIVATE", "ADVANCE"}
 # Where the format of an element stands.
 OWNERS = {"w:rPr": "w:r", "w:pPr": "w:p", "w:trPr": "w:tr", "w:tcPr": "w:tc"}
 
-# "10" with a raised 3 is not 103, and log with a lowered 10 before a 5 is not log105.
-SUPERSCRIPT = str.maketrans("0123456789+-\u2212=()n", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿ")
-SUBSCRIPT = str.maketrans("0123456789+-\u2212=()", "₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎")
-# In these fonts "m" looks like "µ", or like a bomb.
-SYMBOL_FONTS = {"symbol", "webdings", "wingdings", "wingdings 2", "wingdings 3"}
 PRIVATE = re.compile("[\ue000-\uf8ff]")
 VISIBLE = re.compile(r"\S")
 

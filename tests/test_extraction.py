@@ -143,7 +143,8 @@ def test_reads_encodings_and_says_when_it_guessed(tmp_path, encoding, warnings):
         (b'a;"never closed\n1;2\n', "a.csv", "malformed_file"),
         # Damage does not make another delimiter look better.
         (b'a;b\n1,0;"x"oops\n2,0;3\n', "a.csv", "malformed_file"),
-        (b"%PDF-1.7\n", "a.pdf", "unsupported_format"),
+        (b"%PDF-1.7\n", "a.pdf", "malformed_file"),
+        (b"a", "a.odt", "unsupported_format"),
         (b"a,b\n", "no-extension", "unsupported_format"),
     ],
 )
