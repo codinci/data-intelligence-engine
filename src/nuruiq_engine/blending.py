@@ -143,7 +143,7 @@ class _Level(NamedTuple):
 def hides(mode: str, colour: Colour) -> bool:
     """Whether nothing of what is below can be seen through a colour."""
     # Nearly black is not enough to burn everything, nor nearly white to dodge it.
-    limit = 0 if mode in ("ColorBurn", "ColorDodge") else 2 * FAINT
+    limit = 0 if mode in ("ColorBurn", "ColorDodge") else FAINT
     if colour and max(colour) <= limit and mode in DARKENING:
         return True
     if colour and min(colour) >= 1 - limit and mode in LIGHTENING:

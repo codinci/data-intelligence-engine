@@ -1014,6 +1014,9 @@ def test_modes_that_keep_black_and_white(tmp_path, mode):
         ("ColorBurn", ".96 g ", ".06 g ", True),
         ("Saturation", "1 0 0 rg ", ".509804 .505882 .505882 rg ", True),
         ("Hue", "1 0 0 rg ", ".509804 .505882 .505882 rg ", False),
+        # Halves are rounded up.
+        ("Hue", "1 0 0 rg ", ".3 .298 .298 rg ", False),
+        ("Hue", "1 0 0 rg ", ".302 .3 .3 rg ", True),
         ("Normal", ".97 g ", "1 g ", False),
         ("Normal", ".9 g ", "1 g ", True),
     ],
@@ -1029,6 +1032,15 @@ def test_colours_are_exact(tmp_path, mode, ground, colour, shown):
 def test_a_highlight_over_letters_that_were_cut_out(tmp_path):
     cut = f"q 7 Tr {text('42')} 0 g {COVER} Q "
     assert text_of(tmp_path, cut + "/Blend gs 1 1 0 rg " + COVER) == "42"
+    # Painted twice: what is black stays black.
+    cut = f"q 7 Tr {text('42')} 0 g {COVER} /Blend gs 1 0 0 rg {COVER} Q "
+    assert text_of(tmp_path, cut + "/Lighter gs 0 1 1 rg " + COVER) == "42"
+
+
+def test_nearly_black_does_not_hide_black(tmp_path):
+    for colour, shown in ((".08 g ", "42"), (".02 g ", "")):
+        page = text("42") + "/Blend gs " + colour + COVER + " 0 0 1 rg /Full gs" + text("1", y=500)
+        assert text_of(tmp_path, page).split() == [*shown.split(), "1"]
 
 
 def test_text_that_only_lightens(tmp_path):

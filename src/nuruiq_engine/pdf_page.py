@@ -947,8 +947,8 @@ def _colour(space: PDFColorSpace, value: object) -> Colour:
         parts = [1 - min(1, ink + black) for ink in inks]
     elif len(parts) == 1:
         parts *= 3
-    # As exact as a screen.
-    red, green, blue = (round(255 * min(1, max(0, part))) / 255 for part in parts)
+    # As exact as a screen. Halves go up, unlike with round().
+    red, green, blue = (math.floor(255 * min(1, max(0, part)) + 0.5) / 255 for part in parts)
     return red, green, blue
 
 

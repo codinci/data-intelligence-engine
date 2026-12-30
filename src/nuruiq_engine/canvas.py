@@ -67,6 +67,8 @@ SMALLEST_GROUND = 1.5
 THICKEST_LINE = 3.0
 MAX_GROUND_POINTS = 100_000
 MAX_GROUNDS = 40
+# How many layers are remembered that show the same letter.
+MAX_LOOKS = 4
 
 
 class State(NamedTuple):
@@ -465,7 +467,8 @@ class Canvas:
             if self.states[index] != COVERED and shape.contains(middle) and state.shows(middle):
                 if self.stands_out(layer, self.painted, middle):
                     self.states[index] = VISIBLE
-                    self.looks[index] = self.painted, [layer]
+                    earlier = () if layer.is_plain else self.looks[index][1][-MAX_LOOKS:]
+                    self.looks[index] = self.painted, [*earlier, layer]
                 elif state.is_solid(paint):
                     # Now it looks like what is around it.
                     self.states[index] = UNSEEN
