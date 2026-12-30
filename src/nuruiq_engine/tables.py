@@ -39,6 +39,8 @@ from nuruiq_engine.reading import (
 MAX_QUOTE = 500
 # A cell with more than this holds prose, and says nothing certain about the numbers beside it.
 MAX_LABEL = 1_000
+# What takes the place of a long label that is not repeated.
+ABRIDGED = "(abridged)"
 # Looking for the header does not go further than this.
 HEADER_ROWS = 20
 
@@ -85,6 +87,10 @@ NO_VALUES = re.compile(
     r"|targets?|planned|expected|BAU|scenarios?|baseline|projected|projections?|forecast|change|changes|growth|increase|decrease"
     r"|difference|trend|slope|p-value|ranking)\b)"
 )
+# A number below "Scenario" is its name. Below "Imputed", 1 can stand for "yes", and 1000 below
+# "Multiplier" is about the number beside it.
+SCENARIO = re.compile(r"(?i:\bscenarios?\b)")
+FLAG = re.compile(r"\d|10+|1,000|1,000,000")
 # A cell that says something about a value but is none: "<0.05", "6.5-8.5".
 NO_NUMBER = re.compile(
     rf"[<>≤≥]\s*(?:{NUMBER})\s?%?|(?:{NUMBER})\s?%?\s*[<>≤≥]"
@@ -105,6 +111,8 @@ TIMES = re.compile(
 # A column for one month of many years. The value of a year is not in it.
 MONTHLY = re.compile(rf"\W*(?:\w+ )?{MONTH}(?:\s?[–-]\s?{MONTH})?\W*")
 # What stands below a table and is about it.
+NOTE = re.compile(r"\W*(?:Notes?|Remarks?)\b|\s*[*†‡]", re.IGNORECASE)
+SOURCES = re.compile(r"\W*(?:Data )?Sources?\s*:", re.IGNORECASE)
 FOOTNOTE = re.compile(r"\W*Notes?\b|\s*(?:[*†‡]|\(?[a-z\d]{1,2}[.)]\s|\^\d)", re.IGNORECASE)
 MISSING = re.compile(r"(?i:\.{2,3}|…|-+|–|—|n/?a|n\.a\.?|na|nd|x|:|null|none|)")
 
@@ -149,8 +157,8 @@ class Grid:
     caption: str
     columns: dict[int, str]
     rows: Iterable[Row]
-    # The text below it, if that is about the table.
-    notes: str = ""
+    # The texts beside its columns or below its rows, if they are about the table.
+    notes: Sequence[str] = ()
 
 
 class Around:
@@ -234,6 +242,12 @@ class TableReader:
         says = note.rest or note.period or note.place or note.units or note.others or note.marks
         return not says and not NO_VALUES.search(text)
 
+    def _is_plain_footnote(self, text: str) -> bool:
+        """The same for a text below the table, which often names its source."""
+        if SOURCES.match(text):
+            return not NO_VALUES.search(text) and not self.label(text).units
+        return self._is_plain_note(NOTE.sub("", text, count=1))
+
     def _is_plain_header(self, text: str) -> bool:
         """Whether the years or places below it are those of the values.
 
@@ -245,8 +259,8 @@ class TableReader:
     def read(self, grid: Grid) -> Iterator[Observation]:
         """All figures of a table, row by row."""
         found = list(self._read(grid))
-        if NO_VALUES.search(grid.notes):
-            # "Figures for 2020 are projected."
+        if not all(map(self._is_plain_footnote, grid.notes)):
+            # "Figures for 2020 are projected", "Values are in thousands".
             found = [replace(o, doubts=["note_not_understood", *o.doubts]) for o in found]
         yield from without_contradictions(found)
 
@@ -273,6 +287,7 @@ class TableReader:
 
         notes = {column for column, header in grid.columns.items() if NOTES.search(header)}
         rows = list(grid.rows)
+        is_scenario = {column for column, header in grid.columns.items() if SCENARIO.search(header)}
         is_year: dict[int, bool] = {}
         for row in rows:
             for column, cell in row.cells.items():
@@ -285,6 +300,7 @@ class TableReader:
             if only and column in grid.columns and not is_value:
                 times.add(column)
 
+        no_values, about_values = times | codes, times | places
         for row in rows:
             numbers: dict[int, tuple[Decimal, bool, bool]] = {}
             texts: list[tuple[int, str]] = []
@@ -293,12 +309,13 @@ class TableReader:
                 if MISSING.fullmatch(cell.strip()) and not (column in ignored and cell in "xX:"):
                     continue
                 if column in ignored:
-                    if self._is_remark(grid.columns[column], cell, column in notes):
+                    is_note = column in notes or column in is_scenario
+                    if is_note or self._is_remark(grid.columns[column], cell):
                         remarks.append(cell)
                     continue
                 if NO_NUMBER.fullmatch(fold(cell).strip()):
                     continue
-                number = None if column in times | codes else read_cell(fold(cell))
+                number = None if column in no_values else read_cell(fold(cell))
                 if number is None:
                     texts.append((column, cell))
                 else:
@@ -311,8 +328,11 @@ class TableReader:
             labels += [self.label(row.group)] if row.group else []
             headers = {column: grid.columns.get(column, "") for column, _ in texts}
             around = Around(labels, [self.label(header) for header in headers.values()])
-            always = ("note_not_understood",) * (not all(map(self._is_plain_note, remarks)))
-            if not all(self._is_plain_header(headers[c]) for c in headers if c in times | places):
+            is_noted = not all(map(self._is_plain_note, remarks)) or any(
+                self._is_flag(grid.columns.get(column, ""), row.cells[column]) for column in numbers
+            )
+            always = ("note_not_understood",) * is_noted
+            if not all(self._is_plain_header(headers[c]) for c in headers if c in about_values):
                 always += ("label_not_understood",)
             about = " | ".join(
                 " ".join(text.split())
@@ -345,25 +365,32 @@ class TableReader:
                     row=row.number,
                 )
 
-    def _is_remark(self, header: str, cell: str, is_note: bool) -> bool:
+    def _is_remark(self, header: str, cell: str) -> bool:
         """Whether a cell of a column without values says something about those beside it."""
-        if is_note:
-            return True
-        if NO_VALUES.search(header):
-            # "High" below "Scenario", but not the number below "Minimum".
-            return not any(p.fullmatch(fold(cell).strip()) for p in (CELL, NO_NUMBER))
-        return NO_VALUES.search(cell) is not None
+        if not NO_VALUES.search(header):
+            return NO_VALUES.search(cell) is not None
+        # "Yes" or 1 below "Projected", but not 500 below "Minimum".
+        is_number = any(p.fullmatch(fold(cell).strip()) for p in (CELL, NO_NUMBER))
+        return not is_number or self._is_flag(header, cell)
+
+    def _is_flag(self, header: str, cell: str) -> bool:
+        """Whether a number is perhaps a sign for something, because nothing says what it counts."""
+        if not header.strip() or not FLAG.fullmatch(fold(cell).strip()):
+            return False
+        above = self.label(header)
+        return not (above.units or above.targets or above.period or above.place)
 
     def _row_labels(
         self, texts: list[tuple[int, str]], codes: set[int], places: set[int]
     ) -> list[Label]:
         labels = []
-        named = any(column in places for column, _ in texts)
+        by_code = {
+            code: Label(text, place=Place(text, 0, len(text), code))
+            for column, text in texts
+            if column in codes and (code := from_code(text))
+        }
         for column, text in texts:
             if column in codes:
-                # A name says the same and is easier to check. Other codes say nothing.
-                if not named and (code := from_code(text)):
-                    labels.append(Label(text, place=Place(text, 0, len(text), code)))
                 continue
             label = self.label(text)
             is_known = label.place and not label.rest
@@ -376,6 +403,13 @@ class TableReader:
                 # A place that we do not know, such as "Asia & Pacific". "Total" is none.
                 label = replace(label, place=Place(text, 0, len(text), None), rest="")
             labels.append(label)
+        # A name says the same as a code, and is easier to check. If it says something else, both
+        # count. "Cork" is not in our list, and does not contradict "IE".
+        names = [label.place.code for label in labels if label.place]
+        known = [name for name in names if name]
+        for code, label in by_code.items():
+            if not names or (known and not any(name.startswith(code) for name in known)):
+                labels.append(label)
         return labels
 
     def _figure(
@@ -732,6 +766,8 @@ def _grid(
     headers: dict[int, list[str]] = {i: [] for i in range(columns.count)}
     stub: list[str] = []
     unit = ""
+    # Parts of the header that belong to no column.
+    aside: list[str] = []
     # The columns that one line of the header names all at once.
     named: set[int] = set()
     first = block[0]
@@ -745,7 +781,7 @@ def _grid(
         inside = [
             token
             for token in tokens
-            if token.end > columns.left and token.start < columns.spans[-1][1] + BESIDE
+            if token.end > columns.left and token.start < columns.ends[-1] + BESIDE
         ]
         if (
             not inside
@@ -776,19 +812,24 @@ def _grid(
         ):
             break
         years = [token for token in inside if token.is_number]
+        aside += [t.text for t in tokens if t.start >= columns.ends[-1] + BESIDE]
         if len(tokens) == 1 and named and columns.nearest(tokens[0]) in named:
             # Above a header that is complete, one text for all columns: mostly the unit.
             unit = f"{tokens[0].text} {unit}"
         elif len(years) == columns.count:
             for column, token in enumerate(years):
                 headers[column].insert(0, token.text)
+            aside += [t.text for t in inside if not t.is_number and t.start > columns.left]
             stub = [token.text for token in tokens if token.end <= columns.left] + stub
             named = set(headers)
         else:
             found: dict[int, list[str]] = {}
             for token in inside:
-                for column, word in columns.over(token):
+                over = columns.over(token)
+                for column, word in over:
                     found.setdefault(column, []).append(word)
+                if not over and NO_VALUES.search(token.text):
+                    aside.append(token.text)
             for column, words in found.items():
                 headers[column][:0] = words
             stub = [token.text for token in tokens if token.end <= columns.left] + stub
@@ -819,11 +860,11 @@ def _grid(
         f"{title} {unit}".strip(),
         {i + 1: " ".join(words) for i, words in headers.items()} | {0: " ".join(stub)},
         found_rows,
-        _footnotes(lines, block[-1] + 1),
+        [*aside, *_footnotes(lines, block[-1] + 1)],
     )
 
 
-def _footnotes(lines: list[str], line: int) -> str:
+def _footnotes(lines: list[str], line: int) -> list[str]:
     """The lines below a table that are notes."""
     while line < len(lines) and not lines[line].strip():
         line += 1
@@ -832,7 +873,7 @@ def _footnotes(lines: list[str], line: int) -> str:
         found.append(lines[line])
         line += 1
     first = next((i for i, text in enumerate(found) if FOOTNOTE.match(fold(text))), len(found))
-    return " ".join(found[first:])
+    return [" ".join(found[first:])] if found[first:] else []
 
 
 def _is_rest(text: str, label: str) -> bool:

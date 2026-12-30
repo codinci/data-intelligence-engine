@@ -357,6 +357,14 @@ def table(first, *rows):
         ("Remarks", "from 2018", "note_not_understood"),
         ("Scenario", "High", "note_not_understood"),
         ("Projected", "x", "note_not_understood"),
+        ("Projected", "1", "note_not_understood"),
+        ("Scenario", "4.5", "note_not_understood"),
+        ("Imputed", "1", "note_not_understood"),
+        ("Multiplier", "1000", "note_not_understood"),
+        ("Country code", "UG", "several_places"),
+        ("Country code", "KE", None),
+        ("Minimum", "400", None),
+        ("Projected area 2030 (ha)", "5", None),
         ("Source", "Forecast by the ministry", "note_not_understood"),
         ("Year", "2019", "several_periods"),
         ("Region", "Highlands", "several_places"),
@@ -410,11 +418,26 @@ def test_rows_that_contradict_each_other_are_not_certain():
     assert [o.doubts for o in found] == [["several_values"]] * 2
 
 
-def test_a_note_below_a_table_is_about_all_of_it():
-    rows = ["Country,2010,2020", "Kenya,500,600", "Uganda,700,800"]
-    found = table("Forest area (ha),,", *rows, "Note: 2020 is projected,,")
+@pytest.mark.parametrize(
+    "note",
+    [
+        ["Note: 2020 is projected,,"],
+        ["Note: Values are in thousands of hectares.,,"],
+        ["Note: Values are forecasts.,,", ",,"],
+        ["Note:,Values are forecasts.,"],
+        [",,", "All values are planned,,"],
+        ["Source: forecast by the ministry,,"],
+    ],
+)
+def test_a_note_below_a_table_is_about_all_of_it(note):
+    rows = ["Forest area (ha),,", "Country,2010,2020", "Kenya,500,600", "Uganda,700,800"]
+    found = table(*rows, *note)
     assert len(found) == 4
     assert not any(o.is_certain for o in found)
+    assert all(o.is_certain for o in table(*rows, "Source: FAO 2020,,"))
+
+
+def test_notes_on_a_page_are_about_the_whole_table():
     page = "Table 1: Forest area (ha)\nCountry   2010   2020\nKenya      500    600\n"
     page += "Uganda     700    800\n\n* Values for 2020 are targets.\n"
     assert not any(o.is_certain for o in read(page))
@@ -431,6 +454,14 @@ def test_a_header_between_the_rows_of_a_page(header):
         ("2019", "NP"),
         ("2020", "NP"),
     ]
+
+
+@pytest.mark.parametrize("beside", ["(projected)", "                 Targets"])
+def test_words_beside_the_header_of_a_page(beside):
+    page = f"Table 1: Forest area (ha)\nCountry   2019   2020  {beside}\nKenya      500    600\n"
+    found = read(page + "Nepal      501    601\n")
+    assert len(found) == 4
+    assert not any(o.is_certain for o in found)
 
 
 def test_words_beside_the_numbers_of_a_page():
@@ -459,6 +490,12 @@ def test_values_that_look_like_years():
     assert [(o.value, o.period_text) for o in found] == [(1900, "2019"), (2000, "2020")]
     found = table("Forest area (ha),,", "Country,2019,2020", "Kenya,1900,2000", "Nepal,5,6")
     assert [o.value for o in found if o.is_certain] == [1900, 2000, 5, 6]
+    rows = ["Forest area (ha),,", "Country,2019,2020", "Kenya,500,600"]
+    found = table(*rows, "Upper Valley,1998,2003", "Nepal,700,800")
+    assert [(o.value, o.period_text) for o in found if o.is_certain] == [
+        (500, "2019"),
+        (600, "2020"),
+    ]
     page = "Table 1: Forest area (ha)\nCountry   2019   2020\nKenya     1900   2000\n"
     page += "Nepal        5      6\n"
     assert [o.value for o in read(page) if o.is_certain] == [1900, 2000, 5, 6]
@@ -530,6 +567,9 @@ def test_a_wide_table_takes_no_longer_than_its_size():
     rows = [["Country"] * 500 + ["2020"] * 500, *[texts + numbers] * 38]
     content = "Forest area (ha)\n" + "\n".join(map(",".join, rows))
     assert read(content, row_start=1, row_end=40)
+    read("Year," * 20_000 + "Value\n" + ("1," * 20_000 + "5\n") * 2, row_start=1, row_end=3)
+    tail = "\nCountry,Year,Value\nKenya,2020,500"
+    read("A," + "x" * 90_000 + "," * 90_000 + tail, row_start=1, row_end=3)
     read("Table 1\n\n" + ("9" * 4_500 + "  Kenya  5  6\n") * 2, "KE")
     assert time.perf_counter() - begin < 20
 
