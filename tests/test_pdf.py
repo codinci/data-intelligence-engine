@@ -1032,9 +1032,19 @@ def test_colours_are_exact(tmp_path, mode, ground, colour, shown):
 def test_a_highlight_over_letters_that_were_cut_out(tmp_path):
     cut = f"q 7 Tr {text('42')} 0 g {COVER} Q "
     assert text_of(tmp_path, cut + "/Blend gs 1 1 0 rg " + COVER) == "42"
-    # Painted twice: what is black stays black.
-    cut = f"q 7 Tr {text('42')} 0 g {COVER} /Blend gs 1 0 0 rg {COVER} Q "
-    assert text_of(tmp_path, cut + "/Lighter gs 0 1 1 rg " + COVER) == "42"
+    # Painted more than once: what is black stays black.
+    for times in (1, 4, 5):
+        cut = f"1 g {COVER} q 7 Tr {text('42')} 0 g {COVER} /Blend gs 1 0 0 rg {COVER * times} Q "
+        assert text_of(tmp_path, cut + "/Lighter gs 0 1 1 rg " + COVER) == "42"
+
+
+def test_letters_that_were_cut_out_and_mixed_away(tmp_path):
+    objects = {17: b"<< /Type /ExtGState /BM /HardLight >>"}
+    page = f"0 0 1 rg {text('1', y=500)} 1 g {COVER} q 7 Tr {text('42')} 0 g {COVER} "
+    page += f"/Blend gs 1 0 0 rg {COVER} Q /Lighter gs 0 1 1 rg {COVER}"
+    [section], result = run(tmp_path, page, objects=objects)
+    assert section.content.split() == ["1"]
+    assert result.warnings == ["hidden_text"]
 
 
 def test_nearly_black_does_not_hide_black(tmp_path):

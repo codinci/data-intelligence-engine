@@ -67,7 +67,7 @@ SMALLEST_GROUND = 1.5
 THICKEST_LINE = 3.0
 MAX_GROUND_POINTS = 100_000
 MAX_GROUNDS = 40
-# How many layers are remembered that show the same letter.
+# How much is remembered of what is painted where a letter is cut out.
 MAX_LOOKS = 4
 
 
@@ -171,8 +171,10 @@ class Canvas:
         self.area = area
         self.glyphs: list[Glyph] = []
         self.states: list[int] = []
-        # When and how each of them was painted, and where something above it mixes with it.
-        self.looks: list[tuple[int, Sequence[Layer]]] = []
+        # When each of them was painted, and how: the inside and the edge can differ, and
+        # several things can lie on top of each other there.
+        self.looks: list[tuple[int, Sequence[Sequence[Layer]]]] = []
+        # Where something mixes with what is below.
         self.tinted: set[_Cell] = set()
         self.effort = 0
         self.cell = max(area[2] - area[0], area[3] - area[1], 1.0) / CELLS
@@ -254,7 +256,7 @@ class Canvas:
         ):
             visible = self._on_ground(_places(glyph)[:enough], layers)
         self.states.append(visible)
-        self.looks.append((self.painted, layers))
+        self.looks.append((self.painted, [[layer] for layer in layers]))
         if visible != COVERED:
             if hidden:
                 self.covered[number] = hidden * (BY_BAR | BY_ANY) * (1 | WITHOUT_PICTURES)
@@ -271,7 +273,7 @@ class Canvas:
         is_empty = True
         for point in points:
             below = self._below(point)
-            if any(self._stands_out(layer, below) for layer in layers):
+            if any(self._stands_out([layer], below) for layer in layers):
                 return VISIBLE
             is_empty &= not below
         if 2 * sum(map(self._is_on_text, points)) >= len(points):
@@ -292,14 +294,14 @@ class Canvas:
             ):
                 self.states[index] = COVERED
 
-    def _stays(self, point: Point, number: int, layers: Sequence[Layer]) -> bool:
+    def _stays(self, point: Point, number: int, looks: Sequence[Sequence[Layer]]) -> bool:
         above = []
         for ground in self._at(point):
             if ground.number <= number:
                 break
             above.append(ground.layer)
         below = self._below(point, number + 1)
-        return any(self._stands_out(layer, below, above[::-1]) for layer in layers)
+        return any(self._stands_out(layers, below, above[::-1]) for layers in looks)
 
     def _is_on_text(self, point: Point) -> bool:
         """Such as its own outline or shadow. To stand beside it is not enough."""
@@ -322,15 +324,15 @@ class Canvas:
 
     def stands_out(self, layer: Layer, number: int, point: Point) -> bool:
         """Whether it could be seen on what was below it at that time."""
-        return self._stands_out(layer, self._below(point, number))
+        return self._stands_out([layer], self._below(point, number))
 
     def _stands_out(
-        self, layer: Layer, below: Sequence[Layer], above: Sequence[Layer] = ()
+        self, layers: Sequence[Layer], below: Sequence[Layer], above: Sequence[Layer] = ()
     ) -> bool:
         # Each group is mixed with those around it.
-        every = (layer, *below, *above)
+        every = (*layers, *below, *above)
         self.spend(MIX_EFFORT * sum((1 + len(one.groups)) ** 2 for one in every))
-        return stands_out(layer, below, above)
+        return stands_out(layers, below, above)
 
     def _below(self, point: Point, number: int = sys.maxsize) -> list[Layer]:
         """What was painted there before that time, as far as it can still be seen."""
@@ -465,13 +467,16 @@ class Canvas:
             self.spend(1 + len(shape.edges))
             middle = _inside(self.glyphs[index], 0.5, 0.25)
             if self.states[index] != COVERED and shape.contains(middle) and state.shows(middle):
-                if self.stands_out(layer, self.painted, middle):
-                    self.states[index] = VISIBLE
-                    earlier = () if layer.is_plain else self.looks[index][1][-MAX_LOOKS:]
-                    self.looks[index] = self.painted, [*earlier, layer]
-                elif state.is_solid(paint):
-                    # Now it looks like what is around it.
-                    self.states[index] = UNSEEN
+                before = [] if layer.is_plain else self.looks[index][1]
+                looks = [[*layers, layer] for layers in before] or [[layer]]
+                if len(looks[0]) > MAX_LOOKS:
+                    # Too much to remember.
+                    looks = [[Layer(None, groups=layer.groups)]]
+                self.looks[index] = self.painted, looks
+                below = self._below(middle, self.painted)
+                is_seen = any(self._stands_out(layers, below) for layers in looks)
+                # Otherwise it looks like what is around it.
+                self.states[index] = VISIBLE if is_seen else UNSEEN
 
 
 def _places(glyph: Glyph, places: Sequence[Point] | None = None) -> list[Point]:

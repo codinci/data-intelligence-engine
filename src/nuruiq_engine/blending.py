@@ -151,26 +151,33 @@ def hides(mode: str, colour: Colour) -> bool:
     return mode in NORMAL
 
 
-def stands_out(layer: Layer, below: Sequence[Layer], above: Sequence[Layer] = ()) -> bool:
-    """Whether it changes what a reader sees. If that is unknown, it does."""
-    if layer.is_plain and below and below[-1].is_plain and not above:
-        return not _is_close(layer.colour, below[-1].colour)
-    # What nobody would see as a whole does not show in part either.
-    layer = layer._replace(is_masked=False)
+def stands_out(
+    layers: Sequence[Layer], below: Sequence[Layer], above: Sequence[Layer] = ()
+) -> bool:
+    """Whether they change what a reader sees, one on top of the other. If unknown, they do."""
+    last = layers[-1]
+    if last.is_plain and below and below[-1].is_plain and not above:
+        return not _is_close(last.colour, below[-1].colour)
+    if len(layers) == 1:
+        # What nobody would see as a whole does not show in part either.
+        layers = [last._replace(is_masked=False)]
     # Where nothing is painted, a page is transparent. But some programs start with white.
-    return any(_stands_out(layer, below, above, start) for start in (_NOTHING, _PAPER))
+    return any(_stands_out(layers, below, above, start) for start in (_NOTHING, _PAPER))
 
 
 def _stands_out(
-    layer: Layer, below: Sequence[Layer], above: Sequence[Layer], start: _Paint
+    layers: Sequence[Layer], below: Sequence[Layer], above: Sequence[Layer], start: _Paint
 ) -> bool:
     levels = [_Level(None, start)]
     for one in below:
         _enter(levels, one.groups)
         _add(levels, one)
-    _enter(levels, layer.groups)
+    _enter(levels, layers[0].groups)
     without = levels[:]
-    _add(levels, layer)
+    for one in layers:
+        _enter(levels, one.groups)
+        _enter(without, one.groups)
+        _add(levels, one)
     for one in above:
         for some in (levels, without):
             _enter(some, one.groups)
