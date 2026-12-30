@@ -29,7 +29,8 @@ AMBIGUOUS = ("Congo", "Great Britain", "Korea")
 KINDS = (
     "County|Counties|Sub-County|District|Province|State|Region|Prefecture|Department|Division|Ward|Municipality|City"
     "|Town|Village|Basin|Catchment|River|Lake|Reservoir|Dam|Delta|Estuary|Bay|Island|Islands|Mountains?|Hills|Forest"
-    "|National Park|Reserve|Station|Airport|Valley|Plateau|Coast"
+    "|National Park|Reserve|Station|Airport|Valley|Plateau|Coast|Channel|Canal|Sea|Ocean|Strait"
+    "|Desert|Peninsula|Highlands|Lowlands|Plains?|Floodplains?|Watershed|Wetlands?|Swamp|Glacier|Falls|Reef"
 )
 # A name before one of these is the same place as the name alone: "Nakuru County". The city of
 # Mexico and the coast of Kenya are not.
@@ -46,7 +47,10 @@ SOMEWHERE = [
     re.compile(spaced(pattern))
     for pattern in (
         rf"\b(?P<kind>{WORD}(?: {WORD}){{0,3}} (?:{KINDS}|{KINDS.lower()}))\b(?! [A-Z])",
-        rf"\b(?P<water>(?:Lake|River|Mount|Mt\.?(?! CO)|Port|City of|Gulf of) {WORD}(?: {WORD})?)",
+        rf"\b(?P<water>(?:Lake|River|Mount|Mt\.?(?! CO| C\b)|Port"
+        rf"|(?:City|Gulf|Bay|Sea|Straits?|Coast|Port|Province|Region|Island) of(?: the)?"
+        # Many reports are called "State of Kenya's Forests".
+        rf"|State of(?! {WORD}'s)) {WORD}(?: {WORD})?)",
         # A part of a country: "northern Kenya".
         rf"\b(?P<side>{SIDE}(?: and {SIDE})? {WORD}(?: {WORD})?)",
         # The authors know where it is, and we do not.

@@ -45,6 +45,12 @@ def _no_fraction(value: object) -> object:
     return value
 
 
+def _is_int(value: object) -> object:
+    if type(value) is not int:
+        raise ValueError("the format is a whole number")
+    return value
+
+
 # A TOML number with a fraction is a binary one, so it is written as text.
 Exact = Annotated[Decimal, BeforeValidator(_no_fraction), Field(allow_inf_nan=False, max_digits=40)]
 
@@ -64,7 +70,7 @@ class Unit(Part):
     spellings: list[Name]
     # Words that mean this unit only in documents about one country: a ton is not the same
     # everywhere. The key is the code of the country.
-    local: dict[str, list[Name]] = {}
+    local: dict[Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")], list[Name]] = {}
     # Without it, this is a unit that others are converted to.
     equals: Conversion | None = None
 
@@ -107,7 +113,7 @@ class Indicator(Part):
 
 
 class Pack(Part):
-    format: Literal[1]
+    format: Annotated[Literal[1], BeforeValidator(_is_int)]
     key: Key
     version: Annotated[str, StringConstraints(pattern=r"^\d+\.\d+\.\d+$")]
     name: Name
@@ -158,7 +164,7 @@ def _no_overlap(units: dict[str, list[str]]) -> None:
     seen: dict[str, list[tuple[str, str, bool]]] = {}
     for symbol, spellings in units.items():
         for spelling in spellings:
-            text, exact = re.sub(r"\s", "", fold(spelling)), is_exact(fold(spelling))
+            text, exact = re.sub(r"[\s-]", "", fold(spelling)), is_exact(fold(spelling))
             for other, unit, other_exact in seen.setdefault(text.lower(), []):
                 if unit != symbol and (text == other or not (exact and other_exact)):
                     raise ValueError(f"'{spelling}' is a spelling of {unit} and of {symbol}")
