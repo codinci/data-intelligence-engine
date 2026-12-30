@@ -83,6 +83,7 @@ def test_amounts_are_converted_exactly(units, text, value, base):
         "5 t\u2044ha",
         "5 t/yr/ha",
         "5·2 t",
+        "0,005 mg/L",
         "5'000 ha",
         "5 mm a day",
         "5 t CO₂e capita⁻¹",
@@ -120,6 +121,8 @@ def test_a_scale_is_no_part_of_a_number(units):
         assert [unit.scale for unit in units.labels(text)] == [None]
     assert [unit.scale for unit in units.labels("('000 ha)")] == ["'000"]
     (unit,) = units.labels(fold("Area (10³ ha)"))
+    assert units.convert(Decimal(5), unit.scale, unit.symbol) == (5000, "ha")
+    (unit,) = units.labels(fold("Area (1\u202f000 ha)"))
     assert units.convert(Decimal(5), unit.scale, unit.symbol) == (5000, "ha")
     for text in ("t CO₂e/ha", "t CO₂e per ha", "kg per 100 ha", "kg/ha"):
         assert units.labels(fold(text)) == []
@@ -206,6 +209,8 @@ def test_where_a_financial_year_starts_is_not_known(text):
         "JANUARY TO MARCH 2024",
         "15-20 March 2024",
         "2024 Q1",
+        "2024–q1",
+        "March 15–20, 2024",
         "Q1 of 2024",
         "10–12 May 2024",
         "the first half of 2024",
@@ -233,7 +238,7 @@ def test_a_cell_with_one_number(cell, expected):
 
 
 @pytest.mark.parametrize(
-    "cell", ["", "..", "n/a", "-", "<5", "5-7", "5 or 6", "1,2", "Total 5", "10³", "−10³"]
+    "cell", ["", "..", "n/a", "-", "<5", "5-7", "5 or 6", "1,2", "Total 5", "0,005", "10³", "−10³"]
 )
 def test_a_missing_value_stays_missing(cell):
     assert read_cell(fold(cell)) is None

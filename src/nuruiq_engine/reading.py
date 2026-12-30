@@ -10,7 +10,7 @@ from datetime import date
 from decimal import Context, Decimal, Inexact
 
 from nuruiq_engine.domains import Pack, is_exact
-from nuruiq_engine.folding import fold
+from nuruiq_engine.folding import fold, spaced
 from nuruiq_engine.sections import MARK
 
 SCALES = {
@@ -24,7 +24,8 @@ SCALES = {
     "billions": Decimal(10**9),
 }
 SCALE = r"(?ai:thousands?|millions?|billions?)"
-NUMBER = r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
+# "0,005" has a decimal comma, and is not 5.
+NUMBER = r"[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?"
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 MONTH = (
     r"(?:(?ai:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|June?|July?|Aug(?:ust)?"
@@ -49,11 +50,6 @@ class Period:
     split: bool = False
 
 
-def spaced(pattern: str) -> str:
-    """Between words there can be a line break, or more than one space."""
-    return pattern.replace(" ", r"\s{1,9}")
-
-
 DAY = r"[0-3]?\d(?ai:st|nd|rd|th)?"
 PERIOD = re.compile(
     spaced(
@@ -73,10 +69,10 @@ PART_OF_YEAR = re.compile(
     r"(?i:\b(?:Q[1-4](?: of)?|quarters?(?: of)?|week \d+(?: of)?|half(?: of)?|H[12](?: of)?"
     r"|spring|summer|autumn|winter|season(?: of)?|months of))[\s,]*$"
 )
-PART_AFTER = re.compile(r"[\s,-]{0,9}(?:Q[1-4]|H[12])\b")
+PART_AFTER = re.compile(r"(?i)[\s,–—-]{0,9}(?:Q[1-4]|H[12])\b")
 # "January to March 2024" and "10–12 May 2024" are not only what comes last.
 RANGE = re.compile(rf"(?:\b\d\d?|{MONTH})\s?(?:(?:[–—-]|(?i:to|and|until)|,)\s?)?$")
-MONTH_BEFORE = re.compile(rf"(?:{MONTH})[\s,–—-]*$")
+MONTH_BEFORE = re.compile(rf"(?:{MONTH})[\s\d,–—-]*$")
 FISCAL = r"(?i:\b(?:fiscal|financial|hydrological|water)(?: year)?|\bFY)"
 FISCAL_BEFORE, FISCAL_AFTER = re.compile(rf"{FISCAL}\s?$"), re.compile(rf"\s{{0,9}}{FISCAL}\b")
 
@@ -221,7 +217,8 @@ class Units:
             rf"(?:[\s-]{{0,9}}(?P<scale>{SCALE})(?: of)?)?[\s-]{{0,9}}+{unit}"
         )
         self._label = re.compile(
-            rf"(?<![\w,.-])(?:(?P<scale>{SCALE}|'?1?,?000|10\^\d\d?)(?: of)?[\s-]{{0,9}}+)?{unit}"
+            rf"(?<![\w,.-])(?:(?P<scale>{SCALE}|'?(?:1[,\s]?)?000|10\^\d\d?)(?: of)?"
+            rf"[\s-]{{0,9}}+)?{unit}"
         )
 
     def _symbol(self, match: re.Match[str]) -> str:
@@ -266,7 +263,7 @@ class Units:
 def _scale(text: str) -> Decimal:
     if text.startswith("10^"):
         return Decimal(10) ** int(text[3:])
-    return SCALES[text.lower().strip("'").replace(",", "")]
+    return SCALES[re.sub(r"[\s',]", "", text.lower())]
 
 
 def to_decimal(text: str) -> Decimal:

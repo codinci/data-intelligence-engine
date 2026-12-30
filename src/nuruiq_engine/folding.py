@@ -53,3 +53,8 @@ class Folded:
 
 def fold(text: str) -> str:
     return Folded(text).text
+
+
+def spaced(pattern: str) -> str:
+    """A regular expression in which a space also stands for several, or for a line break."""
+    return pattern.replace(" ", r"\s{1,9}")

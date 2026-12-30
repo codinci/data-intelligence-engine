@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from importlib.resources import files
 
-from nuruiq_engine.reading import spaced
+from nuruiq_engine.folding import spaced
 
 
 @dataclass(frozen=True)
@@ -133,6 +133,10 @@ def _pattern(country: str | None) -> re.Pattern[str]:
 
 def from_code(text: str) -> str | None:
     return _codes().get(text.strip().upper())
+
+
+def is_country(code: str) -> bool:
+    return len(code) == 2 and any(r["code"] == code and r["kind"] == "country" for r in _rows())
 
 
 def from_name(text: str, country: str | None = None) -> str | None:

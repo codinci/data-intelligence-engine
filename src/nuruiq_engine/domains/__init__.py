@@ -24,6 +24,7 @@ from pydantic import (
 )
 
 from nuruiq_engine.folding import fold
+from nuruiq_engine.places import is_country
 
 Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,62}$")]
 
@@ -43,6 +44,12 @@ def _no_fraction(value: object) -> object:
     if isinstance(value, float):
         raise ValueError("write a number with a fraction as text, or it is not exact")
     return value
+
+
+def _is_country(code: str) -> str:
+    if not is_country(code):
+        raise ValueError(f"'{code}' is the code of no country")
+    return code
 
 
 def _is_int(value: object) -> object:
@@ -70,7 +77,7 @@ class Unit(Part):
     spellings: list[Name]
     # Words that mean this unit only in documents about one country: a ton is not the same
     # everywhere. The key is the code of the country.
-    local: dict[Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")], list[Name]] = {}
+    local: dict[Annotated[str, AfterValidator(_is_country)], list[Name]] = {}
     # Without it, this is a unit that others are converted to.
     equals: Conversion | None = None
 
@@ -164,7 +171,9 @@ def _no_overlap(units: dict[str, list[str]]) -> None:
     seen: dict[str, list[tuple[str, str, bool]]] = {}
     for symbol, spellings in units.items():
         for spelling in spellings:
-            text, exact = re.sub(r"[\s-]", "", fold(spelling)), is_exact(fold(spelling))
+            # Between words, a document can have nothing, "-" or "of".
+            text = re.sub(r"[\s-]+(?:of\s+)?", "", fold(spelling))
+            exact = is_exact(fold(spelling))
             for other, unit, other_exact in seen.setdefault(text.lower(), []):
                 if unit != symbol and (text == other or not (exact and other_exact)):
                     raise ValueError(f"'{spelling}' is a spelling of {unit} and of {symbol}")
