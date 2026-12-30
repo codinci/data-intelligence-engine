@@ -1,0 +1,157 @@
+"""Domain packs: data files that say what to look for. The core knows no indicator.
+
+A pack is checked completely when it is read, because a mistake in one would not fail
+later: it would find wrong figures, or none.
+"""
+
+import re
+import tomllib
+from collections import Counter
+from collections.abc import Iterable
+from decimal import Decimal
+from functools import cached_property, lru_cache
+from importlib.resources import files
+from typing import Annotated, Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,62}$")]
+Name = Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
+# Written as text in the file, because a TOML number would be a binary fraction.
+Exact = Annotated[Decimal, Field(allow_inf_nan=False)]
+
+
+class Part(BaseModel):
+    # A field that is not known is a typing error, such as "minimun".
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Conversion(Part):
+    factor: Annotated[Exact, Field(gt=0)]
+    unit: Name
+
+
+class Unit(Part):
+    symbol: Name
+    spellings: list[Name]
+    # Words that mean this unit only in documents about one country: a ton is not the same
+    # everywhere. The key is the code of the country.
+    local: dict[str, list[Name]] = {}
+    # Without it, this is a unit that others are converted to.
+    equals: Conversion | None = None
+
+    def written(self, country: str | None) -> list[str]:
+        """How it is written in a document about this country."""
+        return [*self.spellings, *(self.local.get(country, []) if country else [])]
+
+
+class Measure(Part):
+    """What exactly is counted, in one unit. Only values of one measure are comparable."""
+
+    key: Key
+    name: Name
+    unit: Name
+    # Units that mean the same amount here, because the name says the rest: "CO2 emissions (kt)".
+    also: list[Name] = []
+    names: Annotated[list[Name], Field(min_length=1)]
+    # The number counts only a part, or something else, if one of these stands with it.
+    not_: Annotated[list[Name], Field(alias="not")] = []
+    # What a share may be a share of.
+    of: list[Name] = []
+    # Whether a number without a unit can be a value.
+    bare: bool = False
+    # Outside of these a value is not refused, but a person has to look.
+    minimum: Exact
+    maximum: Exact
+
+    @model_validator(mode="after")
+    def _has_a_range(self) -> Self:
+        if self.minimum >= self.maximum:
+            raise ValueError(f"{self.key}: the minimum is not below the maximum")
+        return self
+
+
+class Indicator(Part):
+    key: Key
+    name: Name
+    not_: Annotated[list[Name], Field(alias="not")] = []
+    measures: Annotated[list[Measure], Field(min_length=1)]
+
+
+class Pack(Part):
+    format: Literal[1]
+    key: Key
+    version: Annotated[str, StringConstraints(pattern=r"^\d+\.\d+\.\d+$")]
+    name: Name
+    units: list[Unit]
+    indicators: Annotated[list[Indicator], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def _is_consistent(self) -> Self:
+        units = {unit.symbol: unit for unit in self.units}
+        _unique("unit", (unit.symbol for unit in self.units))
+        _unique("spelling", (s for unit in self.units for s in set(map(plain, unit.spellings))))
+        for country in {country for unit in self.units for country in unit.local}:
+            _unique(
+                f"spelling in {country}",
+                (s for u in self.units for s in set(map(plain, u.written(country)))),
+            )
+        _unique("indicator", (indicator.key for indicator in self.indicators))
+        for unit in self.units:
+            if unit.equals:
+                base = units.get(unit.equals.unit)
+                if base is None or base.equals:
+                    raise ValueError(f"{unit.symbol}: '{unit.equals.unit}' is not a base unit")
+        for indicator in self.indicators:
+            _unique(f"measure of {indicator.key}", (m.key for m in indicator.measures))
+            for measure in indicator.measures:
+                for symbol in (measure.unit, *measure.also):
+                    if symbol not in units or units[symbol].equals:
+                        raise ValueError(f"{measure.key}: '{symbol}' is not a base unit")
+                if not units[measure.unit].spellings and not measure.bare:
+                    raise ValueError(f"{measure.key}: its unit is never written, so set bare")
+        return self
+
+    @cached_property
+    def conversions(self) -> dict[str, tuple[str, Decimal]]:
+        """For each unit the base unit, and how many of them it is."""
+        return {
+            unit.symbol: (unit.equals.unit, unit.equals.factor)
+            if unit.equals
+            else (unit.symbol, Decimal(1))
+            for unit in self.units
+        }
+
+
+def plain(spelling: str) -> str:
+    """Spellings that would match the same text are the same."""
+    text = re.sub(r"\s", "", spelling)
+    return text if is_exact(spelling) else text.lower()
+
+
+def is_exact(spelling: str) -> bool:
+    """A symbol, whose capitals matter. "Mt" is a million tonnes, and "mt" could be anything."""
+    return len(spelling) <= 3 or spelling != spelling.lower()
+
+
+def _unique(what: str, values: Iterable[str]) -> None:
+    twice = [value for value, count in Counter(values).items() if count > 1]
+    if twice:
+        raise ValueError(f"{what} is defined twice: {', '.join(twice)}")
+
+
+def read_pack(source: str) -> Pack:
+    return Pack.model_validate(tomllib.loads(source))
+
+
+@lru_cache
+def packs() -> dict[str, Pack]:
+    """All packs of this engine, by key. The file name is the key."""
+    found = {}
+    for file in files(__name__).iterdir():
+        if file.name.endswith(".toml"):
+            pack = read_pack(file.read_text(encoding="utf-8"))
+            if file.name != f"{pack.key}.toml":
+                raise ValueError(f"{file.name} contains the pack '{pack.key}'")
+            found[pack.key] = pack
+    return dict(sorted(found.items()))

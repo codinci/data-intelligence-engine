@@ -1,0 +1,418 @@
+# The environment domain. The core reads this file and knows none of these words.
+# docs/domain-packs.md in the nuruiq repository explains every field.
+format = 1
+key = "environment"
+version = "1.0.0"
+name = "Environment"
+
+# --- Units -------------------------------------------------------------------
+# A space in a spelling may be missing in a document or be a line break. Spellings with
+# capitals, or of up to three letters, must match exactly: "Mt" is not "mt".
+
+[[units]]
+symbol = "%"
+spellings = ["%", "per cent", "percent"]
+
+[[units]]
+symbol = "ha"
+spellings = ["ha", "hectare", "hectares"]
+
+[[units]]
+symbol = "km²"
+spellings = ["km2", "sq km", "sq. km", "square kilometre", "square kilometres", "square kilometer", "square kilometers"]
+equals = { factor = "100", unit = "ha" }
+
+[[units]]
+symbol = "Mha"
+spellings = ["Mha"]
+equals = { factor = "1000000", unit = "ha" }
+
+[[units]]
+symbol = "t"
+spellings = ["t", "tonne", "tonnes", "metric ton", "metric tons", "metric tonne", "metric tonnes"]
+
+[[units]]
+symbol = "kt"
+spellings = ["kt", "Gg", "kilotonne", "kilotonnes", "kiloton", "kilotons"]
+equals = { factor = "1000", unit = "t" }
+
+[[units]]
+symbol = "Mt"
+spellings = ["Mt", "megatonne", "megatonnes", "megaton", "megatons"]
+equals = { factor = "1000000", unit = "t" }
+
+[[units]]
+symbol = "Gt"
+spellings = ["Gt", "gigatonne", "gigatonnes", "gigaton", "gigatons"]
+equals = { factor = "1000000000", unit = "t" }
+
+# The ton of the United States is 2,000 pounds. Elsewhere "ton" is mostly a tonne, but not always.
+[[units]]
+symbol = "short ton"
+spellings = ["short ton", "short tons", "U.S. short tons", "US short tons"]
+local = { US = ["ton", "tons"] }
+equals = { factor = "0.90718474", unit = "t" }
+
+[[units]]
+symbol = "t CO₂e"
+spellings = [
+  "t CO2e", "t CO2 e", "t CO2-e", "t CO2-eq", "t CO2 eq", "t CO2 equivalent",
+  "tonnes CO2e", "tonnes of CO2e", "tonnes CO2 eq", "tonnes CO2 equivalent", "tonnes of CO2 equivalent",
+  "tonnes carbon dioxide equivalent", "tonnes of carbon dioxide equivalent",
+  "metric tons of carbon dioxide equivalent", "metric tons of CO2 equivalent", "metric tons CO2e",
+]
+
+[[units]]
+symbol = "kt CO₂e"
+spellings = [
+  "kt CO2e", "kt CO2 e", "kt CO2-e", "kt CO2-eq", "kt CO2 eq", "kt CO2 equivalent",
+  "Gg CO2e", "Gg CO2 e", "Gg CO2-e", "Gg CO2-eq", "Gg CO2 eq", "Gg CO2 equivalent",
+  "kilotonnes CO2e", "kilotonnes of CO2e", "kilotonnes CO2 equivalent", "kilotonnes of CO2 equivalent",
+  "kilotonnes of carbon dioxide equivalent",
+]
+equals = { factor = "1000", unit = "t CO₂e" }
+
+[[units]]
+symbol = "Mt CO₂e"
+spellings = [
+  "Mt CO2e", "Mt CO2 e", "Mt CO2-e", "Mt CO2-eq", "Mt CO2 eq", "Mt CO2 equivalent", "MMT CO2e", "MMT CO2 eq.",
+  "Tg CO2e", "Tg CO2 eq", "megatonnes CO2e", "megatonnes of CO2e", "megatonnes of CO2 equivalent",
+  "megatonnes of carbon dioxide equivalent",
+]
+equals = { factor = "1000000", unit = "t CO₂e" }
+
+[[units]]
+symbol = "Gt CO₂e"
+spellings = ["Gt CO2e", "Gt CO2 e", "Gt CO2-e", "Gt CO2-eq", "Gt CO2 eq", "gigatonnes of CO2e", "gigatonnes of CO2 equivalent"]
+equals = { factor = "1000000000", unit = "t CO₂e" }
+
+[[units]]
+symbol = "t CO₂"
+spellings = ["t CO2", "tonnes CO2", "tonnes of CO2", "tonnes of carbon dioxide", "metric tons of CO2", "metric tons of carbon dioxide"]
+
+[[units]]
+symbol = "kt CO₂"
+spellings = ["kt CO2", "Gg CO2", "kilotonnes CO2", "kilotonnes of CO2", "kilotonnes of carbon dioxide"]
+equals = { factor = "1000", unit = "t CO₂" }
+
+[[units]]
+symbol = "Mt CO₂"
+spellings = ["Mt CO2", "Tg CO2", "megatonnes of CO2", "megatonnes of carbon dioxide"]
+equals = { factor = "1000000", unit = "t CO₂" }
+
+[[units]]
+symbol = "Gt CO₂"
+spellings = ["Gt CO2", "gigatonnes of CO2", "gigatonnes of carbon dioxide"]
+equals = { factor = "1000000000", unit = "t CO₂" }
+
+[[units]]
+symbol = "GWh"
+spellings = ["GWh", "gigawatt hour", "gigawatt hours", "gigawatt-hours"]
+
+[[units]]
+symbol = "kWh"
+spellings = ["kWh", "kilowatt hours", "kilowatt-hours"]
+equals = { factor = "0.000001", unit = "GWh" }
+
+[[units]]
+symbol = "MWh"
+spellings = ["MWh", "megawatt hours", "megawatt-hours"]
+equals = { factor = "0.001", unit = "GWh" }
+
+[[units]]
+symbol = "TWh"
+spellings = ["TWh", "terawatt hour", "terawatt hours", "terawatt-hours"]
+equals = { factor = "1000", unit = "GWh" }
+
+[[units]]
+symbol = "mm"
+spellings = ["mm", "millimetre", "millimetres", "millimeter", "millimeters"]
+
+[[units]]
+symbol = "µg/m³"
+spellings = [
+  "µg/m3", "µg m-3", "µg m3", "ug/m3", "µg per m3", "micrograms per cubic metre", "micrograms per cubic meter",
+  "microgrammes per cubic metre",
+]
+
+[[units]]
+symbol = "mg/m³"
+spellings = ["mg/m3", "mg m-3"]
+equals = { factor = "1000", unit = "µg/m³" }
+
+[[units]]
+symbol = "mg/L"
+spellings = ["mg/L", "mg/l", "mg L-1", "mg l-1", "milligrams per litre", "milligrams per liter"]
+
+[[units]]
+symbol = "NTU"
+spellings = ["NTU", "N.T.U"]
+
+[[units]]
+symbol = "species"
+spellings = ["species"]
+
+# A number on its own, such as a pH value.
+[[units]]
+symbol = "1"
+spellings = []
+
+# --- Indicators --------------------------------------------------------------
+# An indicator has one or more measures: what exactly is counted, in one unit. Values of
+# different measures are never compared.
+#
+# names:  the measure is meant only if one of these stands with the number.
+# not:    it is not meant if one of these does, because the number then counts a part of
+#         it, or something else.
+# of:     for shares: what they may be a share of.
+
+[[indicators]]
+key = "forest_cover"
+name = "Forest cover"
+not = [
+  "certified", "public sector", "private sector", "privately", "owned", "ownership", "usable land", "managed", "planted", "planting", "restocking",
+  "conifers", "conifer", "broadleaves", "broadleaved", "loss", "losses", "lost", "losing", "lose", "deforestation", "degraded", "restored",
+  "protected", "primary forest", "plantation", "plantations", "mangrove", "mangroves", "definition", "minimum", "carbon code",
+  "projects",
+]
+
+  [[indicators.measures]]
+  key = "share"
+  name = "Forest as a share of the land area"
+  unit = "%"
+  names = [
+    "forest cover", "forest area", "forested area", "area of forest", "woodland area", "area of woodland",
+    "woodland cover", "tree cover", "forests cover", "forests covered", "forest covers", "woodland covers", "forest land",
+  ]
+  of = ["land area", "land", "land cover", "country", "country's land", "territory", "surface area", "land surface"]
+  minimum = "0"
+  maximum = "100"
+
+  [[indicators.measures]]
+  key = "area"
+  name = "Forest area"
+  unit = "ha"
+  names = [
+    "forest cover", "forest area", "forested area", "area of forest", "woodland area", "area of woodland",
+    "forests cover", "forests covered", "forest covers", "woodland covers", "forest land",
+    "ha of forest", "hectares of forest", "ha of woodland", "hectares of woodland",
+  ]
+  minimum = "0"
+  maximum = "5000000000"
+
+[[indicators]]
+key = "carbon_emissions"
+name = "Carbon emissions"
+not = [
+  "per capita", "per person", "per head", "per unit", "per tonne", "per GDP", "intensity",
+  "sector", "sectors", "agriculture", "agricultural", "transport", "industry", "industrial", "buildings", "residential",
+  "waste", "land use", "LULUCF", "electricity", "power", "energy", "fuel", "fuels", "fuel combustion", "coal", "gas supply",
+  "cement", "aviation", "shipping", "road", "livestock", "methane", "nitrous oxide", "F-gases", "F-gas", "deforestation",
+  "avoided", "saved", "savings", "sequester", "sequestered", "sequestration", "removals", "sink", "stock", "stored",
+  "consumption-based", "consumption", "residence", "embedded", "budget", "net account", "carbon account", "temperature adjusted",
+  "temperature-adjusted",
+]
+
+  [[indicators.measures]]
+  key = "greenhouse_gases"
+  name = "Greenhouse gas emissions"
+  unit = "t CO₂e"
+  names = ["greenhouse gas emissions", "greenhouse gases", "GHG emissions", "GHGs", "emissions of greenhouse gases", "greenhouse gas (GHG) emissions"]
+  also = ["t CO₂", "t"]
+  minimum = "0"
+  maximum = "100000000000"
+
+  [[indicators.measures]]
+  key = "carbon_dioxide"
+  name = "Carbon dioxide emissions"
+  unit = "t CO₂"
+  names = ["CO2 emissions", "carbon dioxide emissions", "emissions of CO2", "emissions of carbon dioxide", "carbon emissions", "carbon dioxide (CO2) emissions"]
+  also = ["t CO₂e", "t"]
+  minimum = "0"
+  maximum = "60000000000"
+
+[[indicators]]
+key = "renewable_energy_generation"
+name = "Renewable energy generation"
+not = [
+  "capacity", "wind", "offshore", "onshore", "solar", "solar PV", "hydro", "hydropower", "geothermal", "bioenergy", "biomass",
+  "biogas", "landfill gas", "sewage", "tidal", "wave", "heat", "transport", "consumption", "demand", "excluding", "per capita",
+  "household", "households", "fossil",
+]
+
+  [[indicators.measures]]
+  key = "electricity"
+  name = "Electricity generated from renewable sources"
+  unit = "GWh"
+  names = [
+    "renewable generation", "renewable electricity", "renewable electricity generation", "renewable energy generation",
+    "generation from renewables", "generation from renewable sources", "electricity from renewables",
+    "electricity from renewable sources", "renewables generated", "renewables generation", "renewable energy",
+    "electricity generated from renewable sources", "electricity generated from renewables", "total renewables",
+  ]
+  minimum = "0"
+  maximum = "50000000"
+
+  [[indicators.measures]]
+  key = "share_of_electricity"
+  name = "Renewable sources as a share of the electricity generated"
+  unit = "%"
+  names = [
+    "share of renewable electricity generation", "share of renewable generation", "share of renewable electricity",
+    "share of renewables", "share of renewable energy generation", "share in renewable energy generation", "share of renewable energy in electricity", "renewables' share", "renewables share", "renewable share", "renewables accounted for",
+    "renewable sources accounted for", "renewables provided", "renewables generated", "share of electricity from renewables",
+    "share of electricity generated from renewables", "share of generation from renewables",
+  ]
+  of = ["electricity", "electricity generation", "electricity generated", "generation", "total generation", "power", "power mix"]
+  minimum = "0"
+  maximum = "100"
+
+[[indicators]]
+key = "waste_generation"
+name = "Waste generation"
+not = [
+  "household", "households", "commercial", "industrial", "C&I", "construction", "demolition", "hazardous", "packaging", "food",
+  "plastic", "plastics", "electronic", "e-waste", "WEEE", "excavation", "mineral", "agricultural", "radioactive", "medical",
+  "biodegradable", "residual", "organic", "landfill", "landfilled", "recycled", "recycling", "recovered", "incinerated", "treated",
+  "collected", "disposed", "disposal", "composted", "composting", "combusted", "combustion", "landfilling", "incineration", "treatment", "exported", "imported", "litter", "per unit", "emissions", "energy from waste",
+]
+
+  [[indicators.measures]]
+  key = "total"
+  name = "Waste generated"
+  unit = "t"
+  names = ["total waste", "waste created", "waste produced", "waste generation", "waste generated", "waste arisings", "waste arising", "tonnes of waste", "generated waste"]
+  not = ["municipal", "MSW", "per capita", "per person", "per head", "kg"]
+  minimum = "0"
+  maximum = "100000000000"
+
+  [[indicators.measures]]
+  key = "municipal"
+  name = "Municipal solid waste generated"
+  unit = "t"
+  names = [
+    "municipal solid waste", "municipal waste", "MSW", "municipal waste generated", "municipal waste generation",
+    "municipal solid waste (MSW)", "municipal solid waste generated", "municipal solid waste generation",
+  ]
+  not = ["per capita", "per person", "per head"]
+  minimum = "0"
+  maximum = "10000000000"
+
+[[indicators]]
+key = "water_quality"
+name = "Water quality"
+not = ["soil", "sediment", "WHO", "EPA", "WQI", "index", "effluent", "influent", "removal", "efficiency", "wastewater", "buffer", "solution", "calibration", "calibrated", "ideal"]
+
+  [[indicators.measures]]
+  key = "ph"
+  name = "pH of water"
+  unit = "1"
+  bare = true
+  names = ["pH", "PH", "pH value", "pH values", "pH level"]
+  minimum = "0"
+  maximum = "14"
+
+  [[indicators.measures]]
+  key = "turbidity"
+  name = "Turbidity of water"
+  unit = "NTU"
+  names = ["turbidity", "turbidity value", "turbidity values", "turbidity level", "turbidity levels"]
+  minimum = "0"
+  maximum = "10000"
+
+  [[indicators.measures]]
+  key = "dissolved_oxygen"
+  name = "Dissolved oxygen in water"
+  unit = "mg/L"
+  names = ["dissolved oxygen", "DO", "dissolved oxygen (DO)", "DO level", "DO levels", "DO concentration"]
+  not = ["demand", "BOD", "COD"]
+  minimum = "0"
+  maximum = "30"
+
+  [[indicators.measures]]
+  key = "biochemical_oxygen_demand"
+  name = "Biochemical oxygen demand of water"
+  unit = "mg/L"
+  names = [
+    "biochemical oxygen demand", "biological oxygen demand", "BOD", "BOD5", "BOD value", "BOD level", "BOD levels", "BOD concentration",
+    "biochemical oxygen demand (BOD)", "biological oxygen demand (BOD)",
+  ]
+  not = ["COD", "chemical oxygen demand (COD)"]
+  minimum = "0"
+  maximum = "100000"
+
+[[indicators]]
+key = "air_pollution"
+name = "Air pollution"
+not = ["indoor", "kitchen", "stove", "emissions", "exceedance", "exceedances", "standard deviation"]
+
+  [[indicators.measures]]
+  key = "pm2_5"
+  name = "Fine particles in the air (PM2.5)"
+  unit = "µg/m³"
+  names = ["PM2.5", "PM 2.5", "PM2.5 concentration", "PM2.5 concentrations", "fine particulate matter", "fine particulate matter (PM2.5)"]
+  minimum = "0"
+  maximum = "2000"
+
+  [[indicators.measures]]
+  key = "pm10"
+  name = "Particles in the air (PM10)"
+  unit = "µg/m³"
+  names = ["PM10", "PM 10", "PM10 concentration", "PM10 concentrations"]
+  minimum = "0"
+  maximum = "5000"
+
+  [[indicators.measures]]
+  key = "no2"
+  name = "Nitrogen dioxide in the air"
+  unit = "µg/m³"
+  names = ["NO2", "nitrogen dioxide", "NO2 concentration", "NO2 concentrations", "nitrogen dioxide (NO2)"]
+  minimum = "0"
+  maximum = "2000"
+
+[[indicators]]
+key = "rainfall"
+name = "Rainfall"
+not = [
+  "daily", "per day", "a day", "monthly", "per month", "a month", "each month", "every month", "hourly", "per hour", "in one day", "24 hours", "anomaly", "anomalies",
+  "deficit", "evaporation", "evapotranspiration", "runoff", "soil moisture", "simulated", "bias", "RMSE", "trend", "per decade", "snow",
+  "season", "seasonal", "seasons", "long rains", "short rains", "winter", "spring", "summer", "autumn",
+]
+
+  [[indicators.measures]]
+  key = "total"
+  name = "Rainfall over the period"
+  unit = "mm"
+  names = [
+    "rainfall", "annual rainfall", "total rainfall", "average rainfall", "mean rainfall", "precipitation", "annual precipitation",
+    "average annual rainfall", "mean annual rainfall", "average annual precipitation", "mean annual precipitation",
+  ]
+  minimum = "0"
+  maximum = "30000"
+
+[[indicators]]
+key = "biodiversity"
+name = "Biodiversity"
+not = [
+  "vertebrates", "invertebrates", "plants", "plant", "mammals", "mammal", "birds", "bird", "fish", "fishes", "reptiles", "amphibians",
+  "insects", "molluscs", "trees", "tree", "marine", "freshwater", "endemic", "critically endangered", "vulnerable", "extinct",
+  "added", "listed",
+]
+
+  [[indicators.measures]]
+  key = "threatened_species"
+  name = "Threatened species"
+  unit = "species"
+  names = ["threatened species", "species threatened", "species are threatened", "species under threat", "threatened with extinction"]
+  bare = true
+  minimum = "0"
+  maximum = "200000"
+
+  [[indicators.measures]]
+  key = "red_list_index"
+  name = "Red List Index"
+  unit = "1"
+  bare = true
+  names = ["Red List Index", "Red List Index (RLI)", "RLI"]
+  minimum = "0"
+  maximum = "1"

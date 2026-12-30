@@ -1,0 +1,5182 @@
+code,alpha3,kind,parent,name,other_names
+001,WLD,region,,World,Global|Worldwide
+002,,region,001,Africa,
+019,,region,001,Americas,The Americas
+142,,region,001,Asia,
+150,,region,001,Europe,
+009,,region,001,Oceania,
+202,SSF,region,002,Sub-Saharan Africa,sub-Saharan Africa
+015,,region,002,Northern Africa,North Africa
+014,,region,002,Eastern Africa,East Africa
+017,,region,002,Middle Africa,Central Africa
+018,,region,002,Southern Africa,
+011,,region,002,Western Africa,West Africa
+EU,EUU,region,150,European Union,EU|EU-27|EU27
+AD,AND,country,,Andorra,
+AE,ARE,country,,United Arab Emirates,UAE
+AF,AFG,country,,Afghanistan,
+AG,ATG,country,,Antigua and Barbuda,
+AI,AIA,country,,Anguilla,
+AL,ALB,country,,Albania,
+AM,ARM,country,,Armenia,
+AO,AGO,country,,Angola,
+AQ,ATA,country,,Antarctica,
+AR,ARG,country,,Argentina,
+AS,ASM,country,,American Samoa,
+AT,AUT,country,,Austria,
+AU,AUS,country,,Australia,
+AW,ABW,country,,Aruba,
+AX,ALA,country,,Åland Islands,Aland Islands
+AZ,AZE,country,,Azerbaijan,
+BA,BIH,country,,Bosnia and Herzegovina,
+BB,BRB,country,,Barbados,
+BD,BGD,country,,Bangladesh,
+BE,BEL,country,,Belgium,
+BF,BFA,country,,Burkina Faso,
+BG,BGR,country,,Bulgaria,
+BH,BHR,country,,Bahrain,
+BI,BDI,country,,Burundi,
+BJ,BEN,country,,Benin,
+BL,BLM,country,,Saint Barthélemy,
+BM,BMU,country,,Bermuda,
+BN,BRN,country,,Brunei Darussalam,Brunei
+BO,BOL,country,,Bolivia,
+BQ,BES,country,,"Bonaire, Sint Eustatius and Saba",
+BR,BRA,country,,Brazil,
+BS,BHS,country,,Bahamas,"Bahamas, The|The Bahamas"
+BT,BTN,country,,Bhutan,
+BV,BVT,country,,Bouvet Island,
+BW,BWA,country,,Botswana,
+BY,BLR,country,,Belarus,
+BZ,BLZ,country,,Belize,
+CA,CAN,country,,Canada,
+CC,CCK,country,,Cocos (Keeling) Islands,
+CD,COD,country,,Democratic Republic of the Congo,"Congo, Dem. Rep.|Democratic Republic of Congo|DR Congo|DRC"
+CF,CAF,country,,Central African Republic,
+CG,COG,country,,Republic of the Congo,"Congo, Rep.|Republic of Congo|Congo-Brazzaville"
+CH,CHE,country,,Switzerland,
+CI,CIV,country,,Cote d'Ivoire,Côte d'Ivoire|Ivory Coast|Côte d’Ivoire
+CK,COK,country,,Cook Islands,
+CL,CHL,country,,Chile,
+CM,CMR,country,,Cameroon,
+CN,CHN,country,,People's Republic of China,China
+CO,COL,country,,Colombia,
+CR,CRI,country,,Costa Rica,
+CU,CUB,country,,Cuba,
+CV,CPV,country,,Cape Verde,Cabo Verde
+CW,CUW,country,,Curaçao,Curacao
+CX,CXR,country,,Christmas Island,
+CY,CYP,country,,Cyprus,
+CZ,CZE,country,,Czech Republic,Czechia
+DE,DEU,country,,Germany,
+DJ,DJI,country,,Djibouti,
+DK,DNK,country,,Denmark,
+DM,DMA,country,,Dominica,
+DO,DOM,country,,Dominican Republic,
+DZ,DZA,country,,Algeria,
+EC,ECU,country,,Ecuador,
+EE,EST,country,,Estonia,
+EG,EGY,country,,Egypt,"Egypt, Arab Rep."
+EH,ESH,country,,Western Sahara,
+ER,ERI,country,,Eritrea,
+ES,ESP,country,,Spain,
+ET,ETH,country,,Ethiopia,
+FI,FIN,country,,Finland,
+FJ,FJI,country,,Fiji,
+FK,FLK,country,,Falkland Islands (Malvinas),
+FM,FSM,country,,"Micronesia, Federated States of","Micronesia, Fed. Sts.|Micronesia"
+FO,FRO,country,,Faroe Islands,
+FR,FRA,country,,France,
+GA,GAB,country,,Gabon,
+GB,GBR,country,,United Kingdom,UK|U.K.|United Kingdom of Great Britain and Northern Ireland
+GD,GRD,country,,Grenada,
+GE,GEO,country,,Georgia,
+GF,GUF,country,,French Guiana,
+GG,GGY,country,,Guernsey,
+GH,GHA,country,,Ghana,
+GI,GIB,country,,Gibraltar,
+GL,GRL,country,,Greenland,
+GM,GMB,country,,Republic of The Gambia,"The Gambia|Gambia|Gambia, The"
+GN,GIN,country,,Guinea,
+GP,GLP,country,,Guadeloupe,
+GQ,GNQ,country,,Equatorial Guinea,
+GR,GRC,country,,Greece,
+GS,SGS,country,,South Georgia and the South Sandwich Islands,
+GT,GTM,country,,Guatemala,
+GU,GUM,country,,Guam,
+GW,GNB,country,,Guinea-Bissau,
+GY,GUY,country,,Guyana,
+HK,HKG,country,,Hong Kong,"Hong Kong SAR, China"
+HM,HMD,country,,Heard Island and McDonald Islands,
+HN,HND,country,,Honduras,
+HR,HRV,country,,Croatia,
+HT,HTI,country,,Haiti,
+HU,HUN,country,,Hungary,
+ID,IDN,country,,Indonesia,
+IE,IRL,country,,Ireland,
+IL,ISR,country,,Israel,
+IM,IMN,country,,Isle of Man,
+IN,IND,country,,India,
+IO,IOT,country,,British Indian Ocean Territory,
+IQ,IRQ,country,,Iraq,
+IR,IRN,country,,Islamic Republic of Iran,"Iran|Iran, Islamic Rep."
+IS,ISL,country,,Iceland,
+IT,ITA,country,,Italy,
+JE,JEY,country,,Jersey,
+JM,JAM,country,,Jamaica,
+JO,JOR,country,,Jordan,
+JP,JPN,country,,Japan,
+KE,KEN,country,,Kenya,
+KG,KGZ,country,,Kyrgyzstan,Kyrgyz Republic
+KH,KHM,country,,Cambodia,
+KI,KIR,country,,Kiribati,
+KM,COM,country,,Comoros,
+KN,KNA,country,,Saint Kitts and Nevis,St. Kitts and Nevis
+KP,PRK,country,,North Korea,"Korea, Dem. People's Rep.|Democratic People's Republic of Korea"
+KR,KOR,country,,South Korea,"Korea, Republic of|Republic of Korea|Korea, Rep."
+KW,KWT,country,,Kuwait,
+KY,CYM,country,,Cayman Islands,
+KZ,KAZ,country,,Kazakhstan,
+LA,LAO,country,,Lao People's Democratic Republic,Lao PDR|Laos
+LB,LBN,country,,Lebanon,
+LC,LCA,country,,Saint Lucia,St. Lucia
+LI,LIE,country,,Liechtenstein,
+LK,LKA,country,,Sri Lanka,
+LR,LBR,country,,Liberia,
+LS,LSO,country,,Lesotho,
+LT,LTU,country,,Lithuania,
+LU,LUX,country,,Luxembourg,
+LV,LVA,country,,Latvia,
+LY,LBY,country,,Libya,
+MA,MAR,country,,Morocco,
+MC,MCO,country,,Monaco,
+MD,MDA,country,,"Moldova, Republic of",Moldova|Republic of Moldova
+ME,MNE,country,,Montenegro,
+MF,MAF,country,,Saint Martin (French part),St. Martin (French part)
+MG,MDG,country,,Madagascar,
+MH,MHL,country,,Marshall Islands,
+MK,MKD,country,,The Republic of North Macedonia,North Macedonia
+ML,MLI,country,,Mali,
+MM,MMR,country,,Myanmar,Burma
+MN,MNG,country,,Mongolia,
+MO,MAC,country,,Macao,"Macao SAR, China|Macau"
+MP,MNP,country,,Northern Mariana Islands,
+MQ,MTQ,country,,Martinique,
+MR,MRT,country,,Mauritania,
+MS,MSR,country,,Montserrat,
+MT,MLT,country,,Malta,
+MU,MUS,country,,Mauritius,
+MV,MDV,country,,Maldives,
+MW,MWI,country,,Malawi,
+MX,MEX,country,,Mexico,
+MY,MYS,country,,Malaysia,
+MZ,MOZ,country,,Mozambique,
+NA,NAM,country,,Namibia,
+NC,NCL,country,,New Caledonia,
+NE,NER,country,,Niger,
+NF,NFK,country,,Norfolk Island,
+NG,NGA,country,,Nigeria,
+NI,NIC,country,,Nicaragua,
+NL,NLD,country,,Netherlands,The Netherlands|Netherlands (Kingdom of the)
+NO,NOR,country,,Norway,
+NP,NPL,country,,Nepal,
+NR,NRU,country,,Nauru,Naoero
+NU,NIU,country,,Niue,
+NZ,NZL,country,,New Zealand,
+OM,OMN,country,,Oman,
+PA,PAN,country,,Panama,
+PE,PER,country,,Peru,
+PF,PYF,country,,French Polynesia,
+PG,PNG,country,,Papua New Guinea,
+PH,PHL,country,,Philippines,
+PK,PAK,country,,Pakistan,
+PL,POL,country,,Poland,
+PM,SPM,country,,Saint Pierre and Miquelon,
+PN,PCN,country,,Pitcairn,Pitcairn Islands
+PR,PRI,country,,Puerto Rico,Puerto Rico (US)
+PS,PSE,country,,State of Palestine,Palestine|West Bank and Gaza
+PT,PRT,country,,Portugal,
+PW,PLW,country,,Palau,
+PY,PRY,country,,Paraguay,
+QA,QAT,country,,Qatar,
+RE,REU,country,,Reunion,
+RO,ROU,country,,Romania,
+RS,SRB,country,,Serbia,
+RU,RUS,country,,Russian Federation,Russia
+RW,RWA,country,,Rwanda,
+SA,SAU,country,,Saudi Arabia,
+SB,SLB,country,,Solomon Islands,
+SC,SYC,country,,Seychelles,
+SD,SDN,country,,Sudan,
+SE,SWE,country,,Sweden,
+SG,SGP,country,,Singapore,
+SH,SHN,country,,Saint Helena,
+SI,SVN,country,,Slovenia,
+SJ,SJM,country,,Svalbard and Jan Mayen,
+SK,SVK,country,,Slovakia,Slovak Republic
+SL,SLE,country,,Sierra Leone,
+SM,SMR,country,,San Marino,
+SN,SEN,country,,Senegal,
+SO,SOM,country,,Somalia,"Somalia, Fed. Rep."
+SR,SUR,country,,Suriname,
+SS,SSD,country,,South Sudan,
+ST,STP,country,,Sao Tome and Principe,São Tomé and Principe
+SV,SLV,country,,El Salvador,
+SX,SXM,country,,Sint Maarten (Dutch part),
+SY,SYR,country,,Syrian Arab Republic,Syria
+SZ,SWZ,country,,Eswatini,Swaziland
+TC,TCA,country,,Turks and Caicos Islands,
+TD,TCD,country,,Chad,
+TF,ATF,country,,French Southern Territories,
+TG,TGO,country,,Togo,
+TH,THA,country,,Thailand,
+TJ,TJK,country,,Tajikistan,
+TK,TKL,country,,Tokelau,
+TL,TLS,country,,Timor-Leste,East Timor
+TM,TKM,country,,Turkmenistan,
+TN,TUN,country,,Tunisia,
+TO,TON,country,,Tonga,
+TR,TUR,country,,Türkiye,Turkiye|Turkey
+TT,TTO,country,,Trinidad and Tobago,
+TV,TUV,country,,Tuvalu,
+TW,TWN,country,,"Taiwan, Province of China",Taiwan
+TZ,TZA,country,,United Republic of Tanzania,Tanzania
+UA,UKR,country,,Ukraine,
+UG,UGA,country,,Uganda,
+UM,UMI,country,,United States Minor Outlying Islands,
+US,USA,country,,United States of America,United States|USA|U.S.A.|US|U.S.
+UY,URY,country,,Uruguay,
+UZ,UZB,country,,Uzbekistan,
+VA,VAT,country,,Holy See (Vatican City State),Holy See|Vatican City
+VC,VCT,country,,Saint Vincent and the Grenadines,St. Vincent and the Grenadines
+VE,VEN,country,,Venezuela,"Venezuela, RB"
+VG,VGB,country,,"Virgin Islands, British",British Virgin Islands
+VI,VIR,country,,"Virgin Islands, U.S.",Virgin Islands (US)|Virgin Islands (U.S.)|US Virgin Islands
+VN,VNM,country,,Vietnam,Viet Nam
+VU,VUT,country,,Vanuatu,
+WF,WLF,country,,Wallis and Futuna,
+WS,WSM,country,,Samoa,
+YE,YEM,country,,Yemen,"Yemen, Rep."
+YT,MYT,country,,Mayotte,
+ZA,ZAF,country,,South Africa,
+ZM,ZMB,country,,Zambia,
+ZW,ZWE,country,,Zimbabwe,
+GB-ENG,,subdivision,GB,England,
+GB-SCT,,subdivision,GB,Scotland,
+GB-WLS,,subdivision,GB,Wales,
+GB-NIR,,subdivision,GB,Northern Ireland,
+KE-01,,subdivision,KE,Baringo,
+KE-02,,subdivision,KE,Bomet,
+KE-03,,subdivision,KE,Bungoma,
+KE-04,,subdivision,KE,Busia,
+KE-05,,subdivision,KE,Elgeyo-Marakwet,Elgeyo Marakwet|Elgeyo/Marakwet
+KE-06,,subdivision,KE,Embu,
+KE-07,,subdivision,KE,Garissa,
+KE-08,,subdivision,KE,Homa Bay,
+KE-09,,subdivision,KE,Isiolo,
+KE-10,,subdivision,KE,Kajiado,
+KE-11,,subdivision,KE,Kakamega,
+KE-12,,subdivision,KE,Kericho,
+KE-13,,subdivision,KE,Kiambu,
+KE-14,,subdivision,KE,Kilifi,
+KE-15,,subdivision,KE,Kirinyaga,
+KE-16,,subdivision,KE,Kisii,
+KE-17,,subdivision,KE,Kisumu,
+KE-18,,subdivision,KE,Kitui,
+KE-19,,subdivision,KE,Kwale,
+KE-20,,subdivision,KE,Laikipia,
+KE-21,,subdivision,KE,Lamu,
+KE-22,,subdivision,KE,Machakos,
+KE-23,,subdivision,KE,Makueni,
+KE-24,,subdivision,KE,Mandera,
+KE-25,,subdivision,KE,Marsabit,
+KE-26,,subdivision,KE,Meru,
+KE-27,,subdivision,KE,Migori,
+KE-28,,subdivision,KE,Mombasa,
+KE-29,,subdivision,KE,Murang'a,Murang’a|Muranga
+KE-30,,subdivision,KE,Nairobi,Nairobi City
+KE-31,,subdivision,KE,Nakuru,
+KE-32,,subdivision,KE,Nandi,
+KE-33,,subdivision,KE,Narok,
+KE-34,,subdivision,KE,Nyamira,
+KE-35,,subdivision,KE,Nyandarua,
+KE-36,,subdivision,KE,Nyeri,
+KE-37,,subdivision,KE,Samburu,
+KE-38,,subdivision,KE,Siaya,
+KE-39,,subdivision,KE,Taita-Taveta,Taita Taveta|Taita/Taveta
+KE-40,,subdivision,KE,Tana River,
+KE-41,,subdivision,KE,Tharaka-Nithi,Tharaka Nithi
+KE-42,,subdivision,KE,Trans Nzoia,Trans-Nzoia
+KE-43,,subdivision,KE,Turkana,
+KE-44,,subdivision,KE,Uasin Gishu,
+KE-45,,subdivision,KE,Vihiga,
+KE-46,,subdivision,KE,Wajir,
+KE-47,,subdivision,KE,West Pokot,
+AD-02,,part,AD,Canillo,
+AD-03,,part,AD,Encamp,
+AD-04,,part,AD,La Massana,
+AD-05,,part,AD,Ordino,
+AD-06,,part,AD,Sant Julià de Lòria,Sant Julia de Loria
+AD-07,,part,AD,Andorra la Vella,
+AD-08,,part,AD,Escaldes-Engordany,
+AE-AJ,,part,AE,‘Ajmān,Ajman
+AE-AZ,,part,AE,Abū Z̧aby,Abu Zaby
+AE-DU,,part,AE,Dubayy,
+AE-FU,,part,AE,Al Fujayrah,
+AE-RK,,part,AE,Ra’s al Khaymah,
+AE-SH,,part,AE,Ash Shāriqah,Ash Shariqah
+AE-UQ,,part,AE,Umm al Qaywayn,
+AF-BAL,,part,AF,Balkh,
+AF-BAM,,part,AF,Bāmyān,Bamyan
+AF-BDG,,part,AF,Bādghīs,Badghis
+AF-BDS,,part,AF,Badakhshān,Badakhshan
+AF-BGL,,part,AF,Baghlān,Baghlan
+AF-DAY,,part,AF,Dāykundī,Daykundi
+AF-FRA,,part,AF,Farāh,Farah
+AF-FYB,,part,AF,Fāryāb,Faryab
+AF-GHA,,part,AF,Ghaznī,Ghazni
+AF-GHO,,part,AF,Ghōr,Ghor
+AF-HEL,,part,AF,Helmand,
+AF-HER,,part,AF,Herāt,Herat
+AF-JOW,,part,AF,Jowzjān,Jowzjan
+AF-KAB,,part,AF,Kābul,Kabul
+AF-KAN,,part,AF,Kandahār,Kandahar
+AF-KAP,,part,AF,Kāpīsā,Kapisa
+AF-KDZ,,part,AF,Kunduz,
+AF-KHO,,part,AF,Khōst,Khost
+AF-KNR,,part,AF,Kunaṟ,Kunar
+AF-LAG,,part,AF,Laghmān,Laghman
+AF-LOG,,part,AF,Lōgar,Logar
+AF-NAN,,part,AF,Nangarhār,Nangarhar
+AF-NIM,,part,AF,Nīmrōz,Nimroz
+AF-NUR,,part,AF,Nūristān,Nuristan
+AF-PAN,,part,AF,Panjshayr,
+AF-PAR,,part,AF,Parwān,Parwan
+AF-PIA,,part,AF,Paktiyā,Paktiya
+AF-PKA,,part,AF,Paktīkā,Paktika
+AF-SAM,,part,AF,Samangān,Samangan
+AF-SAR,,part,AF,Sar-e Pul,
+AF-TAK,,part,AF,Takhār,Takhar
+AF-URU,,part,AF,Uruzgān,Uruzgan
+AF-WAR,,part,AF,Wardak,
+AF-ZAB,,part,AF,Zābul,Zabul
+AG-03,,part,AG,Saint George,
+AG-04,,part,AG,Saint John,
+AG-05,,part,AG,Saint Mary,
+AG-06,,part,AG,Saint Paul,
+AG-07,,part,AG,Saint Peter,
+AG-08,,part,AG,Saint Philip,
+AG-10,,part,AG,Barbuda,
+AG-11,,part,AG,Redonda,
+AL-01,,part,AL,Berat,
+AL-02,,part,AL,Durrës,Durres
+AL-03,,part,AL,Elbasan,
+AL-04,,part,AL,Fier,
+AL-05,,part,AL,Gjirokastër,Gjirokaster
+AL-06,,part,AL,Korçë,Korce
+AL-07,,part,AL,Kukës,Kukes
+AL-08,,part,AL,Lezhë,Lezhe
+AL-09,,part,AL,Dibër,Diber
+AL-10,,part,AL,Shkodër,Shkoder
+AL-11,,part,AL,Tiranë,Tirane
+AL-12,,part,AL,Vlorë,Vlore
+AM-AG,,part,AM,Aragac̣otn,Aragacotn
+AM-AR,,part,AM,Ararat,
+AM-AV,,part,AM,Armavir,
+AM-ER,,part,AM,Erevan,
+AM-GR,,part,AM,Geġark'unik',Gegark'unik'
+AM-KT,,part,AM,Kotayk',
+AM-LO,,part,AM,Loṙi,Lori
+AM-SH,,part,AM,Širak,Sirak
+AM-SU,,part,AM,Syunik',
+AM-TV,,part,AM,Tavuš,Tavus
+AM-VD,,part,AM,Vayoć Jor,Vayoc Jor
+AO-BGO,,part,AO,Bengo,
+AO-BGU,,part,AO,Benguela,
+AO-BIE,,part,AO,Bié,Bie
+AO-CAB,,part,AO,Cabinda,
+AO-CCU,,part,AO,Cuando Cubango,
+AO-CNN,,part,AO,Cunene,
+AO-CNO,,part,AO,Cuanza-Norte,
+AO-CUS,,part,AO,Cuanza-Sul,
+AO-HUA,,part,AO,Huambo,
+AO-HUI,,part,AO,Huíla,Huila
+AO-LNO,,part,AO,Lunda-Norte,
+AO-LSU,,part,AO,Lunda-Sul,
+AO-LUA,,part,AO,Luanda,
+AO-MAL,,part,AO,Malange,
+AO-MOX,,part,AO,Moxico,
+AO-NAM,,part,AO,Namibe,
+AO-UIG,,part,AO,Uíge,Uige
+AO-ZAI,,part,AO,Zaire,
+AR-A,,part,AR,Salta,
+AR-B,,part,AR,Buenos Aires,
+AR-C,,part,AR,Ciudad Autónoma de Buenos Aires,Ciudad Autonoma de Buenos Aires
+AR-D,,part,AR,San Luis,
+AR-E,,part,AR,Entre Ríos,Entre Rios
+AR-F,,part,AR,La Rioja,
+AR-G,,part,AR,Santiago del Estero,
+AR-H,,part,AR,Chaco,
+AR-J,,part,AR,San Juan,
+AR-K,,part,AR,Catamarca,
+AR-L,,part,AR,La Pampa,
+AR-M,,part,AR,Mendoza,
+AR-N,,part,AR,Misiones,
+AR-P,,part,AR,Formosa,
+AR-Q,,part,AR,Neuquén,Neuquen
+AR-R,,part,AR,Río Negro,Rio Negro
+AR-S,,part,AR,Santa Fe,
+AR-T,,part,AR,Tucumán,Tucuman
+AR-U,,part,AR,Chubut,
+AR-V,,part,AR,Tierra del Fuego,
+AR-W,,part,AR,Corrientes,
+AR-X,,part,AR,Córdoba,Cordoba
+AR-Y,,part,AR,Jujuy,
+AR-Z,,part,AR,Santa Cruz,
+AT-1,,part,AT,Burgenland,
+AT-2,,part,AT,Kärnten,Karnten
+AT-3,,part,AT,Niederösterreich,Niederosterreich
+AT-4,,part,AT,Oberösterreich,Oberosterreich
+AT-5,,part,AT,Salzburg,
+AT-6,,part,AT,Steiermark,
+AT-7,,part,AT,Tirol,
+AT-8,,part,AT,Vorarlberg,
+AT-9,,part,AT,Wien,
+AU-ACT,,part,AU,Australian Capital Territory,
+AU-NSW,,part,AU,New South Wales,
+AU-NT,,part,AU,Northern Territory,
+AU-QLD,,part,AU,Queensland,
+AU-SA,,part,AU,South Australia,
+AU-TAS,,part,AU,Tasmania,
+AU-VIC,,part,AU,Victoria,
+AU-WA,,part,AU,Western Australia,
+AZ-ABS,,part,AZ,Abşeron,Abseron
+AZ-AGA,,part,AZ,Ağstafa,Agstafa
+AZ-AGC,,part,AZ,Ağcabədi,Agcabədi
+AZ-AGM,,part,AZ,Ağdam,Agdam
+AZ-AGS,,part,AZ,Ağdaş,Agdas
+AZ-AGU,,part,AZ,Ağsu,Agsu
+AZ-AST,,part,AZ,Astara,
+AZ-BA,,part,AZ,Bakı,
+AZ-BAB,,part,AZ,Babək,
+AZ-BAL,,part,AZ,Balakən,
+AZ-BAR,,part,AZ,Bərdə,
+AZ-BEY,,part,AZ,Beyləqan,
+AZ-BIL,,part,AZ,Biləsuvar,
+AZ-CAB,,part,AZ,Cəbrayıl,
+AZ-CAL,,part,AZ,Cəlilabad,
+AZ-CUL,,part,AZ,Culfa,
+AZ-DAS,,part,AZ,Daşkəsən,Daskəsən
+AZ-FUZ,,part,AZ,Füzuli,Fuzuli
+AZ-GA,,part,AZ,Gəncə,
+AZ-GAD,,part,AZ,Gədəbəy,
+AZ-GOR,,part,AZ,Goranboy,
+AZ-GOY,,part,AZ,Göyçay,Goycay
+AZ-GYG,,part,AZ,Göygöl,Goygol
+AZ-HAC,,part,AZ,Hacıqabul,
+AZ-IMI,,part,AZ,İmişli,Imisli
+AZ-ISM,,part,AZ,İsmayıllı,Ismayıllı
+AZ-KAL,,part,AZ,Kəlbəcər,
+AZ-KAN,,part,AZ,Kǝngǝrli,
+AZ-KUR,,part,AZ,Kürdəmir,Kurdəmir
+AZ-LAC,,part,AZ,Laçın,Lacın
+AZ-LER,,part,AZ,Lerik,
+AZ-MAS,,part,AZ,Masallı,
+AZ-MI,,part,AZ,Mingəçevir,Mingəcevir
+AZ-NA,,part,AZ,Naftalan,
+AZ-NEF,,part,AZ,Neftçala,Neftcala
+AZ-OGU,,part,AZ,Oğuz,Oguz
+AZ-ORD,,part,AZ,Ordubad,
+AZ-QAB,,part,AZ,Qəbələ,
+AZ-QAX,,part,AZ,Qax,
+AZ-QAZ,,part,AZ,Qazax,
+AZ-QBA,,part,AZ,Quba,
+AZ-QBI,,part,AZ,Qubadlı,
+AZ-QOB,,part,AZ,Qobustan,
+AZ-QUS,,part,AZ,Qusar,
+AZ-SAB,,part,AZ,Sabirabad,
+AZ-SAD,,part,AZ,Sədərək,
+AZ-SAH,,part,AZ,Şahbuz,Sahbuz
+AZ-SAL,,part,AZ,Salyan,
+AZ-SAR,,part,AZ,Şərur,Sərur
+AZ-SAT,,part,AZ,Saatlı,
+AZ-SBN,,part,AZ,Şabran,Sabran
+AZ-SIY,,part,AZ,Siyəzən,
+AZ-SKR,,part,AZ,Şəmkir,Səmkir
+AZ-SM,,part,AZ,Sumqayıt,
+AZ-SMI,,part,AZ,Şamaxı,Samaxı
+AZ-SMX,,part,AZ,Samux,
+AZ-SR,,part,AZ,Şirvan,Sirvan
+AZ-SUS,,part,AZ,Şuşa,Susa
+AZ-TAR,,part,AZ,Tərtər,
+AZ-TOV,,part,AZ,Tovuz,
+AZ-UCA,,part,AZ,Ucar,
+AZ-XA,,part,AZ,Xankəndi,
+AZ-XAC,,part,AZ,Xaçmaz,Xacmaz
+AZ-XCI,,part,AZ,Xocalı,
+AZ-XIZ,,part,AZ,Xızı,
+AZ-XVD,,part,AZ,Xocavənd,
+AZ-YAR,,part,AZ,Yardımlı,
+AZ-ZAN,,part,AZ,Zəngilan,
+AZ-ZAQ,,part,AZ,Zaqatala,
+AZ-ZAR,,part,AZ,Zərdab,
+BA-BIH,,part,BA,Federacija Bosne i Hercegovine,
+BA-BRC,,part,BA,Brčko Distrikt,Brcko Distrikt
+BA-SRP,,part,BA,Republika Srpska,
+BB-01,,part,BB,Christ Church,
+BB-02,,part,BB,Saint Andrew,
+BB-03,,part,BB,Saint George,
+BB-04,,part,BB,Saint James,
+BB-05,,part,BB,Saint John,
+BB-06,,part,BB,Saint Joseph,
+BB-07,,part,BB,Saint Lucy,
+BB-08,,part,BB,Saint Michael,
+BB-09,,part,BB,Saint Peter,
+BB-10,,part,BB,Saint Philip,
+BB-11,,part,BB,Saint Thomas,
+BD-01,,part,BD,Bandarban,
+BD-02,,part,BD,Barguna,
+BD-03,,part,BD,Bogura,
+BD-04,,part,BD,Brahmanbaria,
+BD-05,,part,BD,Bagerhat,
+BD-07,,part,BD,Bhola,
+BD-08,,part,BD,Cumilla,
+BD-09,,part,BD,Chandpur,
+BD-11,,part,BD,Cox's Bazar,
+BD-12,,part,BD,Chuadanga,
+BD-14,,part,BD,Dinajpur,
+BD-15,,part,BD,Faridpur,
+BD-16,,part,BD,Feni,
+BD-17,,part,BD,Gopalganj,
+BD-18,,part,BD,Gazipur,
+BD-19,,part,BD,Gaibandha,
+BD-20,,part,BD,Habiganj,
+BD-21,,part,BD,Jamalpur,
+BD-22,,part,BD,Jashore,
+BD-23,,part,BD,Jhenaidah,
+BD-24,,part,BD,Joypurhat,
+BD-25,,part,BD,Jhalakathi,
+BD-26,,part,BD,Kishoreganj,
+BD-28,,part,BD,Kurigram,
+BD-29,,part,BD,Khagrachhari,
+BD-30,,part,BD,Kushtia,
+BD-31,,part,BD,Lakshmipur,
+BD-32,,part,BD,Lalmonirhat,
+BD-33,,part,BD,Manikganj,
+BD-35,,part,BD,Munshiganj,
+BD-36,,part,BD,Madaripur,
+BD-37,,part,BD,Magura,
+BD-38,,part,BD,Moulvibazar,
+BD-39,,part,BD,Meherpur,
+BD-40,,part,BD,Narayanganj,
+BD-41,,part,BD,Netrakona,
+BD-42,,part,BD,Narsingdi,
+BD-43,,part,BD,Narail,
+BD-44,,part,BD,Natore,
+BD-45,,part,BD,Chapai Nawabganj,
+BD-46,,part,BD,Nilphamari,
+BD-47,,part,BD,Noakhali,
+BD-48,,part,BD,Naogaon,
+BD-49,,part,BD,Pabna,
+BD-50,,part,BD,Pirojpur,
+BD-51,,part,BD,Patuakhali,
+BD-52,,part,BD,Panchagarh,
+BD-53,,part,BD,Rajbari,
+BD-56,,part,BD,Rangamati,
+BD-57,,part,BD,Sherpur,
+BD-58,,part,BD,Satkhira,
+BD-59,,part,BD,Sirajganj,
+BD-61,,part,BD,Sunamganj,
+BD-62,,part,BD,Shariatpur,
+BD-63,,part,BD,Tangail,
+BD-64,,part,BD,Thakurgaon,
+BE-BRU,,part,BE,Brussels Hoofdstedelijk Gewest,
+BE-VAN,,part,BE,Antwerpen,
+BE-VBR,,part,BE,Vlaams-Brabant,
+BE-VLG,,part,BE,Vlaams Gewest,
+BE-VLI,,part,BE,Limburg,
+BE-VOV,,part,BE,Oost-Vlaanderen,
+BE-VWV,,part,BE,West-Vlaanderen,
+BE-WAL,,part,BE,Waals Gewest,
+BE-WBR,,part,BE,Brabant wallon,
+BE-WHT,,part,BE,Hainaut,
+BE-WLG,,part,BE,Liège,Liege
+BE-WLX,,part,BE,Luxembourg,
+BE-WNA,,part,BE,Namur,
+BF-01,,part,BF,Boucle du Mouhoun,
+BF-02,,part,BF,Cascades,
+BF-04,,part,BF,Centre-Est,
+BF-05,,part,BF,Centre-Nord,
+BF-06,,part,BF,Centre-Ouest,
+BF-07,,part,BF,Centre-Sud,
+BF-09,,part,BF,Hauts-Bassins,
+BF-11,,part,BF,Plateau-Central,
+BF-12,,part,BF,Sahel,
+BF-13,,part,BF,Sud-Ouest,
+BF-BAL,,part,BF,Balé,Bale
+BF-BAM,,part,BF,Bam,
+BF-BAN,,part,BF,Banwa,
+BF-BAZ,,part,BF,Bazèga,Bazega
+BF-BGR,,part,BF,Bougouriba,
+BF-BLG,,part,BF,Boulgou,
+BF-BLK,,part,BF,Boulkiemdé,Boulkiemde
+BF-COM,,part,BF,Comoé,Comoe
+BF-GAN,,part,BF,Ganzourgou,
+BF-GNA,,part,BF,Gnagna,
+BF-GOU,,part,BF,Gourma,
+BF-HOU,,part,BF,Houet,
+BF-IOB,,part,BF,Ioba,
+BF-KAD,,part,BF,Kadiogo,
+BF-KEN,,part,BF,Kénédougou,Kenedougou
+BF-KMD,,part,BF,Komondjari,
+BF-KMP,,part,BF,Kompienga,
+BF-KOP,,part,BF,Koulpélogo,Koulpelogo
+BF-KOS,,part,BF,Kossi,
+BF-KOT,,part,BF,Kouritenga,
+BF-KOW,,part,BF,Kourwéogo,Kourweogo
+BF-LER,,part,BF,Léraba,Leraba
+BF-LOR,,part,BF,Loroum,
+BF-MOU,,part,BF,Mouhoun,
+BF-NAM,,part,BF,Namentenga,
+BF-NAO,,part,BF,Nahouri,
+BF-NAY,,part,BF,Nayala,
+BF-NOU,,part,BF,Noumbiel,
+BF-OUB,,part,BF,Oubritenga,
+BF-OUD,,part,BF,Oudalan,
+BF-PAS,,part,BF,Passoré,Passore
+BF-PON,,part,BF,Poni,
+BF-SEN,,part,BF,Séno,Seno
+BF-SIS,,part,BF,Sissili,
+BF-SMT,,part,BF,Sanmatenga,
+BF-SNG,,part,BF,Sanguié,Sanguie
+BF-SOM,,part,BF,Soum,
+BF-SOR,,part,BF,Sourou,
+BF-TAP,,part,BF,Tapoa,
+BF-TUI,,part,BF,Tuy,
+BF-YAG,,part,BF,Yagha,
+BF-YAT,,part,BF,Yatenga,
+BF-ZIR,,part,BF,Ziro,
+BF-ZON,,part,BF,Zondoma,
+BF-ZOU,,part,BF,Zoundwéogo,Zoundweogo
+BG-01,,part,BG,Blagoevgrad,
+BG-02,,part,BG,Burgas,
+BG-03,,part,BG,Varna,
+BG-04,,part,BG,Veliko Tarnovo,
+BG-05,,part,BG,Vidin,
+BG-06,,part,BG,Vratsa,
+BG-07,,part,BG,Gabrovo,
+BG-08,,part,BG,Dobrich,
+BG-09,,part,BG,Kardzhali,
+BG-10,,part,BG,Kyustendil,
+BG-11,,part,BG,Lovech,
+BG-12,,part,BG,Montana,
+BG-13,,part,BG,Pazardzhik,
+BG-14,,part,BG,Pernik,
+BG-15,,part,BG,Pleven,
+BG-16,,part,BG,Plovdiv,
+BG-17,,part,BG,Razgrad,
+BG-18,,part,BG,Ruse,
+BG-19,,part,BG,Silistra,
+BG-20,,part,BG,Sliven,
+BG-21,,part,BG,Smolyan,
+BG-24,,part,BG,Stara Zagora,
+BG-25,,part,BG,Targovishte,
+BG-26,,part,BG,Haskovo,
+BG-27,,part,BG,Shumen,
+BG-28,,part,BG,Yambol,
+BH-13,,part,BH,Al ‘Āşimah,Al Asimah
+BH-14,,part,BH,Al Janūbīyah,Al Janubiyah
+BH-15,,part,BH,Al Muḩarraq,Al Muharraq
+BH-17,,part,BH,Ash Shamālīyah,Ash Shamaliyah
+BI-BB,,part,BI,Bubanza,
+BI-BL,,part,BI,Bujumbura Rural,
+BI-BM,,part,BI,Bujumbura Mairie,
+BI-BR,,part,BI,Bururi,
+BI-CA,,part,BI,Cankuzo,
+BI-CI,,part,BI,Cibitoke,
+BI-GI,,part,BI,Gitega,
+BI-KI,,part,BI,Kirundo,
+BI-KR,,part,BI,Karuzi,
+BI-KY,,part,BI,Kayanza,
+BI-MA,,part,BI,Makamba,
+BI-MU,,part,BI,Muramvya,
+BI-MW,,part,BI,Mwaro,
+BI-MY,,part,BI,Muyinga,
+BI-NG,,part,BI,Ngozi,
+BI-RM,,part,BI,Rumonge,
+BI-RT,,part,BI,Rutana,
+BI-RY,,part,BI,Ruyigi,
+BJ-AK,,part,BJ,Atacora,
+BJ-AL,,part,BJ,Alibori,
+BJ-AQ,,part,BJ,Atlantique,
+BJ-BO,,part,BJ,Borgou,
+BJ-CO,,part,BJ,Collines,
+BJ-DO,,part,BJ,Donga,
+BJ-KO,,part,BJ,Couffo,
+BJ-LI,,part,BJ,Littoral,
+BJ-MO,,part,BJ,Mono,
+BJ-OU,,part,BJ,Ouémé,Oueme
+BJ-PL,,part,BJ,Plateau,
+BJ-ZO,,part,BJ,Zou,
+BN-BE,,part,BN,Belait,
+BN-BM,,part,BN,Brunei-Muara,
+BN-TE,,part,BN,Temburong,
+BN-TU,,part,BN,Tutong,
+BO-B,,part,BO,El Beni,
+BO-C,,part,BO,Cochabamba,
+BO-H,,part,BO,Chuquisaca,
+BO-L,,part,BO,La Paz,
+BO-N,,part,BO,Pando,
+BO-O,,part,BO,Oruro,
+BO-P,,part,BO,Potosí,Potosi
+BO-S,,part,BO,Santa Cruz,
+BO-T,,part,BO,Tarija,
+BQ-BO,,part,BQ,Bonaire,
+BQ-SA,,part,BQ,Saba,
+BQ-SE,,part,BQ,Sint Eustatius,
+BR-AC,,part,BR,Acre,
+BR-AL,,part,BR,Alagoas,
+BR-AM,,part,BR,Amazonas,
+BR-AP,,part,BR,Amapá,Amapa
+BR-BA,,part,BR,Bahia,
+BR-CE,,part,BR,Ceará,Ceara
+BR-DF,,part,BR,Distrito Federal,
+BR-ES,,part,BR,Espírito Santo,Espirito Santo
+BR-GO,,part,BR,Goiás,Goias
+BR-MA,,part,BR,Maranhão,Maranhao
+BR-MG,,part,BR,Minas Gerais,
+BR-MS,,part,BR,Mato Grosso do Sul,
+BR-MT,,part,BR,Mato Grosso,
+BR-PA,,part,BR,Pará,Para
+BR-PB,,part,BR,Paraíba,Paraiba
+BR-PE,,part,BR,Pernambuco,
+BR-PI,,part,BR,Piauí,Piaui
+BR-PR,,part,BR,Paraná,Parana
+BR-RJ,,part,BR,Rio de Janeiro,
+BR-RN,,part,BR,Rio Grande do Norte,
+BR-RO,,part,BR,Rondônia,Rondonia
+BR-RR,,part,BR,Roraima,
+BR-RS,,part,BR,Rio Grande do Sul,
+BR-SC,,part,BR,Santa Catarina,
+BR-SE,,part,BR,Sergipe,
+BR-SP,,part,BR,São Paulo,Sao Paulo
+BR-TO,,part,BR,Tocantins,
+BS-AK,,part,BS,Acklins,
+BS-BI,,part,BS,Bimini,
+BS-BP,,part,BS,Black Point,
+BS-BY,,part,BS,Berry Islands,
+BS-CE,,part,BS,Central Eleuthera,
+BS-CI,,part,BS,Cat Island,
+BS-CK,,part,BS,Crooked Island and Long Cay,
+BS-CO,,part,BS,Central Abaco,
+BS-CS,,part,BS,Central Andros,
+BS-EG,,part,BS,East Grand Bahama,
+BS-EX,,part,BS,Exuma,
+BS-FP,,part,BS,City of Freeport,
+BS-GC,,part,BS,Grand Cay,
+BS-HI,,part,BS,Harbour Island,
+BS-HT,,part,BS,Hope Town,
+BS-IN,,part,BS,Inagua,
+BS-LI,,part,BS,Long Island,
+BS-MC,,part,BS,Mangrove Cay,
+BS-MG,,part,BS,Mayaguana,
+BS-MI,,part,BS,Moore's Island,
+BS-NE,,part,BS,North Eleuthera,
+BS-NO,,part,BS,North Abaco,
+BS-NP,,part,BS,New Providence,
+BS-NS,,part,BS,North Andros,
+BS-RC,,part,BS,Rum Cay,
+BS-RI,,part,BS,Ragged Island,
+BS-SA,,part,BS,South Andros,
+BS-SE,,part,BS,South Eleuthera,
+BS-SO,,part,BS,South Abaco,
+BS-SS,,part,BS,San Salvador,
+BS-SW,,part,BS,Spanish Wells,
+BS-WG,,part,BS,West Grand Bahama,
+BT-11,,part,BT,Paro,
+BT-12,,part,BT,Chhukha,
+BT-13,,part,BT,Haa,
+BT-14,,part,BT,Samtse,
+BT-15,,part,BT,Thimphu,
+BT-21,,part,BT,Tsirang,
+BT-22,,part,BT,Dagana,
+BT-23,,part,BT,Punakha,
+BT-24,,part,BT,Wangdue Phodrang,
+BT-31,,part,BT,Sarpang,
+BT-32,,part,BT,Trongsa,
+BT-33,,part,BT,Bumthang,
+BT-34,,part,BT,Zhemgang,
+BT-41,,part,BT,Trashigang,
+BT-42,,part,BT,Monggar,
+BT-43,,part,BT,Pema Gatshel,
+BT-44,,part,BT,Lhuentse,
+BT-45,,part,BT,Samdrup Jongkhar,
+BT-GA,,part,BT,Gasa,
+BT-TY,,part,BT,Trashi Yangtse,
+BW-CH,,part,BW,Chobe,
+BW-FR,,part,BW,Francistown,
+BW-GA,,part,BW,Gaborone,
+BW-GH,,part,BW,Ghanzi,
+BW-JW,,part,BW,Jwaneng,
+BW-KG,,part,BW,Kgalagadi,
+BW-KL,,part,BW,Kgatleng,
+BW-KW,,part,BW,Kweneng,
+BW-LO,,part,BW,Lobatse,
+BW-SP,,part,BW,Selibe Phikwe,
+BW-ST,,part,BW,Sowa Town,
+BY-BR,,part,BY,Brestskaya voblasts',
+BY-HM,,part,BY,Horad Minsk,
+BY-HO,,part,BY,Homyel'skaya voblasts',
+BY-HR,,part,BY,Hrodzyenskaya voblasts',
+BY-MA,,part,BY,Mahilyowskaya voblasts',
+BY-MI,,part,BY,Minskaya voblasts',
+BY-VI,,part,BY,Vitsyebskaya voblasts',
+BZ-CY,,part,BZ,Cayo,
+BZ-CZL,,part,BZ,Corozal,
+BZ-OW,,part,BZ,Orange Walk,
+BZ-SC,,part,BZ,Stann Creek,
+BZ-TOL,,part,BZ,Toledo,
+CA-AB,,part,CA,Alberta,
+CA-BC,,part,CA,British Columbia,
+CA-MB,,part,CA,Manitoba,
+CA-NB,,part,CA,New Brunswick,
+CA-NL,,part,CA,Newfoundland and Labrador,
+CA-NS,,part,CA,Nova Scotia,
+CA-NT,,part,CA,Northwest Territories,
+CA-NU,,part,CA,Nunavut,
+CA-ON,,part,CA,Ontario,
+CA-PE,,part,CA,Prince Edward Island,
+CA-QC,,part,CA,Quebec,
+CA-SK,,part,CA,Saskatchewan,
+CA-YT,,part,CA,Yukon,
+CD-BC,,part,CD,Kongo Central,
+CD-BU,,part,CD,Bas-Uélé,Bas-Uele
+CD-EQ,,part,CD,Équateur,Equateur
+CD-HK,,part,CD,Haut-Katanga,
+CD-HL,,part,CD,Haut-Lomami,
+CD-HU,,part,CD,Haut-Uélé,Haut-Uele
+CD-IT,,part,CD,Ituri,
+CD-KC,,part,CD,Kasaï Central,Kasai Central
+CD-KE,,part,CD,Kasaï Oriental,Kasai Oriental
+CD-KG,,part,CD,Kwango,
+CD-KL,,part,CD,Kwilu,
+CD-KN,,part,CD,Kinshasa,
+CD-KS,,part,CD,Kasaï,Kasai
+CD-LO,,part,CD,Lomami,
+CD-LU,,part,CD,Lualaba,
+CD-MA,,part,CD,Maniema,
+CD-MN,,part,CD,Mai-Ndombe,
+CD-MO,,part,CD,Mongala,
+CD-NK,,part,CD,Nord-Kivu,
+CD-NU,,part,CD,Nord-Ubangi,
+CD-SA,,part,CD,Sankuru,
+CD-SK,,part,CD,Sud-Kivu,
+CD-SU,,part,CD,Sud-Ubangi,
+CD-TA,,part,CD,Tanganyika,
+CD-TO,,part,CD,Tshopo,
+CD-TU,,part,CD,Tshuapa,
+CF-AC,,part,CF,Ouham,
+CF-BB,,part,CF,Bamingui-Bangoran,
+CF-BGF,,part,CF,Bangui,
+CF-BK,,part,CF,Basse-Kotto,
+CF-HK,,part,CF,Haute-Kotto,
+CF-HM,,part,CF,Haut-Mbomou,
+CF-HS,,part,CF,Haute-Sangha / Mambéré-Kadéï,Haute-Sangha / Mambere-Kadei|Haute-Sangha|Mambéré-Kadéï|Mambere-Kadei
+CF-KB,,part,CF,Gribingui,
+CF-KG,,part,CF,Kémo-Gribingui,Kemo-Gribingui
+CF-LB,,part,CF,Lobaye,
+CF-MB,,part,CF,Mbomou,
+CF-MP,,part,CF,Ombella-Mpoko,
+CF-NM,,part,CF,Nana-Mambéré,Nana-Mambere
+CF-OP,,part,CF,Ouham-Pendé,Ouham-Pende
+CF-SE,,part,CF,Sangha,
+CF-UK,,part,CF,Ouaka,
+CF-VK,,part,CF,Vakaga,
+CG-11,,part,CG,Bouenza,
+CG-12,,part,CG,Pool,
+CG-13,,part,CG,Sangha,
+CG-14,,part,CG,Plateaux,
+CG-15,,part,CG,Cuvette-Ouest,
+CG-16,,part,CG,Pointe-Noire,
+CG-2,,part,CG,Lékoumou,Lekoumou
+CG-5,,part,CG,Kouilou,
+CG-7,,part,CG,Likouala,
+CG-8,,part,CG,Cuvette,
+CG-9,,part,CG,Niari,
+CG-BZV,,part,CG,Brazzaville,
+CH-AG,,part,CH,Aargau,
+CH-AI,,part,CH,Appenzell Innerrhoden,
+CH-AR,,part,CH,Appenzell Ausserrhoden,
+CH-BE,,part,CH,Bern,
+CH-BL,,part,CH,Basel-Landschaft,
+CH-BS,,part,CH,Basel-Stadt,
+CH-FR,,part,CH,Fribourg,
+CH-GE,,part,CH,Genève,Geneve
+CH-GL,,part,CH,Glarus,
+CH-GR,,part,CH,Graubünden,Graubunden
+CH-JU,,part,CH,Jura,
+CH-LU,,part,CH,Luzern,
+CH-NE,,part,CH,Neuchâtel,Neuchatel
+CH-NW,,part,CH,Nidwalden,
+CH-OW,,part,CH,Obwalden,
+CH-SG,,part,CH,Sankt Gallen,
+CH-SH,,part,CH,Schaffhausen,
+CH-SO,,part,CH,Solothurn,
+CH-SZ,,part,CH,Schwyz,
+CH-TG,,part,CH,Thurgau,
+CH-TI,,part,CH,Ticino,
+CH-UR,,part,CH,Uri,
+CH-VD,,part,CH,Vaud,
+CH-VS,,part,CH,Valais,
+CH-ZG,,part,CH,Zug,
+CH-ZH,,part,CH,Zürich,Zurich
+CI-AB,,part,CI,Abidjan,
+CI-BS,,part,CI,Bas-Sassandra,
+CI-CM,,part,CI,Comoé,Comoe
+CI-DN,,part,CI,Denguélé,Denguele
+CI-GD,,part,CI,Gôh-Djiboua,Goh-Djiboua
+CI-LC,,part,CI,Lacs,
+CI-LG,,part,CI,Lagunes,
+CI-MG,,part,CI,Montagnes,
+CI-SM,,part,CI,Sassandra-Marahoué,Sassandra-Marahoue
+CI-SV,,part,CI,Savanes,
+CI-VB,,part,CI,Vallée du Bandama,Vallee du Bandama
+CI-WR,,part,CI,Woroba,
+CI-YM,,part,CI,Yamoussoukro,
+CI-ZZ,,part,CI,Zanzan,
+CL-AI,,part,CL,Aisén del General Carlos Ibañez del Campo,Aisen del General Carlos Ibanez del Campo
+CL-AN,,part,CL,Antofagasta,
+CL-AP,,part,CL,Arica y Parinacota,
+CL-AR,,part,CL,La Araucanía,La Araucania
+CL-AT,,part,CL,Atacama,
+CL-BI,,part,CL,Biobío,Biobio
+CL-CO,,part,CL,Coquimbo,
+CL-LI,,part,CL,Libertador General Bernardo O'Higgins,
+CL-LL,,part,CL,Los Lagos,
+CL-LR,,part,CL,Los Ríos,Los Rios
+CL-MA,,part,CL,Magallanes,
+CL-ML,,part,CL,Maule,
+CL-NB,,part,CL,Ñuble,Nuble
+CL-RM,,part,CL,Región Metropolitana de Santiago,Region Metropolitana de Santiago
+CL-TA,,part,CL,Tarapacá,Tarapaca
+CL-VS,,part,CL,Valparaíso,Valparaiso
+CM-AD,,part,CM,Adamaoua,
+CM-EN,,part,CM,Far North,
+CM-LT,,part,CM,Littoral,
+CN-AH,,part,CN,Anhui Sheng,Anhui
+CN-BJ,,part,CN,Beijing Shi,Beijing
+CN-CQ,,part,CN,Chongqing Shi,Chongqing
+CN-FJ,,part,CN,Fujian Sheng,Fujian
+CN-GD,,part,CN,Guangdong Sheng,Guangdong
+CN-GS,,part,CN,Gansu Sheng,Gansu
+CN-GX,,part,CN,Guangxi Zhuangzu Zizhiqu,Guangxi
+CN-GZ,,part,CN,Guizhou Sheng,Guizhou
+CN-HA,,part,CN,Henan Sheng,Henan
+CN-HB,,part,CN,Hubei Sheng,Hubei
+CN-HE,,part,CN,Hebei Sheng,Hebei
+CN-HI,,part,CN,Hainan Sheng,Hainan
+CN-HK,,part,CN,Hong Kong SAR,
+CN-HL,,part,CN,Heilongjiang Sheng,Heilongjiang
+CN-HN,,part,CN,Hunan Sheng,Hunan
+CN-JL,,part,CN,Jilin Sheng,Jilin
+CN-JS,,part,CN,Jiangsu Sheng,Jiangsu
+CN-JX,,part,CN,Jiangxi Sheng,Jiangxi
+CN-LN,,part,CN,Liaoning Sheng,Liaoning
+CN-MO,,part,CN,Macao SAR,
+CN-NM,,part,CN,Nei Mongol Zizhiqu,Inner Mongolia
+CN-NX,,part,CN,Ningxia Huizu Zizhiqu,Ningxia
+CN-QH,,part,CN,Qinghai Sheng,Qinghai
+CN-SC,,part,CN,Sichuan Sheng,Sichuan
+CN-SD,,part,CN,Shandong Sheng,Shandong
+CN-SH,,part,CN,Shanghai Shi,Shanghai
+CN-SN,,part,CN,Shaanxi Sheng,Shaanxi
+CN-SX,,part,CN,Shanxi Sheng,Shanxi
+CN-TJ,,part,CN,Tianjin Shi,Tianjin
+CN-TW,,part,CN,Taiwan Sheng,Taiwan
+CN-XJ,,part,CN,Xinjiang Uygur Zizhiqu,Xinjiang
+CN-XZ,,part,CN,Xizang Zizhiqu,Tibet
+CN-YN,,part,CN,Yunnan Sheng,Yunnan
+CN-ZJ,,part,CN,Zhejiang Sheng,Zhejiang
+CO-AMA,,part,CO,Amazonas,
+CO-ANT,,part,CO,Antioquia,
+CO-ARA,,part,CO,Arauca,
+CO-ATL,,part,CO,Atlántico,Atlantico
+CO-BOL,,part,CO,Bolívar,Bolivar
+CO-BOY,,part,CO,Boyacá,Boyaca
+CO-CAL,,part,CO,Caldas,
+CO-CAQ,,part,CO,Caquetá,Caqueta
+CO-CAS,,part,CO,Casanare,
+CO-CAU,,part,CO,Cauca,
+CO-CES,,part,CO,Cesar,
+CO-CHO,,part,CO,Chocó,Choco
+CO-COR,,part,CO,Córdoba,Cordoba
+CO-CUN,,part,CO,Cundinamarca,
+CO-DC,,part,CO,Distrito Capital de Bogotá,Distrito Capital de Bogota
+CO-GUA,,part,CO,Guainía,Guainia
+CO-GUV,,part,CO,Guaviare,
+CO-HUI,,part,CO,Huila,
+CO-LAG,,part,CO,La Guajira,
+CO-MAG,,part,CO,Magdalena,
+CO-MET,,part,CO,Meta,
+CO-NAR,,part,CO,Nariño,Narino
+CO-NSA,,part,CO,Norte de Santander,
+CO-PUT,,part,CO,Putumayo,
+CO-QUI,,part,CO,Quindío,Quindio
+CO-RIS,,part,CO,Risaralda,
+CO-SAN,,part,CO,Santander,
+CO-SAP,,part,CO,"San Andrés, Providencia y Santa Catalina","San Andres, Providencia y Santa Catalina"
+CO-SUC,,part,CO,Sucre,
+CO-TOL,,part,CO,Tolima,
+CO-VAC,,part,CO,Valle del Cauca,
+CO-VAU,,part,CO,Vaupés,Vaupes
+CO-VID,,part,CO,Vichada,
+CR-A,,part,CR,Alajuela,
+CR-C,,part,CR,Cartago,
+CR-G,,part,CR,Guanacaste,
+CR-H,,part,CR,Heredia,
+CR-L,,part,CR,Limón,Limon
+CR-P,,part,CR,Puntarenas,
+CR-SJ,,part,CR,San José,San Jose
+CU-01,,part,CU,Pinar del Río,Pinar del Rio
+CU-03,,part,CU,La Habana,
+CU-04,,part,CU,Matanzas,
+CU-05,,part,CU,Villa Clara,
+CU-06,,part,CU,Cienfuegos,
+CU-07,,part,CU,Sancti Spíritus,Sancti Spiritus
+CU-08,,part,CU,Ciego de Ávila,Ciego de Avila
+CU-09,,part,CU,Camagüey,Camaguey
+CU-10,,part,CU,Las Tunas,
+CU-11,,part,CU,Holguín,Holguin
+CU-12,,part,CU,Granma,
+CU-13,,part,CU,Santiago de Cuba,
+CU-14,,part,CU,Guantánamo,Guantanamo
+CU-15,,part,CU,Artemisa,
+CU-16,,part,CU,Mayabeque,
+CU-99,,part,CU,Isla de la Juventud,
+CV-B,,part,CV,Ilhas de Barlavento,
+CV-BR,,part,CV,Brava,
+CV-BV,,part,CV,Boa Vista,
+CV-CA,,part,CV,Santa Catarina,
+CV-CF,,part,CV,Santa Catarina do Fogo,
+CV-CR,,part,CV,Santa Cruz,
+CV-MA,,part,CV,Maio,
+CV-MO,,part,CV,Mosteiros,
+CV-PA,,part,CV,Paul,
+CV-PN,,part,CV,Porto Novo,
+CV-PR,,part,CV,Praia,
+CV-RB,,part,CV,Ribeira Brava,
+CV-RG,,part,CV,Ribeira Grande,
+CV-RS,,part,CV,Ribeira Grande de Santiago,
+CV-S,,part,CV,Ilhas de Sotavento,
+CV-SD,,part,CV,São Domingos,Sao Domingos
+CV-SF,,part,CV,São Filipe,Sao Filipe
+CV-SL,,part,CV,Sal,
+CV-SM,,part,CV,São Miguel,Sao Miguel
+CV-SO,,part,CV,São Lourenço dos Órgãos,Sao Lourenco dos Orgaos
+CV-SS,,part,CV,São Salvador do Mundo,Sao Salvador do Mundo
+CV-SV,,part,CV,São Vicente,Sao Vicente
+CV-TA,,part,CV,Tarrafal,
+CV-TS,,part,CV,Tarrafal de São Nicolau,Tarrafal de Sao Nicolau
+CY-01,,part,CY,Lefkosia,
+CY-02,,part,CY,Lemesos,
+CY-03,,part,CY,Larnaka,
+CY-04,,part,CY,Ammochostos,
+CY-05,,part,CY,Pafos,
+CY-06,,part,CY,Keryneia,
+CZ-10,,part,CZ,"Praha, Hlavní město","Praha, Hlavni mesto"
+CZ-20,,part,CZ,Středočeský kraj,Stredocesky kraj
+CZ-201,,part,CZ,Benešov,Benesov
+CZ-202,,part,CZ,Beroun,
+CZ-203,,part,CZ,Kladno,
+CZ-204,,part,CZ,Kolín,Kolin
+CZ-205,,part,CZ,Kutná Hora,Kutna Hora
+CZ-206,,part,CZ,Mělník,Melnik
+CZ-207,,part,CZ,Mladá Boleslav,Mlada Boleslav
+CZ-208,,part,CZ,Nymburk,
+CZ-209,,part,CZ,Praha-východ,Praha-vychod
+CZ-20A,,part,CZ,Praha-západ,Praha-zapad
+CZ-20B,,part,CZ,Příbram,Pribram
+CZ-20C,,part,CZ,Rakovník,Rakovnik
+CZ-31,,part,CZ,Jihočeský kraj,Jihocesky kraj
+CZ-311,,part,CZ,České Budějovice,Ceske Budejovice
+CZ-312,,part,CZ,Český Krumlov,Cesky Krumlov
+CZ-313,,part,CZ,Jindřichův Hradec,Jindrichuv Hradec
+CZ-314,,part,CZ,Písek,Pisek
+CZ-315,,part,CZ,Prachatice,
+CZ-316,,part,CZ,Strakonice,
+CZ-317,,part,CZ,Tábor,Tabor
+CZ-32,,part,CZ,Plzeňský kraj,Plzensky kraj
+CZ-321,,part,CZ,Domažlice,Domazlice
+CZ-322,,part,CZ,Klatovy,
+CZ-323,,part,CZ,Plzeň-město,Plzen-mesto
+CZ-324,,part,CZ,Plzeň-jih,Plzen-jih
+CZ-325,,part,CZ,Plzeň-sever,Plzen-sever
+CZ-326,,part,CZ,Rokycany,
+CZ-327,,part,CZ,Tachov,
+CZ-41,,part,CZ,Karlovarský kraj,Karlovarsky kraj
+CZ-411,,part,CZ,Cheb,
+CZ-412,,part,CZ,Karlovy Vary,
+CZ-413,,part,CZ,Sokolov,
+CZ-42,,part,CZ,Ústecký kraj,Ustecky kraj
+CZ-421,,part,CZ,Děčín,Decin
+CZ-422,,part,CZ,Chomutov,
+CZ-423,,part,CZ,Litoměřice,Litomerice
+CZ-424,,part,CZ,Louny,
+CZ-425,,part,CZ,Most,
+CZ-426,,part,CZ,Teplice,
+CZ-427,,part,CZ,Ústí nad Labem,Usti nad Labem
+CZ-51,,part,CZ,Liberecký kraj,Liberecky kraj
+CZ-511,,part,CZ,Česká Lípa,Ceska Lipa
+CZ-512,,part,CZ,Jablonec nad Nisou,
+CZ-513,,part,CZ,Liberec,
+CZ-514,,part,CZ,Semily,
+CZ-52,,part,CZ,Královéhradecký kraj,Kralovehradecky kraj
+CZ-521,,part,CZ,Hradec Králové,Hradec Kralove
+CZ-522,,part,CZ,Jičín,Jicin
+CZ-523,,part,CZ,Náchod,Nachod
+CZ-524,,part,CZ,Rychnov nad Kněžnou,Rychnov nad Kneznou
+CZ-525,,part,CZ,Trutnov,
+CZ-53,,part,CZ,Pardubický kraj,Pardubicky kraj
+CZ-531,,part,CZ,Chrudim,
+CZ-532,,part,CZ,Pardubice,
+CZ-533,,part,CZ,Svitavy,
+CZ-534,,part,CZ,Ústí nad Orlicí,Usti nad Orlici
+CZ-63,,part,CZ,Kraj Vysočina,Kraj Vysocina
+CZ-631,,part,CZ,Havlíčkův Brod,Havlickuv Brod
+CZ-632,,part,CZ,Jihlava,
+CZ-633,,part,CZ,Pelhřimov,Pelhrimov
+CZ-634,,part,CZ,Třebíč,Trebic
+CZ-635,,part,CZ,Žďár nad Sázavou,Zdar nad Sazavou
+CZ-64,,part,CZ,Jihomoravský kraj,Jihomoravsky kraj
+CZ-641,,part,CZ,Blansko,
+CZ-642,,part,CZ,Brno-město,Brno-mesto
+CZ-643,,part,CZ,Brno-venkov,
+CZ-644,,part,CZ,Břeclav,Breclav
+CZ-645,,part,CZ,Hodonín,Hodonin
+CZ-646,,part,CZ,Vyškov,Vyskov
+CZ-647,,part,CZ,Znojmo,
+CZ-71,,part,CZ,Olomoucký kraj,Olomoucky kraj
+CZ-711,,part,CZ,Jeseník,Jesenik
+CZ-712,,part,CZ,Olomouc,
+CZ-713,,part,CZ,Prostějov,Prostejov
+CZ-714,,part,CZ,Přerov,Prerov
+CZ-715,,part,CZ,Šumperk,Sumperk
+CZ-72,,part,CZ,Zlínský kraj,Zlinsky kraj
+CZ-721,,part,CZ,Kroměříž,Kromeriz
+CZ-722,,part,CZ,Uherské Hradiště,Uherske Hradiste
+CZ-723,,part,CZ,Vsetín,Vsetin
+CZ-724,,part,CZ,Zlín,Zlin
+CZ-80,,part,CZ,Moravskoslezský kraj,Moravskoslezsky kraj
+CZ-801,,part,CZ,Bruntál,Bruntal
+CZ-802,,part,CZ,Frýdek-Místek,Frydek-Mistek
+CZ-803,,part,CZ,Karviná,Karvina
+CZ-804,,part,CZ,Nový Jičín,Novy Jicin
+CZ-805,,part,CZ,Opava,
+CZ-806,,part,CZ,Ostrava-město,Ostrava-mesto
+DE-BB,,part,DE,Brandenburg,
+DE-BE,,part,DE,Berlin,
+DE-BW,,part,DE,Baden-Württemberg,Baden-Wurttemberg
+DE-BY,,part,DE,Bayern,
+DE-HB,,part,DE,Bremen,
+DE-HE,,part,DE,Hessen,
+DE-HH,,part,DE,Hamburg,
+DE-MV,,part,DE,Mecklenburg-Vorpommern,
+DE-NI,,part,DE,Niedersachsen,
+DE-NW,,part,DE,Nordrhein-Westfalen,
+DE-RP,,part,DE,Rheinland-Pfalz,
+DE-SH,,part,DE,Schleswig-Holstein,
+DE-SL,,part,DE,Saarland,
+DE-SN,,part,DE,Sachsen,
+DE-ST,,part,DE,Sachsen-Anhalt,
+DE-TH,,part,DE,Thüringen,Thuringen
+DJ-AR,,part,DJ,Arta,
+DJ-AS,,part,DJ,Ali Sabieh,
+DJ-DI,,part,DJ,Dikhil,
+DJ-OB,,part,DJ,Obock,
+DJ-TA,,part,DJ,Tadjourah,
+DK-020,,part,DK,Frederiksborg,
+DK-025,,part,DK,Roskilde,
+DK-030,,part,DK,Vestsjælland,
+DK-035,,part,DK,Storstrøm,
+DK-040,,part,DK,Bornholm,
+DK-042,,part,DK,Fyn,
+DK-050,,part,DK,Sønderjylland,
+DK-055,,part,DK,Ribe,
+DK-060,,part,DK,Vejle,
+DK-065,,part,DK,Ringkøbing,
+DK-070,,part,DK,Århus,Arhus
+DK-076,,part,DK,Viborg,
+DK-080,,part,DK,Nordjylland,
+DK-147,,part,DK,Frederiksberg,
+DK-81,,part,DK,Region Nordjylland,
+DK-82,,part,DK,Region Midjylland,
+DK-83,,part,DK,Region Syddanmark,
+DK-84,,part,DK,Region Hovedstaden,
+DK-85,,part,DK,Region Sjælland,
+DM-02,,part,DM,Saint Andrew,
+DM-03,,part,DM,Saint David,
+DM-04,,part,DM,Saint George,
+DM-05,,part,DM,Saint John,
+DM-06,,part,DM,Saint Joseph,
+DM-07,,part,DM,Saint Luke,
+DM-08,,part,DM,Saint Mark,
+DM-09,,part,DM,Saint Patrick,
+DM-10,,part,DM,Saint Paul,
+DM-11,,part,DM,Saint Peter,
+DO-01,,part,DO,Distrito Nacional,
+DO-02,,part,DO,Azua,
+DO-03,,part,DO,Baoruco,
+DO-04,,part,DO,Barahona,
+DO-05,,part,DO,Dajabón,Dajabon
+DO-06,,part,DO,Duarte,
+DO-07,,part,DO,Elías Piña,Elias Pina
+DO-08,,part,DO,El Seibo,
+DO-09,,part,DO,Espaillat,
+DO-10,,part,DO,Independencia,
+DO-11,,part,DO,La Altagracia,
+DO-12,,part,DO,La Romana,
+DO-13,,part,DO,La Vega,
+DO-14,,part,DO,María Trinidad Sánchez,Maria Trinidad Sanchez
+DO-15,,part,DO,Monte Cristi,
+DO-16,,part,DO,Pedernales,
+DO-17,,part,DO,Peravia,
+DO-18,,part,DO,Puerto Plata,
+DO-19,,part,DO,Hermanas Mirabal,
+DO-20,,part,DO,Samaná,Samana
+DO-21,,part,DO,San Cristóbal,San Cristobal
+DO-22,,part,DO,San Juan,
+DO-23,,part,DO,San Pedro de Macorís,San Pedro de Macoris
+DO-24,,part,DO,Sánchez Ramírez,Sanchez Ramirez
+DO-25,,part,DO,Santiago,
+DO-26,,part,DO,Santiago Rodríguez,Santiago Rodriguez
+DO-27,,part,DO,Valverde,
+DO-28,,part,DO,Monseñor Nouel,Monsenor Nouel
+DO-29,,part,DO,Monte Plata,
+DO-30,,part,DO,Hato Mayor,
+DO-31,,part,DO,San José de Ocoa,San Jose de Ocoa
+DO-32,,part,DO,Santo Domingo,
+DO-33,,part,DO,Cibao Nordeste,
+DO-34,,part,DO,Cibao Noroeste,
+DO-35,,part,DO,Cibao Norte,
+DO-36,,part,DO,Cibao Sur,
+DO-37,,part,DO,El Valle,
+DO-38,,part,DO,Enriquillo,
+DO-39,,part,DO,Higuamo,
+DO-40,,part,DO,Ozama,
+DO-41,,part,DO,Valdesia,
+DO-42,,part,DO,Yuma,
+DZ-01,,part,DZ,Adrar,
+DZ-02,,part,DZ,Chlef,
+DZ-03,,part,DZ,Laghouat,
+DZ-04,,part,DZ,Oum el Bouaghi,
+DZ-05,,part,DZ,Batna,
+DZ-06,,part,DZ,Béjaïa,Bejaia
+DZ-07,,part,DZ,Biskra,
+DZ-08,,part,DZ,Béchar,Bechar
+DZ-09,,part,DZ,Blida,
+DZ-10,,part,DZ,Bouira,
+DZ-11,,part,DZ,Tamanrasset,
+DZ-12,,part,DZ,Tébessa,Tebessa
+DZ-13,,part,DZ,Tlemcen,
+DZ-14,,part,DZ,Tiaret,
+DZ-15,,part,DZ,Tizi Ouzou,
+DZ-16,,part,DZ,Alger,
+DZ-17,,part,DZ,Djelfa,
+DZ-18,,part,DZ,Jijel,
+DZ-19,,part,DZ,Sétif,Setif
+DZ-20,,part,DZ,Saïda,Saida
+DZ-21,,part,DZ,Skikda,
+DZ-22,,part,DZ,Sidi Bel Abbès,Sidi Bel Abbes
+DZ-23,,part,DZ,Annaba,
+DZ-24,,part,DZ,Guelma,
+DZ-25,,part,DZ,Constantine,
+DZ-26,,part,DZ,Médéa,Medea
+DZ-27,,part,DZ,Mostaganem,
+DZ-28,,part,DZ,M'sila,
+DZ-29,,part,DZ,Mascara,
+DZ-30,,part,DZ,Ouargla,
+DZ-31,,part,DZ,Oran,
+DZ-32,,part,DZ,El Bayadh,
+DZ-33,,part,DZ,Illizi,
+DZ-34,,part,DZ,Bordj Bou Arréridj,Bordj Bou Arreridj
+DZ-35,,part,DZ,Boumerdès,Boumerdes
+DZ-36,,part,DZ,El Tarf,
+DZ-37,,part,DZ,Tindouf,
+DZ-38,,part,DZ,Tissemsilt,
+DZ-39,,part,DZ,El Oued,
+DZ-40,,part,DZ,Khenchela,
+DZ-41,,part,DZ,Souk Ahras,
+DZ-42,,part,DZ,Tipaza,
+DZ-43,,part,DZ,Mila,
+DZ-44,,part,DZ,Aïn Defla,Ain Defla
+DZ-45,,part,DZ,Naama,
+DZ-46,,part,DZ,Aïn Témouchent,Ain Temouchent
+DZ-47,,part,DZ,Ghardaïa,Ghardaia
+DZ-48,,part,DZ,Relizane,
+DZ-49,,part,DZ,Timimoun,
+DZ-50,,part,DZ,Bordj Badji Mokhtar,
+DZ-51,,part,DZ,Ouled Djellal,
+DZ-52,,part,DZ,Béni Abbès,Beni Abbes
+DZ-53,,part,DZ,In Salah,
+DZ-54,,part,DZ,In Guezzam,
+DZ-55,,part,DZ,Touggourt,
+DZ-56,,part,DZ,Djanet,
+DZ-57,,part,DZ,El Meghaier,
+DZ-58,,part,DZ,El Meniaa,
+EC-A,,part,EC,Azuay,
+EC-B,,part,EC,Bolívar,Bolivar
+EC-C,,part,EC,Carchi,
+EC-D,,part,EC,Orellana,
+EC-E,,part,EC,Esmeraldas,
+EC-F,,part,EC,Cañar,Canar
+EC-G,,part,EC,Guayas,
+EC-H,,part,EC,Chimborazo,
+EC-I,,part,EC,Imbabura,
+EC-L,,part,EC,Loja,
+EC-M,,part,EC,Manabí,Manabi
+EC-N,,part,EC,Napo,
+EC-O,,part,EC,El Oro,
+EC-P,,part,EC,Pichincha,
+EC-R,,part,EC,Los Ríos,Los Rios
+EC-S,,part,EC,Morona Santiago,
+EC-SD,,part,EC,Santo Domingo de los Tsáchilas,Santo Domingo de los Tsachilas
+EC-SE,,part,EC,Santa Elena,
+EC-T,,part,EC,Tungurahua,
+EC-U,,part,EC,Sucumbíos,Sucumbios
+EC-W,,part,EC,Galápagos,Galapagos
+EC-X,,part,EC,Cotopaxi,
+EC-Y,,part,EC,Pastaza,
+EC-Z,,part,EC,Zamora Chinchipe,
+EE-130,,part,EE,Alutaguse,
+EE-141,,part,EE,Anija,
+EE-142,,part,EE,Antsla,
+EE-171,,part,EE,Elva,
+EE-184,,part,EE,Haapsalu,
+EE-191,,part,EE,Haljala,
+EE-198,,part,EE,Harku,
+EE-214,,part,EE,Häädemeeste,Haademeeste
+EE-245,,part,EE,Jõelähtme,Joelahtme
+EE-247,,part,EE,Jõgeva,Jogeva
+EE-251,,part,EE,Jõhvi,Johvi
+EE-255,,part,EE,Järva,Jarva
+EE-272,,part,EE,Kadrina,
+EE-283,,part,EE,Kambja,
+EE-284,,part,EE,Kanepi,
+EE-291,,part,EE,Kastre,
+EE-293,,part,EE,Kehtna,
+EE-296,,part,EE,Keila,
+EE-303,,part,EE,Kihnu,
+EE-305,,part,EE,Kiili,
+EE-317,,part,EE,Kohila,
+EE-321,,part,EE,Kohtla-Järve,Kohtla-Jarve
+EE-338,,part,EE,Kose,
+EE-353,,part,EE,Kuusalu,
+EE-37,,part,EE,Harjumaa,
+EE-424,,part,EE,Loksa,
+EE-430,,part,EE,Lääneranna,Laaneranna
+EE-431,,part,EE,Lääne-Harju,Laane-Harju
+EE-432,,part,EE,Luunja,
+EE-441,,part,EE,Lääne-Nigula,Laane-Nigula
+EE-442,,part,EE,Lüganuse,Luganuse
+EE-446,,part,EE,Maardu,
+EE-45,,part,EE,Ida-Virumaa,
+EE-478,,part,EE,Muhu,
+EE-480,,part,EE,Mulgi,
+EE-486,,part,EE,Mustvee,
+EE-50,,part,EE,Jõgevamaa,Jogevamaa
+EE-503,,part,EE,Märjamaa,Marjamaa
+EE-511,,part,EE,Narva,
+EE-514,,part,EE,Narva-Jõesuu,Narva-Joesuu
+EE-52,,part,EE,Järvamaa,Jarvamaa
+EE-528,,part,EE,Nõo,Noo
+EE-557,,part,EE,Otepää,Otepaa
+EE-56,,part,EE,Läänemaa,Laanemaa
+EE-567,,part,EE,Paide,
+EE-586,,part,EE,Peipsiääre,Peipsiaare
+EE-60,,part,EE,Lääne-Virumaa,Laane-Virumaa
+EE-615,,part,EE,Põhja-Sakala,Pohja-Sakala
+EE-618,,part,EE,Põltsamaa,Poltsamaa
+EE-622,,part,EE,Põlva,Polva
+EE-624,,part,EE,Pärnu,Parnu
+EE-638,,part,EE,Põhja-Pärnumaa,Pohja-Parnumaa
+EE-64,,part,EE,Põlvamaa,Polvamaa
+EE-651,,part,EE,Raasiku,
+EE-653,,part,EE,Rae,
+EE-668,,part,EE,Rapla,
+EE-68,,part,EE,Pärnumaa,Parnumaa
+EE-689,,part,EE,Ruhnu,
+EE-698,,part,EE,Rõuge,Rouge
+EE-708,,part,EE,Räpina,Rapina
+EE-71,,part,EE,Raplamaa,
+EE-712,,part,EE,Saarde,
+EE-719,,part,EE,Saku,
+EE-726,,part,EE,Saue,
+EE-732,,part,EE,Setomaa,
+EE-735,,part,EE,Sillamäe,Sillamae
+EE-784,,part,EE,Tallinn,
+EE-79,,part,EE,Tartumaa,
+EE-792,,part,EE,Tapa,
+EE-803,,part,EE,Toila,
+EE-809,,part,EE,Tori,
+EE-81,,part,EE,Valgamaa,
+EE-824,,part,EE,Tõrva,Torva
+EE-834,,part,EE,Türi,Turi
+EE-84,,part,EE,Viljandimaa,
+EE-855,,part,EE,Valga,
+EE-87,,part,EE,Võrumaa,Vorumaa
+EE-890,,part,EE,Viimsi,
+EE-901,,part,EE,Vinni,
+EE-903,,part,EE,Viru-Nigula,
+EE-907,,part,EE,Vormsi,
+EE-928,,part,EE,Väike-Maarja,Vaike-Maarja
+EG-ALX,,part,EG,Al Iskandarīyah,Al Iskandariyah
+EG-ASN,,part,EG,Aswān,Aswan
+EG-AST,,part,EG,Asyūţ,Asyut
+EG-BA,,part,EG,Al Baḩr al Aḩmar,Al Bahr al Ahmar
+EG-BH,,part,EG,Al Buḩayrah,Al Buhayrah
+EG-BNS,,part,EG,Banī Suwayf,Bani Suwayf
+EG-C,,part,EG,Al Qāhirah,Al Qahirah
+EG-DK,,part,EG,Ad Daqahlīyah,Ad Daqahliyah
+EG-DT,,part,EG,Dumyāţ,Dumyat
+EG-FYM,,part,EG,Al Fayyūm,Al Fayyum
+EG-GH,,part,EG,Al Gharbīyah,Al Gharbiyah
+EG-GZ,,part,EG,Al Jīzah,Al Jizah
+EG-IS,,part,EG,Al Ismā'īlīyah,Al Isma'iliyah
+EG-JS,,part,EG,Janūb Sīnā',Janub Sina'
+EG-KB,,part,EG,Al Qalyūbīyah,Al Qalyubiyah
+EG-KFS,,part,EG,Kafr ash Shaykh,
+EG-KN,,part,EG,Qinā,Qina
+EG-LX,,part,EG,Al Uqşur,Al Uqsur
+EG-MN,,part,EG,Al Minyā,Al Minya
+EG-MNF,,part,EG,Al Minūfīyah,Al Minufiyah
+EG-MT,,part,EG,Maţrūḩ,Matruh
+EG-PTS,,part,EG,Būr Sa‘īd,Bur Said
+EG-SHG,,part,EG,Sūhāj,Suhaj
+EG-SHR,,part,EG,Ash Sharqīyah,Ash Sharqiyah
+EG-SIN,,part,EG,Shamāl Sīnā',Shamal Sina'
+EG-SUZ,,part,EG,As Suways,
+EG-WAD,,part,EG,Al Wādī al Jadīd,Al Wadi al Jadid
+ER-AN,,part,ER,Ansabā,Ansaba
+ER-DK,,part,ER,Janūbī al Baḩrī al Aḩmar,Janubi al Bahri al Ahmar
+ER-DU,,part,ER,Al Janūbī,Al Janubi
+ER-GB,,part,ER,Qāsh-Barkah,Qash-Barkah
+ER-MA,,part,ER,Al Awsaţ,Al Awsat
+ER-SK,,part,ER,Shimālī al Baḩrī al Aḩmar,Shimali al Bahri al Ahmar
+ES-A,,part,ES,Alicante,
+ES-AB,,part,ES,Albacete,
+ES-AL,,part,ES,Almería,Almeria
+ES-AN,,part,ES,Andalucía,Andalucia
+ES-AR,,part,ES,Aragón,Aragon
+ES-AS,,part,ES,"Asturias, Principado de",
+ES-AV,,part,ES,Ávila,Avila
+ES-B,,part,ES,Barcelona,
+ES-BA,,part,ES,Badajoz,
+ES-BI,,part,ES,Bizkaia,
+ES-BU,,part,ES,Burgos,
+ES-C,,part,ES,A Coruña,A Coruna
+ES-CA,,part,ES,Cádiz,Cadiz
+ES-CC,,part,ES,Cáceres,Caceres
+ES-CE,,part,ES,Ceuta,
+ES-CL,,part,ES,Castilla y León,Castilla y Leon
+ES-CM,,part,ES,Castilla-La Mancha,
+ES-CN,,part,ES,Canarias,
+ES-CO,,part,ES,Córdoba,Cordoba
+ES-CR,,part,ES,Ciudad Real,
+ES-CS,,part,ES,Castellón,Castellon
+ES-CT,,part,ES,Catalunya,
+ES-CU,,part,ES,Cuenca,
+ES-EX,,part,ES,Extremadura,
+ES-GA,,part,ES,Galicia,
+ES-GC,,part,ES,Las Palmas,
+ES-GI,,part,ES,Girona,
+ES-GR,,part,ES,Granada,
+ES-GU,,part,ES,Guadalajara,
+ES-H,,part,ES,Huelva,
+ES-HU,,part,ES,Huesca,
+ES-J,,part,ES,Jaén,Jaen
+ES-L,,part,ES,Lleida,
+ES-LE,,part,ES,León,Leon
+ES-LU,,part,ES,Lugo,
+ES-M,,part,ES,Madrid,
+ES-MA,,part,ES,Málaga,Malaga
+ES-MC,,part,ES,"Murcia, Región de","Murcia, Region de"
+ES-MD,,part,ES,"Madrid, Comunidad de",
+ES-ML,,part,ES,Melilla,
+ES-MU,,part,ES,Murcia,
+ES-NA,,part,ES,Navarra,
+ES-NC,,part,ES,"Navarra, Comunidad Foral de",
+ES-O,,part,ES,Asturias,
+ES-OR,,part,ES,Ourense,
+ES-P,,part,ES,Palencia,
+ES-PO,,part,ES,Pontevedra,
+ES-PV,,part,ES,País Vasco,Pais Vasco
+ES-SA,,part,ES,Salamanca,
+ES-SE,,part,ES,Sevilla,
+ES-SG,,part,ES,Segovia,
+ES-SO,,part,ES,Soria,
+ES-SS,,part,ES,Gipuzkoa,
+ES-T,,part,ES,Tarragona,
+ES-TE,,part,ES,Teruel,
+ES-TF,,part,ES,Santa Cruz de Tenerife,
+ES-TO,,part,ES,Toledo,
+ES-V,,part,ES,Valencia,
+ES-VA,,part,ES,Valladolid,
+ES-VC,,part,ES,"Valenciana, Comunidad",
+ES-VI,,part,ES,Álava,Alava
+ES-Z,,part,ES,Zaragoza,
+ES-ZA,,part,ES,Zamora,
+ET-AA,,part,ET,Ādīs Ābeba,Adis Abeba|Addis Ababa
+ET-AF,,part,ET,Āfar,Afar
+ET-AM,,part,ET,Āmara,Amara|Amhara
+ET-BE,,part,ET,Bīnshangul Gumuz,Binshangul Gumuz|Benishangul-Gumuz|Benishangul Gumuz
+ET-DD,,part,ET,Dirē Dawa,Dire Dawa
+ET-GA,,part,ET,Gambēla Hizboch,Gambela Hizboch|Gambella
+ET-HA,,part,ET,Hārerī Hizb,Hareri Hizb|Harari
+ET-OR,,part,ET,Oromīya,Oromiya|Oromia
+ET-SI,,part,ET,Sīdama,Sidama
+ET-SN,,part,ET,YeDebub Bihēroch Bihēreseboch na Hizboch,YeDebub Biheroch Bihereseboch na Hizboch
+ET-SO,,part,ET,Sumalē,Sumale|Somali
+ET-SW,,part,ET,YeDebub M‘irab Ītyop’iya Hizboch,YeDebub Mirab Ityop’iya Hizboch
+ET-TI,,part,ET,Tigray,
+FI-01,,part,FI,Ahvenanmaan maakunta,
+FI-02,,part,FI,Etelä-Karjala,Etela-Karjala
+FI-03,,part,FI,Etelä-Pohjanmaa,Etela-Pohjanmaa
+FI-04,,part,FI,Etelä-Savo,Etela-Savo
+FI-05,,part,FI,Kainuu,
+FI-06,,part,FI,Kanta-Häme,Kanta-Hame
+FI-07,,part,FI,Keski-Pohjanmaa,
+FI-08,,part,FI,Keski-Suomi,
+FI-09,,part,FI,Kymenlaakso,
+FI-10,,part,FI,Lappi,
+FI-11,,part,FI,Pirkanmaa,
+FI-12,,part,FI,Pohjanmaa,
+FI-13,,part,FI,Pohjois-Karjala,
+FI-14,,part,FI,Pohjois-Pohjanmaa,
+FI-15,,part,FI,Pohjois-Savo,
+FI-16,,part,FI,Päijät-Häme,Paijat-Hame
+FI-17,,part,FI,Satakunta,
+FI-18,,part,FI,Uusimaa,
+FI-19,,part,FI,Varsinais-Suomi,
+FJ-02,,part,FJ,Bua,
+FJ-03,,part,FJ,Cakaudrove,
+FJ-04,,part,FJ,Kadavu,
+FJ-05,,part,FJ,Lau,
+FJ-06,,part,FJ,Lomaiviti,
+FJ-07,,part,FJ,Macuata,
+FJ-08,,part,FJ,Nadroga and Navosa,
+FJ-09,,part,FJ,Naitasiri,
+FJ-10,,part,FJ,Namosi,
+FJ-12,,part,FJ,Rewa,
+FJ-13,,part,FJ,Serua,
+FJ-14,,part,FJ,Tailevu,
+FJ-R,,part,FJ,Rotuma,
+FM-KSA,,part,FM,Kosrae,
+FM-PNI,,part,FM,Pohnpei,
+FM-TRK,,part,FM,Chuuk,
+FM-YAP,,part,FM,Yap,
+FR-01,,part,FR,Ain,
+FR-02,,part,FR,Aisne,
+FR-03,,part,FR,Allier,
+FR-04,,part,FR,Alpes-de-Haute-Provence,
+FR-05,,part,FR,Hautes-Alpes,
+FR-06,,part,FR,Alpes-Maritimes,
+FR-07,,part,FR,Ardèche,Ardeche
+FR-08,,part,FR,Ardennes,
+FR-09,,part,FR,Ariège,Ariege
+FR-10,,part,FR,Aube,
+FR-11,,part,FR,Aude,
+FR-12,,part,FR,Aveyron,
+FR-13,,part,FR,Bouches-du-Rhône,Bouches-du-Rhone
+FR-14,,part,FR,Calvados,
+FR-15,,part,FR,Cantal,
+FR-16,,part,FR,Charente,
+FR-17,,part,FR,Charente-Maritime,
+FR-18,,part,FR,Cher,
+FR-19,,part,FR,Corrèze,Correze
+FR-20R,,part,FR,Corse,
+FR-21,,part,FR,Côte-d'Or,Cote-d'Or
+FR-22,,part,FR,Côtes-d'Armor,Cotes-d'Armor
+FR-23,,part,FR,Creuse,
+FR-24,,part,FR,Dordogne,
+FR-25,,part,FR,Doubs,
+FR-26,,part,FR,Drôme,Drome
+FR-27,,part,FR,Eure,
+FR-28,,part,FR,Eure-et-Loir,
+FR-29,,part,FR,Finistère,Finistere
+FR-2A,,part,FR,Corse-du-Sud,
+FR-2B,,part,FR,Haute-Corse,
+FR-30,,part,FR,Gard,
+FR-31,,part,FR,Haute-Garonne,
+FR-32,,part,FR,Gers,
+FR-33,,part,FR,Gironde,
+FR-34,,part,FR,Hérault,Herault
+FR-35,,part,FR,Ille-et-Vilaine,
+FR-36,,part,FR,Indre,
+FR-37,,part,FR,Indre-et-Loire,
+FR-38,,part,FR,Isère,Isere
+FR-39,,part,FR,Jura,
+FR-40,,part,FR,Landes,
+FR-41,,part,FR,Loir-et-Cher,
+FR-42,,part,FR,Loire,
+FR-43,,part,FR,Haute-Loire,
+FR-44,,part,FR,Loire-Atlantique,
+FR-45,,part,FR,Loiret,
+FR-46,,part,FR,Lot,
+FR-47,,part,FR,Lot-et-Garonne,
+FR-48,,part,FR,Lozère,Lozere
+FR-49,,part,FR,Maine-et-Loire,
+FR-50,,part,FR,Manche,
+FR-51,,part,FR,Marne,
+FR-52,,part,FR,Haute-Marne,
+FR-53,,part,FR,Mayenne,
+FR-54,,part,FR,Meurthe-et-Moselle,
+FR-55,,part,FR,Meuse,
+FR-56,,part,FR,Morbihan,
+FR-57,,part,FR,Moselle,
+FR-58,,part,FR,Nièvre,Nievre
+FR-60,,part,FR,Oise,
+FR-61,,part,FR,Orne,
+FR-62,,part,FR,Pas-de-Calais,
+FR-63,,part,FR,Puy-de-Dôme,Puy-de-Dome
+FR-64,,part,FR,Pyrénées-Atlantiques,Pyrenees-Atlantiques
+FR-65,,part,FR,Hautes-Pyrénées,Hautes-Pyrenees
+FR-66,,part,FR,Pyrénées-Orientales,Pyrenees-Orientales
+FR-67,,part,FR,Bas-Rhin,
+FR-68,,part,FR,Haut-Rhin,
+FR-69,,part,FR,Rhône,Rhone
+FR-69M,,part,FR,Métropole de Lyon,Metropole de Lyon
+FR-6AE,,part,FR,Alsace,
+FR-70,,part,FR,Haute-Saône,Haute-Saone
+FR-71,,part,FR,Saône-et-Loire,Saone-et-Loire
+FR-72,,part,FR,Sarthe,
+FR-73,,part,FR,Savoie,
+FR-74,,part,FR,Haute-Savoie,
+FR-75C,,part,FR,Paris,
+FR-76,,part,FR,Seine-Maritime,
+FR-77,,part,FR,Seine-et-Marne,
+FR-78,,part,FR,Yvelines,
+FR-79,,part,FR,Deux-Sèvres,Deux-Sevres
+FR-80,,part,FR,Somme,
+FR-81,,part,FR,Tarn,
+FR-82,,part,FR,Tarn-et-Garonne,
+FR-83,,part,FR,Var,
+FR-84,,part,FR,Vaucluse,
+FR-85,,part,FR,Vendée,Vendee
+FR-86,,part,FR,Vienne,
+FR-87,,part,FR,Haute-Vienne,
+FR-88,,part,FR,Vosges,
+FR-89,,part,FR,Yonne,
+FR-90,,part,FR,Territoire de Belfort,
+FR-91,,part,FR,Essonne,
+FR-92,,part,FR,Hauts-de-Seine,
+FR-93,,part,FR,Seine-Saint-Denis,
+FR-94,,part,FR,Val-de-Marne,
+FR-95,,part,FR,Val-d'Oise,
+FR-971,,part,FR,Guadeloupe,
+FR-972,,part,FR,Martinique,
+FR-973,,part,FR,Guyane,
+FR-974,,part,FR,La Réunion,La Reunion
+FR-976,,part,FR,Mayotte,
+FR-ARA,,part,FR,Auvergne-Rhône-Alpes,Auvergne-Rhone-Alpes
+FR-BFC,,part,FR,Bourgogne-Franche-Comté,Bourgogne-Franche-Comte
+FR-BL,,part,FR,Saint-Barthélemy,Saint-Barthelemy
+FR-BRE,,part,FR,Bretagne,
+FR-CP,,part,FR,Clipperton,
+FR-CVL,,part,FR,Centre-Val de Loire,
+FR-GES,,part,FR,Grand Est,
+FR-HDF,,part,FR,Hauts-de-France,
+FR-IDF,,part,FR,Île-de-France,Ile-de-France
+FR-MF,,part,FR,Saint-Martin,
+FR-NAQ,,part,FR,Nouvelle-Aquitaine,
+FR-NC,,part,FR,Nouvelle-Calédonie,Nouvelle-Caledonie
+FR-NOR,,part,FR,Normandie,
+FR-OCC,,part,FR,Occitanie,
+FR-PAC,,part,FR,Provence-Alpes-Côte-d’Azur,Provence-Alpes-Cote-d’Azur
+FR-PDL,,part,FR,Pays-de-la-Loire,
+FR-PF,,part,FR,Polynésie française,Polynesie francaise
+FR-PM,,part,FR,Saint-Pierre-et-Miquelon,
+FR-TF,,part,FR,Terres australes françaises,Terres australes francaises
+FR-WF,,part,FR,Wallis-et-Futuna,
+GA-1,,part,GA,Estuaire,
+GA-2,,part,GA,Haut-Ogooué,Haut-Ogooue
+GA-3,,part,GA,Moyen-Ogooué,Moyen-Ogooue
+GA-4,,part,GA,Ngounié,Ngounie
+GA-5,,part,GA,Nyanga,
+GA-6,,part,GA,Ogooué-Ivindo,Ogooue-Ivindo
+GA-7,,part,GA,Ogooué-Lolo,Ogooue-Lolo
+GA-8,,part,GA,Ogooué-Maritime,Ogooue-Maritime
+GA-9,,part,GA,Woleu-Ntem,
+GB-ABC,,part,GB,"Armagh City, Banbridge and Craigavon",
+GB-ABD,,part,GB,Aberdeenshire,
+GB-ABE,,part,GB,Aberdeen City,
+GB-AGB,,part,GB,Argyll and Bute,
+GB-AGY,,part,GB,Isle of Anglesey,
+GB-AND,,part,GB,Ards and North Down,
+GB-ANN,,part,GB,Antrim and Newtownabbey,
+GB-ANS,,part,GB,Angus,
+GB-BAS,,part,GB,Bath and North East Somerset,
+GB-BBD,,part,GB,Blackburn with Darwen,
+GB-BCP,,part,GB,"Bournemouth, Christchurch and Poole",
+GB-BDF,,part,GB,Bedford,
+GB-BDG,,part,GB,Barking and Dagenham,
+GB-BEN,,part,GB,Brent,
+GB-BEX,,part,GB,Bexley,
+GB-BFS,,part,GB,Belfast City,
+GB-BGE,,part,GB,Bridgend,
+GB-BGW,,part,GB,Blaenau Gwent,
+GB-BIR,,part,GB,Birmingham,
+GB-BKM,,part,GB,Buckinghamshire,
+GB-BNE,,part,GB,Barnet,
+GB-BNH,,part,GB,Brighton and Hove,
+GB-BNS,,part,GB,Barnsley,
+GB-BOL,,part,GB,Bolton,
+GB-BPL,,part,GB,Blackpool,
+GB-BRC,,part,GB,Bracknell Forest,
+GB-BRD,,part,GB,Bradford,
+GB-BRY,,part,GB,Bromley,
+GB-BST,,part,GB,"Bristol, City of",
+GB-BUR,,part,GB,Bury,
+GB-CAM,,part,GB,Cambridgeshire,
+GB-CAY,,part,GB,Caerphilly,
+GB-CBF,,part,GB,Central Bedfordshire,
+GB-CCG,,part,GB,Causeway Coast and Glens,
+GB-CGN,,part,GB,Ceredigion,
+GB-CHE,,part,GB,Cheshire East,
+GB-CHW,,part,GB,Cheshire West and Chester,
+GB-CLD,,part,GB,Calderdale,
+GB-CLK,,part,GB,Clackmannanshire,
+GB-CMA,,part,GB,Cumbria,
+GB-CMD,,part,GB,Camden,
+GB-CMN,,part,GB,Carmarthenshire,
+GB-CON,,part,GB,Cornwall,
+GB-COV,,part,GB,Coventry,
+GB-CRF,,part,GB,Cardiff,
+GB-CRY,,part,GB,Croydon,
+GB-CWY,,part,GB,Conwy,
+GB-DAL,,part,GB,Darlington,
+GB-DBY,,part,GB,Derbyshire,
+GB-DEN,,part,GB,Denbighshire,
+GB-DER,,part,GB,Derby,
+GB-DEV,,part,GB,Devon,
+GB-DGY,,part,GB,Dumfries and Galloway,
+GB-DNC,,part,GB,Doncaster,
+GB-DND,,part,GB,Dundee City,
+GB-DOR,,part,GB,Dorset,
+GB-DRS,,part,GB,Derry and Strabane,
+GB-DUD,,part,GB,Dudley,
+GB-DUR,,part,GB,"Durham, County",
+GB-EAL,,part,GB,Ealing,
+GB-EAW,,part,GB,England and Wales,
+GB-EAY,,part,GB,East Ayrshire,
+GB-EDH,,part,GB,"Edinburgh, City of",
+GB-EDU,,part,GB,East Dunbartonshire,
+GB-ELN,,part,GB,East Lothian,
+GB-ELS,,part,GB,Eilean Siar,
+GB-ENF,,part,GB,Enfield,
+GB-ERW,,part,GB,East Renfrewshire,
+GB-ERY,,part,GB,East Riding of Yorkshire,
+GB-ESS,,part,GB,Essex,
+GB-ESX,,part,GB,East Sussex,
+GB-FAL,,part,GB,Falkirk,
+GB-FIF,,part,GB,Fife,
+GB-FLN,,part,GB,Flintshire,
+GB-FMO,,part,GB,Fermanagh and Omagh,
+GB-GAT,,part,GB,Gateshead,
+GB-GBN,,part,GB,Great Britain,
+GB-GLG,,part,GB,Glasgow City,
+GB-GLS,,part,GB,Gloucestershire,
+GB-GRE,,part,GB,Greenwich,
+GB-GWN,,part,GB,Gwynedd,
+GB-HAL,,part,GB,Halton,
+GB-HAM,,part,GB,Hampshire,
+GB-HAV,,part,GB,Havering,
+GB-HCK,,part,GB,Hackney,
+GB-HEF,,part,GB,Herefordshire,
+GB-HIL,,part,GB,Hillingdon,
+GB-HLD,,part,GB,Highland,
+GB-HMF,,part,GB,Hammersmith and Fulham,
+GB-HNS,,part,GB,Hounslow,
+GB-HPL,,part,GB,Hartlepool,
+GB-HRT,,part,GB,Hertfordshire,
+GB-HRW,,part,GB,Harrow,
+GB-HRY,,part,GB,Haringey,
+GB-IOS,,part,GB,Isles of Scilly,
+GB-IOW,,part,GB,Isle of Wight,
+GB-ISL,,part,GB,Islington,
+GB-IVC,,part,GB,Inverclyde,
+GB-KEC,,part,GB,Kensington and Chelsea,
+GB-KEN,,part,GB,Kent,
+GB-KHL,,part,GB,Kingston upon Hull,
+GB-KIR,,part,GB,Kirklees,
+GB-KTT,,part,GB,Kingston upon Thames,
+GB-KWL,,part,GB,Knowsley,
+GB-LAN,,part,GB,Lancashire,
+GB-LBC,,part,GB,Lisburn and Castlereagh,
+GB-LBH,,part,GB,Lambeth,
+GB-LCE,,part,GB,Leicester,
+GB-LDS,,part,GB,Leeds,
+GB-LEC,,part,GB,Leicestershire,
+GB-LEW,,part,GB,Lewisham,
+GB-LIN,,part,GB,Lincolnshire,
+GB-LIV,,part,GB,Liverpool,
+GB-LND,,part,GB,"London, City of",City of London
+GB-LUT,,part,GB,Luton,
+GB-MAN,,part,GB,Manchester,
+GB-MDB,,part,GB,Middlesbrough,
+GB-MDW,,part,GB,Medway,
+GB-MEA,,part,GB,Mid and East Antrim,
+GB-MIK,,part,GB,Milton Keynes,
+GB-MLN,,part,GB,Midlothian,
+GB-MON,,part,GB,Monmouthshire,
+GB-MRT,,part,GB,Merton,
+GB-MRY,,part,GB,Moray,
+GB-MTY,,part,GB,Merthyr Tydfil,
+GB-MUL,,part,GB,Mid-Ulster,
+GB-NAY,,part,GB,North Ayrshire,
+GB-NBL,,part,GB,Northumberland,
+GB-NEL,,part,GB,North East Lincolnshire,
+GB-NET,,part,GB,Newcastle upon Tyne,
+GB-NFK,,part,GB,Norfolk,
+GB-NGM,,part,GB,Nottingham,
+GB-NLK,,part,GB,North Lanarkshire,
+GB-NLN,,part,GB,North Lincolnshire,
+GB-NMD,,part,GB,"Newry, Mourne and Down",
+GB-NNH,,part,GB,North Northamptonshire,
+GB-NSM,,part,GB,North Somerset,
+GB-NTL,,part,GB,Neath Port Talbot,
+GB-NTT,,part,GB,Nottinghamshire,
+GB-NTY,,part,GB,North Tyneside,
+GB-NWM,,part,GB,Newham,
+GB-NWP,,part,GB,Newport,
+GB-NYK,,part,GB,North Yorkshire,
+GB-OLD,,part,GB,Oldham,
+GB-ORK,,part,GB,Orkney Islands,
+GB-OXF,,part,GB,Oxfordshire,
+GB-PEM,,part,GB,Pembrokeshire,
+GB-PKN,,part,GB,Perth and Kinross,
+GB-PLY,,part,GB,Plymouth,
+GB-POR,,part,GB,Portsmouth,
+GB-POW,,part,GB,Powys,
+GB-PTE,,part,GB,Peterborough,
+GB-RCC,,part,GB,Redcar and Cleveland,
+GB-RCH,,part,GB,Rochdale,
+GB-RCT,,part,GB,Rhondda Cynon Taff,
+GB-RDB,,part,GB,Redbridge,
+GB-RDG,,part,GB,Reading,
+GB-RFW,,part,GB,Renfrewshire,
+GB-RIC,,part,GB,Richmond upon Thames,
+GB-ROT,,part,GB,Rotherham,
+GB-RUT,,part,GB,Rutland,
+GB-SAW,,part,GB,Sandwell,
+GB-SAY,,part,GB,South Ayrshire,
+GB-SCB,,part,GB,Scottish Borders,
+GB-SFK,,part,GB,Suffolk,
+GB-SFT,,part,GB,Sefton,
+GB-SGC,,part,GB,South Gloucestershire,
+GB-SHF,,part,GB,Sheffield,
+GB-SHN,,part,GB,St. Helens,
+GB-SHR,,part,GB,Shropshire,
+GB-SKP,,part,GB,Stockport,
+GB-SLF,,part,GB,Salford,
+GB-SLG,,part,GB,Slough,
+GB-SLK,,part,GB,South Lanarkshire,
+GB-SND,,part,GB,Sunderland,
+GB-SOL,,part,GB,Solihull,
+GB-SOM,,part,GB,Somerset,
+GB-SOS,,part,GB,Southend-on-Sea,
+GB-SRY,,part,GB,Surrey,
+GB-STE,,part,GB,Stoke-on-Trent,
+GB-STG,,part,GB,Stirling,
+GB-STH,,part,GB,Southampton,
+GB-STN,,part,GB,Sutton,
+GB-STS,,part,GB,Staffordshire,
+GB-STT,,part,GB,Stockton-on-Tees,
+GB-STY,,part,GB,South Tyneside,
+GB-SWA,,part,GB,Swansea,
+GB-SWD,,part,GB,Swindon,
+GB-SWK,,part,GB,Southwark,
+GB-TAM,,part,GB,Tameside,
+GB-TFW,,part,GB,Telford and Wrekin,
+GB-THR,,part,GB,Thurrock,
+GB-TOB,,part,GB,Torbay,
+GB-TOF,,part,GB,Torfaen,
+GB-TRF,,part,GB,Trafford,
+GB-TWH,,part,GB,Tower Hamlets,
+GB-VGL,,part,GB,"Vale of Glamorgan, The",
+GB-WAR,,part,GB,Warwickshire,
+GB-WBK,,part,GB,West Berkshire,
+GB-WDU,,part,GB,West Dunbartonshire,
+GB-WFT,,part,GB,Waltham Forest,
+GB-WGN,,part,GB,Wigan,
+GB-WIL,,part,GB,Wiltshire,
+GB-WKF,,part,GB,Wakefield,
+GB-WLL,,part,GB,Walsall,
+GB-WLN,,part,GB,West Lothian,
+GB-WLV,,part,GB,Wolverhampton,
+GB-WND,,part,GB,Wandsworth,
+GB-WNH,,part,GB,West Northamptonshire,
+GB-WNM,,part,GB,Windsor and Maidenhead,
+GB-WOK,,part,GB,Wokingham,
+GB-WOR,,part,GB,Worcestershire,
+GB-WRL,,part,GB,Wirral,
+GB-WRT,,part,GB,Warrington,
+GB-WRX,,part,GB,Wrexham,
+GB-WSM,,part,GB,Westminster,
+GB-WSX,,part,GB,West Sussex,
+GB-YOR,,part,GB,York,
+GB-ZET,,part,GB,Shetland Islands,
+GD-01,,part,GD,Saint Andrew,
+GD-02,,part,GD,Saint David,
+GD-03,,part,GD,Saint George,
+GD-04,,part,GD,Saint John,
+GD-05,,part,GD,Saint Mark,
+GD-06,,part,GD,Saint Patrick,
+GD-10,,part,GD,Southern Grenadine Islands,
+GE-AB,,part,GE,Abkhazia,
+GE-AJ,,part,GE,Adjara,
+GE-GU,,part,GE,Guria,
+GE-IM,,part,GE,Imereti,
+GE-KA,,part,GE,K'akheti,
+GE-KK,,part,GE,Kvemo Kartli,
+GE-MM,,part,GE,Mtskheta-Mtianeti,
+GE-RL,,part,GE,Rach'a-Lechkhumi-Kvemo Svaneti,
+GE-SJ,,part,GE,Samtskhe-Javakheti,
+GE-SK,,part,GE,Shida Kartli,
+GE-SZ,,part,GE,Samegrelo-Zemo Svaneti,
+GE-TB,,part,GE,Tbilisi,
+GH-AA,,part,GH,Greater Accra,
+GH-AF,,part,GH,Ahafo,
+GH-AH,,part,GH,Ashanti,
+GH-BA,,part,GH,Brong-Ahafo,
+GH-BE,,part,GH,Bono East,
+GH-BO,,part,GH,Bono,
+GH-OT,,part,GH,Oti,
+GH-SV,,part,GH,Savannah,
+GH-TV,,part,GH,Volta,
+GH-UE,,part,GH,Upper East,
+GH-UW,,part,GH,Upper West,
+GH-WN,,part,GH,Western North,
+GL-AV,,part,GL,Avannaata Kommunia,
+GL-KU,,part,GL,Kommune Kujalleq,
+GL-QE,,part,GL,Qeqqata Kommunia,
+GL-QT,,part,GL,Kommune Qeqertalik,
+GL-SM,,part,GL,Kommuneqarfik Sermersooq,
+GM-B,,part,GM,Banjul,
+GM-L,,part,GM,Lower River,
+GM-M,,part,GM,Central River,
+GM-N,,part,GM,North Bank,
+GM-U,,part,GM,Upper River,
+GN-BE,,part,GN,Beyla,
+GN-BF,,part,GN,Boffa,
+GN-C,,part,GN,Conakry,
+GN-CO,,part,GN,Coyah,
+GN-DB,,part,GN,Dabola,
+GN-DI,,part,GN,Dinguiraye,
+GN-DL,,part,GN,Dalaba,
+GN-DU,,part,GN,Dubréka,Dubreka
+GN-FO,,part,GN,Forécariah,Forecariah
+GN-FR,,part,GN,Fria,
+GN-GA,,part,GN,Gaoual,
+GN-GU,,part,GN,Guékédou,Guekedou
+GN-KB,,part,GN,Koubia,
+GN-KE,,part,GN,Kérouané,Kerouane
+GN-KN,,part,GN,Koundara,
+GN-KO,,part,GN,Kouroussa,
+GN-KS,,part,GN,Kissidougou,
+GN-LE,,part,GN,Lélouma,Lelouma
+GN-LO,,part,GN,Lola,
+GN-MC,,part,GN,Macenta,
+GN-MD,,part,GN,Mandiana,
+GN-ML,,part,GN,Mali,
+GN-PI,,part,GN,Pita,
+GN-SI,,part,GN,Siguiri,
+GN-TE,,part,GN,Télimélé,Telimele
+GN-TO,,part,GN,Tougué,Tougue
+GN-YO,,part,GN,Yomou,
+GQ-AN,,part,GQ,Annobón,Annobon
+GQ-BN,,part,GQ,Bioko Norte,
+GQ-BS,,part,GQ,Bioko Sur,
+GQ-C,,part,GQ,Región Continental,Region Continental
+GQ-CS,,part,GQ,Centro Sur,
+GQ-DJ,,part,GQ,Djibloho,
+GQ-I,,part,GQ,Región Insular,Region Insular
+GQ-KN,,part,GQ,Kié-Ntem,Kie-Ntem
+GQ-LI,,part,GQ,Litoral,
+GQ-WN,,part,GQ,Wele-Nzas,
+GR-69,,part,GR,Ágion Óros,Agion Oros
+GR-A,,part,GR,Anatolikí Makedonía kai,Anatoliki Makedonia kai
+GR-B,,part,GR,Kentrikí Makedonía,Kentriki Makedonia
+GR-C,,part,GR,Dytikí Makedonía,Dytiki Makedonia
+GR-D,,part,GR,Ípeiros,Ipeiros
+GR-E,,part,GR,Thessalía,Thessalia
+GR-F,,part,GR,Ionía Nísia,Ionia Nisia
+GR-G,,part,GR,Dytikí Elláda,Dytiki Ellada
+GR-H,,part,GR,Stereá Elláda,Sterea Ellada
+GR-I,,part,GR,Attikí,Attiki
+GR-J,,part,GR,Pelopónnisos,Peloponnisos
+GR-K,,part,GR,Vóreio Aigaío,Voreio Aigaio
+GR-L,,part,GR,Nótio Aigaío,Notio Aigaio
+GR-M,,part,GR,Kríti,Kriti
+GT-02,,part,GT,El Progreso,
+GT-03,,part,GT,Sacatepéquez,Sacatepequez
+GT-04,,part,GT,Chimaltenango,
+GT-05,,part,GT,Escuintla,
+GT-06,,part,GT,Santa Rosa,
+GT-07,,part,GT,Sololá,Solola
+GT-08,,part,GT,Totonicapán,Totonicapan
+GT-09,,part,GT,Quetzaltenango,
+GT-10,,part,GT,Suchitepéquez,Suchitepequez
+GT-11,,part,GT,Retalhuleu,
+GT-12,,part,GT,San Marcos,
+GT-13,,part,GT,Huehuetenango,
+GT-14,,part,GT,Quiché,Quiche
+GT-15,,part,GT,Baja Verapaz,
+GT-16,,part,GT,Alta Verapaz,
+GT-17,,part,GT,Petén,Peten
+GT-18,,part,GT,Izabal,
+GT-19,,part,GT,Zacapa,
+GT-20,,part,GT,Chiquimula,
+GT-21,,part,GT,Jalapa,
+GT-22,,part,GT,Jutiapa,
+GW-BA,,part,GW,Bafatá,Bafata
+GW-BL,,part,GW,Bolama / Bijagós,Bolama / Bijagos|Bolama|Bijagós|Bijagos
+GW-BM,,part,GW,Biombo,
+GW-BS,,part,GW,Bissau,
+GW-CA,,part,GW,Cacheu,
+GW-GA,,part,GW,Gabú,Gabu
+GW-L,,part,GW,Leste,
+GW-N,,part,GW,Norte,
+GW-OI,,part,GW,Oio,
+GW-QU,,part,GW,Quinara,
+GW-S,,part,GW,Sul,
+GW-TO,,part,GW,Tombali,
+GY-BA,,part,GY,Barima-Waini,
+GY-CU,,part,GY,Cuyuni-Mazaruni,
+GY-DE,,part,GY,Demerara-Mahaica,
+GY-EB,,part,GY,East Berbice-Corentyne,
+GY-ES,,part,GY,Essequibo Islands-West Demerara,
+GY-MA,,part,GY,Mahaica-Berbice,
+GY-PM,,part,GY,Pomeroon-Supenaam,
+GY-PT,,part,GY,Potaro-Siparuni,
+GY-UD,,part,GY,Upper Demerara-Berbice,
+GY-UT,,part,GY,Upper Takutu-Upper Essequibo,
+HN-AT,,part,HN,Atlántida,Atlantida
+HN-CH,,part,HN,Choluteca,
+HN-CL,,part,HN,Colón,Colon
+HN-CM,,part,HN,Comayagua,
+HN-CP,,part,HN,Copán,Copan
+HN-CR,,part,HN,Cortés,Cortes
+HN-EP,,part,HN,El Paraíso,El Paraiso
+HN-FM,,part,HN,Francisco Morazán,Francisco Morazan
+HN-GD,,part,HN,Gracias a Dios,
+HN-IB,,part,HN,Islas de la Bahía,Islas de la Bahia
+HN-IN,,part,HN,Intibucá,Intibuca
+HN-LE,,part,HN,Lempira,
+HN-LP,,part,HN,La Paz,
+HN-OC,,part,HN,Ocotepeque,
+HN-OL,,part,HN,Olancho,
+HN-SB,,part,HN,Santa Bárbara,Santa Barbara
+HN-VA,,part,HN,Valle,
+HN-YO,,part,HN,Yoro,
+HR-01,,part,HR,Zagrebačka županija,Zagrebacka zupanija
+HR-02,,part,HR,Krapinsko-zagorska županija,Krapinsko-zagorska zupanija
+HR-03,,part,HR,Sisačko-moslavačka županija,Sisacko-moslavacka zupanija
+HR-04,,part,HR,Karlovačka županija,Karlovacka zupanija
+HR-05,,part,HR,Varaždinska županija,Varazdinska zupanija
+HR-06,,part,HR,Koprivničko-križevačka županija,Koprivnicko-krizevacka zupanija
+HR-07,,part,HR,Bjelovarsko-bilogorska županija,Bjelovarsko-bilogorska zupanija
+HR-08,,part,HR,Primorsko-goranska županija,Primorsko-goranska zupanija
+HR-09,,part,HR,Ličko-senjska županija,Licko-senjska zupanija
+HR-10,,part,HR,Virovitičko-podravska županija,Viroviticko-podravska zupanija
+HR-11,,part,HR,Požeško-slavonska županija,Pozesko-slavonska zupanija
+HR-12,,part,HR,Brodsko-posavska županija,Brodsko-posavska zupanija
+HR-13,,part,HR,Zadarska županija,Zadarska zupanija
+HR-14,,part,HR,Osječko-baranjska županija,Osjecko-baranjska zupanija
+HR-15,,part,HR,Šibensko-kninska županija,Sibensko-kninska zupanija
+HR-16,,part,HR,Vukovarsko-srijemska županija,Vukovarsko-srijemska zupanija
+HR-17,,part,HR,Splitsko-dalmatinska županija,Splitsko-dalmatinska zupanija
+HR-18,,part,HR,Istarska županija,Istarska zupanija
+HR-19,,part,HR,Dubrovačko-neretvanska županija,Dubrovacko-neretvanska zupanija
+HR-20,,part,HR,Međimurska županija,Međimurska zupanija
+HR-21,,part,HR,Grad Zagreb,
+HT-AR,,part,HT,Artibonite,
+HT-GA,,part,HT,Grande’Anse,
+HT-NE,,part,HT,Nord-Est,
+HT-NI,,part,HT,Nippes,
+HT-NO,,part,HT,Nord-Ouest,
+HT-SE,,part,HT,Sud-Est,
+HU-BA,,part,HU,Baranya,
+HU-BC,,part,HU,Békéscsaba,Bekescsaba
+HU-BE,,part,HU,Békés,Bekes
+HU-BK,,part,HU,Bács-Kiskun,Bacs-Kiskun
+HU-BU,,part,HU,Budapest,
+HU-BZ,,part,HU,Borsod-Abaúj-Zemplén,Borsod-Abauj-Zemplen
+HU-CS,,part,HU,Csongrád-Csanád,Csongrad-Csanad
+HU-DE,,part,HU,Debrecen,
+HU-DU,,part,HU,Dunaújváros,Dunaujvaros
+HU-EG,,part,HU,Eger,
+HU-ER,,part,HU,Érd,Erd
+HU-FE,,part,HU,Fejér,Fejer
+HU-GS,,part,HU,Győr-Moson-Sopron,Gyor-Moson-Sopron
+HU-GY,,part,HU,Győr,Gyor
+HU-HB,,part,HU,Hajdú-Bihar,Hajdu-Bihar
+HU-HE,,part,HU,Heves,
+HU-HV,,part,HU,Hódmezővásárhely,Hodmezovasarhely
+HU-JN,,part,HU,Jász-Nagykun-Szolnok,Jasz-Nagykun-Szolnok
+HU-KE,,part,HU,Komárom-Esztergom,Komarom-Esztergom
+HU-KM,,part,HU,Kecskemét,Kecskemet
+HU-KV,,part,HU,Kaposvár,Kaposvar
+HU-MI,,part,HU,Miskolc,
+HU-NK,,part,HU,Nagykanizsa,
+HU-NO,,part,HU,Nógrád,Nograd
+HU-NY,,part,HU,Nyíregyháza,Nyiregyhaza
+HU-PE,,part,HU,Pest,
+HU-PS,,part,HU,Pécs,Pecs
+HU-SD,,part,HU,Szeged,
+HU-SF,,part,HU,Székesfehérvár,Szekesfehervar
+HU-SH,,part,HU,Szombathely,
+HU-SK,,part,HU,Szolnok,
+HU-SN,,part,HU,Sopron,
+HU-SO,,part,HU,Somogy,
+HU-SS,,part,HU,Szekszárd,Szekszard
+HU-ST,,part,HU,Salgótarján,Salgotarjan
+HU-SZ,,part,HU,Szabolcs-Szatmár-Bereg,Szabolcs-Szatmar-Bereg
+HU-TB,,part,HU,Tatabánya,Tatabanya
+HU-TO,,part,HU,Tolna,
+HU-VA,,part,HU,Vas,
+HU-ZA,,part,HU,Zala,
+HU-ZE,,part,HU,Zalaegerszeg,
+ID-AC,,part,ID,Aceh,
+ID-BA,,part,ID,Bali,
+ID-BB,,part,ID,Kepulauan Bangka Belitung,
+ID-BE,,part,ID,Bengkulu,
+ID-BT,,part,ID,Banten,
+ID-GO,,part,ID,Gorontalo,
+ID-JA,,part,ID,Jambi,
+ID-JB,,part,ID,Jawa Barat,
+ID-JI,,part,ID,Jawa Timur,
+ID-JK,,part,ID,Jakarta Raya,
+ID-JT,,part,ID,Jawa Tengah,
+ID-JW,,part,ID,Jawa,
+ID-KA,,part,ID,Kalimantan,
+ID-KB,,part,ID,Kalimantan Barat,
+ID-KI,,part,ID,Kalimantan Timur,
+ID-KR,,part,ID,Kepulauan Riau,
+ID-KS,,part,ID,Kalimantan Selatan,
+ID-KT,,part,ID,Kalimantan Tengah,
+ID-KU,,part,ID,Kalimantan Utara,
+ID-LA,,part,ID,Lampung,
+ID-MU,,part,ID,Maluku Utara,
+ID-NB,,part,ID,Nusa Tenggara Barat,
+ID-NT,,part,ID,Nusa Tenggara Timur,
+ID-NU,,part,ID,Nusa Tenggara,
+ID-PB,,part,ID,Papua Barat,
+ID-PD,,part,ID,Papua Barat Daya,
+ID-PE,,part,ID,Papua Pengunungan,
+ID-PS,,part,ID,Papua Selatan,
+ID-PT,,part,ID,Papua Tengah,
+ID-RI,,part,ID,Riau,
+ID-SA,,part,ID,Sulawesi Utara,
+ID-SB,,part,ID,Sumatera Barat,
+ID-SG,,part,ID,Sulawesi Tenggara,
+ID-SL,,part,ID,Sulawesi,
+ID-SM,,part,ID,Sumatera,
+ID-SN,,part,ID,Sulawesi Selatan,
+ID-SR,,part,ID,Sulawesi Barat,
+ID-SS,,part,ID,Sumatera Selatan,
+ID-ST,,part,ID,Sulawesi Tengah,
+ID-SU,,part,ID,Sumatera Utara,
+ID-YO,,part,ID,Yogyakarta,
+IE-C,,part,IE,Connaught,
+IE-CE,,part,IE,Clare,
+IE-CN,,part,IE,Cavan,
+IE-CO,,part,IE,Cork,
+IE-CW,,part,IE,Carlow,
+IE-D,,part,IE,Dublin,
+IE-DL,,part,IE,Donegal,
+IE-G,,part,IE,Galway,
+IE-KE,,part,IE,Kildare,
+IE-KK,,part,IE,Kilkenny,
+IE-KY,,part,IE,Kerry,
+IE-L,,part,IE,Leinster,
+IE-LD,,part,IE,Longford,
+IE-LH,,part,IE,Louth,
+IE-LK,,part,IE,Limerick,
+IE-LM,,part,IE,Leitrim,
+IE-LS,,part,IE,Laois,
+IE-M,,part,IE,Munster,
+IE-MH,,part,IE,Meath,
+IE-MN,,part,IE,Monaghan,
+IE-MO,,part,IE,Mayo,
+IE-OY,,part,IE,Offaly,
+IE-RN,,part,IE,Roscommon,
+IE-SO,,part,IE,Sligo,
+IE-TA,,part,IE,Tipperary,
+IE-U,,part,IE,Ulster,
+IE-WD,,part,IE,Waterford,
+IE-WH,,part,IE,Westmeath,
+IE-WW,,part,IE,Wicklow,
+IE-WX,,part,IE,Wexford,
+IL-D,,part,IL,HaDarom,
+IL-HA,,part,IL,H̱efa,Hefa
+IL-JM,,part,IL,Yerushalayim,
+IL-M,,part,IL,HaMerkaz,
+IL-TA,,part,IL,Tel Aviv,
+IL-Z,,part,IL,HaTsafon,
+IN-AN,,part,IN,Andaman and Nicobar Islands,
+IN-AP,,part,IN,Andhra Pradesh,
+IN-AR,,part,IN,Arunāchal Pradesh,Arunachal Pradesh
+IN-AS,,part,IN,Assam,
+IN-BR,,part,IN,Bihār,Bihar
+IN-CG,,part,IN,Chhattīsgarh,Chhattisgarh
+IN-CH,,part,IN,Chandigarh,
+IN-DH,,part,IN,Dādra and Nagar Haveli and Damān and Diu,Dadra and Nagar Haveli and Daman and Diu
+IN-DL,,part,IN,Delhi,
+IN-GA,,part,IN,Goa,
+IN-GJ,,part,IN,Gujarāt,Gujarat
+IN-HP,,part,IN,Himāchal Pradesh,Himachal Pradesh
+IN-HR,,part,IN,Haryāna,Haryana
+IN-JH,,part,IN,Jhārkhand,Jharkhand
+IN-JK,,part,IN,Jammu and Kashmīr,Jammu and Kashmir
+IN-KA,,part,IN,Karnātaka,Karnataka
+IN-KL,,part,IN,Kerala,
+IN-LA,,part,IN,Ladākh,Ladakh
+IN-LD,,part,IN,Lakshadweep,
+IN-MH,,part,IN,Mahārāshtra,Maharashtra
+IN-ML,,part,IN,Meghālaya,Meghalaya
+IN-MN,,part,IN,Manipur,
+IN-MP,,part,IN,Madhya Pradesh,
+IN-MZ,,part,IN,Mizoram,
+IN-NL,,part,IN,Nāgāland,Nagaland
+IN-OD,,part,IN,Odisha,
+IN-PB,,part,IN,Punjab,
+IN-PY,,part,IN,Puducherry,
+IN-RJ,,part,IN,Rājasthān,Rajasthan
+IN-SK,,part,IN,Sikkim,
+IN-TN,,part,IN,Tamil Nādu,Tamil Nadu
+IN-TR,,part,IN,Tripura,
+IN-TS,,part,IN,Telangāna,Telangana
+IN-UK,,part,IN,Uttarākhand,Uttarakhand
+IN-UP,,part,IN,Uttar Pradesh,
+IN-WB,,part,IN,West Bengal,
+IQ-AN,,part,IQ,Al Anbār,Al Anbar
+IQ-AR,,part,IQ,Arbīl,Arbil
+IQ-BA,,part,IQ,Al Başrah,Al Basrah
+IQ-BB,,part,IQ,Bābil,Babil
+IQ-BG,,part,IQ,Baghdād,Baghdad
+IQ-DA,,part,IQ,Dahūk,Dahuk
+IQ-DI,,part,IQ,Diyālá,Diyala
+IQ-DQ,,part,IQ,Dhī Qār,Dhi Qar
+IQ-KA,,part,IQ,Karbalā’,Karbala’
+IQ-KI,,part,IQ,Kirkūk,Kirkuk
+IQ-KR,,part,IQ,Iqlīm Kūrdistān,Iqlim Kurdistan
+IQ-MA,,part,IQ,Maysān,Maysan
+IQ-MU,,part,IQ,Al Muthanná,Al Muthanna
+IQ-NA,,part,IQ,An Najaf,
+IQ-NI,,part,IQ,Nīnawá,Ninawa
+IQ-QA,,part,IQ,Al Qādisīyah,Al Qadisiyah
+IQ-SD,,part,IQ,Şalāḩ ad Dīn,Salah ad Din
+IQ-SU,,part,IQ,As Sulaymānīyah,As Sulaymaniyah
+IQ-WA,,part,IQ,Wāsiţ,Wasit
+IR-00,,part,IR,Markazī,Markazi
+IR-01,,part,IR,Gīlān,Gilan
+IR-02,,part,IR,Māzandarān,Mazandaran
+IR-03,,part,IR,Āz̄ārbāyjān-e Shārqī,Azarbayjan-e Sharqi
+IR-04,,part,IR,Āz̄ārbāyjān-e Ghārbī,Azarbayjan-e Gharbi
+IR-05,,part,IR,Kermānshāh,Kermanshah
+IR-06,,part,IR,Khūzestān,Khuzestan
+IR-07,,part,IR,Fārs,Fars
+IR-08,,part,IR,Kermān,Kerman
+IR-09,,part,IR,Khorāsān-e Raẕavī,Khorasan-e Razavi
+IR-10,,part,IR,Eşfahān,Esfahan
+IR-11,,part,IR,Sīstān va Balūchestān,Sistan va Baluchestan
+IR-12,,part,IR,Kordestān,Kordestan
+IR-13,,part,IR,Hamadān,Hamadan
+IR-14,,part,IR,Chahār Maḩāl va Bakhtīārī,Chahar Mahal va Bakhtiari
+IR-15,,part,IR,Lorestān,Lorestan
+IR-16,,part,IR,Īlām,Ilam
+IR-17,,part,IR,Kohgīlūyeh va Bowyer Aḩmad,Kohgiluyeh va Bowyer Ahmad
+IR-18,,part,IR,Būshehr,Bushehr
+IR-19,,part,IR,Zanjān,Zanjan
+IR-20,,part,IR,Semnān,Semnan
+IR-21,,part,IR,Yazd,
+IR-22,,part,IR,Hormozgān,Hormozgan
+IR-23,,part,IR,Tehrān,Tehran
+IR-24,,part,IR,Ardabīl,Ardabil
+IR-25,,part,IR,Qom,
+IR-26,,part,IR,Qazvīn,Qazvin
+IR-27,,part,IR,Golestān,Golestan
+IR-28,,part,IR,Khorāsān-e Shomālī,Khorasan-e Shomali
+IR-29,,part,IR,Khorāsān-e Jonūbī,Khorasan-e Jonubi
+IR-30,,part,IR,Alborz,
+IS-1,,part,IS,Höfuðborgarsvæði,Hofuðborgarsvæði
+IS-2,,part,IS,Suðurnes,
+IS-3,,part,IS,Vesturland,
+IS-4,,part,IS,Vestfirðir,
+IS-5,,part,IS,Norðurland vestra,
+IS-6,,part,IS,Norðurland eystra,
+IS-7,,part,IS,Austurland,
+IS-8,,part,IS,Suðurland,
+IS-AKN,,part,IS,Akraneskaupstaður,
+IS-AKU,,part,IS,Akureyrarbær,
+IS-ARN,,part,IS,Árneshreppur,Arneshreppur
+IS-ASA,,part,IS,Ásahreppur,Asahreppur
+IS-BLA,,part,IS,Bláskógabyggð,Blaskogabyggð
+IS-BOG,,part,IS,Borgarbyggð,
+IS-BOL,,part,IS,Bolungarvíkurkaupstaður,Bolungarvikurkaupstaður
+IS-DAB,,part,IS,Dalabyggð,
+IS-DAV,,part,IS,Dalvíkurbyggð,Dalvikurbyggð
+IS-EOM,,part,IS,Eyja- og Miklaholtshreppur,
+IS-EYF,,part,IS,Eyjafjarðarsveit,
+IS-FJD,,part,IS,Fjarðabyggð,
+IS-FJL,,part,IS,Fjallabyggð,
+IS-FLA,,part,IS,Flóahreppur,Floahreppur
+IS-FLR,,part,IS,Fljótsdalshreppur,Fljotsdalshreppur
+IS-GAR,,part,IS,Garðabær,
+IS-GOG,,part,IS,Grímsnes- og Grafningshreppur,Grimsnes- og Grafningshreppur
+IS-GRN,,part,IS,Grindavíkurbær,Grindavikurbær
+IS-GRU,,part,IS,Grundarfjarðarbær,
+IS-GRY,,part,IS,Grýtubakkahreppur,Grytubakkahreppur
+IS-HAF,,part,IS,Hafnarfjarðarkaupstaður,
+IS-HRG,,part,IS,Hörgársveit,Horgarsveit
+IS-HRU,,part,IS,Hrunamannahreppur,
+IS-HUG,,part,IS,Húnabyggð,Hunabyggð
+IS-HUV,,part,IS,Húnaþing vestra,Hunaþing vestra
+IS-HVA,,part,IS,Hvalfjarðarsveit,
+IS-HVE,,part,IS,Hveragerðisbær,
+IS-ISA,,part,IS,Ísafjarðarbær,Isafjarðarbær
+IS-KAL,,part,IS,Kaldrananeshreppur,
+IS-KJO,,part,IS,Kjósarhreppur,Kjosarhreppur
+IS-KOP,,part,IS,Kópavogsbær,Kopavogsbær
+IS-LAN,,part,IS,Langanesbyggð,
+IS-MOS,,part,IS,Mosfellsbær,
+IS-MUL,,part,IS,Múlaþing,Mulaþing
+IS-MYR,,part,IS,Mýrdalshreppur,Myrdalshreppur
+IS-NOR,,part,IS,Norðurþing,
+IS-RGE,,part,IS,Rangárþing eystra,Rangarþing eystra
+IS-RGY,,part,IS,Rangárþing ytra,Rangarþing ytra
+IS-RHH,,part,IS,Reykhólahreppur,Reykholahreppur
+IS-RKN,,part,IS,Reykjanesbær,
+IS-RKV,,part,IS,Reykjavíkurborg,Reykjavikurborg
+IS-SBT,,part,IS,Svalbarðsstrandarhreppur,
+IS-SDN,,part,IS,Suðurnesjabær,
+IS-SDV,,part,IS,Súðavíkurhreppur,Suðavikurhreppur
+IS-SEL,,part,IS,Seltjarnarnesbær,
+IS-SFA,,part,IS,Sveitarfélagið Árborg,Sveitarfelagið Arborg
+IS-SHF,,part,IS,Sveitarfélagið Hornafjörður,Sveitarfelagið Hornafjorður
+IS-SKF,,part,IS,Skaftárhreppur,Skaftarhreppur
+IS-SKG,,part,IS,Skagabyggð,
+IS-SKO,,part,IS,Skorradalshreppur,
+IS-SKR,,part,IS,Skagafjörður,Skagafjorður
+IS-SNF,,part,IS,Snæfellsbær,
+IS-SOG,,part,IS,Skeiða- og Gnúpverjahreppur,Skeiða- og Gnupverjahreppur
+IS-SOL,,part,IS,Sveitarfélagið Ölfus,Sveitarfelagið Olfus
+IS-SSS,,part,IS,Sveitarfélagið Skagaströnd,Sveitarfelagið Skagastrond
+IS-STR,,part,IS,Strandabyggð,
+IS-STY,,part,IS,Stykkishólmsbær,Stykkisholmsbær
+IS-SVG,,part,IS,Sveitarfélagið Vogar,Sveitarfelagið Vogar
+IS-TAL,,part,IS,Tálknafjarðarhreppur,Talknafjarðarhreppur
+IS-THG,,part,IS,Þingeyjarsveit,
+IS-TJO,,part,IS,Tjörneshreppur,Tjorneshreppur
+IS-VEM,,part,IS,Vestmannaeyjabær,
+IS-VER,,part,IS,Vesturbyggð,
+IS-VOP,,part,IS,Vopnafjarðarhreppur,
+IT-21,,part,IT,Piemonte,
+IT-23,,part,IT,"Valle d'Aosta, Vallée d'Aoste","Valle d'Aosta, Vallee d'Aoste"
+IT-25,,part,IT,Lombardia,
+IT-32,,part,IT,"Trentino-Alto Adige, Trentino-Südtirol","Trentino-Alto Adige, Trentino-Sudtirol"
+IT-34,,part,IT,Veneto,
+IT-36,,part,IT,Friuli Venezia Giulia,
+IT-42,,part,IT,Liguria,
+IT-45,,part,IT,Emilia-Romagna,
+IT-52,,part,IT,Toscana,
+IT-55,,part,IT,Umbria,
+IT-57,,part,IT,Marche,
+IT-62,,part,IT,Lazio,
+IT-65,,part,IT,Abruzzo,
+IT-67,,part,IT,Molise,
+IT-72,,part,IT,Campania,
+IT-75,,part,IT,Puglia,
+IT-77,,part,IT,Basilicata,
+IT-78,,part,IT,Calabria,
+IT-82,,part,IT,Sicilia,
+IT-88,,part,IT,Sardegna,
+IT-AG,,part,IT,Agrigento,
+IT-AL,,part,IT,Alessandria,
+IT-AN,,part,IT,Ancona,
+IT-AP,,part,IT,Ascoli Piceno,
+IT-AQ,,part,IT,L'Aquila,
+IT-AR,,part,IT,Arezzo,
+IT-AT,,part,IT,Asti,
+IT-AV,,part,IT,Avellino,
+IT-BA,,part,IT,Bari,
+IT-BG,,part,IT,Bergamo,
+IT-BI,,part,IT,Biella,
+IT-BL,,part,IT,Belluno,
+IT-BN,,part,IT,Benevento,
+IT-BO,,part,IT,Bologna,
+IT-BR,,part,IT,Brindisi,
+IT-BS,,part,IT,Brescia,
+IT-BT,,part,IT,Barletta-Andria-Trani,
+IT-BZ,,part,IT,"Bolzano, Bozen",
+IT-CA,,part,IT,Cagliari,
+IT-CB,,part,IT,Campobasso,
+IT-CE,,part,IT,Caserta,
+IT-CH,,part,IT,Chieti,
+IT-CL,,part,IT,Caltanissetta,
+IT-CN,,part,IT,Cuneo,
+IT-CO,,part,IT,Como,
+IT-CR,,part,IT,Cremona,
+IT-CS,,part,IT,Cosenza,
+IT-CT,,part,IT,Catania,
+IT-CZ,,part,IT,Catanzaro,
+IT-EN,,part,IT,Enna,
+IT-FC,,part,IT,Forlì-Cesena,Forli-Cesena
+IT-FE,,part,IT,Ferrara,
+IT-FG,,part,IT,Foggia,
+IT-FI,,part,IT,Firenze,
+IT-FM,,part,IT,Fermo,
+IT-FR,,part,IT,Frosinone,
+IT-GE,,part,IT,Genova,
+IT-GO,,part,IT,Gorizia,
+IT-GR,,part,IT,Grosseto,
+IT-IM,,part,IT,Imperia,
+IT-IS,,part,IT,Isernia,
+IT-KR,,part,IT,Crotone,
+IT-LC,,part,IT,Lecco,
+IT-LE,,part,IT,Lecce,
+IT-LI,,part,IT,Livorno,
+IT-LO,,part,IT,Lodi,
+IT-LT,,part,IT,Latina,
+IT-LU,,part,IT,Lucca,
+IT-MB,,part,IT,Monza e Brianza,
+IT-MC,,part,IT,Macerata,
+IT-ME,,part,IT,Messina,
+IT-MI,,part,IT,Milano,
+IT-MN,,part,IT,Mantova,
+IT-MO,,part,IT,Modena,
+IT-MS,,part,IT,Massa-Carrara,
+IT-MT,,part,IT,Matera,
+IT-NA,,part,IT,Napoli,
+IT-NO,,part,IT,Novara,
+IT-NU,,part,IT,Nuoro,
+IT-OR,,part,IT,Oristano,
+IT-PA,,part,IT,Palermo,
+IT-PC,,part,IT,Piacenza,
+IT-PD,,part,IT,Padova,
+IT-PE,,part,IT,Pescara,
+IT-PG,,part,IT,Perugia,
+IT-PI,,part,IT,Pisa,
+IT-PN,,part,IT,Pordenone,
+IT-PO,,part,IT,Prato,
+IT-PR,,part,IT,Parma,
+IT-PT,,part,IT,Pistoia,
+IT-PU,,part,IT,Pesaro e Urbino,
+IT-PV,,part,IT,Pavia,
+IT-PZ,,part,IT,Potenza,
+IT-RA,,part,IT,Ravenna,
+IT-RC,,part,IT,Reggio Calabria,
+IT-RE,,part,IT,Reggio Emilia,
+IT-RG,,part,IT,Ragusa,
+IT-RI,,part,IT,Rieti,
+IT-RM,,part,IT,Roma,
+IT-RN,,part,IT,Rimini,
+IT-RO,,part,IT,Rovigo,
+IT-SA,,part,IT,Salerno,
+IT-SI,,part,IT,Siena,
+IT-SO,,part,IT,Sondrio,
+IT-SP,,part,IT,La Spezia,
+IT-SR,,part,IT,Siracusa,
+IT-SS,,part,IT,Sassari,
+IT-SU,,part,IT,Sud Sardegna,
+IT-SV,,part,IT,Savona,
+IT-TA,,part,IT,Taranto,
+IT-TE,,part,IT,Teramo,
+IT-TN,,part,IT,Trento,
+IT-TO,,part,IT,Torino,
+IT-TP,,part,IT,Trapani,
+IT-TR,,part,IT,Terni,
+IT-TS,,part,IT,Trieste,
+IT-TV,,part,IT,Treviso,
+IT-UD,,part,IT,Udine,
+IT-VA,,part,IT,Varese,
+IT-VB,,part,IT,Verbano-Cusio-Ossola,
+IT-VC,,part,IT,Vercelli,
+IT-VE,,part,IT,Venezia,
+IT-VI,,part,IT,Vicenza,
+IT-VR,,part,IT,Verona,
+IT-VT,,part,IT,Viterbo,
+IT-VV,,part,IT,Vibo Valentia,
+JM-01,,part,JM,Kingston,
+JM-02,,part,JM,Saint Andrew,
+JM-03,,part,JM,Saint Thomas,
+JM-04,,part,JM,Portland,
+JM-05,,part,JM,Saint Mary,
+JM-06,,part,JM,Saint Ann,
+JM-07,,part,JM,Trelawny,
+JM-08,,part,JM,Saint James,
+JM-09,,part,JM,Hanover,
+JM-10,,part,JM,Westmoreland,
+JM-11,,part,JM,Saint Elizabeth,
+JM-12,,part,JM,Manchester,
+JM-13,,part,JM,Clarendon,
+JM-14,,part,JM,Saint Catherine,
+JO-AJ,,part,JO,‘Ajlūn,Ajlun
+JO-AM,,part,JO,Al ‘A̅şimah,Al Asimah
+JO-AQ,,part,JO,Al ‘Aqabah,Al Aqabah
+JO-AT,,part,JO,Aţ Ţafīlah,At Tafilah
+JO-AZ,,part,JO,Az Zarqā’,Az Zarqa’
+JO-BA,,part,JO,Al Balqā’,Al Balqa’
+JO-IR,,part,JO,Irbid,
+JO-JA,,part,JO,Jarash,
+JO-KA,,part,JO,Al Karak,
+JO-MA,,part,JO,Al Mafraq,
+JO-MD,,part,JO,Mādabā,Madaba
+JO-MN,,part,JO,Ma‘ān,Maan
+JP-01,,part,JP,Hokkaidô,Hokkaido
+JP-02,,part,JP,Aomori,
+JP-03,,part,JP,Iwate,
+JP-04,,part,JP,Miyagi,
+JP-05,,part,JP,Akita,
+JP-06,,part,JP,Yamagata,
+JP-07,,part,JP,Hukusima,
+JP-08,,part,JP,Ibaraki,
+JP-09,,part,JP,Totigi,
+JP-10,,part,JP,Gunma,
+JP-11,,part,JP,Saitama,
+JP-12,,part,JP,Tiba,
+JP-13,,part,JP,Tôkyô,Tokyo
+JP-14,,part,JP,Kanagawa,
+JP-15,,part,JP,Niigata,
+JP-16,,part,JP,Toyama,
+JP-17,,part,JP,Isikawa,
+JP-18,,part,JP,Hukui,
+JP-19,,part,JP,Yamanasi,
+JP-20,,part,JP,Nagano,
+JP-21,,part,JP,Gihu,
+JP-22,,part,JP,Sizuoka,
+JP-23,,part,JP,Aiti,
+JP-24,,part,JP,Mie,
+JP-25,,part,JP,Siga,
+JP-26,,part,JP,Kyôto,Kyoto
+JP-27,,part,JP,Ôsaka,Osaka
+JP-28,,part,JP,Hyôgo,Hyogo
+JP-29,,part,JP,Nara,
+JP-30,,part,JP,Wakayama,
+JP-31,,part,JP,Tottori,
+JP-32,,part,JP,Simane,
+JP-33,,part,JP,Okayama,
+JP-34,,part,JP,Hirosima,
+JP-35,,part,JP,Yamaguti,
+JP-36,,part,JP,Tokusima,
+JP-37,,part,JP,Kagawa,
+JP-38,,part,JP,Ehime,
+JP-39,,part,JP,Kôti,Koti
+JP-40,,part,JP,Hukuoka,
+JP-41,,part,JP,Saga,
+JP-42,,part,JP,Nagasaki,
+JP-43,,part,JP,Kumamoto,
+JP-44,,part,JP,Ôita,Oita
+JP-45,,part,JP,Miyazaki,
+JP-46,,part,JP,Kagosima,
+JP-47,,part,JP,Okinawa,
+KG-B,,part,KG,Batken,
+KG-C,,part,KG,Chüy,Chuy
+KG-GB,,part,KG,Bishkek Shaary,
+KG-GO,,part,KG,Osh Shaary,
+KG-J,,part,KG,Jalal-Abad,
+KG-N,,part,KG,Naryn,
+KG-O,,part,KG,Osh,
+KG-T,,part,KG,Talas,
+KG-Y,,part,KG,Ysyk-Köl,Ysyk-Kol
+KH-1,,part,KH,Banteay Mean Choăy,Banteay Mean Choay
+KH-10,,part,KH,Kracheh,
+KH-11,,part,KH,Mondol Kiri,
+KH-12,,part,KH,Phnom Penh,
+KH-13,,part,KH,Preah Vihear,
+KH-14,,part,KH,Prey Veaeng,
+KH-15,,part,KH,Pousaat,
+KH-16,,part,KH,Rotanak Kiri,
+KH-17,,part,KH,Siem Reab,
+KH-18,,part,KH,Preah Sihanouk,
+KH-19,,part,KH,Stueng Traeng,
+KH-2,,part,KH,Baat Dambang,
+KH-20,,part,KH,Svaay Rieng,
+KH-21,,part,KH,Taakaev,
+KH-22,,part,KH,Otdar Mean Chey,
+KH-23,,part,KH,Kaeb,
+KH-24,,part,KH,Pailin,
+KH-25,,part,KH,Tbong Khmum,
+KH-3,,part,KH,Kampong Chaam,
+KH-4,,part,KH,Kampong Chhnang,
+KH-5,,part,KH,Kampong Spueu,
+KH-6,,part,KH,Kampong Thum,
+KH-7,,part,KH,Kampot,
+KH-8,,part,KH,Kandaal,
+KH-9,,part,KH,Kaoh Kong,
+KI-G,,part,KI,Gilbert Islands,
+KI-L,,part,KI,Line Islands,
+KI-P,,part,KI,Phoenix Islands,
+KM-A,,part,KM,Anjouan,
+KM-G,,part,KM,Grande Comore,
+KM-M,,part,KM,Mohéli,Moheli
+KN-01,,part,KN,Christ Church Nichola Town,
+KN-02,,part,KN,Saint Anne Sandy Point,
+KN-03,,part,KN,Saint George Basseterre,
+KN-04,,part,KN,Saint George Gingerland,
+KN-05,,part,KN,Saint James Windward,
+KN-06,,part,KN,Saint John Capisterre,
+KN-07,,part,KN,Saint John Figtree,
+KN-08,,part,KN,Saint Mary Cayon,
+KN-09,,part,KN,Saint Paul Capisterre,
+KN-10,,part,KN,Saint Paul Charlestown,
+KN-11,,part,KN,Saint Peter Basseterre,
+KN-12,,part,KN,Saint Thomas Lowland,
+KN-13,,part,KN,Saint Thomas Middle Island,
+KN-15,,part,KN,Trinity Palmetto Point,
+KN-K,,part,KN,Saint Kitts,
+KN-N,,part,KN,Nevis,
+KP-01,,part,KP,P'yǒngyang,P'yongyang
+KP-02,,part,KP,P'yǒngan-namdo,P'yongan-namdo
+KP-03,,part,KP,P'yǒngan-bukto,P'yongan-bukto
+KP-04,,part,KP,Chagang-do,
+KP-05,,part,KP,Hwanghae-namdo,
+KP-06,,part,KP,Hwanghae-bukto,
+KP-07,,part,KP,Kangwǒn-do,Kangwon-do
+KP-08,,part,KP,Hamgyǒng-namdo,Hamgyong-namdo
+KP-09,,part,KP,Hamgyǒng-bukto,Hamgyong-bukto
+KP-10,,part,KP,Ryanggang-do,
+KP-13,,part,KP,Rasǒn,Rason
+KP-14,,part,KP,Namp’o,
+KP-15,,part,KP,Kaesŏng,Kaesong
+KR-11,,part,KR,Seoul-teukbyeolsi,
+KR-26,,part,KR,Busan-gwangyeoksi,
+KR-27,,part,KR,Daegu-gwangyeoksi,
+KR-28,,part,KR,Incheon-gwangyeoksi,
+KR-29,,part,KR,Gwangju-gwangyeoksi,
+KR-30,,part,KR,Daejeon-gwangyeoksi,
+KR-31,,part,KR,Ulsan-gwangyeoksi,
+KR-41,,part,KR,Gyeonggi-do,
+KR-42,,part,KR,Gangwon-teukbyeoljachido,
+KR-43,,part,KR,Chungcheongbuk-do,
+KR-44,,part,KR,Chungcheongnam-do,
+KR-45,,part,KR,Jeollabuk-do,
+KR-46,,part,KR,Jeollanam-do,
+KR-47,,part,KR,Gyeongsangbuk-do,
+KR-48,,part,KR,Gyeongsangnam-do,
+KR-49,,part,KR,Jeju-teukbyeoljachido,
+KR-50,,part,KR,Sejong,
+KW-AH,,part,KW,Al Aḩmadī,Al Ahmadi
+KW-FA,,part,KW,Al Farwānīyah,Al Farwaniyah
+KW-HA,,part,KW,Ḩawallī,Hawalli
+KW-JA,,part,KW,Al Jahrā’,Al Jahra’
+KW-KU,,part,KW,Al ‘Āşimah,Al Asimah
+KW-MU,,part,KW,Mubārak al Kabīr,Mubarak al Kabir
+KZ-10,,part,KZ,Abay,
+KZ-11,,part,KZ,Aqmola oblysy,
+KZ-15,,part,KZ,Aqtöbe oblysy,Aqtobe oblysy
+KZ-23,,part,KZ,Atyraū,Atyrau
+KZ-27,,part,KZ,Batys Qazaqstan oblysy,
+KZ-31,,part,KZ,Zhambyl oblysy,
+KZ-33,,part,KZ,Zhetisū oblysy,Zhetisu oblysy
+KZ-35,,part,KZ,Qaraghandy oblysy,
+KZ-39,,part,KZ,Qostanay oblysy,
+KZ-43,,part,KZ,Qyzylorda oblysy,
+KZ-47,,part,KZ,Mangghystaū oblysy,Mangghystau oblysy
+KZ-55,,part,KZ,Pavlodar oblysy,
+KZ-59,,part,KZ,Soltüstik Qazaqstan oblysy,Soltustik Qazaqstan oblysy
+KZ-61,,part,KZ,Türkistan oblysy,Turkistan oblysy
+KZ-62,,part,KZ,Ulytaū,Ulytau
+KZ-63,,part,KZ,Shyghys Qazaqstan oblysy,
+KZ-71,,part,KZ,Astana,
+KZ-79,,part,KZ,Shymkent,
+LA-AT,,part,LA,Attapu,
+LA-BK,,part,LA,Bokèo,Bokeo
+LA-BL,,part,LA,Bolikhamxai,
+LA-CH,,part,LA,Champasak,
+LA-HO,,part,LA,Houaphan,
+LA-KH,,part,LA,Khammouan,
+LA-LM,,part,LA,Louang Namtha,
+LA-LP,,part,LA,Louangphabang,
+LA-OU,,part,LA,Oudômxai,Oudomxai
+LA-PH,,part,LA,Phôngsali,Phongsali
+LA-SL,,part,LA,Salavan,
+LA-SV,,part,LA,Savannakhét,Savannakhet
+LA-XA,,part,LA,Xaignabouli,
+LA-XE,,part,LA,Xékong,Xekong
+LA-XI,,part,LA,Xiangkhouang,
+LA-XS,,part,LA,Xaisômboun,Xaisomboun
+LB-AK,,part,LB,Aakkâr,Aakkar
+LB-AS,,part,LB,Liban-Nord,
+LB-BA,,part,LB,Beyrouth,
+LB-BH,,part,LB,Baalbek-Hermel,
+LB-BI,,part,LB,Béqaa,Beqaa
+LB-JA,,part,LB,Liban-Sud,
+LB-JL,,part,LB,Mont-Liban,
+LB-NA,,part,LB,Nabatîyé,Nabatiye
+LC-01,,part,LC,Anse la Raye,
+LC-02,,part,LC,Castries,
+LC-03,,part,LC,Choiseul,
+LC-05,,part,LC,Dennery,
+LC-06,,part,LC,Gros Islet,
+LC-07,,part,LC,Laborie,
+LC-08,,part,LC,Micoud,
+LC-10,,part,LC,Soufrière,Soufriere
+LC-11,,part,LC,Vieux Fort,
+LC-12,,part,LC,Canaries,
+LI-01,,part,LI,Balzers,
+LI-02,,part,LI,Eschen,
+LI-03,,part,LI,Gamprin,
+LI-04,,part,LI,Mauren,
+LI-05,,part,LI,Planken,
+LI-06,,part,LI,Ruggell,
+LI-07,,part,LI,Schaan,
+LI-08,,part,LI,Schellenberg,
+LI-09,,part,LI,Triesen,
+LI-10,,part,LI,Triesenberg,
+LI-11,,part,LI,Vaduz,
+LK-1,,part,LK,Basnāhira paḷāta,Basnahira palata
+LK-11,,part,LK,Kŏḷamba,Kolamba
+LK-12,,part,LK,Gampaha,
+LK-13,,part,LK,Kalutara,
+LK-2,,part,LK,Madhyama paḷāta,Madhyama palata
+LK-21,,part,LK,Mahanuvara,
+LK-22,,part,LK,Mātale,Matale
+LK-23,,part,LK,Nuvara Ĕliya,Nuvara Eliya
+LK-3,,part,LK,Dakuṇu paḷāta,Dakunu palata
+LK-31,,part,LK,Gālla,Galla
+LK-32,,part,LK,Mātara,Matara
+LK-33,,part,LK,Hambantŏṭa,Hambantota
+LK-4,,part,LK,Uturu paḷāta,Uturu palata
+LK-41,,part,LK,Yāpanaya,Yapanaya
+LK-42,,part,LK,Kilinŏchchi,Kilinochchi
+LK-43,,part,LK,Mannārama,Mannarama
+LK-44,,part,LK,Vavuniyāva,Vavuniyava
+LK-45,,part,LK,Mulativ,
+LK-5,,part,LK,Næ̆gĕnahira paḷāta,Nægenahira palata
+LK-51,,part,LK,Maḍakalapuva,Madakalapuva
+LK-52,,part,LK,Ampāra,Ampara
+LK-53,,part,LK,Trikuṇāmalaya,Trikunamalaya
+LK-6,,part,LK,Vayamba paḷāta,Vayamba palata
+LK-61,,part,LK,Kuruṇægala,Kurunægala
+LK-62,,part,LK,Puttalama,
+LK-7,,part,LK,Uturumæ̆da paḷāta,Uturumæda palata
+LK-71,,part,LK,Anurādhapura,Anuradhapura
+LK-72,,part,LK,Pŏḷŏnnaruva,Polonnaruva
+LK-8,,part,LK,Ūva paḷāta,Uva palata
+LK-81,,part,LK,Badulla,
+LK-82,,part,LK,Mŏṇarāgala,Monaragala
+LK-9,,part,LK,Sabaragamuva paḷāta,Sabaragamuva palata
+LK-91,,part,LK,Ratnapura,
+LK-92,,part,LK,Kægalla,
+LR-BG,,part,LR,Bong,
+LR-BM,,part,LR,Bomi,
+LR-CM,,part,LR,Grand Cape Mount,
+LR-GB,,part,LR,Grand Bassa,
+LR-GG,,part,LR,Grand Gedeh,
+LR-GK,,part,LR,Grand Kru,
+LR-GP,,part,LR,Gbarpolu,
+LR-LO,,part,LR,Lofa,
+LR-MG,,part,LR,Margibi,
+LR-MO,,part,LR,Montserrado,
+LR-MY,,part,LR,Maryland,
+LR-NI,,part,LR,Nimba,
+LR-RG,,part,LR,River Gee,
+LR-RI,,part,LR,River Cess,
+LR-SI,,part,LR,Sinoe,
+LS-A,,part,LS,Maseru,
+LS-B,,part,LS,Botha-Bothe,
+LS-C,,part,LS,Leribe,
+LS-D,,part,LS,Berea,
+LS-E,,part,LS,Mafeteng,
+LS-F,,part,LS,Mohale's Hoek,
+LS-G,,part,LS,Quthing,
+LS-H,,part,LS,Qacha's Nek,
+LS-J,,part,LS,Mokhotlong,
+LS-K,,part,LS,Thaba-Tseka,
+LT-01,,part,LT,Akmenė,Akmene
+LT-02,,part,LT,Alytaus miestas,
+LT-03,,part,LT,Alytus,
+LT-04,,part,LT,Anykščiai,Anyksciai
+LT-05,,part,LT,Birštonas,Birstonas
+LT-06,,part,LT,Biržai,Birzai
+LT-07,,part,LT,Druskininkai,
+LT-08,,part,LT,Elektrėnai,Elektrenai
+LT-09,,part,LT,Ignalina,
+LT-10,,part,LT,Jonava,
+LT-11,,part,LT,Joniškis,Joniskis
+LT-12,,part,LT,Jurbarkas,
+LT-13,,part,LT,Kaišiadorys,Kaisiadorys
+LT-14,,part,LT,Kalvarija,
+LT-15,,part,LT,Kauno miestas,
+LT-16,,part,LT,Kaunas,
+LT-17,,part,LT,Kazlų Rūdos,Kazlu Rudos
+LT-18,,part,LT,Kėdainiai,Kedainiai
+LT-19,,part,LT,Kelmė,Kelme
+LT-20,,part,LT,Klaipėdos miestas,Klaipedos miestas
+LT-21,,part,LT,Klaipėda,Klaipeda
+LT-22,,part,LT,Kretinga,
+LT-23,,part,LT,Kupiškis,Kupiskis
+LT-24,,part,LT,Lazdijai,
+LT-25,,part,LT,Marijampolė,Marijampole
+LT-26,,part,LT,Mažeikiai,Mazeikiai
+LT-27,,part,LT,Molėtai,Moletai
+LT-28,,part,LT,Neringa,
+LT-29,,part,LT,Pagėgiai,Pagegiai
+LT-30,,part,LT,Pakruojis,
+LT-31,,part,LT,Palangos miestas,
+LT-32,,part,LT,Panevėžio miestas,Panevezio miestas
+LT-33,,part,LT,Panevėžys,Panevezys
+LT-34,,part,LT,Pasvalys,
+LT-35,,part,LT,Plungė,Plunge
+LT-36,,part,LT,Prienai,
+LT-37,,part,LT,Radviliškis,Radviliskis
+LT-38,,part,LT,Raseiniai,
+LT-39,,part,LT,Rietavas,
+LT-40,,part,LT,Rokiškis,Rokiskis
+LT-41,,part,LT,Šakiai,Sakiai
+LT-42,,part,LT,Šalčininkai,Salcininkai
+LT-43,,part,LT,Šiaulių miestas,Siauliu miestas
+LT-44,,part,LT,Šiauliai,Siauliai
+LT-45,,part,LT,Šilalė,Silale
+LT-46,,part,LT,Šilutė,Silute
+LT-47,,part,LT,Širvintos,Sirvintos
+LT-48,,part,LT,Skuodas,
+LT-49,,part,LT,Švenčionys,Svencionys
+LT-50,,part,LT,Tauragė,Taurage
+LT-51,,part,LT,Telšiai,Telsiai
+LT-52,,part,LT,Trakai,
+LT-53,,part,LT,Ukmergė,Ukmerge
+LT-54,,part,LT,Utena,
+LT-55,,part,LT,Varėna,Varena
+LT-56,,part,LT,Vilkaviškis,Vilkaviskis
+LT-57,,part,LT,Vilniaus miestas,
+LT-58,,part,LT,Vilnius,
+LT-59,,part,LT,Visaginas,
+LT-60,,part,LT,Zarasai,
+LT-AL,,part,LT,Alytaus apskritis,
+LT-KL,,part,LT,Klaipėdos apskritis,Klaipedos apskritis
+LT-KU,,part,LT,Kauno apskritis,
+LT-MR,,part,LT,Marijampolės apskritis,Marijampoles apskritis
+LT-PN,,part,LT,Panevėžio apskritis,Panevezio apskritis
+LT-SA,,part,LT,Šiaulių apskritis,Siauliu apskritis
+LT-TA,,part,LT,Tauragės apskritis,Taurages apskritis
+LT-TE,,part,LT,Telšių apskritis,Telsiu apskritis
+LT-UT,,part,LT,Utenos apskritis,
+LT-VL,,part,LT,Vilniaus apskritis,
+LU-CA,,part,LU,Capellen,
+LU-CL,,part,LU,Clervaux,
+LU-EC,,part,LU,Echternach,
+LU-ES,,part,LU,Esch-sur-Alzette,
+LU-ME,,part,LU,Mersch,
+LU-RD,,part,LU,Redange,
+LU-RM,,part,LU,Remich,
+LU-VD,,part,LU,Vianden,
+LU-WI,,part,LU,Wiltz,
+LV-002,,part,LV,Aizkraukles novads,
+LV-007,,part,LV,Alūksnes novads,Aluksnes novads
+LV-011,,part,LV,Ādažu novads,Adazu novads
+LV-015,,part,LV,Balvu novads,
+LV-016,,part,LV,Bauskas novads,
+LV-022,,part,LV,Cēsu novads,Cesu novads
+LV-026,,part,LV,Dobeles novads,
+LV-033,,part,LV,Gulbenes novads,
+LV-041,,part,LV,Jelgavas novads,
+LV-042,,part,LV,Jēkabpils novads,Jekabpils novads
+LV-047,,part,LV,Krāslavas novads,Kraslavas novads
+LV-050,,part,LV,Kuldīgas novads,Kuldigas novads
+LV-052,,part,LV,Ķekavas novads,Kekavas novads
+LV-054,,part,LV,Limbažu novads,Limbazu novads
+LV-056,,part,LV,Līvānu novads,Livanu novads
+LV-058,,part,LV,Ludzas novads,
+LV-059,,part,LV,Madonas novads,
+LV-062,,part,LV,Mārupes novads,Marupes novads
+LV-067,,part,LV,Ogres novads,
+LV-068,,part,LV,Olaines novads,
+LV-073,,part,LV,Preiļu novads,Preilu novads
+LV-077,,part,LV,Rēzeknes novads,Rezeknes novads
+LV-080,,part,LV,Ropažu novads,Ropazu novads
+LV-087,,part,LV,Salaspils novads,
+LV-088,,part,LV,Saldus novads,
+LV-089,,part,LV,Saulkrastu novads,
+LV-091,,part,LV,Siguldas novads,
+LV-094,,part,LV,Smiltenes novads,
+LV-097,,part,LV,Talsu novads,
+LV-099,,part,LV,Tukuma novads,
+LV-101,,part,LV,Valkas novads,
+LV-102,,part,LV,Varakļānu novads,Varaklanu novads
+LV-106,,part,LV,Ventspils novads,
+LV-111,,part,LV,Augšdaugavas novads,Augsdaugavas novads
+LV-112,,part,LV,Dienvidkurzemes Novads,
+LV-113,,part,LV,Valmieras Novads,
+LV-DGV,,part,LV,Daugavpils,
+LV-JEL,,part,LV,Jelgava,
+LV-JUR,,part,LV,Jūrmala,Jurmala
+LV-LPX,,part,LV,Liepāja,Liepaja
+LV-REZ,,part,LV,Rēzekne,Rezekne
+LV-RIX,,part,LV,Rīga,Riga
+LV-VEN,,part,LV,Ventspils,
+LY-BA,,part,LY,Banghāzī,Banghazi
+LY-BU,,part,LY,Al Buţnān,Al Butnan
+LY-DR,,part,LY,Darnah,
+LY-GT,,part,LY,Ghāt,Ghat
+LY-JA,,part,LY,Al Jabal al Akhḑar,Al Jabal al Akhdar
+LY-JG,,part,LY,Al Jabal al Gharbī,Al Jabal al Gharbi
+LY-JI,,part,LY,Al Jafārah,Al Jafarah
+LY-JU,,part,LY,Al Jufrah,
+LY-KF,,part,LY,Al Kufrah,
+LY-MB,,part,LY,Al Marqab,
+LY-MI,,part,LY,Mişrātah,Misratah
+LY-MJ,,part,LY,Al Marj,
+LY-MQ,,part,LY,Murzuq,
+LY-NL,,part,LY,Nālūt,Nalut
+LY-NQ,,part,LY,An Nuqāţ al Khams,An Nuqat al Khams
+LY-SB,,part,LY,Sabhā,Sabha
+LY-SR,,part,LY,Surt,
+LY-TB,,part,LY,Ţarābulus,Tarabulus
+LY-WA,,part,LY,Al Wāḩāt,Al Wahat
+LY-WD,,part,LY,Wādī al Ḩayāt,Wadi al Hayat
+LY-WS,,part,LY,Wādī ash Shāţi’,Wadi ash Shati’
+LY-ZA,,part,LY,Az Zāwiyah,Az Zawiyah
+MA-01,,part,MA,Tanger-Tétouan-Al Hoceïma,Tanger-Tetouan-Al Hoceima
+MA-02,,part,MA,L'Oriental,
+MA-03,,part,MA,Fès-Meknès,Fes-Meknes
+MA-04,,part,MA,Rabat-Salé-Kénitra,Rabat-Sale-Kenitra
+MA-05,,part,MA,Béni Mellal-Khénifra,Beni Mellal-Khenifra
+MA-06,,part,MA,Casablanca-Settat,
+MA-07,,part,MA,Marrakech-Safi,
+MA-08,,part,MA,Drâa-Tafilalet,Draa-Tafilalet
+MA-09,,part,MA,Souss-Massa,
+MA-10,,part,MA,Guelmim-Oued Noun,
+MA-11,,part,MA,Laâyoune-Sakia El Hamra,Laayoune-Sakia El Hamra
+MA-12,,part,MA,Dakhla-Oued Ed-Dahab,
+MA-AGD,,part,MA,Agadir-Ida-Ou-Tanane,
+MA-AOU,,part,MA,Aousserd,
+MA-ASZ,,part,MA,Assa-Zag,
+MA-AZI,,part,MA,Azilal,
+MA-BEM,,part,MA,Béni Mellal,Beni Mellal
+MA-BER,,part,MA,Berkane,
+MA-BES,,part,MA,Benslimane,
+MA-BOD,,part,MA,Boujdour,
+MA-BOM,,part,MA,Boulemane,
+MA-BRR,,part,MA,Berrechid,
+MA-CAS,,part,MA,Casablanca,
+MA-CHE,,part,MA,Chefchaouen,
+MA-CHI,,part,MA,Chichaoua,
+MA-CHT,,part,MA,Chtouka-Ait Baha,
+MA-DRI,,part,MA,Driouch,
+MA-ERR,,part,MA,Errachidia,
+MA-ESI,,part,MA,Essaouira,
+MA-ESM,,part,MA,Es-Semara,
+MA-FAH,,part,MA,Fahs-Anjra,
+MA-FES,,part,MA,Fès,Fes
+MA-FIG,,part,MA,Figuig,
+MA-FQH,,part,MA,Fquih Ben Salah,
+MA-GUE,,part,MA,Guelmim,
+MA-GUF,,part,MA,Guercif,
+MA-HAJ,,part,MA,El Hajeb,
+MA-HAO,,part,MA,Al Haouz,
+MA-HOC,,part,MA,Al Hoceïma,Al Hoceima
+MA-IFR,,part,MA,Ifrane,
+MA-INE,,part,MA,Inezgane-Ait Melloul,
+MA-JDI,,part,MA,El Jadida,
+MA-JRA,,part,MA,Jerada,
+MA-KEN,,part,MA,Kénitra,Kenitra
+MA-KES,,part,MA,El Kelâa des Sraghna,El Kelaa des Sraghna
+MA-KHE,,part,MA,Khémisset,Khemisset
+MA-KHN,,part,MA,Khénifra,Khenifra
+MA-KHO,,part,MA,Khouribga,
+MA-LAA,,part,MA,Laâyoune,Laayoune
+MA-LAR,,part,MA,Larache,
+MA-MAR,,part,MA,Marrakech,
+MA-MDF,,part,MA,M’diq-Fnideq,
+MA-MED,,part,MA,Médiouna,Mediouna
+MA-MEK,,part,MA,Meknès,Meknes
+MA-MID,,part,MA,Midelt,
+MA-MOH,,part,MA,Mohammadia,
+MA-MOU,,part,MA,Moulay Yacoub,
+MA-NAD,,part,MA,Nador,
+MA-NOU,,part,MA,Nouaceur,
+MA-OUA,,part,MA,Ouarzazate,
+MA-OUD,,part,MA,Oued Ed-Dahab,
+MA-OUJ,,part,MA,Oujda-Angad,
+MA-OUZ,,part,MA,Ouezzane,
+MA-RAB,,part,MA,Rabat,
+MA-REH,,part,MA,Rehamna,
+MA-SAF,,part,MA,Safi,
+MA-SAL,,part,MA,Salé,Sale
+MA-SEF,,part,MA,Sefrou,
+MA-SET,,part,MA,Settat,
+MA-SIB,,part,MA,Sidi Bennour,
+MA-SIF,,part,MA,Sidi Ifni,
+MA-SIK,,part,MA,Sidi Kacem,
+MA-SIL,,part,MA,Sidi Slimane,
+MA-SKH,,part,MA,Skhirate-Témara,Skhirate-Temara
+MA-TAF,,part,MA,Tarfaya,
+MA-TAI,,part,MA,Taourirt,
+MA-TAO,,part,MA,Taounate,
+MA-TAR,,part,MA,Taroudannt,
+MA-TAT,,part,MA,Tata,
+MA-TAZ,,part,MA,Taza,
+MA-TET,,part,MA,Tétouan,Tetouan
+MA-TIN,,part,MA,Tinghir,
+MA-TIZ,,part,MA,Tiznit,
+MA-TNG,,part,MA,Tanger-Assilah,
+MA-TNT,,part,MA,Tan-Tan,
+MA-YUS,,part,MA,Youssoufia,
+MA-ZAG,,part,MA,Zagora,
+MC-CL,,part,MC,La Colle,
+MC-CO,,part,MC,La Condamine,
+MC-FO,,part,MC,Fontvieille,
+MC-GA,,part,MC,La Gare,
+MC-JE,,part,MC,Jardin Exotique,
+MC-LA,,part,MC,Larvotto,
+MC-MA,,part,MC,Malbousquet,
+MC-MC,,part,MC,Monte-Carlo,
+MC-MG,,part,MC,Moneghetti,
+MC-MO,,part,MC,Monaco-Ville,
+MC-MU,,part,MC,Moulins,
+MC-PH,,part,MC,Port-Hercule,
+MC-SD,,part,MC,Sainte-Dévote,Sainte-Devote
+MC-SO,,part,MC,La Source,
+MC-SP,,part,MC,Spélugues,Spelugues
+MC-SR,,part,MC,Saint-Roman,
+MC-VR,,part,MC,Vallon de la Rousse,
+MD-AN,,part,MD,Anenii Noi,
+MD-BA,,part,MD,Bălți,Balti
+MD-BD,,part,MD,Bender,
+MD-BR,,part,MD,Briceni,
+MD-BS,,part,MD,Basarabeasca,
+MD-CA,,part,MD,Cahul,
+MD-CL,,part,MD,Călărași,Calarasi
+MD-CM,,part,MD,Cimișlia,Cimislia
+MD-CR,,part,MD,Criuleni,
+MD-CS,,part,MD,Căușeni,Causeni
+MD-CT,,part,MD,Cantemir,
+MD-CU,,part,MD,Chișinău,Chisinau
+MD-DO,,part,MD,Dondușeni,Donduseni
+MD-DR,,part,MD,Drochia,
+MD-DU,,part,MD,Dubăsari,Dubasari
+MD-ED,,part,MD,Edineț,Edinet
+MD-FA,,part,MD,Fălești,Falesti
+MD-FL,,part,MD,Florești,Floresti
+MD-GA,,part,MD,"Găgăuzia, Unitatea teritorială autonomă","Gagauzia, Unitatea teritoriala autonoma"
+MD-GL,,part,MD,Glodeni,
+MD-HI,,part,MD,Hîncești,Hincesti
+MD-IA,,part,MD,Ialoveni,
+MD-LE,,part,MD,Leova,
+MD-NI,,part,MD,Nisporeni,
+MD-OC,,part,MD,Ocnița,Ocnita
+MD-OR,,part,MD,Orhei,
+MD-RE,,part,MD,Rezina,
+MD-RI,,part,MD,Rîșcani,Riscani
+MD-SD,,part,MD,Șoldănești,Soldanesti
+MD-SI,,part,MD,Sîngerei,Singerei
+MD-SN,,part,MD,"Stînga Nistrului, unitatea teritorială din","Stinga Nistrului, unitatea teritoriala din"
+MD-SO,,part,MD,Soroca,
+MD-ST,,part,MD,Strășeni,Straseni
+MD-SV,,part,MD,Ștefan Vodă,Stefan Voda
+MD-TA,,part,MD,Taraclia,
+MD-TE,,part,MD,Telenești,Telenesti
+MD-UN,,part,MD,Ungheni,
+ME-01,,part,ME,Andrijevica,
+ME-02,,part,ME,Bar,
+ME-03,,part,ME,Berane,
+ME-04,,part,ME,Bijelo Polje,
+ME-05,,part,ME,Budva,
+ME-06,,part,ME,Cetinje,
+ME-07,,part,ME,Danilovgrad,
+ME-08,,part,ME,Herceg-Novi,
+ME-09,,part,ME,Kolašin,Kolasin
+ME-10,,part,ME,Kotor,
+ME-11,,part,ME,Mojkovac,
+ME-12,,part,ME,Nikšić,Niksic
+ME-13,,part,ME,Plav,
+ME-14,,part,ME,Pljevlja,
+ME-15,,part,ME,Plužine,Pluzine
+ME-16,,part,ME,Podgorica,
+ME-17,,part,ME,Rožaje,Rozaje
+ME-18,,part,ME,Šavnik,Savnik
+ME-19,,part,ME,Tivat,
+ME-20,,part,ME,Ulcinj,
+ME-21,,part,ME,Žabljak,Zabljak
+ME-22,,part,ME,Gusinje,
+ME-23,,part,ME,Petnjica,
+ME-24,,part,ME,Tuzi,
+ME-25,,part,ME,Zeta,
+MG-A,,part,MG,Toamasina,
+MG-D,,part,MG,Antsiranana,
+MG-F,,part,MG,Fianarantsoa,
+MG-M,,part,MG,Mahajanga,
+MG-T,,part,MG,Antananarivo,
+MG-U,,part,MG,Toliara,
+MH-ALK,,part,MH,Ailuk,
+MH-ALL,,part,MH,Ailinglaplap,
+MH-ARN,,part,MH,Arno,
+MH-AUR,,part,MH,Aur,
+MH-EBO,,part,MH,Ebon,
+MH-ENI,,part,MH,Enewetak & Ujelang,
+MH-JAB,,part,MH,Jabat,
+MH-JAL,,part,MH,Jaluit,
+MH-KIL,,part,MH,Bikini & Kili,
+MH-KWA,,part,MH,Kwajalein,
+MH-L,,part,MH,Ralik chain,
+MH-LAE,,part,MH,Lae,
+MH-LIB,,part,MH,Lib,
+MH-LIK,,part,MH,Likiep,
+MH-MAJ,,part,MH,Majuro,
+MH-MAL,,part,MH,Maloelap,
+MH-MEJ,,part,MH,Mejit,
+MH-MIL,,part,MH,Mili,
+MH-NMK,,part,MH,Namdrik,
+MH-NMU,,part,MH,Namu,
+MH-RON,,part,MH,Rongelap,
+MH-T,,part,MH,Ratak chain,
+MH-UJA,,part,MH,Ujae,
+MH-UTI,,part,MH,Utrik,
+MH-WTH,,part,MH,Wotho,
+MH-WTJ,,part,MH,Wotje,
+MK-101,,part,MK,Veles,
+MK-102,,part,MK,Gradsko,
+MK-103,,part,MK,Demir Kapija,
+MK-104,,part,MK,Kavadarci,
+MK-105,,part,MK,Lozovo,
+MK-106,,part,MK,Negotino,
+MK-107,,part,MK,Rosoman,
+MK-108,,part,MK,Sveti Nikole,
+MK-109,,part,MK,Čaška,Caska
+MK-201,,part,MK,Berovo,
+MK-202,,part,MK,Vinica,
+MK-203,,part,MK,Delčevo,Delcevo
+MK-204,,part,MK,Zrnovci,
+MK-205,,part,MK,Karbinci,
+MK-206,,part,MK,Kočani,Kocani
+MK-207,,part,MK,Makedonska Kamenica,
+MK-208,,part,MK,Pehčevo,Pehcevo
+MK-209,,part,MK,Probištip,Probistip
+MK-210,,part,MK,Češinovo-Obleševo,Cesinovo-Oblesevo
+MK-211,,part,MK,Štip,Stip
+MK-301,,part,MK,Vevčani,Vevcani
+MK-303,,part,MK,Debar,
+MK-304,,part,MK,Debrca,
+MK-307,,part,MK,Kičevo,Kicevo
+MK-308,,part,MK,Makedonski Brod,
+MK-310,,part,MK,Ohrid,
+MK-311,,part,MK,Plasnica,
+MK-312,,part,MK,Struga,
+MK-313,,part,MK,Centar Župa,Centar Zupa
+MK-401,,part,MK,Bogdanci,
+MK-402,,part,MK,Bosilovo,
+MK-403,,part,MK,Valandovo,
+MK-404,,part,MK,Vasilevo,
+MK-405,,part,MK,Gevgelija,
+MK-406,,part,MK,Dojran,
+MK-407,,part,MK,Konče,Konce
+MK-408,,part,MK,Novo Selo,
+MK-409,,part,MK,Radoviš,Radovis
+MK-410,,part,MK,Strumica,
+MK-501,,part,MK,Bitola,
+MK-502,,part,MK,Demir Hisar,
+MK-503,,part,MK,Dolneni,
+MK-504,,part,MK,Krivogaštani,Krivogastani
+MK-505,,part,MK,Kruševo,Krusevo
+MK-506,,part,MK,Mogila,
+MK-507,,part,MK,Novaci,
+MK-508,,part,MK,Prilep,
+MK-509,,part,MK,Resen,
+MK-601,,part,MK,Bogovinje,
+MK-602,,part,MK,Brvenica,
+MK-603,,part,MK,Vrapčište,Vrapciste
+MK-604,,part,MK,Gostivar,
+MK-605,,part,MK,Želino,Zelino
+MK-606,,part,MK,Jegunovce,
+MK-607,,part,MK,Mavrovo i Rostuše,Mavrovo i Rostuse
+MK-608,,part,MK,Tearce,
+MK-609,,part,MK,Tetovo,
+MK-701,,part,MK,Kratovo,
+MK-702,,part,MK,Kriva Palanka,
+MK-703,,part,MK,Kumanovo,
+MK-704,,part,MK,Lipkovo,
+MK-705,,part,MK,Rankovce,
+MK-706,,part,MK,Staro Nagoričane,Staro Nagoricane
+MK-801,,part,MK,Aerodrom,
+MK-802,,part,MK,Aračinovo,Aracinovo
+MK-803,,part,MK,Butel,
+MK-804,,part,MK,Gazi Baba,
+MK-805,,part,MK,Gjorče Petrov,Gjorce Petrov
+MK-806,,part,MK,Zelenikovo,
+MK-807,,part,MK,Ilinden,
+MK-808,,part,MK,Karpoš,Karpos
+MK-809,,part,MK,Kisela Voda,
+MK-810,,part,MK,Petrovec,
+MK-811,,part,MK,Saraj,
+MK-812,,part,MK,Sopište,Sopiste
+MK-813,,part,MK,Studeničani,Studenicani
+MK-814,,part,MK,Centar,
+MK-815,,part,MK,Čair,Cair
+MK-816,,part,MK,Čučer-Sandevo,Cucer-Sandevo
+MK-817,,part,MK,Šuto Orizari,Suto Orizari
+ML-1,,part,ML,Kayes,
+ML-10,,part,ML,Taoudénit,Taoudenit
+ML-2,,part,ML,Koulikoro,
+ML-3,,part,ML,Sikasso,
+ML-4,,part,ML,Ségou,Segou
+ML-5,,part,ML,Mopti,
+ML-6,,part,ML,Tombouctou,
+ML-7,,part,ML,Gao,
+ML-8,,part,ML,Kidal,
+ML-9,,part,ML,Ménaka,Menaka
+ML-BKO,,part,ML,Bamako,
+MM-01,,part,MM,Sagaing,
+MM-02,,part,MM,Bago,
+MM-03,,part,MM,Magway,
+MM-04,,part,MM,Mandalay,
+MM-05,,part,MM,Tanintharyi,
+MM-06,,part,MM,Yangon,
+MM-07,,part,MM,Ayeyarwady,
+MM-11,,part,MM,Kachin,
+MM-12,,part,MM,Kayah,
+MM-13,,part,MM,Kayin,
+MM-14,,part,MM,Chin,
+MM-15,,part,MM,Mon,
+MM-16,,part,MM,Rakhine,
+MM-17,,part,MM,Shan,
+MM-18,,part,MM,Nay Pyi Taw,
+MN-035,,part,MN,Orhon,
+MN-037,,part,MN,Darhan uul,
+MN-039,,part,MN,Hentiy,
+MN-041,,part,MN,Hövsgöl,Hovsgol
+MN-043,,part,MN,Hovd,
+MN-046,,part,MN,Uvs,
+MN-047,,part,MN,Töv,Tov
+MN-049,,part,MN,Selenge,
+MN-051,,part,MN,Sühbaatar,Suhbaatar
+MN-053,,part,MN,Ömnögovĭ,Omnogovi
+MN-055,,part,MN,Övörhangay,Ovorhangay
+MN-057,,part,MN,Dzavhan,
+MN-059,,part,MN,Dundgovĭ,Dundgovi
+MN-061,,part,MN,Dornod,
+MN-063,,part,MN,Dornogovĭ,Dornogovi
+MN-064,,part,MN,Govĭ-Sümber,Govi-Sumber
+MN-065,,part,MN,Govĭ-Altay,Govi-Altay
+MN-067,,part,MN,Bulgan,
+MN-069,,part,MN,Bayanhongor,
+MN-071,,part,MN,Bayan-Ölgiy,Bayan-Olgiy
+MN-073,,part,MN,Arhangay,
+MN-1,,part,MN,Ulaanbaatar,
+MR-01,,part,MR,Hodh ech Chargui,
+MR-02,,part,MR,Hodh el Gharbi,
+MR-03,,part,MR,Assaba,
+MR-04,,part,MR,Gorgol,
+MR-05,,part,MR,Brakna,
+MR-06,,part,MR,Trarza,
+MR-07,,part,MR,Adrar,
+MR-08,,part,MR,Dakhlet Nouâdhibou,Dakhlet Nouadhibou
+MR-09,,part,MR,Tagant,
+MR-10,,part,MR,Guidimaka,
+MR-11,,part,MR,Tiris Zemmour,
+MR-12,,part,MR,Inchiri,
+MR-13,,part,MR,Nuwākshūţ al Gharbīyah,Nuwakshut al Gharbiyah
+MR-14,,part,MR,Nuwākshūţ ash Shamālīyah,Nuwakshut ash Shamaliyah
+MR-15,,part,MR,Nuwākshūţ al Janūbīyah,Nuwakshut al Janubiyah
+MT-01,,part,MT,Attard,
+MT-02,,part,MT,Balzan,
+MT-03,,part,MT,Birgu,
+MT-04,,part,MT,Birkirkara,
+MT-05,,part,MT,Birżebbuġa,Birzebbuga
+MT-06,,part,MT,Bormla,
+MT-07,,part,MT,Dingli,
+MT-08,,part,MT,Fgura,
+MT-09,,part,MT,Floriana,
+MT-10,,part,MT,Fontana,
+MT-11,,part,MT,Gudja,
+MT-12,,part,MT,Gżira,Gzira
+MT-13,,part,MT,Għajnsielem,
+MT-14,,part,MT,Għarb,
+MT-15,,part,MT,Għargħur,
+MT-16,,part,MT,Għasri,
+MT-17,,part,MT,Għaxaq,
+MT-18,,part,MT,Ħamrun,
+MT-19,,part,MT,Iklin,
+MT-20,,part,MT,Isla,
+MT-21,,part,MT,Kalkara,
+MT-22,,part,MT,Kerċem,Kercem
+MT-23,,part,MT,Kirkop,
+MT-24,,part,MT,Lija,
+MT-25,,part,MT,Luqa,
+MT-26,,part,MT,Marsa,
+MT-27,,part,MT,Marsaskala,
+MT-28,,part,MT,Marsaxlokk,
+MT-29,,part,MT,Mdina,
+MT-30,,part,MT,Mellieħa,
+MT-31,,part,MT,Mġarr,Mgarr
+MT-32,,part,MT,Mosta,
+MT-33,,part,MT,Mqabba,
+MT-34,,part,MT,Msida,
+MT-35,,part,MT,Mtarfa,
+MT-36,,part,MT,Munxar,
+MT-37,,part,MT,Nadur,
+MT-38,,part,MT,Naxxar,
+MT-39,,part,MT,Paola,
+MT-40,,part,MT,Pembroke,
+MT-41,,part,MT,Pietà,Pieta
+MT-42,,part,MT,Qala,
+MT-43,,part,MT,Qormi,
+MT-44,,part,MT,Qrendi,
+MT-45,,part,MT,Rabat Għawdex,
+MT-46,,part,MT,Rabat Malta,
+MT-47,,part,MT,Safi,
+MT-48,,part,MT,San Ġiljan,San Giljan
+MT-49,,part,MT,San Ġwann,San Gwann
+MT-50,,part,MT,San Lawrenz,
+MT-51,,part,MT,San Pawl il-Baħar,
+MT-52,,part,MT,Sannat,
+MT-53,,part,MT,Santa Luċija,Santa Lucija
+MT-54,,part,MT,Santa Venera,
+MT-55,,part,MT,Siġġiewi,Siggiewi
+MT-56,,part,MT,Sliema,
+MT-57,,part,MT,Swieqi,
+MT-58,,part,MT,Ta' Xbiex,
+MT-59,,part,MT,Tarxien,
+MT-60,,part,MT,Valletta,
+MT-61,,part,MT,Xagħra,
+MT-62,,part,MT,Xewkija,
+MT-63,,part,MT,Xgħajra,
+MT-64,,part,MT,Żabbar,Zabbar
+MT-65,,part,MT,Żebbuġ Għawdex,Zebbug Għawdex
+MT-66,,part,MT,Żebbuġ Malta,Zebbug Malta
+MT-67,,part,MT,Żejtun,Zejtun
+MT-68,,part,MT,Żurrieq,Zurrieq
+MU-AG,,part,MU,Agalega Islands,
+MU-BL,,part,MU,Black River,
+MU-CC,,part,MU,Cargados Carajos Shoals,
+MU-FL,,part,MU,Flacq,
+MU-GP,,part,MU,Grand Port,
+MU-MO,,part,MU,Moka,
+MU-PA,,part,MU,Pamplemousses,
+MU-PL,,part,MU,Port Louis,
+MU-PW,,part,MU,Plaines Wilhems,
+MU-RO,,part,MU,Rodrigues Island,
+MU-RR,,part,MU,Rivière du Rempart,Riviere du Rempart
+MU-SA,,part,MU,Savanne,
+MV-00,,part,MV,Ariatholhu Dhekunuburi,
+MV-01,,part,MV,Addu,
+MV-02,,part,MV,Ariatholhu Uthuruburi,
+MV-03,,part,MV,Faadhippolhu,
+MV-04,,part,MV,Felidheatholhu,
+MV-05,,part,MV,Hahdhunmathi,
+MV-07,,part,MV,Thiladhunmathee Uthuruburi,
+MV-08,,part,MV,Kolhumadulu,
+MV-12,,part,MV,Mulakatholhu,
+MV-13,,part,MV,Maalhosmadulu Uthuruburi,
+MV-14,,part,MV,Nilandheatholhu Uthuruburi,
+MV-17,,part,MV,Nilandheatholhu Dhekunuburi,
+MV-20,,part,MV,Maalhosmadulu Dhekunuburi,
+MV-23,,part,MV,Thiladhunmathee Dhekunuburi,
+MV-24,,part,MV,Miladhunmadulu Uthuruburi,
+MV-25,,part,MV,Miladhunmadulu Dhekunuburi,
+MV-26,,part,MV,Maaleatholhu,
+MV-27,,part,MV,Huvadhuatholhu Uthuruburi,
+MV-28,,part,MV,Huvadhuatholhu Dhekunuburi,
+MV-29,,part,MV,Fuvammulah,
+MV-MLE,,part,MV,Maale,
+MW-BA,,part,MW,Balaka,
+MW-BL,,part,MW,Blantyre,
+MW-C,,part,MW,Chapakati,
+MW-CK,,part,MW,Chikwawa,
+MW-CR,,part,MW,Chiradzulu,
+MW-CT,,part,MW,Chitipa,
+MW-DE,,part,MW,Dedza,
+MW-DO,,part,MW,Dowa,
+MW-KR,,part,MW,Karonga,
+MW-KS,,part,MW,Kasungu,
+MW-LI,,part,MW,Lilongwe,
+MW-LK,,part,MW,Likoma,
+MW-MC,,part,MW,Mchinji,
+MW-MG,,part,MW,Mangochi,
+MW-MH,,part,MW,Machinga,
+MW-MU,,part,MW,Mulanje,
+MW-MW,,part,MW,Mwanza,
+MW-MZ,,part,MW,Mzimba,
+MW-N,,part,MW,Chakumpoto,
+MW-NB,,part,MW,Nkhata Bay,
+MW-NE,,part,MW,Neno,
+MW-NI,,part,MW,Ntchisi,
+MW-NK,,part,MW,Nkhotakota,
+MW-NS,,part,MW,Nsanje,
+MW-NU,,part,MW,Ntcheu,
+MW-PH,,part,MW,Phalombe,
+MW-RU,,part,MW,Rumphi,
+MW-S,,part,MW,Chakumwera,
+MW-SA,,part,MW,Salima,
+MW-TH,,part,MW,Thyolo,
+MW-ZO,,part,MW,Zomba,
+MX-AGU,,part,MX,Aguascalientes,
+MX-BCN,,part,MX,Baja California,
+MX-BCS,,part,MX,Baja California Sur,
+MX-CAM,,part,MX,Campeche,
+MX-CHH,,part,MX,Chihuahua,
+MX-CHP,,part,MX,Chiapas,
+MX-CMX,,part,MX,Ciudad de México,Ciudad de Mexico
+MX-COA,,part,MX,Coahuila de Zaragoza,
+MX-COL,,part,MX,Colima,
+MX-DUR,,part,MX,Durango,
+MX-GRO,,part,MX,Guerrero,
+MX-GUA,,part,MX,Guanajuato,
+MX-HID,,part,MX,Hidalgo,
+MX-JAL,,part,MX,Jalisco,
+MX-MEX,,part,MX,México,
+MX-MIC,,part,MX,Michoacán de Ocampo,Michoacan de Ocampo
+MX-MOR,,part,MX,Morelos,
+MX-NAY,,part,MX,Nayarit,
+MX-NLE,,part,MX,Nuevo León,Nuevo Leon
+MX-OAX,,part,MX,Oaxaca,
+MX-PUE,,part,MX,Puebla,
+MX-QUE,,part,MX,Querétaro,Queretaro
+MX-ROO,,part,MX,Quintana Roo,
+MX-SIN,,part,MX,Sinaloa,
+MX-SLP,,part,MX,San Luis Potosí,San Luis Potosi
+MX-SON,,part,MX,Sonora,
+MX-TAB,,part,MX,Tabasco,
+MX-TAM,,part,MX,Tamaulipas,
+MX-TLA,,part,MX,Tlaxcala,
+MX-VER,,part,MX,Veracruz de Ignacio de la Llave,
+MX-YUC,,part,MX,Yucatán,Yucatan
+MX-ZAC,,part,MX,Zacatecas,
+MY-01,,part,MY,Johor,
+MY-02,,part,MY,Kedah,
+MY-03,,part,MY,Kelantan,
+MY-04,,part,MY,Melaka,
+MY-05,,part,MY,Negeri Sembilan,
+MY-06,,part,MY,Pahang,
+MY-07,,part,MY,Pulau Pinang,
+MY-08,,part,MY,Perak,
+MY-09,,part,MY,Perlis,
+MY-10,,part,MY,Selangor,
+MY-11,,part,MY,Terengganu,
+MY-12,,part,MY,Sabah,
+MY-13,,part,MY,Sarawak,
+MY-14,,part,MY,Wilayah Persekutuan Kuala Lumpur,
+MY-15,,part,MY,Wilayah Persekutuan Labuan,
+MY-16,,part,MY,Wilayah Persekutuan Putrajaya,
+MZ-A,,part,MZ,Niassa,
+MZ-B,,part,MZ,Manica,
+MZ-G,,part,MZ,Gaza,
+MZ-I,,part,MZ,Inhambane,
+MZ-N,,part,MZ,Nampula,
+MZ-P,,part,MZ,Cabo Delgado,
+MZ-Q,,part,MZ,Zambézia,Zambezia
+MZ-S,,part,MZ,Sofala,
+MZ-T,,part,MZ,Tete,
+NA-CA,,part,NA,Zambezi,
+NA-ER,,part,NA,Erongo,
+NA-HA,,part,NA,Hardap,
+NA-KA,,part,NA,//Karas,Karas
+NA-KE,,part,NA,Kavango East,
+NA-KH,,part,NA,Khomas,
+NA-KU,,part,NA,Kunene,
+NA-KW,,part,NA,Kavango West,
+NA-OD,,part,NA,Otjozondjupa,
+NA-OH,,part,NA,Omaheke,
+NA-ON,,part,NA,Oshana,
+NA-OS,,part,NA,Omusati,
+NA-OT,,part,NA,Oshikoto,
+NA-OW,,part,NA,Ohangwena,
+NE-1,,part,NE,Agadez,
+NE-2,,part,NE,Diffa,
+NE-3,,part,NE,Dosso,
+NE-4,,part,NE,Maradi,
+NE-5,,part,NE,Tahoua,
+NE-6,,part,NE,Tillabéri,Tillaberi
+NE-7,,part,NE,Zinder,
+NE-8,,part,NE,Niamey,
+NG-AB,,part,NG,Abia,
+NG-AD,,part,NG,Adamawa,
+NG-AK,,part,NG,Akwa Ibom,
+NG-AN,,part,NG,Anambra,
+NG-BA,,part,NG,Bauchi,
+NG-BE,,part,NG,Benue,
+NG-BO,,part,NG,Borno,
+NG-BY,,part,NG,Bayelsa,
+NG-CR,,part,NG,Cross River,
+NG-DE,,part,NG,Delta,
+NG-EB,,part,NG,Ebonyi,
+NG-ED,,part,NG,Edo,
+NG-EK,,part,NG,Ekiti,
+NG-EN,,part,NG,Enugu,
+NG-FC,,part,NG,Abuja Federal Capital Territory,
+NG-GO,,part,NG,Gombe,
+NG-IM,,part,NG,Imo,
+NG-JI,,part,NG,Jigawa,
+NG-KD,,part,NG,Kaduna,
+NG-KE,,part,NG,Kebbi,
+NG-KN,,part,NG,Kano,
+NG-KO,,part,NG,Kogi,
+NG-KT,,part,NG,Katsina,
+NG-KW,,part,NG,Kwara,
+NG-LA,,part,NG,Lagos,
+NG-NA,,part,NG,Nasarawa,
+NG-NI,,part,NG,Niger,
+NG-OG,,part,NG,Ogun,
+NG-ON,,part,NG,Ondo,
+NG-OS,,part,NG,Osun,
+NG-OY,,part,NG,Oyo,
+NG-PL,,part,NG,Plateau,
+NG-RI,,part,NG,Rivers,
+NG-SO,,part,NG,Sokoto,
+NG-TA,,part,NG,Taraba,
+NG-YO,,part,NG,Yobe,
+NG-ZA,,part,NG,Zamfara,
+NI-AN,,part,NI,Costa Caribe Norte,
+NI-AS,,part,NI,Costa Caribe Sur,
+NI-BO,,part,NI,Boaco,
+NI-CA,,part,NI,Carazo,
+NI-CI,,part,NI,Chinandega,
+NI-CO,,part,NI,Chontales,
+NI-ES,,part,NI,Estelí,Esteli
+NI-GR,,part,NI,Granada,
+NI-JI,,part,NI,Jinotega,
+NI-LE,,part,NI,León,Leon
+NI-MD,,part,NI,Madriz,
+NI-MN,,part,NI,Managua,
+NI-MS,,part,NI,Masaya,
+NI-MT,,part,NI,Matagalpa,
+NI-NS,,part,NI,Nueva Segovia,
+NI-RI,,part,NI,Rivas,
+NI-SJ,,part,NI,Río San Juan,Rio San Juan
+NL-AW,,part,NL,Aruba,
+NL-BQ1,,part,NL,Bonaire,
+NL-BQ2,,part,NL,Saba,
+NL-BQ3,,part,NL,Sint Eustatius,
+NL-CW,,part,NL,Curaçao,Curacao
+NL-DR,,part,NL,Drenthe,
+NL-FL,,part,NL,Flevoland,
+NL-FR,,part,NL,Fryslân,Fryslan
+NL-GE,,part,NL,Gelderland,
+NL-GR,,part,NL,Groningen,
+NL-LI,,part,NL,Limburg,
+NL-NB,,part,NL,Noord-Brabant,
+NL-NH,,part,NL,Noord-Holland,
+NL-OV,,part,NL,Overijssel,
+NL-SX,,part,NL,Sint Maarten,
+NL-UT,,part,NL,Utrecht,
+NL-ZE,,part,NL,Zeeland,
+NL-ZH,,part,NL,Zuid-Holland,
+NO-03,,part,NO,Oslo,
+NO-11,,part,NO,Rogaland,
+NO-15,,part,NO,Møre og Romsdal,
+NO-18,,part,NO,Nordland,
+NO-21,,part,NO,Svalbard,
+NO-22,,part,NO,Jan Mayen,
+NO-30,,part,NO,Viken,
+NO-34,,part,NO,Innlandet,
+NO-38,,part,NO,Vestfold og Telemark,
+NO-42,,part,NO,Agder,
+NO-46,,part,NO,Vestland,
+NO-50,,part,NO,Trøndelag,
+NO-54,,part,NO,Troms og Finnmark,
+NP-P1,,part,NP,Koshī,Koshi
+NP-P2,,part,NP,Madhesh,
+NP-P3,,part,NP,Bāgmatī,Bagmati
+NP-P4,,part,NP,Gaṇḍakī,Gandaki
+NP-P5,,part,NP,Lumbinī,Lumbini
+NP-P6,,part,NP,Karṇālī,Karnali
+NP-P7,,part,NP,Sudūrpashchim,Sudurpashchim
+NR-01,,part,NR,Aiwo,
+NR-02,,part,NR,Anabar,
+NR-03,,part,NR,Anetan,
+NR-04,,part,NR,Anibare,
+NR-05,,part,NR,Baitsi,
+NR-06,,part,NR,Boe,
+NR-07,,part,NR,Buada,
+NR-08,,part,NR,Denigomodu,
+NR-09,,part,NR,Ewa,
+NR-10,,part,NR,Ijuw,
+NR-11,,part,NR,Meneng,
+NR-12,,part,NR,Nibok,
+NR-13,,part,NR,Uaboe,
+NR-14,,part,NR,Yaren,
+NZ-AUK,,part,NZ,Auckland,
+NZ-BOP,,part,NZ,Bay of Plenty,
+NZ-CAN,,part,NZ,Canterbury,
+NZ-CIT,,part,NZ,Chatham Islands Territory,
+NZ-GIS,,part,NZ,Gisborne,
+NZ-HKB,,part,NZ,Hawke's Bay,
+NZ-MBH,,part,NZ,Marlborough,
+NZ-MWT,,part,NZ,Manawatū-Whanganui,Manawatu-Whanganui
+NZ-NSN,,part,NZ,Nelson,
+NZ-NTL,,part,NZ,Northland,
+NZ-OTA,,part,NZ,Otago,
+NZ-STL,,part,NZ,Southland,
+NZ-TAS,,part,NZ,Tasman,
+NZ-TKI,,part,NZ,Taranaki,
+NZ-WGN,,part,NZ,Greater Wellington,
+NZ-WKO,,part,NZ,Waikato,
+NZ-WTC,,part,NZ,West Coast,
+OM-BJ,,part,OM,Janūb al Bāţinah,Janub al Batinah
+OM-BS,,part,OM,Shamāl al Bāţinah,Shamal al Batinah
+OM-BU,,part,OM,Al Buraymī,Al Buraymi
+OM-DA,,part,OM,Ad Dākhilīyah,Ad Dakhiliyah
+OM-MA,,part,OM,Masqaţ,Masqat
+OM-MU,,part,OM,Musandam,
+OM-SJ,,part,OM,Janūb ash Sharqīyah,Janub ash Sharqiyah
+OM-SS,,part,OM,Shamāl ash Sharqīyah,Shamal ash Sharqiyah
+OM-WU,,part,OM,Al Wusţá,Al Wusta
+OM-ZA,,part,OM,Az̧ Z̧āhirah,Az Zahirah
+OM-ZU,,part,OM,Z̧ufār,Zufar
+PA-1,,part,PA,Bocas del Toro,
+PA-10,,part,PA,Panamá Oeste,Panama Oeste
+PA-2,,part,PA,Coclé,Cocle
+PA-3,,part,PA,Colón,Colon
+PA-4,,part,PA,Chiriquí,Chiriqui
+PA-5,,part,PA,Darién,Darien
+PA-6,,part,PA,Herrera,
+PA-7,,part,PA,Los Santos,
+PA-8,,part,PA,Panamá,
+PA-9,,part,PA,Veraguas,
+PA-EM,,part,PA,Emberá,Embera
+PA-KY,,part,PA,Guna Yala,
+PA-NB,,part,PA,Ngäbe-Buglé,Ngabe-Bugle
+PA-NT,,part,PA,Naso Tjër Di,Naso Tjer Di
+PE-AMA,,part,PE,Amazonas,
+PE-ANC,,part,PE,Ancash,
+PE-APU,,part,PE,Apurímac,Apurimac
+PE-ARE,,part,PE,Arequipa,
+PE-AYA,,part,PE,Ayacucho,
+PE-CAJ,,part,PE,Cajamarca,
+PE-CAL,,part,PE,El Callao,
+PE-CUS,,part,PE,Cusco,
+PE-HUC,,part,PE,Huánuco,Huanuco
+PE-HUV,,part,PE,Huancavelica,
+PE-ICA,,part,PE,Ica,
+PE-JUN,,part,PE,Junín,Junin
+PE-LAL,,part,PE,La Libertad,
+PE-LAM,,part,PE,Lambayeque,
+PE-LIM,,part,PE,Lima,
+PE-LMA,,part,PE,Municipalidad Metropolitana de Lima,
+PE-LOR,,part,PE,Loreto,
+PE-MDD,,part,PE,Madre de Dios,
+PE-MOQ,,part,PE,Moquegua,
+PE-PAS,,part,PE,Pasco,
+PE-PIU,,part,PE,Piura,
+PE-PUN,,part,PE,Puno,
+PE-SAM,,part,PE,San Martín,San Martin
+PE-TAC,,part,PE,Tacna,
+PE-TUM,,part,PE,Tumbes,
+PE-UCA,,part,PE,Ucayali,
+PG-CPK,,part,PG,Chimbu,
+PG-EBR,,part,PG,East New Britain,
+PG-EHG,,part,PG,Eastern Highlands,
+PG-EPW,,part,PG,Enga,
+PG-ESW,,part,PG,East Sepik,
+PG-GPK,,part,PG,Gulf,
+PG-HLA,,part,PG,Hela,
+PG-JWK,,part,PG,Jiwaka,
+PG-MBA,,part,PG,Milne Bay,
+PG-MPL,,part,PG,Morobe,
+PG-MPM,,part,PG,Madang,
+PG-MRL,,part,PG,Manus,
+PG-NCD,,part,PG,National Capital District,
+PG-NIK,,part,PG,New Ireland,
+PG-NSB,,part,PG,Bougainville,
+PG-SAN,,part,PG,West Sepik,
+PG-SHM,,part,PG,Southern Highlands,
+PG-WBK,,part,PG,West New Britain,
+PG-WHM,,part,PG,Western Highlands,
+PH-00,,part,PH,National Capital Region,
+PH-01,,part,PH,Ilocos,
+PH-02,,part,PH,Cagayan Valley,
+PH-03,,part,PH,Central Luzon,
+PH-05,,part,PH,Bicol,
+PH-06,,part,PH,Western Visayas,
+PH-07,,part,PH,Central Visayas,
+PH-08,,part,PH,Eastern Visayas,
+PH-09,,part,PH,Zamboanga Peninsula,
+PH-10,,part,PH,Northern Mindanao,
+PH-11,,part,PH,Davao,
+PH-12,,part,PH,Soccsksargen,
+PH-13,,part,PH,Caraga,
+PH-14,,part,PH,Autonomous Region in Muslim Mindanao,
+PH-15,,part,PH,Cordillera Administrative Region,
+PH-40,,part,PH,Calabarzon,
+PH-41,,part,PH,Mimaropa,
+PH-ABR,,part,PH,Abra,
+PH-AGN,,part,PH,Agusan del Norte,
+PH-AGS,,part,PH,Agusan del Sur,
+PH-AKL,,part,PH,Aklan,
+PH-ALB,,part,PH,Albay,
+PH-ANT,,part,PH,Antique,
+PH-APA,,part,PH,Apayao,
+PH-AUR,,part,PH,Aurora,
+PH-BAN,,part,PH,Bataan,
+PH-BAS,,part,PH,Basilan,
+PH-BEN,,part,PH,Benguet,
+PH-BIL,,part,PH,Biliran,
+PH-BOH,,part,PH,Bohol,
+PH-BTG,,part,PH,Batangas,
+PH-BTN,,part,PH,Batanes,
+PH-BUK,,part,PH,Bukidnon,
+PH-BUL,,part,PH,Bulacan,
+PH-CAG,,part,PH,Cagayan,
+PH-CAM,,part,PH,Camiguin,
+PH-CAN,,part,PH,Camarines Norte,
+PH-CAP,,part,PH,Capiz,
+PH-CAS,,part,PH,Camarines Sur,
+PH-CAT,,part,PH,Catanduanes,
+PH-CAV,,part,PH,Cavite,
+PH-CEB,,part,PH,Cebu,
+PH-COM,,part,PH,Davao de Oro,
+PH-DAO,,part,PH,Davao Oriental,
+PH-DAS,,part,PH,Davao del Sur,
+PH-DAV,,part,PH,Davao del Norte,
+PH-DIN,,part,PH,Dinagat Islands,
+PH-DVO,,part,PH,Davao Occidental,
+PH-EAS,,part,PH,Eastern Samar,
+PH-GUI,,part,PH,Guimaras,
+PH-IFU,,part,PH,Ifugao,
+PH-ILI,,part,PH,Iloilo,
+PH-ILN,,part,PH,Ilocos Norte,
+PH-ILS,,part,PH,Ilocos Sur,
+PH-ISA,,part,PH,Isabela,
+PH-KAL,,part,PH,Kalinga,
+PH-LAG,,part,PH,Laguna,
+PH-LAN,,part,PH,Lanao del Norte,
+PH-LAS,,part,PH,Lanao del Sur,
+PH-LEY,,part,PH,Leyte,
+PH-LUN,,part,PH,La Union,
+PH-MAD,,part,PH,Marinduque,
+PH-MAS,,part,PH,Masbate,
+PH-MDC,,part,PH,Mindoro Occidental,
+PH-MDR,,part,PH,Mindoro Oriental,
+PH-MGN,,part,PH,Maguindanao del Norte,
+PH-MGS,,part,PH,Maguindanao del Sur,
+PH-MOU,,part,PH,Mountain Province,
+PH-MSC,,part,PH,Misamis Occidental,
+PH-MSR,,part,PH,Misamis Oriental,
+PH-NCO,,part,PH,Cotabato,
+PH-NEC,,part,PH,Negros Occidental,
+PH-NER,,part,PH,Negros Oriental,
+PH-NSA,,part,PH,Northern Samar,
+PH-NUE,,part,PH,Nueva Ecija,
+PH-NUV,,part,PH,Nueva Vizcaya,
+PH-PAM,,part,PH,Pampanga,
+PH-PAN,,part,PH,Pangasinan,
+PH-PLW,,part,PH,Palawan,
+PH-QUE,,part,PH,Quezon,
+PH-QUI,,part,PH,Quirino,
+PH-RIZ,,part,PH,Rizal,
+PH-ROM,,part,PH,Romblon,
+PH-SAR,,part,PH,Sarangani,
+PH-SCO,,part,PH,South Cotabato,
+PH-SIG,,part,PH,Siquijor,
+PH-SLE,,part,PH,Southern Leyte,
+PH-SLU,,part,PH,Sulu,
+PH-SOR,,part,PH,Sorsogon,
+PH-SUK,,part,PH,Sultan Kudarat,
+PH-SUN,,part,PH,Surigao del Norte,
+PH-SUR,,part,PH,Surigao del Sur,
+PH-TAR,,part,PH,Tarlac,
+PH-TAW,,part,PH,Tawi-Tawi,
+PH-WSA,,part,PH,Samar,
+PH-ZAN,,part,PH,Zamboanga del Norte,
+PH-ZAS,,part,PH,Zamboanga del Sur,
+PH-ZMB,,part,PH,Zambales,
+PH-ZSI,,part,PH,Zamboanga Sibugay,
+PK-BA,,part,PK,Balōchistān,Balochistan
+PK-GB,,part,PK,Gilgit-Baltistān,Gilgit-Baltistan
+PK-IS,,part,PK,Islāmābād,Islamabad
+PK-JK,,part,PK,Āzād Jammūñ o Kashmīr,Azad Jammun o Kashmir
+PK-KP,,part,PK,Khaībar Pakhtūnkhwā,Khaibar Pakhtunkhwa
+PK-PB,,part,PK,Panjāb,Panjab
+PK-SD,,part,PK,Sindh,
+PK-TA,,part,PK,Federally Administered Tribal Areas,
+PL-02,,part,PL,Dolnośląskie,Dolnoslaskie
+PL-04,,part,PL,Kujawsko-Pomorskie,
+PL-06,,part,PL,Lubelskie,
+PL-08,,part,PL,Lubuskie,
+PL-10,,part,PL,Łódzkie,Łodzkie
+PL-12,,part,PL,Małopolskie,
+PL-14,,part,PL,Mazowieckie,
+PL-16,,part,PL,Opolskie,
+PL-18,,part,PL,Podkarpackie,
+PL-20,,part,PL,Podlaskie,
+PL-22,,part,PL,Pomorskie,
+PL-24,,part,PL,Śląskie,Slaskie
+PL-26,,part,PL,Świętokrzyskie,Swietokrzyskie
+PL-28,,part,PL,Warmińsko-Mazurskie,Warminsko-Mazurskie
+PL-30,,part,PL,Wielkopolskie,
+PL-32,,part,PL,Zachodniopomorskie,
+PS-BTH,,part,PS,Bayt Laḩm,Bayt Lahm
+PS-DEB,,part,PS,Dayr al Balaḩ,Dayr al Balah
+PS-GZA,,part,PS,Ghazzah,
+PS-HBN,,part,PS,Al Khalīl,Al Khalil
+PS-JEM,,part,PS,Al Quds,
+PS-JEN,,part,PS,Janīn,Janin
+PS-JRH,,part,PS,Arīḩā wal Aghwār,Ariha wal Aghwar
+PS-KYS,,part,PS,Khān Yūnis,Khan Yunis
+PS-NBS,,part,PS,Nāblus,Nablus
+PS-NGZ,,part,PS,Shamāl Ghazzah,Shamal Ghazzah
+PS-QQA,,part,PS,Qalqīlyah,Qalqilyah
+PS-RBH,,part,PS,Rām Allāh wal Bīrah,Ram Allah wal Birah
+PS-RFH,,part,PS,Rafaḩ,Rafah
+PS-SLT,,part,PS,Salfīt,Salfit
+PS-TBS,,part,PS,Ţūbās,Tubas
+PS-TKM,,part,PS,Ţūlkarm,Tulkarm
+PT-01,,part,PT,Aveiro,
+PT-02,,part,PT,Beja,
+PT-03,,part,PT,Braga,
+PT-04,,part,PT,Bragança,Braganca
+PT-05,,part,PT,Castelo Branco,
+PT-06,,part,PT,Coimbra,
+PT-07,,part,PT,Évora,Evora
+PT-08,,part,PT,Faro,
+PT-09,,part,PT,Guarda,
+PT-10,,part,PT,Leiria,
+PT-11,,part,PT,Lisboa,
+PT-12,,part,PT,Portalegre,
+PT-13,,part,PT,Porto,
+PT-14,,part,PT,Santarém,Santarem
+PT-15,,part,PT,Setúbal,Setubal
+PT-16,,part,PT,Viana do Castelo,
+PT-17,,part,PT,Vila Real,
+PT-18,,part,PT,Viseu,
+PT-20,,part,PT,Região Autónoma dos Açores,Regiao Autonoma dos Acores
+PT-30,,part,PT,Região Autónoma da Madeira,Regiao Autonoma da Madeira
+PW-002,,part,PW,Aimeliik,
+PW-004,,part,PW,Airai,
+PW-010,,part,PW,Angaur,
+PW-050,,part,PW,Hatohobei,
+PW-100,,part,PW,Kayangel,
+PW-150,,part,PW,Koror,
+PW-212,,part,PW,Melekeok,
+PW-214,,part,PW,Ngaraard,
+PW-218,,part,PW,Ngarchelong,
+PW-222,,part,PW,Ngardmau,
+PW-224,,part,PW,Ngatpang,
+PW-226,,part,PW,Ngchesar,
+PW-227,,part,PW,Ngeremlengui,
+PW-228,,part,PW,Ngiwal,
+PW-350,,part,PW,Peleliu,
+PW-370,,part,PW,Sonsorol,
+PY-1,,part,PY,Concepción,Concepcion
+PY-10,,part,PY,Alto Paraná,Alto Parana
+PY-12,,part,PY,Ñeembucú,Neembucu
+PY-13,,part,PY,Amambay,
+PY-14,,part,PY,Canindeyú,Canindeyu
+PY-15,,part,PY,Presidente Hayes,
+PY-16,,part,PY,Alto Paraguay,
+PY-19,,part,PY,Boquerón,Boqueron
+PY-2,,part,PY,San Pedro,
+PY-3,,part,PY,Cordillera,
+PY-4,,part,PY,Guairá,Guaira
+PY-5,,part,PY,Caaguazú,Caaguazu
+PY-6,,part,PY,Caazapá,Caazapa
+PY-7,,part,PY,Itapúa,Itapua
+PY-8,,part,PY,Misiones,
+PY-9,,part,PY,Paraguarí,Paraguari
+PY-ASU,,part,PY,Asunción,Asuncion
+QA-DA,,part,QA,Ad Dawḩah,Ad Dawhah
+QA-KH,,part,QA,Al Khawr wa adh Dhakhīrah,Al Khawr wa adh Dhakhirah
+QA-MS,,part,QA,Ash Shamāl,Ash Shamal
+QA-RA,,part,QA,Ar Rayyān,Ar Rayyan
+QA-SH,,part,QA,Ash Shīḩānīyah,Ash Shihaniyah
+QA-US,,part,QA,Umm Şalāl,Umm Salal
+QA-WA,,part,QA,Al Wakrah,
+QA-ZA,,part,QA,Az̧ Z̧a‘āyin,Az Zaayin
+RO-AB,,part,RO,Alba,
+RO-AG,,part,RO,Argeș,Arges
+RO-AR,,part,RO,Arad,
+RO-B,,part,RO,București,Bucuresti
+RO-BC,,part,RO,Bacău,Bacau
+RO-BH,,part,RO,Bihor,
+RO-BN,,part,RO,Bistrița-Năsăud,Bistrita-Nasaud
+RO-BR,,part,RO,Brăila,Braila
+RO-BT,,part,RO,Botoșani,Botosani
+RO-BV,,part,RO,Brașov,Brasov
+RO-BZ,,part,RO,Buzău,Buzau
+RO-CJ,,part,RO,Cluj,
+RO-CL,,part,RO,Călărași,Calarasi
+RO-CS,,part,RO,Caraș-Severin,Caras-Severin
+RO-CT,,part,RO,Constanța,Constanta
+RO-CV,,part,RO,Covasna,
+RO-DB,,part,RO,Dâmbovița,Dambovita
+RO-DJ,,part,RO,Dolj,
+RO-GJ,,part,RO,Gorj,
+RO-GL,,part,RO,Galați,Galati
+RO-GR,,part,RO,Giurgiu,
+RO-HD,,part,RO,Hunedoara,
+RO-HR,,part,RO,Harghita,
+RO-IF,,part,RO,Ilfov,
+RO-IL,,part,RO,Ialomița,Ialomita
+RO-IS,,part,RO,Iași,Iasi
+RO-MH,,part,RO,Mehedinți,Mehedinti
+RO-MM,,part,RO,Maramureș,Maramures
+RO-MS,,part,RO,Mureș,Mures
+RO-NT,,part,RO,Neamț,Neamt
+RO-OT,,part,RO,Olt,
+RO-PH,,part,RO,Prahova,
+RO-SB,,part,RO,Sibiu,
+RO-SJ,,part,RO,Sălaj,Salaj
+RO-SM,,part,RO,Satu Mare,
+RO-SV,,part,RO,Suceava,
+RO-TL,,part,RO,Tulcea,
+RO-TM,,part,RO,Timiș,Timis
+RO-TR,,part,RO,Teleorman,
+RO-VL,,part,RO,Vâlcea,Valcea
+RO-VN,,part,RO,Vrancea,
+RO-VS,,part,RO,Vaslui,
+RS-00,,part,RS,Beograd,
+RS-01,,part,RS,Severnobački okrug,Severnobacki okrug
+RS-02,,part,RS,Srednjebanatski okrug,
+RS-03,,part,RS,Severnobanatski okrug,
+RS-04,,part,RS,Južnobanatski okrug,Juznobanatski okrug
+RS-05,,part,RS,Zapadnobački okrug,Zapadnobacki okrug
+RS-06,,part,RS,Južnobački okrug,Juznobacki okrug
+RS-07,,part,RS,Sremski okrug,
+RS-08,,part,RS,Mačvanski okrug,Macvanski okrug
+RS-09,,part,RS,Kolubarski okrug,
+RS-10,,part,RS,Podunavski okrug,
+RS-11,,part,RS,Braničevski okrug,Branicevski okrug
+RS-12,,part,RS,Šumadijski okrug,Sumadijski okrug
+RS-13,,part,RS,Pomoravski okrug,
+RS-14,,part,RS,Borski okrug,
+RS-15,,part,RS,Zaječarski okrug,Zajecarski okrug
+RS-16,,part,RS,Zlatiborski okrug,
+RS-17,,part,RS,Moravički okrug,Moravicki okrug
+RS-18,,part,RS,Raški okrug,Raski okrug
+RS-19,,part,RS,Rasinski okrug,
+RS-20,,part,RS,Nišavski okrug,Nisavski okrug
+RS-21,,part,RS,Toplički okrug,Toplicki okrug
+RS-22,,part,RS,Pirotski okrug,
+RS-23,,part,RS,Jablanički okrug,Jablanicki okrug
+RS-24,,part,RS,Pčinjski okrug,Pcinjski okrug
+RS-25,,part,RS,Kosovski okrug,
+RS-26,,part,RS,Pećki okrug,Pecki okrug
+RS-27,,part,RS,Prizrenski okrug,
+RS-28,,part,RS,Kosovsko-Mitrovački okrug,Kosovsko-Mitrovacki okrug
+RS-29,,part,RS,Kosovsko-Pomoravski okrug,
+RS-KM,,part,RS,Kosovo-Metohija,
+RS-VO,,part,RS,Vojvodina,
+RU-AD,,part,RU,"Adygeya, Respublika",
+RU-AL,,part,RU,"Altay, Respublika",
+RU-ALT,,part,RU,Altayskiy kray,
+RU-AMU,,part,RU,Amurskaya oblast',
+RU-ARK,,part,RU,Arkhangel'skaya oblast',
+RU-AST,,part,RU,Astrakhanskaya oblast',
+RU-BA,,part,RU,"Bashkortostan, Respublika",
+RU-BEL,,part,RU,Belgorodskaya oblast',
+RU-BRY,,part,RU,Bryanskaya oblast',
+RU-BU,,part,RU,"Buryatiya, Respublika",
+RU-CE,,part,RU,Chechenskaya Respublika,
+RU-CHE,,part,RU,Chelyabinskaya oblast',
+RU-CHU,,part,RU,Chukotskiy avtonomnyy okrug,
+RU-CU,,part,RU,Chuvashskaya Respublika,
+RU-DA,,part,RU,"Dagestan, Respublika",
+RU-IN,,part,RU,"Ingushetiya, Respublika",
+RU-IRK,,part,RU,Irkutskaya oblast',
+RU-IVA,,part,RU,Ivanovskaya oblast',
+RU-KAM,,part,RU,Kamchatskiy kray,
+RU-KB,,part,RU,Kabardino-,
+RU-KC,,part,RU,Karachayevo-Cherkesskaya,
+RU-KDA,,part,RU,Krasnodarskiy kray,
+RU-KEM,,part,RU,Kemerovskaya oblast',
+RU-KGD,,part,RU,Kaliningradskaya oblast',
+RU-KGN,,part,RU,Kurganskaya oblast',
+RU-KHA,,part,RU,Khabarovskiy kray,
+RU-KHM,,part,RU,Khanty-,
+RU-KIR,,part,RU,Kirovskaya oblast',
+RU-KK,,part,RU,"Khakasiya, Respublika",
+RU-KL,,part,RU,"Kalmykiya, Respublika",
+RU-KLU,,part,RU,Kaluzhskaya oblast',
+RU-KO,,part,RU,"Komi, Respublika",
+RU-KOS,,part,RU,Kostromskaya oblast',
+RU-KR,,part,RU,"Kareliya, Respublika",
+RU-KRS,,part,RU,Kurskaya oblast',
+RU-KYA,,part,RU,Krasnoyarskiy kray,
+RU-LEN,,part,RU,Leningradskaya,
+RU-LIP,,part,RU,Lipetskaya oblast',
+RU-MAG,,part,RU,Magadanskaya oblast',
+RU-ME,,part,RU,"Mariy El, Respublika",
+RU-MO,,part,RU,"Mordoviya, Respublika",
+RU-MOS,,part,RU,Moskovskaya oblast',
+RU-MOW,,part,RU,Moskva,
+RU-MUR,,part,RU,Murmanskaya oblast',
+RU-NEN,,part,RU,Nenetskiy,
+RU-NGR,,part,RU,Novgorodskaya oblast',
+RU-NIZ,,part,RU,Nizhegorodskaya oblast',
+RU-NVS,,part,RU,Novosibirskaya,
+RU-OMS,,part,RU,Omskaya oblast',
+RU-ORE,,part,RU,Orenburgskaya oblast',
+RU-ORL,,part,RU,Orlovskaya oblast',
+RU-PER,,part,RU,Permskiy kray,
+RU-PNZ,,part,RU,Penzenskaya oblast',
+RU-PRI,,part,RU,Primorskiy kray,
+RU-PSK,,part,RU,Pskovskaya oblast',
+RU-ROS,,part,RU,Rostovskaya oblast',
+RU-RYA,,part,RU,Ryazanskaya oblast',
+RU-SA,,part,RU,"Saha, Respublika",
+RU-SAK,,part,RU,Sakhalinskaya oblast',
+RU-SAM,,part,RU,Samarskaya oblast',
+RU-SAR,,part,RU,Saratovskaya oblast',
+RU-SE,,part,RU,"Severnaya Osetiya, Respublika",
+RU-SMO,,part,RU,Smolenskaya oblast',
+RU-SPE,,part,RU,Sankt-Peterburg,
+RU-STA,,part,RU,Stavropol'skiy kray,
+RU-SVE,,part,RU,Sverdlovskaya oblast',
+RU-TA,,part,RU,"Tatarstan, Respublika",
+RU-TAM,,part,RU,Tambovskaya oblast',
+RU-TOM,,part,RU,Tomskaya oblast',
+RU-TUL,,part,RU,Tul'skaya oblast',
+RU-TVE,,part,RU,Tverskaya oblast',
+RU-TY,,part,RU,"Tyva, Respublika",
+RU-TYU,,part,RU,Tyumenskaya oblast',
+RU-UD,,part,RU,Udmurtskaya Respublika,
+RU-ULY,,part,RU,Ul'yanovskaya oblast',
+RU-VGG,,part,RU,Volgogradskaya,
+RU-VLA,,part,RU,Vladimirskaya,
+RU-VLG,,part,RU,Vologodskaya oblast',
+RU-VOR,,part,RU,Voronezhskaya oblast',
+RU-YAN,,part,RU,Yamalo-,
+RU-YAR,,part,RU,Yaroslavskaya oblast',
+RU-YEV,,part,RU,Yevreyskaya avtonomnaya oblast',
+RU-ZAB,,part,RU,Zabaykal'skiy kray,
+RW-01,,part,RW,City of Kigali,
+SA-01,,part,SA,Ar Riyāḑ,Ar Riyad
+SA-02,,part,SA,Makkah al Mukarramah,
+SA-03,,part,SA,Al Madīnah al Munawwarah,Al Madinah al Munawwarah
+SA-04,,part,SA,Ash Sharqīyah,Ash Sharqiyah
+SA-05,,part,SA,Al Qaşīm,Al Qasim
+SA-06,,part,SA,Ḩā'il,Ha'il
+SA-07,,part,SA,Tabūk,Tabuk
+SA-08,,part,SA,Al Ḩudūd ash Shamālīyah,Al Hudud ash Shamaliyah
+SA-09,,part,SA,Jāzān,Jazan
+SA-10,,part,SA,Najrān,Najran
+SA-11,,part,SA,Al Bāḩah,Al Bahah
+SA-12,,part,SA,Al Jawf,
+SA-14,,part,SA,'Asīr,'Asir
+SB-CH,,part,SB,Choiseul,
+SB-CT,,part,SB,Capital Territory,
+SB-GU,,part,SB,Guadalcanal,
+SB-IS,,part,SB,Isabel,
+SB-MK,,part,SB,Makira-Ulawa,
+SB-ML,,part,SB,Malaita,
+SB-RB,,part,SB,Rennell and Bellona,
+SB-TE,,part,SB,Temotu,
+SC-01,,part,SC,Anse aux Pins,
+SC-02,,part,SC,Anse Boileau,
+SC-03,,part,SC,Anse Etoile,
+SC-04,,part,SC,Au Cap,
+SC-05,,part,SC,Anse Royale,
+SC-06,,part,SC,Baie Lazare,
+SC-07,,part,SC,Baie Sainte Anne,
+SC-08,,part,SC,Beau Vallon,
+SC-09,,part,SC,Bel Air,
+SC-10,,part,SC,Bel Ombre,
+SC-11,,part,SC,Cascade,
+SC-12,,part,SC,Glacis,
+SC-13,,part,SC,Grand Anse Mahe,
+SC-14,,part,SC,Grand Anse Praslin,
+SC-15,,part,SC,La Digue,
+SC-16,,part,SC,English River,
+SC-17,,part,SC,Mont Buxton,
+SC-18,,part,SC,Mont Fleuri,
+SC-19,,part,SC,Plaisance,
+SC-20,,part,SC,Pointe Larue,
+SC-21,,part,SC,Port Glaud,
+SC-22,,part,SC,Saint Louis,
+SC-23,,part,SC,Takamaka,
+SC-24,,part,SC,Les Mamelles,
+SC-25,,part,SC,Roche Caiman,
+SC-26,,part,SC,Ile Perseverance I,
+SC-27,,part,SC,Ile Perseverance II,
+SD-DC,,part,SD,Wasaţ Dārfūr,Wasat Darfur
+SD-DE,,part,SD,Sharq Dārfūr,Sharq Darfur
+SD-DN,,part,SD,Shamāl Dārfūr,Shamal Darfur
+SD-DS,,part,SD,Janūb Dārfūr,Janub Darfur
+SD-DW,,part,SD,Gharb Dārfūr,Gharb Darfur
+SD-GD,,part,SD,Al Qaḑārif,Al Qadarif
+SD-GK,,part,SD,Gharb Kurdufān,Gharb Kurdufan
+SD-GZ,,part,SD,Al Jazīrah,Al Jazirah
+SD-KA,,part,SD,Kassalā,Kassala
+SD-KH,,part,SD,Al Kharţūm,Al Khartum
+SD-KN,,part,SD,Shamāl Kurdufān,Shamal Kurdufan
+SD-KS,,part,SD,Janūb Kurdufān,Janub Kurdufan
+SD-NB,,part,SD,An Nīl al Azraq,An Nil al Azraq
+SD-NO,,part,SD,Ash Shamālīyah,Ash Shamaliyah
+SD-NR,,part,SD,Nahr an Nīl,Nahr an Nil
+SD-NW,,part,SD,An Nīl al Abyaḑ,An Nil al Abyad
+SD-RS,,part,SD,Al Baḩr al Aḩmar,Al Bahr al Ahmar
+SD-SI,,part,SD,Sinnār,Sinnar
+SE-AB,,part,SE,Stockholms län,Stockholms lan
+SE-AC,,part,SE,Västerbottens län,Vasterbottens lan
+SE-BD,,part,SE,Norrbottens län,Norrbottens lan
+SE-C,,part,SE,Uppsala län,Uppsala lan
+SE-D,,part,SE,Södermanlands län,Sodermanlands lan
+SE-E,,part,SE,Östergötlands län,Ostergotlands lan
+SE-F,,part,SE,Jönköpings län,Jonkopings lan
+SE-G,,part,SE,Kronobergs län,Kronobergs lan
+SE-H,,part,SE,Kalmar län,Kalmar lan
+SE-I,,part,SE,Gotlands län,Gotlands lan
+SE-K,,part,SE,Blekinge län,Blekinge lan
+SE-M,,part,SE,Skåne län,Skane lan
+SE-N,,part,SE,Hallands län,Hallands lan
+SE-O,,part,SE,Västra Götalands län,Vastra Gotalands lan
+SE-S,,part,SE,Värmlands län,Varmlands lan
+SE-T,,part,SE,Örebro län,Orebro lan
+SE-U,,part,SE,Västmanlands län,Vastmanlands lan
+SE-W,,part,SE,Dalarnas län,Dalarnas lan
+SE-X,,part,SE,Gävleborgs län,Gavleborgs lan
+SE-Y,,part,SE,Västernorrlands län,Vasternorrlands lan
+SE-Z,,part,SE,Jämtlands län,Jamtlands lan
+SG-01,,part,SG,Central Singapore,
+SH-AC,,part,SH,Ascension,
+SH-TA,,part,SH,Tristan da Cunha,
+SI-001,,part,SI,Ajdovščina,Ajdovscina
+SI-002,,part,SI,Beltinci,
+SI-003,,part,SI,Bled,
+SI-004,,part,SI,Bohinj,
+SI-005,,part,SI,Borovnica,
+SI-006,,part,SI,Bovec,
+SI-007,,part,SI,Brda,
+SI-008,,part,SI,Brezovica,
+SI-009,,part,SI,Brežice,Brezice
+SI-010,,part,SI,Tišina,Tisina
+SI-011,,part,SI,Celje,
+SI-012,,part,SI,Cerklje na Gorenjskem,
+SI-013,,part,SI,Cerknica,
+SI-014,,part,SI,Cerkno,
+SI-015,,part,SI,Črenšovci,Crensovci
+SI-016,,part,SI,Črna na Koroškem,Crna na Koroskem
+SI-017,,part,SI,Črnomelj,Crnomelj
+SI-018,,part,SI,Destrnik,
+SI-019,,part,SI,Divača,Divaca
+SI-020,,part,SI,Dobrepolje,
+SI-021,,part,SI,Dobrova-Polhov Gradec,
+SI-022,,part,SI,Dol pri Ljubljani,
+SI-023,,part,SI,Domžale,Domzale
+SI-024,,part,SI,Dornava,
+SI-025,,part,SI,Dravograd,
+SI-026,,part,SI,Duplek,
+SI-027,,part,SI,Gorenja vas-Poljane,
+SI-028,,part,SI,Gorišnica,Gorisnica
+SI-029,,part,SI,Gornja Radgona,
+SI-030,,part,SI,Gornji Grad,
+SI-031,,part,SI,Gornji Petrovci,
+SI-032,,part,SI,Grosuplje,
+SI-033,,part,SI,Šalovci,Salovci
+SI-034,,part,SI,Hrastnik,
+SI-035,,part,SI,Hrpelje-Kozina,
+SI-036,,part,SI,Idrija,
+SI-038,,part,SI,Ilirska Bistrica,
+SI-039,,part,SI,Ivančna Gorica,Ivancna Gorica
+SI-040,,part,SI,Izola,
+SI-041,,part,SI,Jesenice,
+SI-042,,part,SI,Juršinci,Jursinci
+SI-043,,part,SI,Kamnik,
+SI-044,,part,SI,Kanal ob Soči,Kanal ob Soci
+SI-045,,part,SI,Kidričevo,Kidricevo
+SI-046,,part,SI,Kobarid,
+SI-047,,part,SI,Kobilje,
+SI-048,,part,SI,Kočevje,Kocevje
+SI-049,,part,SI,Komen,
+SI-050,,part,SI,Koper,
+SI-051,,part,SI,Kozje,
+SI-052,,part,SI,Kranj,
+SI-053,,part,SI,Kranjska Gora,
+SI-054,,part,SI,Krško,Krsko
+SI-055,,part,SI,Kungota,
+SI-056,,part,SI,Kuzma,
+SI-057,,part,SI,Laško,Lasko
+SI-058,,part,SI,Lenart,
+SI-059,,part,SI,Lendava,
+SI-060,,part,SI,Litija,
+SI-061,,part,SI,Ljubljana,
+SI-062,,part,SI,Ljubno,
+SI-063,,part,SI,Ljutomer,
+SI-064,,part,SI,Logatec,
+SI-065,,part,SI,Loška dolina,Loska dolina
+SI-066,,part,SI,Loški Potok,Loski Potok
+SI-067,,part,SI,Luče,Luce
+SI-068,,part,SI,Lukovica,
+SI-069,,part,SI,Majšperk,Majsperk
+SI-070,,part,SI,Maribor,
+SI-071,,part,SI,Medvode,
+SI-072,,part,SI,Mengeš,Menges
+SI-073,,part,SI,Metlika,
+SI-074,,part,SI,Mežica,Mezica
+SI-075,,part,SI,Miren-Kostanjevica,
+SI-076,,part,SI,Mislinja,
+SI-077,,part,SI,Moravče,Moravce
+SI-078,,part,SI,Moravske Toplice,
+SI-079,,part,SI,Mozirje,
+SI-080,,part,SI,Murska Sobota,
+SI-081,,part,SI,Muta,
+SI-082,,part,SI,Naklo,
+SI-083,,part,SI,Nazarje,
+SI-084,,part,SI,Nova Gorica,
+SI-085,,part,SI,Novo Mesto,
+SI-086,,part,SI,Odranci,
+SI-087,,part,SI,Ormož,Ormoz
+SI-088,,part,SI,Osilnica,
+SI-089,,part,SI,Pesnica,
+SI-090,,part,SI,Piran,
+SI-091,,part,SI,Pivka,
+SI-092,,part,SI,Podčetrtek,Podcetrtek
+SI-093,,part,SI,Podvelka,
+SI-094,,part,SI,Postojna,
+SI-095,,part,SI,Preddvor,
+SI-096,,part,SI,Ptuj,
+SI-097,,part,SI,Puconci,
+SI-098,,part,SI,Rače-Fram,Race-Fram
+SI-099,,part,SI,Radeče,Radece
+SI-100,,part,SI,Radenci,
+SI-101,,part,SI,Radlje ob Dravi,
+SI-102,,part,SI,Radovljica,
+SI-103,,part,SI,Ravne na Koroškem,Ravne na Koroskem
+SI-104,,part,SI,Ribnica,
+SI-105,,part,SI,Rogašovci,Rogasovci
+SI-106,,part,SI,Rogaška Slatina,Rogaska Slatina
+SI-107,,part,SI,Rogatec,
+SI-108,,part,SI,Ruše,Ruse
+SI-109,,part,SI,Semič,Semic
+SI-110,,part,SI,Sevnica,
+SI-111,,part,SI,Sežana,Sezana
+SI-112,,part,SI,Slovenj Gradec,
+SI-113,,part,SI,Slovenska Bistrica,
+SI-114,,part,SI,Slovenske Konjice,
+SI-115,,part,SI,Starše,Starse
+SI-116,,part,SI,Sveti Jurij ob Ščavnici,Sveti Jurij ob Scavnici
+SI-117,,part,SI,Šenčur,Sencur
+SI-118,,part,SI,Šentilj,Sentilj
+SI-119,,part,SI,Šentjernej,Sentjernej
+SI-120,,part,SI,Šentjur,Sentjur
+SI-121,,part,SI,Škocjan,Skocjan
+SI-122,,part,SI,Škofja Loka,Skofja Loka
+SI-123,,part,SI,Škofljica,Skofljica
+SI-124,,part,SI,Šmarje pri Jelšah,Smarje pri Jelsah
+SI-125,,part,SI,Šmartno ob Paki,Smartno ob Paki
+SI-126,,part,SI,Šoštanj,Sostanj
+SI-127,,part,SI,Štore,Store
+SI-128,,part,SI,Tolmin,
+SI-129,,part,SI,Trbovlje,
+SI-130,,part,SI,Trebnje,
+SI-131,,part,SI,Tržič,Trzic
+SI-132,,part,SI,Turnišče,Turnisce
+SI-133,,part,SI,Velenje,
+SI-134,,part,SI,Velike Lašče,Velike Lasce
+SI-135,,part,SI,Videm,
+SI-136,,part,SI,Vipava,
+SI-137,,part,SI,Vitanje,
+SI-138,,part,SI,Vodice,
+SI-139,,part,SI,Vojnik,
+SI-140,,part,SI,Vrhnika,
+SI-141,,part,SI,Vuzenica,
+SI-142,,part,SI,Zagorje ob Savi,
+SI-143,,part,SI,Zavrč,Zavrc
+SI-144,,part,SI,Zreče,Zrece
+SI-146,,part,SI,Železniki,Zelezniki
+SI-147,,part,SI,Žiri,Ziri
+SI-148,,part,SI,Benedikt,
+SI-149,,part,SI,Bistrica ob Sotli,
+SI-150,,part,SI,Bloke,
+SI-151,,part,SI,Braslovče,Braslovce
+SI-152,,part,SI,Cankova,
+SI-153,,part,SI,Cerkvenjak,
+SI-154,,part,SI,Dobje,
+SI-155,,part,SI,Dobrna,
+SI-156,,part,SI,Dobrovnik,
+SI-157,,part,SI,Dolenjske Toplice,
+SI-158,,part,SI,Grad,
+SI-159,,part,SI,Hajdina,
+SI-160,,part,SI,Hoče-Slivnica,Hoce-Slivnica
+SI-161,,part,SI,Hodoš,Hodos
+SI-162,,part,SI,Horjul,
+SI-163,,part,SI,Jezersko,
+SI-164,,part,SI,Komenda,
+SI-165,,part,SI,Kostel,
+SI-166,,part,SI,Križevci,Krizevci
+SI-167,,part,SI,Lovrenc na Pohorju,
+SI-168,,part,SI,Markovci,
+SI-169,,part,SI,Miklavž na Dravskem polju,Miklavz na Dravskem polju
+SI-170,,part,SI,Mirna Peč,Mirna Pec
+SI-171,,part,SI,Oplotnica,
+SI-172,,part,SI,Podlehnik,
+SI-173,,part,SI,Polzela,
+SI-174,,part,SI,Prebold,
+SI-175,,part,SI,Prevalje,
+SI-176,,part,SI,Razkrižje,Razkrizje
+SI-177,,part,SI,Ribnica na Pohorju,
+SI-178,,part,SI,Selnica ob Dravi,
+SI-179,,part,SI,Sodražica,Sodrazica
+SI-180,,part,SI,Solčava,Solcava
+SI-181,,part,SI,Sveta Ana,
+SI-182,,part,SI,Sveti Andraž v Slovenskih goricah,Sveti Andraz v Slovenskih goricah
+SI-183,,part,SI,Šempeter-Vrtojba,Sempeter-Vrtojba
+SI-184,,part,SI,Tabor,
+SI-185,,part,SI,Trnovska Vas,
+SI-186,,part,SI,Trzin,
+SI-187,,part,SI,Velika Polana,
+SI-188,,part,SI,Veržej,Verzej
+SI-189,,part,SI,Vransko,
+SI-190,,part,SI,Žalec,Zalec
+SI-191,,part,SI,Žetale,Zetale
+SI-192,,part,SI,Žirovnica,Zirovnica
+SI-193,,part,SI,Žužemberk,Zuzemberk
+SI-194,,part,SI,Šmartno pri Litiji,Smartno pri Litiji
+SI-195,,part,SI,Apače,Apace
+SI-196,,part,SI,Cirkulane,
+SI-197,,part,SI,Kostanjevica na Krki,
+SI-198,,part,SI,Makole,
+SI-199,,part,SI,Mokronog-Trebelno,
+SI-200,,part,SI,Poljčane,Poljcane
+SI-201,,part,SI,Renče-Vogrsko,Rence-Vogrsko
+SI-202,,part,SI,Središče ob Dravi,Sredisce ob Dravi
+SI-203,,part,SI,Straža,Straza
+SI-204,,part,SI,Sveta Trojica v Slovenskih goricah,
+SI-205,,part,SI,Sveti Tomaž,Sveti Tomaz
+SI-206,,part,SI,Šmarješke Toplice,Smarjeske Toplice
+SI-207,,part,SI,Gorje,
+SI-208,,part,SI,Log-Dragomer,
+SI-209,,part,SI,Rečica ob Savinji,Recica ob Savinji
+SI-210,,part,SI,Sveti Jurij v Slovenskih goricah,
+SI-211,,part,SI,Šentrupert,Sentrupert
+SI-212,,part,SI,Mirna,
+SI-213,,part,SI,Ankaran,
+SK-BC,,part,SK,Banskobystrický kraj,Banskobystricky kraj
+SK-BL,,part,SK,Bratislavský kraj,Bratislavsky kraj
+SK-KI,,part,SK,Košický kraj,Kosicky kraj
+SK-NI,,part,SK,Nitriansky kraj,
+SK-PV,,part,SK,Prešovský kraj,Presovsky kraj
+SK-TA,,part,SK,Trnavský kraj,Trnavsky kraj
+SK-TC,,part,SK,Trenčiansky kraj,Trenciansky kraj
+SK-ZI,,part,SK,Žilinský kraj,Zilinsky kraj
+SL-W,,part,SL,Western Area,
+SM-01,,part,SM,Acquaviva,
+SM-02,,part,SM,Chiesanuova,
+SM-03,,part,SM,Domagnano,
+SM-04,,part,SM,Faetano,
+SM-05,,part,SM,Fiorentino,
+SM-06,,part,SM,Borgo Maggiore,
+SM-07,,part,SM,Città di San Marino,Citta di San Marino
+SM-08,,part,SM,Montegiardino,
+SM-09,,part,SM,Serravalle,
+SN-DB,,part,SN,Diourbel,
+SN-DK,,part,SN,Dakar,
+SN-FK,,part,SN,Fatick,
+SN-KA,,part,SN,Kaffrine,
+SN-KD,,part,SN,Kolda,
+SN-KE,,part,SN,Kédougou,Kedougou
+SN-KL,,part,SN,Kaolack,
+SN-LG,,part,SN,Louga,
+SN-MT,,part,SN,Matam,
+SN-SE,,part,SN,Sédhiou,Sedhiou
+SN-SL,,part,SN,Saint-Louis,
+SN-TC,,part,SN,Tambacounda,
+SN-TH,,part,SN,Thiès,Thies
+SN-ZG,,part,SN,Ziguinchor,
+SO-AW,,part,SO,Awdal,
+SO-BK,,part,SO,Bakool,
+SO-BN,,part,SO,Banaadir,
+SO-BR,,part,SO,Bari,
+SO-BY,,part,SO,Bay,
+SO-GA,,part,SO,Galguduud,
+SO-GE,,part,SO,Gedo,
+SO-HI,,part,SO,Hiiraan,
+SO-JD,,part,SO,Jubbada Dhexe,
+SO-JH,,part,SO,Jubbada Hoose,
+SO-MU,,part,SO,Mudug,
+SO-NU,,part,SO,Nugaal,
+SO-SA,,part,SO,Sanaag,
+SO-SD,,part,SO,Shabeellaha Dhexe,
+SO-SH,,part,SO,Shabeellaha Hoose,
+SO-SO,,part,SO,Sool,
+SO-TO,,part,SO,Togdheer,
+SO-WO,,part,SO,Woqooyi Galbeed,
+SR-BR,,part,SR,Brokopondo,
+SR-CM,,part,SR,Commewijne,
+SR-CR,,part,SR,Coronie,
+SR-MA,,part,SR,Marowijne,
+SR-NI,,part,SR,Nickerie,
+SR-PM,,part,SR,Paramaribo,
+SR-PR,,part,SR,Para,
+SR-SA,,part,SR,Saramacca,
+SR-SI,,part,SR,Sipaliwini,
+SR-WA,,part,SR,Wanica,
+SS-BN,,part,SS,Northern Bahr el Ghazal,
+SS-BW,,part,SS,Western Bahr el Ghazal,
+SS-EC,,part,SS,Central Equatoria,
+SS-EE,,part,SS,Eastern Equatoria,
+SS-EW,,part,SS,Western Equatoria,
+SS-JG,,part,SS,Jonglei,
+SS-LK,,part,SS,Lakes,
+SS-NU,,part,SS,Upper Nile,
+SS-UY,,part,SS,Unity,
+SS-WR,,part,SS,Warrap,
+ST-01,,part,ST,Água Grande,Agua Grande
+ST-02,,part,ST,Cantagalo,
+ST-03,,part,ST,Caué,Caue
+ST-04,,part,ST,Lembá,Lemba
+ST-05,,part,ST,Lobata,
+ST-06,,part,ST,Mé-Zóchi,Me-Zochi
+ST-P,,part,ST,Príncipe,Principe
+SV-AH,,part,SV,Ahuachapán,Ahuachapan
+SV-CA,,part,SV,Cabañas,Cabanas
+SV-CH,,part,SV,Chalatenango,
+SV-CU,,part,SV,Cuscatlán,Cuscatlan
+SV-LI,,part,SV,La Libertad,
+SV-MO,,part,SV,Morazán,Morazan
+SV-PA,,part,SV,La Paz,
+SV-SA,,part,SV,Santa Ana,
+SV-SM,,part,SV,San Miguel,
+SV-SO,,part,SV,Sonsonate,
+SV-SS,,part,SV,San Salvador,
+SV-SV,,part,SV,San Vicente,
+SV-UN,,part,SV,La Unión,La Union
+SV-US,,part,SV,Usulután,Usulutan
+SY-DI,,part,SY,Dimashq,
+SY-DR,,part,SY,Dar'ā,Dar'a
+SY-DY,,part,SY,Dayr az Zawr,
+SY-HA,,part,SY,Al Ḩasakah,Al Hasakah
+SY-HI,,part,SY,Ḩimş,Hims
+SY-HL,,part,SY,Ḩalab,Halab
+SY-HM,,part,SY,Ḩamāh,Hamah
+SY-ID,,part,SY,Idlib,
+SY-LA,,part,SY,Al Lādhiqīyah,Al Ladhiqiyah
+SY-QU,,part,SY,Al Qunayţirah,Al Qunaytirah
+SY-RA,,part,SY,Ar Raqqah,
+SY-RD,,part,SY,Rīf Dimashq,Rif Dimashq
+SY-SU,,part,SY,As Suwaydā',As Suwayda'
+SY-TA,,part,SY,Ţarţūs,Tartus
+SZ-HH,,part,SZ,Hhohho,
+SZ-LU,,part,SZ,Lubombo,
+SZ-MA,,part,SZ,Manzini,
+SZ-SH,,part,SZ,Shiselweni,
+TD-BA,,part,TD,Al Baţḩā’,Al Batha’
+TD-BG,,part,TD,Baḩr al Ghazāl,Bahr al Ghazal
+TD-BO,,part,TD,Būrkū,Burku
+TD-CB,,part,TD,Shārī Bāqirmī,Shari Baqirmi
+TD-EE,,part,TD,Inīdī ash Sharqī,Inidi ash Sharqi
+TD-EO,,part,TD,Inīdī al Gharbī,Inidi al Gharbi
+TD-GR,,part,TD,Qīrā,Qira
+TD-HL,,part,TD,Ḩajjar Lamīs,Hajjar Lamis
+TD-KA,,part,TD,Kānim,Kanim
+TD-LC,,part,TD,Al Buḩayrah,Al Buhayrah
+TD-LO,,part,TD,Lūghūn al Gharbī,Lughun al Gharbi
+TD-LR,,part,TD,Lūghūn ash Sharqī,Lughun ash Sharqi
+TD-MA,,part,TD,Māndūl,Mandul
+TD-MC,,part,TD,Shārī al Awsaţ,Shari al Awsat
+TD-ME,,part,TD,Māyū Kībbī ash Sharqī,Mayu Kibbi ash Sharqi
+TD-MO,,part,TD,Māyū Kībbī al Gharbī,Mayu Kibbi al Gharbi
+TD-ND,,part,TD,Madīnat Injamīnā,Madinat Injamina
+TD-OD,,part,TD,Waddāy,Wadday
+TD-SA,,part,TD,Salāmāt,Salamat
+TD-SI,,part,TD,Sīlā,Sila
+TD-TA,,part,TD,Tānjīlī,Tanjili
+TD-TI,,part,TD,Tibastī,Tibasti
+TD-WF,,part,TD,Wādī Fīrā’,Wadi Fira’
+TG-C,,part,TG,Centrale,
+TG-K,,part,TG,Kara,
+TG-M,,part,TG,Maritime,
+TG-P,,part,TG,Plateaux,
+TG-S,,part,TG,Savanes,
+TH-10,,part,TH,Krung Thep Maha Nakhon,
+TH-11,,part,TH,Samut Prakan,
+TH-12,,part,TH,Nonthaburi,
+TH-13,,part,TH,Pathum Thani,
+TH-14,,part,TH,Phra Nakhon Si Ayutthaya,
+TH-15,,part,TH,Ang Thong,
+TH-16,,part,TH,Lop Buri,
+TH-17,,part,TH,Sing Buri,
+TH-18,,part,TH,Chai Nat,
+TH-19,,part,TH,Saraburi,
+TH-20,,part,TH,Chon Buri,
+TH-21,,part,TH,Rayong,
+TH-22,,part,TH,Chanthaburi,
+TH-23,,part,TH,Trat,
+TH-24,,part,TH,Chachoengsao,
+TH-25,,part,TH,Prachin Buri,
+TH-26,,part,TH,Nakhon Nayok,
+TH-27,,part,TH,Sa Kaeo,
+TH-30,,part,TH,Nakhon Ratchasima,
+TH-31,,part,TH,Buri Ram,
+TH-32,,part,TH,Surin,
+TH-33,,part,TH,Si Sa Ket,
+TH-34,,part,TH,Ubon Ratchathani,
+TH-35,,part,TH,Yasothon,
+TH-36,,part,TH,Chaiyaphum,
+TH-37,,part,TH,Amnat Charoen,
+TH-38,,part,TH,Bueng Kan,
+TH-39,,part,TH,Nong Bua Lam Phu,
+TH-40,,part,TH,Khon Kaen,
+TH-41,,part,TH,Udon Thani,
+TH-42,,part,TH,Loei,
+TH-43,,part,TH,Nong Khai,
+TH-44,,part,TH,Maha Sarakham,
+TH-45,,part,TH,Roi Et,
+TH-46,,part,TH,Kalasin,
+TH-47,,part,TH,Sakon Nakhon,
+TH-48,,part,TH,Nakhon Phanom,
+TH-49,,part,TH,Mukdahan,
+TH-50,,part,TH,Chiang Mai,
+TH-51,,part,TH,Lamphun,
+TH-52,,part,TH,Lampang,
+TH-53,,part,TH,Uttaradit,
+TH-54,,part,TH,Phrae,
+TH-55,,part,TH,Nan,
+TH-56,,part,TH,Phayao,
+TH-57,,part,TH,Chiang Rai,
+TH-58,,part,TH,Mae Hong Son,
+TH-60,,part,TH,Nakhon Sawan,
+TH-61,,part,TH,Uthai Thani,
+TH-62,,part,TH,Kamphaeng Phet,
+TH-63,,part,TH,Tak,
+TH-64,,part,TH,Sukhothai,
+TH-65,,part,TH,Phitsanulok,
+TH-66,,part,TH,Phichit,
+TH-67,,part,TH,Phetchabun,
+TH-70,,part,TH,Ratchaburi,
+TH-71,,part,TH,Kanchanaburi,
+TH-72,,part,TH,Suphan Buri,
+TH-73,,part,TH,Nakhon Pathom,
+TH-74,,part,TH,Samut Sakhon,
+TH-75,,part,TH,Samut Songkhram,
+TH-76,,part,TH,Phetchaburi,
+TH-77,,part,TH,Prachuap Khiri Khan,
+TH-80,,part,TH,Nakhon Si Thammarat,
+TH-81,,part,TH,Krabi,
+TH-82,,part,TH,Phangnga,
+TH-83,,part,TH,Phuket,
+TH-84,,part,TH,Surat Thani,
+TH-85,,part,TH,Ranong,
+TH-86,,part,TH,Chumphon,
+TH-90,,part,TH,Songkhla,
+TH-91,,part,TH,Satun,
+TH-92,,part,TH,Trang,
+TH-93,,part,TH,Phatthalung,
+TH-94,,part,TH,Pattani,
+TH-95,,part,TH,Yala,
+TH-96,,part,TH,Narathiwat,
+TH-S,,part,TH,Phatthaya,
+TJ-DU,,part,TJ,Dushanbe,
+TJ-GB,,part,TJ,Kŭhistoni Badakhshon,Kuhistoni Badakhshon
+TJ-KT,,part,TJ,Khatlon,
+TJ-RA,,part,TJ,nohiyahoi tobei jumhurí,nohiyahoi tobei jumhuri
+TJ-SU,,part,TJ,Sughd,
+TL-AL,,part,TL,Aileu,
+TL-AN,,part,TL,Ainaro,
+TL-BA,,part,TL,Baucau,
+TL-BO,,part,TL,Bobonaro,
+TL-CO,,part,TL,Cova Lima,
+TL-DI,,part,TL,Díli,Dili
+TL-ER,,part,TL,Ermera,
+TL-LA,,part,TL,Lautém,Lautem
+TL-LI,,part,TL,Liquiça,Liquica
+TL-MF,,part,TL,Manufahi,
+TL-MT,,part,TL,Manatuto,
+TL-OE,,part,TL,Oé-Cusse Ambeno,Oe-Cusse Ambeno
+TL-VI,,part,TL,Viqueque,
+TM-A,,part,TM,Ahal,
+TM-B,,part,TM,Balkan,
+TM-D,,part,TM,Daşoguz,Dasoguz
+TM-L,,part,TM,Lebap,
+TM-M,,part,TM,Mary,
+TM-S,,part,TM,Aşgabat,Asgabat
+TN-11,,part,TN,Tunis,
+TN-12,,part,TN,L'Ariana,
+TN-13,,part,TN,Ben Arous,
+TN-14,,part,TN,La Manouba,
+TN-21,,part,TN,Nabeul,
+TN-22,,part,TN,Zaghouan,
+TN-23,,part,TN,Bizerte,
+TN-31,,part,TN,Béja,Beja
+TN-32,,part,TN,Jendouba,
+TN-33,,part,TN,Le Kef,
+TN-34,,part,TN,Siliana,
+TN-41,,part,TN,Kairouan,
+TN-42,,part,TN,Kasserine,
+TN-43,,part,TN,Sidi Bouzid,
+TN-51,,part,TN,Sousse,
+TN-52,,part,TN,Monastir,
+TN-53,,part,TN,Mahdia,
+TN-61,,part,TN,Sfax,
+TN-71,,part,TN,Gafsa,
+TN-72,,part,TN,Tozeur,
+TN-73,,part,TN,Kébili,Kebili
+TN-81,,part,TN,Gabès,Gabes
+TN-82,,part,TN,Médenine,Medenine
+TN-83,,part,TN,Tataouine,
+TO-01,,part,TO,'Eua,
+TO-02,,part,TO,Ha'apai,
+TO-03,,part,TO,Niuas,
+TO-04,,part,TO,Tongatapu,
+TO-05,,part,TO,Vava'u,
+TR-01,,part,TR,Adana,
+TR-02,,part,TR,Adıyaman,
+TR-03,,part,TR,Afyonkarahisar,
+TR-04,,part,TR,Ağrı,Agrı
+TR-05,,part,TR,Amasya,
+TR-06,,part,TR,Ankara,
+TR-07,,part,TR,Antalya,
+TR-08,,part,TR,Artvin,
+TR-09,,part,TR,Aydın,
+TR-10,,part,TR,Balıkesir,
+TR-11,,part,TR,Bilecik,
+TR-12,,part,TR,Bingöl,Bingol
+TR-13,,part,TR,Bitlis,
+TR-14,,part,TR,Bolu,
+TR-15,,part,TR,Burdur,
+TR-16,,part,TR,Bursa,
+TR-17,,part,TR,Çanakkale,Canakkale
+TR-18,,part,TR,Çankırı,Cankırı
+TR-19,,part,TR,Çorum,Corum
+TR-20,,part,TR,Denizli,
+TR-21,,part,TR,Diyarbakır,
+TR-22,,part,TR,Edirne,
+TR-23,,part,TR,Elazığ,Elazıg
+TR-24,,part,TR,Erzincan,
+TR-25,,part,TR,Erzurum,
+TR-26,,part,TR,Eskişehir,Eskisehir
+TR-27,,part,TR,Gaziantep,
+TR-28,,part,TR,Giresun,
+TR-29,,part,TR,Gümüşhane,Gumushane
+TR-30,,part,TR,Hakkâri,Hakkari
+TR-31,,part,TR,Hatay,
+TR-32,,part,TR,Isparta,
+TR-33,,part,TR,Mersin,
+TR-34,,part,TR,İstanbul,Istanbul
+TR-35,,part,TR,İzmir,Izmir
+TR-36,,part,TR,Kars,
+TR-37,,part,TR,Kastamonu,
+TR-38,,part,TR,Kayseri,
+TR-39,,part,TR,Kırklareli,
+TR-40,,part,TR,Kırşehir,Kırsehir
+TR-41,,part,TR,Kocaeli,
+TR-42,,part,TR,Konya,
+TR-43,,part,TR,Kütahya,Kutahya
+TR-44,,part,TR,Malatya,
+TR-45,,part,TR,Manisa,
+TR-46,,part,TR,Kahramanmaraş,Kahramanmaras
+TR-47,,part,TR,Mardin,
+TR-48,,part,TR,Muğla,Mugla
+TR-49,,part,TR,Muş,Mus
+TR-50,,part,TR,Nevşehir,Nevsehir
+TR-51,,part,TR,Niğde,Nigde
+TR-52,,part,TR,Ordu,
+TR-53,,part,TR,Rize,
+TR-54,,part,TR,Sakarya,
+TR-55,,part,TR,Samsun,
+TR-56,,part,TR,Siirt,
+TR-57,,part,TR,Sinop,
+TR-58,,part,TR,Sivas,
+TR-59,,part,TR,Tekirdağ,Tekirdag
+TR-60,,part,TR,Tokat,
+TR-61,,part,TR,Trabzon,
+TR-62,,part,TR,Tunceli,
+TR-63,,part,TR,Şanlıurfa,Sanlıurfa
+TR-64,,part,TR,Uşak,Usak
+TR-65,,part,TR,Van,
+TR-66,,part,TR,Yozgat,
+TR-67,,part,TR,Zonguldak,
+TR-68,,part,TR,Aksaray,
+TR-69,,part,TR,Bayburt,
+TR-70,,part,TR,Karaman,
+TR-71,,part,TR,Kırıkkale,
+TR-72,,part,TR,Batman,
+TR-73,,part,TR,Şırnak,Sırnak
+TR-74,,part,TR,Bartın,
+TR-75,,part,TR,Ardahan,
+TR-76,,part,TR,Iğdır,Igdır
+TR-77,,part,TR,Yalova,
+TR-78,,part,TR,Karabük,Karabuk
+TR-79,,part,TR,Kilis,
+TR-80,,part,TR,Osmaniye,
+TR-81,,part,TR,Düzce,Duzce
+TT-ARI,,part,TT,Arima,
+TT-CHA,,part,TT,Chaguanas,
+TT-CTT,,part,TT,Couva-Tabaquite-Talparo,
+TT-DMN,,part,TT,Diego Martin,
+TT-MRC,,part,TT,Mayaro-Rio Claro,
+TT-PED,,part,TT,Penal-Debe,
+TT-POS,,part,TT,Port of Spain,
+TT-PRT,,part,TT,Princes Town,
+TT-PTF,,part,TT,Point Fortin,
+TT-SFO,,part,TT,San Fernando,
+TT-SGE,,part,TT,Sangre Grande,
+TT-SIP,,part,TT,Siparia,
+TT-SJL,,part,TT,San Juan-Laventille,
+TT-TOB,,part,TT,Tobago,
+TT-TUP,,part,TT,Tunapuna-Piarco,
+TV-FUN,,part,TV,Funafuti,
+TV-NIT,,part,TV,Niutao,
+TV-NKF,,part,TV,Nukufetau,
+TV-NKL,,part,TV,Nukulaelae,
+TV-NMA,,part,TV,Nanumea,
+TV-NMG,,part,TV,Nanumaga,
+TV-NUI,,part,TV,Nui,
+TV-VAI,,part,TV,Vaitupu,
+TW-CHA,,part,TW,Changhua,
+TW-HUA,,part,TW,Hualien,
+TW-ILA,,part,TW,Yilan,
+TW-KEE,,part,TW,Keelung,
+TW-KHH,,part,TW,Kaohsiung,
+TW-KIN,,part,TW,Kinmen,
+TW-LIE,,part,TW,Lienchiang,
+TW-MIA,,part,TW,Miaoli,
+TW-NAN,,part,TW,Nantou,
+TW-NWT,,part,TW,New Taipei,
+TW-PEN,,part,TW,Penghu,
+TW-PIF,,part,TW,Pingtung,
+TW-TAO,,part,TW,Taoyuan,
+TW-TNN,,part,TW,Tainan,
+TW-TPE,,part,TW,Taipei,
+TW-TTT,,part,TW,Taitung,
+TW-TXG,,part,TW,Taichung,
+TW-YUN,,part,TW,Yunlin,
+TZ-01,,part,TZ,Arusha,
+TZ-02,,part,TZ,Dar es Salaam,
+TZ-03,,part,TZ,Dodoma,
+TZ-04,,part,TZ,Iringa,
+TZ-05,,part,TZ,Kagera,
+TZ-06,,part,TZ,Kaskazini Pemba,
+TZ-07,,part,TZ,Kaskazini Unguja,
+TZ-08,,part,TZ,Kigoma,
+TZ-09,,part,TZ,Kilimanjaro,
+TZ-10,,part,TZ,Kusini Pemba,
+TZ-11,,part,TZ,Kusini Unguja,
+TZ-12,,part,TZ,Lindi,
+TZ-13,,part,TZ,Mara,
+TZ-14,,part,TZ,Mbeya,
+TZ-15,,part,TZ,Mjini Magharibi,
+TZ-16,,part,TZ,Morogoro,
+TZ-17,,part,TZ,Mtwara,
+TZ-18,,part,TZ,Mwanza,
+TZ-19,,part,TZ,Pwani,
+TZ-20,,part,TZ,Rukwa,
+TZ-21,,part,TZ,Ruvuma,
+TZ-22,,part,TZ,Shinyanga,
+TZ-23,,part,TZ,Singida,
+TZ-24,,part,TZ,Tabora,
+TZ-25,,part,TZ,Tanga,
+TZ-26,,part,TZ,Manyara,
+TZ-27,,part,TZ,Geita,
+TZ-28,,part,TZ,Katavi,
+TZ-29,,part,TZ,Njombe,
+TZ-30,,part,TZ,Simiyu,
+TZ-31,,part,TZ,Songwe,
+UA-05,,part,UA,Vinnytska oblast,
+UA-07,,part,UA,Volynska oblast,
+UA-09,,part,UA,Luhanska oblast,
+UA-12,,part,UA,Dnipropetrovska oblast,
+UA-14,,part,UA,Donetska oblast,
+UA-18,,part,UA,Zhytomyrska oblast,
+UA-21,,part,UA,Zakarpatska oblast,
+UA-23,,part,UA,Zaporizka oblast,
+UA-26,,part,UA,Ivano-Frankivska oblast,
+UA-30,,part,UA,Kyiv,
+UA-32,,part,UA,Kyivska oblast,
+UA-35,,part,UA,Kirovohradska oblast,
+UA-40,,part,UA,Sevastopol,
+UA-43,,part,UA,Avtonomna Respublika Krym,
+UA-46,,part,UA,Lvivska oblast,
+UA-48,,part,UA,Mykolaivska oblast,
+UA-51,,part,UA,Odeska oblast,
+UA-53,,part,UA,Poltavska oblast,
+UA-56,,part,UA,Rivnenska oblast,
+UA-59,,part,UA,Sumska oblast,
+UA-61,,part,UA,Ternopilska oblast,
+UA-63,,part,UA,Kharkivska oblast,
+UA-65,,part,UA,Khersonska oblast,
+UA-68,,part,UA,Khmelnytska oblast,
+UA-71,,part,UA,Cherkaska oblast,
+UA-74,,part,UA,Chernihivska oblast,
+UA-77,,part,UA,Chernivetska oblast,
+UG-101,,part,UG,Kalangala,
+UG-102,,part,UG,Kampala,
+UG-103,,part,UG,Kiboga,
+UG-104,,part,UG,Luwero,
+UG-105,,part,UG,Masaka,
+UG-106,,part,UG,Mpigi,
+UG-107,,part,UG,Mubende,
+UG-108,,part,UG,Mukono,
+UG-109,,part,UG,Nakasongola,
+UG-110,,part,UG,Rakai,
+UG-111,,part,UG,Sembabule,
+UG-112,,part,UG,Kayunga,
+UG-113,,part,UG,Wakiso,
+UG-114,,part,UG,Lyantonde,
+UG-115,,part,UG,Mityana,
+UG-116,,part,UG,Nakaseke,
+UG-117,,part,UG,Buikwe,
+UG-118,,part,UG,Bukomansibi,
+UG-119,,part,UG,Butambala,
+UG-120,,part,UG,Buvuma,
+UG-121,,part,UG,Gomba,
+UG-122,,part,UG,Kalungu,
+UG-123,,part,UG,Kyankwanzi,
+UG-124,,part,UG,Lwengo,
+UG-125,,part,UG,Kyotera,
+UG-126,,part,UG,Kasanda,
+UG-201,,part,UG,Bugiri,
+UG-202,,part,UG,Busia,
+UG-203,,part,UG,Iganga,
+UG-204,,part,UG,Jinja,
+UG-205,,part,UG,Kamuli,
+UG-206,,part,UG,Kapchorwa,
+UG-207,,part,UG,Katakwi,
+UG-208,,part,UG,Kumi,
+UG-209,,part,UG,Mbale,
+UG-210,,part,UG,Pallisa,
+UG-211,,part,UG,Soroti,
+UG-212,,part,UG,Tororo,
+UG-213,,part,UG,Kaberamaido,
+UG-214,,part,UG,Mayuge,
+UG-215,,part,UG,Sironko,
+UG-216,,part,UG,Amuria,
+UG-217,,part,UG,Budaka,
+UG-218,,part,UG,Bududa,
+UG-219,,part,UG,Bukedea,
+UG-220,,part,UG,Bukwo,
+UG-221,,part,UG,Butaleja,
+UG-222,,part,UG,Kaliro,
+UG-223,,part,UG,Manafwa,
+UG-224,,part,UG,Namutumba,
+UG-225,,part,UG,Bulambuli,
+UG-226,,part,UG,Buyende,
+UG-227,,part,UG,Kibuku,
+UG-228,,part,UG,Kween,
+UG-229,,part,UG,Luuka,
+UG-230,,part,UG,Namayingo,
+UG-231,,part,UG,Ngora,
+UG-232,,part,UG,Serere,
+UG-233,,part,UG,Butebo,
+UG-234,,part,UG,Namisindwa,
+UG-235,,part,UG,Bugweri,
+UG-236,,part,UG,Kapelebyong,
+UG-237,,part,UG,Kalaki,
+UG-301,,part,UG,Adjumani,
+UG-302,,part,UG,Apac,
+UG-303,,part,UG,Arua,
+UG-304,,part,UG,Gulu,
+UG-305,,part,UG,Kitgum,
+UG-306,,part,UG,Kotido,
+UG-307,,part,UG,Lira,
+UG-308,,part,UG,Moroto,
+UG-309,,part,UG,Moyo,
+UG-310,,part,UG,Nebbi,
+UG-311,,part,UG,Nakapiripirit,
+UG-312,,part,UG,Pader,
+UG-313,,part,UG,Yumbe,
+UG-314,,part,UG,Abim,
+UG-315,,part,UG,Amolatar,
+UG-316,,part,UG,Amuru,
+UG-317,,part,UG,Dokolo,
+UG-318,,part,UG,Kaabong,
+UG-319,,part,UG,Koboko,
+UG-320,,part,UG,Maracha,
+UG-321,,part,UG,Oyam,
+UG-322,,part,UG,Agago,
+UG-323,,part,UG,Alebtong,
+UG-324,,part,UG,Amudat,
+UG-325,,part,UG,Kole,
+UG-326,,part,UG,Lamwo,
+UG-327,,part,UG,Napak,
+UG-328,,part,UG,Nwoya,
+UG-329,,part,UG,Otuke,
+UG-330,,part,UG,Zombo,
+UG-331,,part,UG,Omoro,
+UG-332,,part,UG,Pakwach,
+UG-333,,part,UG,Kwania,
+UG-334,,part,UG,Nabilatuk,
+UG-335,,part,UG,Karenga,
+UG-336,,part,UG,Madi-Okollo,
+UG-337,,part,UG,Obongi,
+UG-401,,part,UG,Bundibugyo,
+UG-402,,part,UG,Bushenyi,
+UG-403,,part,UG,Hoima,
+UG-404,,part,UG,Kabale,
+UG-405,,part,UG,Kabarole,
+UG-406,,part,UG,Kasese,
+UG-407,,part,UG,Kibaale,
+UG-408,,part,UG,Kisoro,
+UG-409,,part,UG,Masindi,
+UG-410,,part,UG,Mbarara,
+UG-411,,part,UG,Ntungamo,
+UG-412,,part,UG,Rukungiri,
+UG-413,,part,UG,Kamwenge,
+UG-414,,part,UG,Kanungu,
+UG-415,,part,UG,Kyenjojo,
+UG-416,,part,UG,Buliisa,
+UG-417,,part,UG,Ibanda,
+UG-418,,part,UG,Isingiro,
+UG-419,,part,UG,Kiruhura,
+UG-420,,part,UG,Buhweju,
+UG-421,,part,UG,Kiryandongo,
+UG-422,,part,UG,Kyegegwa,
+UG-423,,part,UG,Mitooma,
+UG-424,,part,UG,Ntoroko,
+UG-425,,part,UG,Rubirizi,
+UG-426,,part,UG,Sheema,
+UG-427,,part,UG,Kagadi,
+UG-428,,part,UG,Kakumiro,
+UG-429,,part,UG,Rubanda,
+UG-430,,part,UG,Bunyangabu,
+UG-431,,part,UG,Rukiga,
+UG-432,,part,UG,Kikuube,
+UG-433,,part,UG,Kazo,
+UG-434,,part,UG,Kitagwenda,
+UG-435,,part,UG,Rwampara,
+UM-67,,part,UM,Johnston Atoll,
+UM-71,,part,UM,Midway Islands,
+UM-76,,part,UM,Navassa Island,
+UM-79,,part,UM,Wake Island,
+UM-81,,part,UM,Baker Island,
+UM-84,,part,UM,Howland Island,
+UM-86,,part,UM,Jarvis Island,
+UM-89,,part,UM,Kingman Reef,
+UM-95,,part,UM,Palmyra Atoll,
+US-AK,,part,US,Alaska,
+US-AL,,part,US,Alabama,
+US-AR,,part,US,Arkansas,
+US-AS,,part,US,American Samoa,
+US-AZ,,part,US,Arizona,
+US-CA,,part,US,California,
+US-CO,,part,US,Colorado,
+US-CT,,part,US,Connecticut,
+US-DC,,part,US,District of Columbia,
+US-DE,,part,US,Delaware,
+US-FL,,part,US,Florida,
+US-GA,,part,US,Georgia,
+US-GU,,part,US,Guam,
+US-HI,,part,US,Hawaii,
+US-IA,,part,US,Iowa,
+US-ID,,part,US,Idaho,
+US-IL,,part,US,Illinois,
+US-IN,,part,US,Indiana,
+US-KS,,part,US,Kansas,
+US-KY,,part,US,Kentucky,
+US-LA,,part,US,Louisiana,
+US-MA,,part,US,Massachusetts,
+US-MD,,part,US,Maryland,
+US-ME,,part,US,Maine,
+US-MI,,part,US,Michigan,
+US-MN,,part,US,Minnesota,
+US-MO,,part,US,Missouri,
+US-MP,,part,US,Northern Mariana Islands,
+US-MS,,part,US,Mississippi,
+US-MT,,part,US,Montana,
+US-NC,,part,US,North Carolina,
+US-ND,,part,US,North Dakota,
+US-NE,,part,US,Nebraska,
+US-NH,,part,US,New Hampshire,
+US-NJ,,part,US,New Jersey,
+US-NM,,part,US,New Mexico,
+US-NV,,part,US,Nevada,
+US-NY,,part,US,New York,
+US-OH,,part,US,Ohio,
+US-OK,,part,US,Oklahoma,
+US-OR,,part,US,Oregon,
+US-PA,,part,US,Pennsylvania,
+US-PR,,part,US,Puerto Rico,
+US-RI,,part,US,Rhode Island,
+US-SC,,part,US,South Carolina,
+US-SD,,part,US,South Dakota,
+US-TN,,part,US,Tennessee,
+US-TX,,part,US,Texas,
+US-UM,,part,US,United States Minor Outlying Islands,
+US-UT,,part,US,Utah,
+US-VA,,part,US,Virginia,
+US-VI,,part,US,United States Virgin Islands,
+US-VT,,part,US,Vermont,
+US-WA,,part,US,Washington,
+US-WI,,part,US,Wisconsin,
+US-WV,,part,US,West Virginia,
+US-WY,,part,US,Wyoming,
+UY-AR,,part,UY,Artigas,
+UY-CA,,part,UY,Canelones,
+UY-CL,,part,UY,Cerro Largo,
+UY-CO,,part,UY,Colonia,
+UY-DU,,part,UY,Durazno,
+UY-FD,,part,UY,Florida,
+UY-FS,,part,UY,Flores,
+UY-LA,,part,UY,Lavalleja,
+UY-MA,,part,UY,Maldonado,
+UY-MO,,part,UY,Montevideo,
+UY-PA,,part,UY,Paysandú,Paysandu
+UY-RN,,part,UY,Río Negro,Rio Negro
+UY-RO,,part,UY,Rocha,
+UY-RV,,part,UY,Rivera,
+UY-SA,,part,UY,Salto,
+UY-SJ,,part,UY,San José,San Jose
+UY-SO,,part,UY,Soriano,
+UY-TA,,part,UY,Tacuarembó,Tacuarembo
+UY-TT,,part,UY,Treinta y Tres,
+UZ-AN,,part,UZ,Andijon,
+UZ-BU,,part,UZ,Buxoro,
+UZ-FA,,part,UZ,Farg‘ona,Fargona
+UZ-JI,,part,UZ,Jizzax,
+UZ-NG,,part,UZ,Namangan,
+UZ-NW,,part,UZ,Navoiy,
+UZ-QA,,part,UZ,Qashqadaryo,
+UZ-QR,,part,UZ,Qoraqalpog‘iston Respublikasi,Qoraqalpogiston Respublikasi
+UZ-SA,,part,UZ,Samarqand,
+UZ-SI,,part,UZ,Sirdaryo,
+UZ-SU,,part,UZ,Surxondaryo,
+UZ-XO,,part,UZ,Xorazm,
+VC-01,,part,VC,Charlotte,
+VC-02,,part,VC,Saint Andrew,
+VC-03,,part,VC,Saint David,
+VC-04,,part,VC,Saint George,
+VC-05,,part,VC,Saint Patrick,
+VC-06,,part,VC,Grenadines,
+VE-A,,part,VE,Distrito Capital,
+VE-B,,part,VE,Anzoátegui,Anzoategui
+VE-C,,part,VE,Apure,
+VE-D,,part,VE,Aragua,
+VE-E,,part,VE,Barinas,
+VE-F,,part,VE,Bolívar,Bolivar
+VE-G,,part,VE,Carabobo,
+VE-H,,part,VE,Cojedes,
+VE-I,,part,VE,Falcón,Falcon
+VE-J,,part,VE,Guárico,Guarico
+VE-K,,part,VE,Lara,
+VE-L,,part,VE,Mérida,Merida
+VE-M,,part,VE,Miranda,
+VE-N,,part,VE,Monagas,
+VE-O,,part,VE,Nueva Esparta,
+VE-P,,part,VE,Portuguesa,
+VE-R,,part,VE,Sucre,
+VE-S,,part,VE,Táchira,Tachira
+VE-T,,part,VE,Trujillo,
+VE-U,,part,VE,Yaracuy,
+VE-V,,part,VE,Zulia,
+VE-W,,part,VE,Dependencias Federales,
+VE-X,,part,VE,La Guaira,
+VE-Y,,part,VE,Delta Amacuro,
+VE-Z,,part,VE,Amazonas,
+VN-01,,part,VN,Lai Châu,Lai Chau
+VN-02,,part,VN,Lào Cai,Lao Cai
+VN-03,,part,VN,Hà Giang,Ha Giang
+VN-04,,part,VN,Cao Bằng,Cao Bang
+VN-05,,part,VN,Sơn La,Son La
+VN-06,,part,VN,Yên Bái,Yen Bai
+VN-07,,part,VN,Tuyên Quang,Tuyen Quang
+VN-09,,part,VN,Lạng Sơn,Lang Son
+VN-13,,part,VN,Quảng Ninh,Quang Ninh
+VN-14,,part,VN,Hòa Bình,Hoa Binh
+VN-18,,part,VN,Ninh Bình,Ninh Binh
+VN-20,,part,VN,Thái Bình,Thai Binh
+VN-21,,part,VN,Thanh Hóa,Thanh Hoa
+VN-22,,part,VN,Nghệ An,Nghe An
+VN-23,,part,VN,Hà Tĩnh,Ha Tinh
+VN-24,,part,VN,Quảng Bình,Quang Binh
+VN-25,,part,VN,Quảng Trị,Quang Tri
+VN-26,,part,VN,Thừa Thiên-Huế,Thua Thien-Hue
+VN-27,,part,VN,Quảng Nam,Quang Nam
+VN-28,,part,VN,Kon Tum,
+VN-29,,part,VN,Quảng Ngãi,Quang Ngai
+VN-30,,part,VN,Gia Lai,
+VN-31,,part,VN,Bình Định,Binh Đinh
+VN-32,,part,VN,Phú Yên,Phu Yen
+VN-33,,part,VN,Đắk Lắk,Đak Lak
+VN-34,,part,VN,Khánh Hòa,Khanh Hoa
+VN-35,,part,VN,Lâm Đồng,Lam Đong
+VN-36,,part,VN,Ninh Thuận,Ninh Thuan
+VN-37,,part,VN,Tây Ninh,Tay Ninh
+VN-39,,part,VN,Đồng Nai,Đong Nai
+VN-40,,part,VN,Bình Thuận,Binh Thuan
+VN-41,,part,VN,Long An,
+VN-43,,part,VN,Bà Rịa - Vũng Tàu,Ba Ria - Vung Tau
+VN-44,,part,VN,An Giang,
+VN-45,,part,VN,Đồng Tháp,Đong Thap
+VN-46,,part,VN,Tiền Giang,Tien Giang
+VN-47,,part,VN,Kiến Giang,Kien Giang
+VN-49,,part,VN,Vĩnh Long,Vinh Long
+VN-50,,part,VN,Bến Tre,Ben Tre
+VN-51,,part,VN,Trà Vinh,Tra Vinh
+VN-52,,part,VN,Sóc Trăng,Soc Trang
+VN-53,,part,VN,Bắc Kạn,Bac Kan
+VN-54,,part,VN,Bắc Giang,Bac Giang
+VN-55,,part,VN,Bạc Liêu,Bac Lieu
+VN-56,,part,VN,Bắc Ninh,Bac Ninh
+VN-57,,part,VN,Bình Dương,Binh Duong
+VN-58,,part,VN,Bình Phước,Binh Phuoc
+VN-59,,part,VN,Cà Mau,Ca Mau
+VN-61,,part,VN,Hải Dương,Hai Duong
+VN-63,,part,VN,Hà Nam,Ha Nam
+VN-66,,part,VN,Hưng Yên,Hung Yen
+VN-67,,part,VN,Nam Định,Nam Đinh
+VN-68,,part,VN,Phú Thọ,Phu Tho
+VN-69,,part,VN,Thái Nguyên,Thai Nguyen
+VN-70,,part,VN,Vĩnh Phúc,Vinh Phuc
+VN-71,,part,VN,Điện Biên,Đien Bien
+VN-72,,part,VN,Đắk Nông,Đak Nong
+VN-73,,part,VN,Hậu Giang,Hau Giang
+VN-CT,,part,VN,Cần Thơ,Can Tho
+VN-DN,,part,VN,Đà Nẵng,Đa Nang
+VN-HN,,part,VN,Hà Nội,Ha Noi
+VN-HP,,part,VN,Hải Phòng,Hai Phong
+VN-SG,,part,VN,Hồ Chí Minh,Ho Chi Minh
+VU-MAP,,part,VU,Malampa,
+VU-PAM,,part,VU,Pénama,Penama
+VU-SAM,,part,VU,Sanma,
+VU-SEE,,part,VU,Shéfa,Shefa
+VU-TAE,,part,VU,Taféa,Tafea
+VU-TOB,,part,VU,Torba,
+WF-AL,,part,WF,Alo,
+WF-SG,,part,WF,Sigave,
+WF-UV,,part,WF,Uvea,
+WS-AA,,part,WS,A'ana,
+WS-AL,,part,WS,Aiga-i-le-Tai,
+WS-AT,,part,WS,Atua,
+WS-FA,,part,WS,Fa'asaleleaga,
+WS-GE,,part,WS,Gaga'emauga,
+WS-GI,,part,WS,Gagaifomauga,
+WS-PA,,part,WS,Palauli,
+WS-SA,,part,WS,Satupa'itea,
+WS-TU,,part,WS,Tuamasaga,
+WS-VF,,part,WS,Va'a-o-Fonoti,
+WS-VS,,part,WS,Vaisigano,
+YE-AB,,part,YE,Abyan,
+YE-AD,,part,YE,‘Adan,Adan
+YE-AM,,part,YE,‘Amrān,Amran
+YE-BA,,part,YE,Al Bayḑā’,Al Bayda’
+YE-DA,,part,YE,Aḑ Ḑāli‘,Ad Dali
+YE-DH,,part,YE,Dhamār,Dhamar
+YE-HD,,part,YE,Ḩaḑramawt,Hadramawt
+YE-HJ,,part,YE,Ḩajjah,Hajjah
+YE-HU,,part,YE,Al Ḩudaydah,Al Hudaydah
+YE-IB,,part,YE,Ibb,
+YE-JA,,part,YE,Al Jawf,
+YE-LA,,part,YE,Laḩij,Lahij
+YE-MA,,part,YE,Ma’rib,
+YE-MR,,part,YE,Al Mahrah,
+YE-MW,,part,YE,Al Maḩwīt,Al Mahwit
+YE-RA,,part,YE,Raymah,
+YE-SA,,part,YE,Amānat al ‘Āşimah,Amanat al Asimah
+YE-SD,,part,YE,Şāʻdah,Saʻdah
+YE-SH,,part,YE,Shabwah,
+YE-SN,,part,YE,Şanʻā’,Sanʻa’
+YE-SU,,part,YE,Arkhabīl Suquţrá,Arkhabil Suqutra
+YE-TA,,part,YE,Tāʻizz,Taʻizz
+ZA-EC,,part,ZA,Eastern Cape,
+ZA-FS,,part,ZA,Free State,
+ZA-GP,,part,ZA,Gauteng,
+ZA-KZN,,part,ZA,Kwazulu-Natal,
+ZA-LP,,part,ZA,Limpopo,
+ZA-MP,,part,ZA,Mpumalanga,
+ZA-NC,,part,ZA,Northern Cape,
+ZA-WC,,part,ZA,Western Cape,
+ZM-04,,part,ZM,Luapula,
+ZM-08,,part,ZM,Copperbelt,
+ZM-09,,part,ZM,Lusaka,
+ZM-10,,part,ZM,Muchinga,
+ZW-BU,,part,ZW,Bulawayo,
+ZW-HA,,part,ZW,Harare,
+ZW-MA,,part,ZW,Manicaland,
+ZW-MC,,part,ZW,Mashonaland Central,
+ZW-ME,,part,ZW,Mashonaland East,
+ZW-MI,,part,ZW,Midlands,
+ZW-MN,,part,ZW,Matabeleland North,
+ZW-MS,,part,ZW,Matabeleland South,
+ZW-MV,,part,ZW,Masvingo,
+ZW-MW,,part,ZW,Mashonaland West,
