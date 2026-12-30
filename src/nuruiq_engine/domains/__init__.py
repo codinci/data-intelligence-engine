@@ -14,6 +14,7 @@ from importlib.resources import files
 from typing import Annotated, Literal, Self
 
 from pydantic import (
+    AfterValidator,
     BaseModel,
     BeforeValidator,
     ConfigDict,
@@ -25,7 +26,17 @@ from pydantic import (
 from nuruiq_engine.folding import fold
 
 Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,62}$")]
-Name = Annotated[str, StringConstraints(min_length=1, max_length=200, strip_whitespace=True)]
+
+
+def _is_visible(name: str) -> str:
+    if not fold(name).strip():
+        raise ValueError("a name needs a sign that can be seen")
+    return name
+
+
+Name = Annotated[
+    str, StringConstraints(max_length=200, strip_whitespace=True), AfterValidator(_is_visible)
+]
 
 
 def _no_fraction(value: object) -> object:

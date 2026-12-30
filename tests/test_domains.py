@@ -64,6 +64,7 @@ def test_a_pack_of_another_domain_needs_no_code():
         ('spellings = ["k people"]', 'spellings = ["people"]', "a spelling of person and of"),
         ('spellings = ["k people"]', 'spellings = ["People"]', "a spelling of person and of"),
         ('spellings = ["k people"]', 'spellings = ["\uff50eople"]', "a spelling of person and of"),
+        ('spellings = ["k people"]', 'spellings = ["\\u200b"]', "can be seen"),
         ('factor = "1000"', "factor = 0.1234567890123456789", "as text"),
         ('spellings = ["person", "people"]', "spellings = []", "set bare"),
         ('names = ["cases"]', "names = []", "at least 1"),

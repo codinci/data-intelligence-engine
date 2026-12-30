@@ -45,48 +45,71 @@ class Period:
     end: int
     first: date
     until: date
-    # "2019/20" is one year, but where it starts depends on the country.
+    # "2019/20" or "financial year 2019", which starts at another time in each country.
     split: bool = False
 
 
+def spaced(pattern: str) -> str:
+    """Between words there can be a line break, or more than one space."""
+    return pattern.replace(" ", r"\s{1,9}")
+
+
+DAY = r"[0-3]?\d(?:st|nd|rd|th)?"
 PERIOD = re.compile(
-    rf"(?<![\w.,/^$£€-])(?:"
-    rf"(?P<ending>(?i:year|12 months) (?i:ending|ended|to)(?: in| on)? )?"
-    rf"(?:(?P<day>[0-3]?\d)(?:st|nd|rd|th)? )?(?P<month>{MONTH}) (?P<month_year>{YEAR})"
-    rf"|(?P<split>{YEAR})/(?P<split_end>\d\d(?:\d\d)?)"
-    rf"|(?P<first>{YEAR})(?:\s?[-–—]\s?| to )(?P<last>{YEAR}|\d\d)"
-    rf"|(?i:between) (?P<between>{YEAR}) and (?P<between_end>{YEAR})"
-    rf"|(?P<year>{YEAR})"
-    r")(?!\w|[.,]\d|\s?%|[/–-]\d)"
+    spaced(
+        rf"(?<![\w.,/^$£€-])(?:"
+        rf"(?P<ending>(?i:(?:year|12 months) (?:ending|ended|to)(?: in| on)?(?: the)?) )?"
+        rf"(?:(?:(?P<day>{DAY})(?i: of)? )?(?P<month>{MONTH}),? (?P<month_year>{YEAR})"
+        rf"|(?P<us_month>{MONTH}) (?P<us_day>{DAY}),? (?P<us_year>{YEAR}))"
+        rf"|(?P<split>{YEAR})/(?P<split_end>\d\d(?:\d\d)?)"
+        rf"|(?P<first>{YEAR})(?:\s?[-–—]\s?|(?i: to ))(?P<last>{YEAR}|\d\d)"
+        rf"|(?i:between) (?P<between>{YEAR})(?i: and )(?P<between_end>{YEAR})"
+        rf"|(?P<year>{YEAR})"
+        r")(?!\w|[.,]\d|\s?%|[/–-]\d|(?<=0)'s\b)"
+    )
 )
+# "The first quarter of 2024" is not that year.
+PART_OF_YEAR = re.compile(
+    r"(?i:\b(?:Q[1-4]|quarters?(?: of)?|week \d+(?: of)?|half(?: of)?|H[12]|spring|summer|autumn"
+    r"|winter|season(?: of)?|months of))[\s,]*$"
+)
+
+
+# "January to March 2024" and "10–12 May 2024" are not only what comes last.
+RANGE = re.compile(rf"(?:\b\d\d?|{MONTH})\s?(?:[–—-]|to|and|until|,)\s?$")
+FISCAL = re.compile(r"(?i:\b(?:fiscal|financial)(?: year)?|\bFY)\s?$")
 
 
 def find_periods(text: str) -> list[Period]:
     found = []
-    for match in PERIOD.finditer(re.sub(r"\s", " ", text)):
+    for match in PERIOD.finditer(text):
+        before = re.sub(r"\s+", " ", text[max(0, match.start() - 30) : match.start()])
+        is_month = match["month"] or match["us_month"]
+        if PART_OF_YEAR.search(before) or (is_month and RANGE.search(before)):
+            continue
         days = _days(match)
         if days:
             first, until = days
-            found.append(Period(match[0], *match.span(), first, until, bool(match["split"])))
+            words = " ".join(match[0].split())
+            split = bool(match["split"] or FISCAL.search(before))
+            found.append(Period(words, *match.span(), first, until, split))
     return found
 
 
 def _days(match: re.Match[str]) -> tuple[date, date] | None:
-    if match["month"]:
-        year = int(match["month_year"])
-        month = MONTHS.index(match["month"][:3].lower()) + 1
+    if name := match["month"] or match["us_month"]:
+        year = int(match["month_year"] or match["us_year"])
+        month = MONTHS.index(name[:3].lower()) + 1
         after = date(year + month // 12, month % 12 + 1, 1)
-        if match["day"]:
+        if number := match["day"] or match["us_day"]:
             try:
-                day = date(year, month, int(match["day"]))
+                day = date(year, month, int(number.rstrip("stndrh")))
             except ValueError:
                 return None
             after = date.fromordinal(day.toordinal() + 1)
             return (_year_before(after) if match["ending"] else day), after
-        if match["ending"]:
-            # Up to the end of that month, or to the day that is given.
-            return _year_before(after), after
-        return date(year, month, 1), after
+        # Up to the end of that month.
+        return (_year_before(after) if match["ending"] else date(year, month, 1)), after
     first = int(match["split"] or match["first"] or match["between"] or match["year"])
     end = match["split_end"] or match["last"] or match["between_end"]
     last = first if end is None else int(end) if len(end) == 4 else first // 100 * 100 + int(end)
@@ -121,13 +144,42 @@ class Amount:
     base: str | None
 
 
-# What makes a number a part of something else: "1 000", "<5", "3 – 5", "- 5", "½".
-BEFORE = rf"(?<![\w.,^$£€{MARK}/\u2044+×<>≤≥–—-])(?<![\d<>≤≥–—×-]\s)"
-# "/ha", "per hectare", "ha-1" and "m^-2", but not a year.
-NO_RATE = (
-    r"(?!\s{0,9}/(?!\s{0,9}(?:y|yr|a|year|annum)\b)|\s{1,9}per\s{1,9}(?!year\b|annum\b)"
-    r"|[\s·.]{0,9}(?!(?:y|yr|a|year)\b)[a-zA-Z]{1,5}\^?-\d)"
+# What makes a number a part of something else: "1 000", "<5", "3 – 5", "- 5", "1/2", "3 x 5".
+PART = re.compile(r"(?:[\d<>≤≥–—×+/\u2044$£€±-]|\d\s?[xX])$")
+# "t/ha", "t per hectare", "t ha-1" and "t m^-2" are other units, but "t/year" is not.
+RATE = re.compile(
+    r"\s{0,9}[/\u2044]|\s{1,9}per\b|[\s·.]{0,9}[a-z]{1,5}\^?-\d"
+    r"|\s{1,9}(?:an?|each|every)\s{1,9}(?:hour|day|week|month|person)\b",
+    re.IGNORECASE,
 )
+YEARLY = re.compile(
+    r"(?:\s{0,9}[/\u2044]\s{0,9}(?:y|yr|a|year|annum)|\s{1,9}per\s{1,9}(?:year|annum)"
+    r"|[\s·.]{0,9}(?:y|yr|a|year)\^?-1)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_rate(text: str, end: int) -> bool:
+    if yearly := YEARLY.match(text, end):
+        end = yearly.end()
+    return RATE.match(text, end) is not None
+
+
+def _before(text: str, start: int) -> str:
+    """The last signs before a place in the text that are no spaces."""
+    while start and text[start - 1].isspace():
+        start -= 1
+    return text[max(0, start - 3) : start]
+
+
+@dataclass(frozen=True)
+class Written:
+    """A unit in a label, such as "Area (thousand ha)"."""
+
+    start: int
+    end: int
+    symbol: str
+    scale: str | None
 
 
 class Units:
@@ -146,34 +198,50 @@ class Units:
         # Looking at one letter first saves most of the time.
         letters = {c for spelling, _ in spellings for c in (spelling[0], spelling[0].swapcase())}
         first = f"(?=[{re.escape(''.join(sorted(letters)))}])" if letters else "(?!)"
-        # Not in a word, and not in a rate: tonnes per hectare are no tonnes.
-        unit = rf"{first}(?:{'|'.join(patterns)})(?![\w-]){NO_RATE}"
-        self.pattern = re.compile(
-            rf"{BEFORE}(?P<number>-?(?:{NUMBER}))(?![\d^{MARK}])"
+        # Not in a word. What is longer than a unit that we know is not cut: "t CO2e/ha" must
+        # not become "t".
+        unit = rf"(?>{first}(?:{'|'.join(patterns)})(?![\w-]))"
+        self._amount = re.compile(
+            rf"(?<!\d')(?<![\w.,·^$£€{MARK}/\u2044+×<>≤≥–—-])(?P<number>-?(?:{NUMBER}))(?![\d^{MARK}])"
             rf"(?:\s{{0,9}}(?:±|\+/-)\s{{0,9}}(?:{NUMBER}))?"
             rf"(?:[\s-]{{0,9}}(?P<scale>{SCALE})(?: of)?)?[\s-]{{0,9}}+{unit}"
         )
-        self.label = re.compile(
+        self._label = re.compile(
             rf"(?<![\w,.-])(?:(?P<scale>{SCALE}|'?1?,?000)(?: of)?[\s-]{{0,9}}+)?{unit}"
         )
 
-    def symbol(self, match: re.Match[str]) -> str:
+    def _symbol(self, match: re.Match[str]) -> str:
         return next(self._symbols[k] for k, v in match.groupdict().items() if v and k[0] == "u")
 
     def convert(self, value: Decimal, scale: str | None, symbol: str) -> tuple[Decimal, str]:
         base, factor = self.pack.conversions[symbol]
         if scale:
-            factor *= SCALES[scale.lower().strip("'").replace(",", "")]
+            factor = EXACT.multiply(factor, SCALES[scale.lower().strip("'").replace(",", "")])
         return EXACT.multiply(value, factor), base
 
     def amounts(self, text: str) -> list[Amount]:
         found = []
-        for match in self.pattern.finditer(text):
-            if len(match["number"]) > MAX_NUMBER:
+        for match in self._amount.finditer(text):
+            if len(match["number"]) > MAX_NUMBER or PART.search(_before(text, match.start())):
                 continue
-            symbol = self.symbol(match)
+            if _is_rate(text, match.end()):
+                continue
+            symbol = self._symbol(match)
             value, base = self.convert(to_decimal(match["number"]), match["scale"], symbol)
             found.append(Amount(match[0], *match.span(), value, symbol, base))
+        return found
+
+    def labels(self, text: str) -> list[Written]:
+        """The units that a label names, without numbers of their own."""
+        found = []
+        for match in self._label.finditer(text):
+            if _is_rate(text, match.end()):
+                continue
+            start, scale = match.start(), match["scale"]
+            if scale and scale[-1] == "0" and _before(text, start)[-1:].isdigit():
+                # "2 000 ha" is an amount, and no column in thousands.
+                start, scale = match.end("scale"), None
+            found.append(Written(start, match.end(), self._symbol(match), scale))
         return found
 
 
@@ -196,7 +264,7 @@ def read_cell(text: str) -> tuple[Decimal, bool, bool] | None:
     match = CELL.fullmatch(text.strip())
     if not match or len(match["number"]) > MAX_NUMBER:
         return None
-    if match["number"] == "10" and match["note"].startswith("^"):
+    if match["number"] in ("10", "-10") and match["note"].startswith("^"):
         # A power of ten, and not a ten with a note.
         return None
     return to_decimal(match["number"]), bool(match["percent"]), bool(match["note"])

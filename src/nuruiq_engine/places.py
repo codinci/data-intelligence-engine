@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from importlib.resources import files
 
+from nuruiq_engine.reading import spaced
+
 
 @dataclass(frozen=True)
 class Place:
@@ -36,12 +38,12 @@ OFFICIAL = re.compile(r" (?:County|Province|State|Region|Prefecture|Department|c
 WORD = r"[A-Z\u00c0-\u00de][\w'/-]{0,40}"
 SIDE = (
     r"(?:[Nn]orth|[Ss]outh|[Ee]ast|[Ww]est|[Cc]entral|[Uu]pper|[Ll]ower|[Cc]oastal|[Rr]ural"
-    r"|[Uu]rban)(?:-?(?:east|west))?(?:ern)?"
+    r"|[Uu]rban|[Nn]ew|[Gg]reater|[Ii]nner|[Oo]uter)(?:-?(?:east|west))?(?:ern)?"
 )
 # "Lodwar station", "River Tana", "in Kampala": a place, whether we know it or not. Each is
 # searched on its own, because "in Mount Kenya" is found by two of them.
 SOMEWHERE = [
-    re.compile(pattern)
+    re.compile(spaced(pattern))
     for pattern in (
         rf"\b(?P<kind>{WORD}(?: {WORD}){{0,3}} (?:{KINDS}|{KINDS.lower()}))\b(?! [A-Z])",
         rf"\b(?P<water>(?:Lake|River|Mount|Mt\.?(?! CO)|Port|City of|Gulf of) {WORD}(?: {WORD})?)",
@@ -53,9 +55,13 @@ SOMEWHERE = [
     )
 ]
 NAME = re.compile(
-    rf"\b(?:in|at|near|around|across|within|of|for|from) (?:the )?(?:city |town |village )?"
-    rf"(?:of )?(?P<name>{WORD}(?: {WORD}){{0,2}})\b(?!,? et al)"
+    spaced(
+        rf"\b(?:in|at|near|around|across|within|of|for|from) (?:the )?(?:city |town |village )?"
+        rf"(?:of )?(?P<name>{WORD}(?: {WORD}){{0,2}})\b(?!,? et al)"
+    )
 )
+# "Mexico City Metropolitan Area" is not in all of Mexico. The forest of Kenya is.
+BEYOND = re.compile(rf"\s{{1,9}}(?:{KINDS}|{KINDS.lower()})\b")
 # Capitals after "in" or "for" that are no places.
 NO_PLACES = re.compile(
     r"(?:January|February|March|April|May|June|July|August|September|October|November|December"
@@ -118,7 +124,7 @@ def _pattern(country: str | None) -> re.Pattern[str]:
     names = sorted((*_names(country), *AMBIGUOUS), key=len, reverse=True)
     # A name may continue on the next line.
     patterns = (r"\s+".join(map(re.escape, name.split())) for name in names)
-    return re.compile(rf"(?<![\w-])(?:{'|'.join(patterns)})(?!\w)")
+    return re.compile(rf"(?<![\w-])(?:{'|'.join(patterns)})(?!\w|-[A-Z])")
 
 
 def from_code(text: str) -> str | None:
@@ -137,40 +143,52 @@ def from_name(text: str, country: str | None = None) -> str | None:
 def find_places(text: str, country: str | None = None) -> list[Place]:
     """All places in a text about this country, in their order. Unknown ones have no code."""
     known = [
-        Place(name := " ".join(match[0].split()), *match.span(), _names(country).get(name))
+        _known(text, match, _names(country).get(" ".join(match[0].split())))
         for match in _pattern(country).finditer(text)
         if match[0] not in _regions() or not _is_in_a_name(text, *match.span())
     ]
     found = [
-        Place(match[group], *match.span(group), None)
+        (*match.span(group), None)
         for pattern in SOMEWHERE
         for group in pattern.groupindex
         for match in pattern.finditer(text)
-        if _is_somewhere(match[group], group, country)
+        if _is_somewhere(" ".join(match[group].split()), group, country)
     ]
     # Capitals after "in" can go on with something else: "in Kenya Forest Service".
     named = [
-        Place(match["name"], *match.span("name"), None)
+        (*match.span("name"), None)
         for match in NAME.finditer(text)
         if not NO_PLACES.match(match["name"]) and not re.fullmatch(KINDS, match["name"])
     ]
     # A larger name wins: "Lake Turkana" and "Kenya Coast" are places of their own.
-    placed: list[Place] = []
-    ordered = sorted([*known, *found], key=lambda p: (p.start, -p.end)) + named
-    for place in sorted(ordered, key=lambda p: p.start):
-        last = placed[-1] if placed else None
-        if last is None or place.start >= last.end:
-            placed.append(place)
-        elif place.end > last.end and last.code is None:
-            placed[-1] = Place(text[last.start : place.end], last.start, place.end, None)
-    return placed
+    placed: list[tuple[int, int, str | None]] = []
+    ordered = sorted([*known, *found], key=lambda place: (place[0], -place[1])) + named
+    for start, end, code in sorted(ordered, key=lambda place: place[0]):
+        if not placed or start >= placed[-1][1]:
+            placed.append((start, end, code))
+        elif end > placed[-1][1] and placed[-1][2] is None:
+            placed[-1] = (placed[-1][0], end, None)
+    return [
+        Place(" ".join(text[start:end].split()), start, end, code) for start, end, code in placed
+    ]
+
+
+def _known(text: str, match: re.Match[str], code: str | None) -> tuple[int, int, str | None]:
+    """A name that we know, unless it goes on as the name of a place inside of it."""
+    beyond = BEYOND.match(text, match.end())
+    if code and beyond and not beyond[0].strip().lower().startswith("forest"):
+        name = " ".join(text[match.start() : beyond.end()].split())
+        # "Hebei Province" is all of Hebei.
+        if "-" not in code or not OFFICIAL.search(name):
+            return match.start(), beyond.end(), None
+    return *match.span(), code
 
 
 def _is_in_a_name(text: str, start: int, end: int) -> bool:
     """ "World Bank", "Arab World", "East Asia & Pacific": other names with a region in them."""
     return bool(
-        re.match(r"(?: &|,)? [A-Z]", text[end : end + 4])
-        or re.search(r"(?:\b[A-Z][\w']*|&) $", text[max(0, start - 30) : start])
+        re.match(r"(?:\s{1,9}&|,)?\s{1,9}[A-Z]", text[end : end + 20])
+        or re.search(r"(?:\b[A-Z][\w']*|&)\s{1,9}$", text[max(0, start - 40) : start])
     )
 
 

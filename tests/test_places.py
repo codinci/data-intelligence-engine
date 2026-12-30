@@ -14,6 +14,8 @@ def found(text, country=None):
     [
         ("Forest in Kenya and the United Kingdom", [("Kenya", "KE"), ("United Kingdom", "GB")]),
         ("Papua New Guinea", [("Papua New Guinea", "PG")]),
+        ("Guinea Bissau", [("Guinea Bissau", "GW")]),
+        ("the Kenya-Uganda border", []),
         ("sub-Saharan Africa", [("sub-Saharan Africa", "202")]),
         ("the European\nUnion", [("European Union", "EU")]),
         # Two countries have this name.
@@ -27,6 +29,11 @@ def found(text, country=None):
         ("rain in the study area", [("study area", None)]),
         ("Kenya Coast", [("Kenya Coast", None)]),
         ("in Mount Kenya", [("Mount Kenya", None)]),
+        ("Mount\nKenya", [("Mount Kenya", None)]),
+        ("Mexico  City", [("Mexico City", None)]),
+        ("in Mexico City Metropolitan Area", [("Mexico City Metropolitan", None)]),
+        ("New Mexico and New  Guinea", [("New Mexico", None), ("New Guinea", None)]),
+        ("New Zealand", [("New Zealand", "NZ")]),
         ("rain in northern Kenya", [("northern Kenya", None)]),
         ("in Northern Ireland", [("Northern Ireland", "GB-NIR")]),
         ("Turks and Caicos Islands", [("Turks and Caicos Islands", "TC")]),
@@ -69,6 +76,7 @@ def test_a_cell_with_a_name_or_a_code():
         "Africa. " * 25_000,
         "Kenya in Zzz. " * 14_000,
         "Lake A " * 28_000,
+        "Lake North Kenya " * 11_764,
     ],
 )
 def test_a_long_text_takes_no_longer_than_its_size(text):

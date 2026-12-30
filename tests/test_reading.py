@@ -24,6 +24,7 @@ def units():
         ("53.93 MtCO2e", "53930000", "t CO₂e"),
         ("384,900 kt", "384900000", "t"),
         ("12 per cent", "12", "%"),
+        ("5 Mt C", "5000000", "t C"),
         ("7.5 ± 0.2 µg/m³", "7.5", "µg/m³"),
         ("7.5 μg m⁻³", "7.5", "µg/m³"),
         ("0.02 mg/m³", "20", "µg/m³"),
@@ -65,6 +66,21 @@ def test_amounts_are_converted_exactly(units, text, value, base):
         "5 Mg/L",
         "5 µg m³",
         "9" * 41 + " ha",
+        "1  234 ha",
+        "−  5 mm",
+        "<  5 ha",
+        "5 –\n 7 ha",
+        "1 / 2 ha",
+        "3 x 5 ha",
+        "5 t CO₂e/ha",
+        "5 Mt CO₂ per capita",
+        "5 t PER HECTARE",
+        "5 t\u2044ha",
+        "5 t/yr/ha",
+        "5·2 t",
+        "5'000 ha",
+        "5 mm a day",
+        "5 t ha⁻¹ yr⁻¹",
     ],
 )
 def test_what_is_not_certain_is_no_amount(units, text):
@@ -79,12 +95,19 @@ def test_an_amount_per_year_is_no_rate(units):
 def test_long_numbers_are_not_rounded(units):
     (amount,) = units.amounts("12345678901234567890123456789 km2")
     assert amount.value == Decimal("1234567890123456789012345678900")
+    pack = packs()["environment"].model_copy(deep=True)
+    pack.conversions["km²"] = ("ha", Decimal("1.23456789012345678901234567890123456789"))
+    assert Units(pack).convert(Decimal(1), "million", "km²") == (
+        Decimal("1234567.89012345678901234567890123456789"),
+        "ha",
+    )
 
 
 def test_a_scale_is_no_part_of_a_number(units):
-    assert units.label.search("2,000 ha")["scale"] is None
-    assert units.label.search("('000 ha)")["scale"] == "'000"
-    assert units.label.search("(1,000 ha)")["scale"] == "1,000"
+    for text in ("2,000 ha", "2 000 ha", "2  000 ha"):
+        assert [unit.scale for unit in units.labels(text)] == [None]
+    assert [unit.scale for unit in units.labels("('000 ha)")] == ["'000"]
+    assert [unit.scale for unit in units.labels("(1,000 ha)")] == ["1,000"]
 
 
 def test_a_pack_without_spellings_finds_nothing():
@@ -97,7 +120,7 @@ def test_a_long_text_takes_no_longer_than_its_size(units):
     begin = time.perf_counter()
     for text in ("5" + " " * 199_998 + "!", "5 " * 100_000, "5 million-" * 20_000):
         units.amounts(text)
-        list(units.label.finditer(text))
+        units.labels(text)
     assert time.perf_counter() - begin < 10
 
 
@@ -123,6 +146,10 @@ def test_a_ton_is_known_in_a_document_about_the_united_states():
         ("year ended 28 February 2024", date(2023, 3, 1), date(2024, 2, 29)),
         ("2019/20", date(2019, 1, 1), date(2021, 1, 1)),
         ("1999/00", date(1999, 1, 1), date(2001, 1, 1)),
+        ("YEAR ENDING ON 15 MARCH 2024", date(2023, 3, 16), date(2024, 3, 16)),
+        ("year ending 15  March\n2024", date(2023, 3, 16), date(2024, 3, 16)),
+        ("year ending March 15, 2024", date(2023, 3, 16), date(2024, 3, 16)),
+        ("March 15th, 2024", date(2024, 3, 15), date(2024, 3, 16)),
         ("MARCH 2022", date(2022, 3, 1), date(2022, 4, 1)),
         ("Market 2022", date(2022, 1, 1), date(2023, 1, 1)),
     ],
@@ -130,6 +157,11 @@ def test_a_ton_is_known_in_a_document_about_the_united_states():
 def test_periods(text, first, until):
     (period,) = find_periods(text)
     assert (period.first, period.until, period.split) == (first, until, "/" in text)
+
+
+def test_where_a_financial_year_starts_is_not_known():
+    (period,) = find_periods("in the financial year 2023")
+    assert period.split
 
 
 @pytest.mark.parametrize(
@@ -146,6 +178,12 @@ def test_periods(text, first, until):
         "2024-03",  # A month
         "2010-12",  # A month, or three years
         "2024–03",
+        "Q1 2024",
+        "the first three quarters of 2024",
+        "the 1990's",
+        "January to March 2024",
+        "10–12 May 2024",
+        "the first half of 2024",
     ],
 )
 def test_other_numbers_are_no_periods(text):
@@ -170,7 +208,7 @@ def test_a_cell_with_one_number(cell, expected):
 
 
 @pytest.mark.parametrize(
-    "cell", ["", "..", "n/a", "-", "<5", "5-7", "5 or 6", "1,2", "Total 5", "10³"]
+    "cell", ["", "..", "n/a", "-", "<5", "5-7", "5 or 6", "1,2", "Total 5", "10³", "−10³"]
 )
 def test_a_missing_value_stays_missing(cell):
     assert read_cell(fold(cell)) is None

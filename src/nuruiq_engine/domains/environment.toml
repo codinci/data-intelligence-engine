@@ -105,6 +105,27 @@ symbol = "Gt CO₂"
 spellings = ["Gt CO2", "gigatonnes of CO2", "gigatonnes of carbon dioxide"]
 equals = { factor = "1000000000", unit = "t CO₂" }
 
+# Carbon weighs less than the CO₂ that it is in, so none of the measures takes this unit. It is
+# here because "5 Mt C" would be read as 5 Mt without it.
+[[units]]
+symbol = "t C"
+spellings = ["t C", "tonnes C", "tonnes of C", "tonnes of carbon", "metric tons of carbon"]
+
+[[units]]
+symbol = "kt C"
+spellings = ["kt C", "Gg C"]
+equals = { factor = "1000", unit = "t C" }
+
+[[units]]
+symbol = "Mt C"
+spellings = ["Mt C", "Tg C", "megatonnes of carbon"]
+equals = { factor = "1000000", unit = "t C" }
+
+[[units]]
+symbol = "Gt C"
+spellings = ["Gt C", "Pg C", "gigatonnes of carbon"]
+equals = { factor = "1000000000", unit = "t C" }
+
 [[units]]
 symbol = "GWh"
 spellings = ["GWh", "gigawatt hour", "gigawatt hours", "gigawatt-hours"]
