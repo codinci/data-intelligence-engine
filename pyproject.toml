@@ -41,6 +41,8 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF", "DTZ", "PTH", "ANN"]
+# Reports have dashes and quotation marks of every kind.
+allowed-confusables = ["–", "−", "‘", "’", "×"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "ANN"]
