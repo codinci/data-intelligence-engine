@@ -151,7 +151,7 @@ def test_file_is_not_deleted_while_another_document_arrives(cms, session):
     files = FileStore(get_settings().files_path)
     with ThreadPoolExecutor(1) as pool:
         with files.receive(io.BytesIO(CSV)) as incoming, session_factory().begin() as s:
-            jobs.register(s, files, document, "test")
+            jobs.register(s, document, "test")
             files.keep(s, incoming)
             removal = pool.submit(cms.remove)
             wait_until_blocked()

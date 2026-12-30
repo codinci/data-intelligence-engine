@@ -24,15 +24,12 @@ from nuruiq_engine.sections import Extraction
 log = logging.getLogger(__name__)
 
 
-UNFINISHED = (JobStatus.QUEUED, JobStatus.PROCESSING)
-
-
 class LeaseLost(Exception):
     """Another worker took the job over, so this result must be dropped."""
 
 
 def register(
-    session: Session, files: FileStore, document: DocumentIn, correlation_id: str
+    session: Session, document: DocumentIn, correlation_id: str
 ) -> tuple[ProcessingJob, bool]:
     """Record a published revision. Returns its job and whether it is new."""
     session.execute(
@@ -63,12 +60,9 @@ def register(
         if version.sha256 != document.file.sha256:
             raise Problem(409, "revision_conflict", "This revision has a different file.")
         job = latest_job(session, version.id)
-        may_pass = job.status == JobStatus.FAILED and job.retryable
-        is_lost = job.status not in UNFINISHED and not files.has(version.sha256)
-        if not may_pass and not is_lost:
+        if job.status != JobStatus.FAILED or not job.retryable:
             return job, False
-        # Sending a revision again is how the CMS retries a failure that may pass,
-        # and how it brings back a file.
+        # Sending a revision again is how the CMS retries a failure that may pass.
         return _new_job(session, version.id, correlation_id), True
 
     known.latest_revision_id = document.revision_id
@@ -104,10 +98,10 @@ def reprocess(
             )
         )
     if version is None or not files.has(version.sha256):
-        # Then the CMS sends it, with its file.
+        # Then the CMS sends it, with its file, and asks again.
         raise Problem(404, "unknown_document", "This revision or its file is not here.")
     job = latest_job(session, version.id)
-    if job.status in UNFINISHED:
+    if job.status in (JobStatus.QUEUED, JobStatus.PROCESSING):
         return job, False
     return _new_job(session, version.id, correlation_id), True
 

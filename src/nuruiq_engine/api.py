@@ -121,7 +121,7 @@ def _register(document: DocumentIn, file: IO[bytes], settings: Settings) -> tupl
         if (incoming.sha256, incoming.size) != (document.file.sha256, document.file.bytes):
             raise Problem(422, "file_mismatch", "The file does not match its metadata.")
         with session_factory().begin() as session:
-            job, created = jobs.register(session, files, document, correlation_id.get())
+            job, created = jobs.register(session, document, correlation_id.get())
             result = _job_out(job, document.document_uuid, document.revision_id)
             files.keep(session, incoming)
     # After the commit: a worker must be able to see the job.

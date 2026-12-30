@@ -210,12 +210,12 @@ def test_a_lost_file_is_sent_again(cms, session):
     # The text stays until there is a new one.
     assert cms.reprocess().json()["type"] == "urn:nuruiq:problem:unknown_document"
     assert session.scalar(select(func.count()).select_from(Section)) == 1
-    response = cms.send()
+    # That brings back the file, but is no reason to read it.
+    assert cms.send().status_code == 200
+    response = cms.reprocess()
     assert response.status_code == 202
-    assert cms.send().json()["job_id"] == response.json()["job_id"]
     worker.process(response.json()["job_id"])
     assert cms.status().json()["status"] == "completed"
-    assert [cms.send().status_code, cms.reprocess().status_code] == [200, 202]
 
 
 def test_simultaneous_requests_start_one_job(cms, session):
