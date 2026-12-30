@@ -383,7 +383,27 @@ def table(first, *rows):
         ("Notes", "Revised", None),
         ("Notes", "", None),
         ("Source", "FAO 2020", None),
-        ("Population", "53000000", None),
+        ("Population", "53000000", "note_not_understood"),
+        ("Plot", "14", "note_not_understood"),
+        ("Plot ID", "14", "note_not_understood"),
+        ("Percentile", "90", "note_not_understood"),
+        ("Canopy threshold", "30", "note_not_understood"),
+        ("Projected scenario", "X", "note_not_understood"),
+        ("Modelled", "x", "note_not_understood"),
+        ("Depth", "5-10", "note_not_understood"),
+        ("Code", "P", "note_not_understood"),
+        ("Country code", "404", "note_not_understood"),
+        ("Site", "63-740", "several_places"),
+        ("Station", "63740", "several_places"),
+        ("Station code", "63740", "several_places"),
+        ("Station ID", "63740", "several_places"),
+        ("Station no.", "2020", "several_places"),
+        ("County code", "12", "several_places"),
+        ("District code", "CO", "several_places"),
+        ("Source", '"World Bank, World Development Indicators (2021)"', None),
+        ("Source", "https://data.example.org/forest?id=1", None),
+        ("Source", '"FAO, values in thousands"', "note_not_understood"),
+        ("Rank", "3", None),
     ],
 )
 def test_the_other_cells_of_a_row_count_too(header, cell, doubt):
@@ -408,6 +428,10 @@ def test_a_year_of_something_else_is_not_certain(header):
         "Forest area (ha per year)",
         "Forest area ± (ha)",
         "Forest area in Uganda (ha)",
+        "Thousands Forest area (ha)",
+        "Forest area (ha) (thousand ha)",
+        "Forest area 2012-2015 (ha)",
+        "Source: Model A Forest area (ha)",
     ],
 )
 def test_a_title_with_more_to_say_is_not_certain(title):
@@ -438,6 +462,12 @@ def test_rows_that_contradict_each_other_are_not_certain():
         ["Source: national forecasts,,"],
         [",,", "All values are planned,,"],
         ["Source: forecast by the ministry,,"],
+        ["Source: FAO. Values in thousands.,,"],
+        ["Source: FAO. 2020 data refer to 2019.,,"],
+        ["Source: FAO. Thousands.,,"],
+        ["SOURCE: FAO EXCLUDING PLANTATIONS,,"],
+        ["Source: FAO (in thousands),,"],
+        ["Unit,,", "Unit: thousand ha,,"],
     ],
 )
 def test_a_note_below_a_table_is_about_all_of_it(note):
@@ -446,6 +476,35 @@ def test_a_note_below_a_table_is_about_all_of_it(note):
     assert len(found) == 4
     assert not any(o.is_certain for o in found)
     assert all(o.is_certain for o in table(*rows, "Source: FAO 2020,,"))
+
+
+def test_a_note_far_below_a_table_is_about_all_of_it():
+    finder = Finder(packs()["environment"], Context(None, "en"))
+
+    def next_section(ordinal, content, first=None, block=None):
+        last = first and first + content.count("\n") - 1
+        section = ExtractedSection(ordinal, content, first, last, block_start=block)
+        return [o.is_certain for o in finder.read(section)]
+
+    head = "Country,Year,Forest area (ha)\n"
+    assert next_section(0, "In 2020 Kenya had a forest area of 5 ha.") == [True]
+    assert next_section(1, f"{head}Kenya,2020,500\n", 1) == [True]
+    assert next_section(2, "Uganda,2020,600\n", 3) == [True]
+    assert finder.doubted_since is None
+    assert next_section(3, "Nepal,2020,700\nNote: in thousands,,\n", 4) == [False]
+    assert finder.doubted_since == 1
+    assert next_section(4, "Ghana,2020,800\n", 6) == [False]
+
+    finder.doubted_since = None
+    assert next_section(5, f"{head}Kenya,2020,500\n", 1, block=2) == [True]
+    next_section(6, "Source: FAO\n\nValues in thousands.\n\nForest area")
+    assert finder.doubted_since == 5
+    finder.doubted_since = None
+    assert next_section(7, f"{head}Kenya,2020,500\n", 1, block=5) == [True]
+    next_section(
+        8, "Source: FAO\n\nForests in all countries are projected to grow again.\n\nNote: 5."
+    )
+    assert finder.doubted_since is None
 
 
 def test_notes_on_a_page_are_about_the_whole_table():
@@ -458,10 +517,33 @@ def test_notes_on_a_page_are_about_the_whole_table():
         "Source: FAO. Figures in thousand ha.",
         "Source: FAO\nUnits: thousand ha",
         "Remarks: 2020 is projected.",
+        "2020: projections",
+        "(in thousands)",
+        "x 1000",
+        "thousand ha",
+        "2020 = projection",
+        "Kenya excludes the north",
+        "Uganda is a country.",
+        "\nShaded cells are projections",
+        "Source: FAO\n\nUnits: thousand ha",
+        "Source: FAO. Values in thousands.",
+        "Source: FAO. 2020 data refer to 2019.",
         "Note: the values for 2020\nare projected.",
     ]:
         assert not any(o.is_certain for o in read(f"{page}{note}\n")), note
-    for note in ["Source: FAO.", "Units: ha", "Uganda is a country."]:
+    below = "Cells with a grey background are projections of the forest service"
+    assert not any(o.is_certain for o in read(f"{page[:-1]}{below}\n"))
+    for note in [
+        "Source: FAO.",
+        "Source: Ministry of the Environment, Kenya",
+        "Units: ha",
+        "Uganda and Kenya are two countries that share a border and a lake.",
+        "\nUganda and Kenya are two countries that share a border and a lake.",
+        "\n4.2 Water quality",
+        "6",
+        "Source: FAO\n\nForests in both of these countries are projected to grow again.",
+        "Table 2: Projected rainfall\n\nNote: other values are projected.",
+    ]:
         assert all(o.is_certain for o in read(f"{page}{note}\n")), note
 
 
@@ -597,6 +679,8 @@ WIDE = {
         ]
     ),
     "years": "Year," * 20_000 + "Value\n" + ("1," * 20_000 + "5\n") * 2,
+    "units": "A," * 20_000 + "Value\n" + "Unit\n" * 20_000 + "Kenya,500\n",
+    "headers": "Country,2020\n" * 15_000,
     "long label": "A," + "x" * 90_000 + "," * 90_000 + TAIL,
     "long header": "Source " + "x" * 90_000 + ",Value\n" + "a,1\n" * 25_000,
     "long year": "Year " + "x" * 90_000 + ",Value\n" + "2001,1\n" * 15_000,
@@ -627,7 +711,9 @@ def test_a_wide_page_takes_no_longer_than_its_size():
     [
         "forest area of ",
         "5 ha ",
+        "A. ",
         "A,\n",
+        "Note: 5\n",
         "(1",
         "5 5 5\n",
         "Year  2001\nKenya  5\n",

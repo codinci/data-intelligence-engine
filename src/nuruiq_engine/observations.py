@@ -28,6 +28,7 @@ from nuruiq_engine.tables import (
     TableReader,
     find_grids,
     find_header,
+    footnotes,
 )
 
 
@@ -47,6 +48,12 @@ class Finder:
         # The block of the table that is being read. A CSV file is one table.
         self._table: tuple[int | None, int] | None = None
         self._before = ""
+        # The section where it begins, and a note about it that is not understood.
+        self._since = 0
+        self._note: list[str] = []
+        # A note about a table can come after sections that were read already. Then all figures
+        # in tables from this section on have the doubt "note_not_understood" too.
+        self.doubted_since: int | None = None
 
     def read(self, section: ExtractedSection) -> Iterator[Observation]:
         """The figures of a section. Those with nothing but doubts are left out."""
@@ -56,6 +63,9 @@ class Finder:
         if section.row_start is not None:
             yield from self._read_records(section, section.row_start)
             return
+        if self._table and self._table[0] is not None:
+            # The paragraph below a table in a Word file is often a note about it.
+            self._add_notes(footnotes(section.content.split("\n"), 0))
         self._table = None
         skip = []
         for grid, span in find_grids(section.content):
@@ -65,9 +75,15 @@ class Finder:
             yield from observe_text(section.content, self.vocabulary, self.context, skip)
         self._before = section.content
 
+    def _add_notes(self, notes: list[str]) -> None:
+        strange = (note for note in notes if not self.tables.are_plain([note], self._title))
+        if not self._note and (note := next(strange, None)):
+            self._note, self.doubted_since = [note], self._since
+
     def _read_records(self, section: ExtractedSection, first: int) -> Iterator[Observation]:
         rows = _records(section.content)
         start = 0
+        is_below_header = False
         if self._table != (section.block_start, first):
             start = find_header(rows)
             above = [row for row in rows[:start] if any(cell.strip() for cell in row)]
@@ -76,7 +92,11 @@ class Finder:
             self._title = " ".join([*section.headings[-1:], self._last_line(section), *titles])
             self._columns = _join([*(row for row in above if _filled(row) > 1), *rows[start:][:1]])
             self._group = ""
+            self._since, self._note = section.ordinal, []
             start += 1
+            is_below_header = True
+            # It is not the title of the next table as well.
+            self._before = ""
         self._table = (section.block_start, first + len(rows))
         found: list[Row] = []
         notes: list[str] = []
@@ -87,7 +107,8 @@ class Finder:
             if not text:
                 continue
             first_cell = next(cell for cell in row if cell.strip())
-            if not found and UNIT_CELL.fullmatch(first_cell):
+            was_below_header, is_below_header = is_below_header, False
+            if was_below_header and UNIT_CELL.fullmatch(first_cell):
                 # The second line of the header: "Unit, ha, %".
                 units = _join([row])
                 self._columns = {
@@ -99,9 +120,13 @@ class Finder:
                 notes.append(text)
             elif is_header := _is_header(row, self._columns):
                 # Another table below the first, without a title that we could know.
-                yield from self.tables.read(Grid(self._title, self._columns, found, notes))
+                self._add_notes(notes)
+                yield from self.tables.read(Grid(self._title, self._columns, found, self._note))
                 found, notes, below = [], [], []
-                self._columns, self._group = _join([row]), self._group or " "
+                columns = _join([row])
+                if columns != self._columns:
+                    self._since, self._note = section.ordinal, []
+                self._columns, self._group = columns, self._group or " "
             elif is_header is None:
                 # Numbers like years, and nothing says which of both they are.
                 self._group = text
@@ -112,7 +137,8 @@ class Finder:
             else:
                 found.append(Row(first + i, dict(enumerate(row)), group=self._group))
                 below = []
-        yield from self.tables.read(Grid(self._title, self._columns, found, notes + below))
+        self._add_notes(notes + below)
+        yield from self.tables.read(Grid(self._title, self._columns, found, self._note))
 
     def _last_line(self, section: ExtractedSection) -> str:
         """The paragraph above a table in a Word file is often its title."""

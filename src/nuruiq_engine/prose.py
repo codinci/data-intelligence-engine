@@ -192,7 +192,9 @@ def sentences(text: str) -> Iterator[tuple[int, int]]:
     start = 0
     width = max((len(line.strip()) for line in text.split("\n")), default=0)
     for match in BREAK.finditer(text):
-        if match["stop"] and ABBREVIATION.search(text[start : match.start() + 1]):
+        # The longest of them has seven characters.
+        near = max(start, match.start() - 10)
+        if match["stop"] and ABBREVIATION.search(text[near : match.start() + 1]):
             continue
         yield from _headings(
             text, start, match.start("stop") + 1 if match["stop"] else match.start(), width

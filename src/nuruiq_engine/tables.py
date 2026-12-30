@@ -54,7 +54,7 @@ NEUTRAL = re.compile(
     r"|a|an|as|unit|units|indicator|name|with|net|territorial|percentage|share|proportion"
     r"|provisional|revised|final|latest|data|sources|source"
     r"|surface|within|percent|per cent|weight|quantity|generated|generation|produced|production"
-    r"|recorded|measured|n|s|e)\b)|\^\d+|[^\w%^+<>≤≥±~≈×]+|_"
+    r"|recorded|measured)\b)|(?<=\w\()(?:s|es)(?=\))|\^\d+|[^\w%^+<>≤≥±~≈×]+|_"
 )
 # Words of a title that say nothing about the numbers either.
 TITLE = re.compile(
@@ -72,6 +72,7 @@ NUMBERING = re.compile(
 MARKS = re.compile(rf"[*†‡§]|(?:(?<=[A-Za-z]{{4}})|(?<=\b{YEAR}))\^\d{{1,2}}(?!\d)")
 # Where it is from: "(NFI, 2022)", of which the year is understood already.
 SOURCE = re.compile(r"\([A-Z]{2,6}, *\)")
+SOURCED = re.compile(rf"\([A-Z]{{2,6}}, *{YEAR}\)")
 # Columns whose contents say nothing about the numbers beside them.
 IGNORED = re.compile(
     r"(?i:\b(?:id|source|sources|rank|no|url|reference|references|last updated|income ?group)\b)"
@@ -80,7 +81,8 @@ IGNORED = re.compile(
 # one below "Multiplier" changes the value.
 NOTES = re.compile(r"(?i:\b(?:notes?|comments?|remarks?|footnotes?)\b)")
 ABOUT_VALUES = re.compile(
-    r"(?i:\b(?:scenarios?|variants?|multipliers?|multiply|scale|scaling|factors?|conversion)\b)"
+    r"(?i:\b(?:scenarios?|variants?|multipliers?|multiply|scale|scaling|factors?|conversion"
+    r"|percentiles?|thresholds?|baseline)\b)"
 )
 # Numbers that are about the values, or that are allowed or planned and not measured.
 NO_VALUES = re.compile(
@@ -103,6 +105,14 @@ NO_NUMBER = re.compile(
 YEARS = re.compile(rf"(?:{YEAR})(?:\s?[/–—-]\s?\d\d(?:\d\d)?)?(?:\^\d+|[*†‡])*")
 NOTED_YEAR = re.compile(rf"(?:{YEAR})(?:\^\d+|[*†‡])*")
 CODES = re.compile(r"(?i:\b(?:codes?|iso\d?|alpha(?:-?[23])?|series)\b)")
+# Places inside of a country. A number below such a word is the name of one: "Station 63740".
+INSIDE = re.compile(
+    r"(?i:\b(?:regions?|states?|county|counties|provinces?|districts?|city|cities|towns?|stations?"
+    r"|sites?|locations?|places?)\b)"
+)
+IDENTIFIER = re.compile(rf"{CODES.pattern}|(?i:\b(?:ids?|identifiers?|no|numbers?)\b)")
+# These codes are about the measure, which has a name too.
+SERIES = re.compile(r"(?i:\b(?:series|indicator)\b)")
 PLACES = re.compile(
     r"(?i:\b(?:country|countries|area|areas|region|regions|territory|economy|nation|state|county"
     r"|counties|province|district|city|station|site|location|place|geography|entity)\b)"
@@ -122,9 +132,19 @@ UNIT_CELL = re.compile(r"\W*Units?\W*", re.IGNORECASE)
 NOTE_CELL = re.compile(rf"(?:{NOTE_WORD}|{SOURCE_WORD})\W*|{UNIT_CELL.pattern}", re.IGNORECASE)
 FOOTNOTE = re.compile(
     rf"{NOTE_WORD}|{SOURCE_WORD}|\W*(?:Units?|Values?|Figures|Numbers|Data|All)\b"
-    r"|\s*(?:[*†‡]|\(?[a-z\d]{1,2}[.)]\s|\^\d)",
+    r"|\s*(?:[*†‡(]|[a-z\d]{1,2}[.)]\s|\^\d)"
+    # "2020: projections"
+    r"|[^:.]{1,40}:\s",
     re.IGNORECASE,
 )
+# What a source is called: "World Bank (2021)", but not "FAO, values in thousands".
+SOURCE_NAME = re.compile(
+    r"(?:[\s,;:.()&/'\"–-]*+(?!(?i:models?|modell?ed|outlook|values?|figures?|data|numbers?|units?|all|only|excluding|including|excludes?"
+    r"|includes?|except|without|not|no|thousands?|millions?|billions?|hundreds?|refers?)\b)"
+    r"(?:https?://\S+|www\.\S+|(?!0)\d{1,3}\b|(?:19|20)\d\d\b|[^\W\d_a-z][\w.-]*\b|(?:of|the|and|for|on|in|de|des|du|la"
+    r"|et|al|by|from|accessed|low|lower|middle|upper|high|income)\b))*+[\s,;:.()&/'\"–-]*"
+)
+SENTENCE_END = re.compile(r"\w{2}[.;:!?]\s+\S")
 MISSING = re.compile(r"(?i:\.{2,3}|…|-+|–|—|n/?a|n\.a\.?|na|nd|x|:|null|none|)")
 
 
@@ -136,6 +156,8 @@ class Kind(enum.Enum):
     TIME = enum.auto()
     PLACE = enum.auto()
     CODE = enum.auto()
+    # Numbers and codes that name a place inside of a country.
+    IDENTIFIER = enum.auto()
     # Every word in it must be understood.
     NOTE = enum.auto()
     # Its numbers are no figures. Its words say something about those beside them.
@@ -239,14 +261,18 @@ class TableReader:
         periods, places = find_periods(folded), find_places(folded, self.context.country)
         if code := from_name(folded, self.context.country):
             places = [Place(text, 0, len(folded), code)]
+        named = [match.span() for target in targets for match in target.named(folded)]
+        # "Thousands Forest" in "Thousands Forest area" is no place.
+        places = [
+            p for p in places if p.code or not any(a < p.end and p.start < b for a, b in named)
+        ]
         units = self.vocabulary.units.labels(folded)
         bases = self.vocabulary.pack.conversions
         known = [(unit.symbol, unit.scale, bases[unit.symbol][0]) for unit in units]
 
         spans = [(p.start, p.end) for p in periods] + [(p.start, p.end) for p in places]
         spans += [(unit.start, unit.end) for unit in units]
-        for target in targets:
-            spans += [match.span() for match in target.named(folded)]
+        spans += named
         for base in {unit[2] for unit in known}:
             # "% of land area" below a title that says "Forest area".
             wholes = [t.whole for t in self.vocabulary.fitting(base) if t.whole]
@@ -278,11 +304,25 @@ class TableReader:
         units = note.units if caption is None or note.units != caption.units else ()
         return not says and not units and not NO_VALUES.search(text)
 
+    def are_plain(self, notes: Iterable[str], caption: str) -> bool:
+        """Whether nothing in the notes of a table says more than its title does."""
+        return all(self._is_plain_footnote(note, self.label(caption)) for note in notes)
+
     def _is_plain_footnote(self, text: str, caption: Label) -> bool:
         """The same for a text below the table, which often names its source."""
-        if SOURCES.match(text):
-            return not NO_VALUES.search(text) and not self.label(text).units
+        if match := SOURCES.match(text):
+            return self._is_source(text[match.end() :])
         return self._is_plain_note(NOTE.sub("", text, count=1), caption)
+
+    def _is_source(self, text: str) -> bool:
+        """Whether a text only names where something is from, in one phrase of names."""
+        return (
+            len(text) <= MAX_LABEL
+            and SOURCE_NAME.fullmatch(fold(text)) is not None
+            and not SENTENCE_END.search(text)
+            and not NO_VALUES.search(text)
+            and not self.label(text).units
+        )
 
     def _is_plain_header(self, text: str) -> bool:
         """Whether the years or places below it are those of the values.
@@ -295,8 +335,7 @@ class TableReader:
     def read(self, grid: Grid) -> Iterator[Observation]:
         """All figures of a table, row by row."""
         found = list(self._read(grid))
-        caption = self.label(grid.caption)
-        if not all(self._is_plain_footnote(note, caption) for note in grid.notes):
+        if not self.are_plain(grid.notes, grid.caption):
             # "Figures for 2020 are projected", "Values are in thousands".
             found = [replace(o, doubts=["note_not_understood", *o.doubts]) for o in found]
         yield from without_contradictions(found)
@@ -317,8 +356,15 @@ class TableReader:
                     is_year[column] = bool(NOTED_YEAR.fullmatch(fold(cell).strip()))
         for column, only in is_year.items():
             # An area of 1900 ha is no year.
-            if only and column in unclear and kinds[column] in (Kind.VALUE, Kind.PLACE):
+            is_label = kinds[column] is Kind.PLACE and not INSIDE.search(columns[column])
+            if only and column in unclear and (is_label or kinds[column] is Kind.VALUE):
                 kinds[column] = Kind.TIME
+        # A number there can be anything about its row, such as a depth or the name of a plot.
+        unknown = {
+            column
+            for column, header in columns.items()
+            if self.label(header).rest and not self.label(header).targets
+        }
         # Whether the years and places of a column are those of the values.
         is_strange = {
             column
@@ -338,24 +384,29 @@ class TableReader:
                     # "NA" is Namibia, and "BAU" no place at all.
                     if from_code(text):
                         texts.append((column, cell))
-                    elif NO_VALUES.search(text):
-                        remarks.append(cell)
+                    elif not SERIES.search(columns[column]) or NO_VALUES.search(text):
+                        remarks += [cell] if text else []
                     continue
-                # An "x" below "Projected" is not a missing value.
-                is_missing = MISSING.fullmatch(text) is not None
-                if is_missing and (kind is not Kind.STATISTIC or text not in ("x", "X")):
+                if MISSING.fullmatch(text):
+                    # An "x" below "Projected" is not a missing value.
+                    is_mark = text in ("x", "X") and (
+                        kind in (Kind.STATISTIC, Kind.NOTE) or column in unknown & unclear
+                    )
+                    is_noted = is_noted or is_mark
                     continue
                 number = read_cell(text)
-                if (
-                    kind in (Kind.STATISTIC, Kind.VALUE, Kind.PLACE)
-                    and column in unclear
-                    and number
+                if kind is Kind.IDENTIFIER or (
+                    kind is Kind.PLACE and INSIDE.search(columns[column])
                 ):
-                    is_noted = is_noted or is_flag(number[0])
+                    texts.append((column, cell))
+                    continue
+                if number and kind in (Kind.STATISTIC, Kind.VALUE, Kind.PLACE):
+                    is_noted = is_noted or (column in unclear and is_flag(number[0]))
+                    is_noted = is_noted or (kind is Kind.VALUE and column in unknown)
                 if kind is Kind.NOTE:
                     remarks.append(cell)
                 elif kind is Kind.HARMLESS:
-                    remarks += [cell] if NO_VALUES.search(cell) else []
+                    is_noted = is_noted or not (number or self._is_source(cell))
                 elif kind is Kind.STATISTIC:
                     remarks += [] if number or NO_NUMBER.fullmatch(text) else [cell]
                 elif kind is Kind.TIME:
@@ -364,6 +415,8 @@ class TableReader:
                     numbers[column] = number
                 elif not NO_NUMBER.fullmatch(text):
                     texts.append((column, cell))
+                elif column in unknown:
+                    is_noted = True
             if not numbers or any(
                 NO_VALUES.search(text) for column, text in texts if kinds.get(column) != Kind.CODE
             ):
@@ -409,10 +462,12 @@ class TableReader:
     def _kind(self, header: str) -> Kind:
         """What the cells of a column are. Whatever is not known here stays a value or a label."""
         label = self.label(header)
-        if ABOUT_VALUES.search(header) and not (label.targets or label.units):
+        if ABOUT_VALUES.search(header):
             return Kind.NOTE
         if NO_VALUES.search(header) or MONTHLY.fullmatch(header):
             return Kind.STATISTIC
+        if IDENTIFIER.search(header) and INSIDE.search(header):
+            return Kind.IDENTIFIER
         if CODES.search(header):
             strange = CODES.sub("", PLACES.sub("", label.rest)).strip()
             return Kind.NOTE if strange else Kind.CODE
@@ -424,7 +479,9 @@ class TableReader:
             return Kind.TIME
         if PLACES.search(header):
             return Kind.PLACE
-        return Kind.HARMLESS if IGNORED.search(header) else Kind.VALUE
+        if IGNORED.search(header):
+            return Kind.NOTE if IGNORED.sub("", label.rest).strip() else Kind.HARMLESS
+        return Kind.VALUE
 
     def _is_unclear(self, header: str) -> bool:
         above = self.label(header)
@@ -442,10 +499,15 @@ class TableReader:
         for column, text in texts:
             if kinds.get(column) == Kind.CODE:
                 continue
+            kind = kinds.get(column)
+            if kind is Kind.IDENTIFIER or (kind is Kind.PLACE and _is_number(text.strip())):
+                code = from_code(fold(text).strip()) if "-" in text else None
+                labels.append(Label(text, place=Place(text, 0, len(text), code)))
+                continue
             label = self.label(text)
             is_known = label.place and not label.rest
             if (
-                kinds.get(column) == Kind.PLACE
+                kind is Kind.PLACE
                 and not label.others
                 and not is_known
                 and NEUTRAL.sub("", fold(text))
@@ -512,12 +574,19 @@ class TableReader:
             doubts.append("label_not_understood")
         if NO_VALUES.search(caption.text) or caption.title:
             doubts.append("title_not_understood")
+        for label in (header, caption):
+            if len({(s, base) for _, s, base in label.units}) > len({b for _, _, b in label.units}):
+                # "Thousand ha", and then "ha".
+                doubts.append("label_not_understood")
         doubts += _noted(header.marks + around.marks + caption.marks)
 
         period = next((x for x in (header, around.period, caption) if x and x.period), None)
         place = next((x for x in (header, around.place, caption) if x and x.place), None)
         # A year in the row and another one above the column.
         if len(around.days | {(p.first, p.until) for p in [header.period] if p}) > 1:
+            doubts.append("several_periods")
+        elif period and caption.period and not _covers(caption, period):
+            # "Period: 2010-2015" above a column for 2020.
             doubts.append("several_periods")
         places = around.places | {p.code or p.text for p in [header.place] if p}
         if len(places) > 1 or not _is_within(place, caption):
@@ -561,6 +630,14 @@ def _is_within(place: Label | None, title: Label) -> bool:
     return not here or not there or here[:2] == there[:2]
 
 
+def _covers(title: Label, label: Label) -> bool:
+    """Whether the period of a title has that of a figure in it."""
+    whole, part = title.period, label.period
+    if not whole or not part or title.several or SOURCED.search(title.text):
+        return True
+    return whole.first <= part.first and part.until <= whole.until
+
+
 def _noted(marks: str) -> tuple[str, ...]:
     """A raised digit is mostly for a source, and any other mark for something to know."""
     has_sign = re.search(r"[*†‡§]", marks) is not None
@@ -600,6 +677,13 @@ FIGURE = re.compile(r"\s*(?:Figure|Fig\.|Chart|Graph|Map)\s", re.IGNORECASE)
 TABLE = re.compile(r"\s*(?:Table|Tab\.)\s", re.IGNORECASE)
 MAX_HEADER_LINES = 10
 MAX_CAPTION_LINES = 6
+MAX_FOOTNOTE_LINES = 20
+# A line with so few words says something about the table above it, and is no paragraph.
+SHORT_NOTE = 8
+# "x 1000" is a note, and no row with a missing value.
+SCALE = re.compile(r"\s*[x×*]\s*10*(?:[ ,]000)*(?:\^\d+)?\s*")
+PAGE_NUMBER = re.compile(r"\s*(?:Page )?\d{1,4}\s*")
+HEADING = re.compile(r"\s*\d{1,2}(?:\.\d{1,2})*\.?\s+[A-Z][a-z]")
 # A text this far to the right of the last column is not above it.
 BESIDE = 8
 
@@ -644,7 +728,8 @@ def find_grids(content: str) -> Iterator[tuple[Grid, tuple[int, int]]]:
         and any(CELL.fullmatch(fold(token.text)) for token in row)
         and not _are_years(row)
         and _is_aligned(row)
-        for row in rows
+        and not SCALE.fullmatch(fold(line))
+        for line, row in zip(lines, rows, strict=True)
     ]
     # What stands above it belongs to the table before.
     floor = at = 0
@@ -910,24 +995,31 @@ def _grid(
         f"{title} {unit}".strip(),
         {i + 1: " ".join(words) for i, words in headers.items()} | {0: " ".join(stub)},
         found_rows,
-        [*aside, *_footnotes(lines, block[-1] + 1)],
+        [*aside, *footnotes(lines, block[-1] + 1)],
     )
 
 
-def _footnotes(lines: list[str], line: int) -> list[str]:
-    """The notes below a table. Each begins with a mark or with a word such as "Source"."""
-    while line < len(lines) and not lines[line].strip():
-        line += 1
-    found: list[str] = []
-    while line < len(lines) and len(found) < MAX_HEADER_LINES and lines[line].strip():
-        found.append(lines[line])
-        line += 1
+def footnotes(lines: list[str], line: int) -> list[str]:
+    """The notes below a table: what stands directly below it, or looks like a note."""
     notes: list[str] = []
-    for text in found:
-        if FOOTNOTE.match(fold(text)):
+    is_new = False
+    for text in lines[line : line + MAX_FOOTNOTE_LINES]:
+        if not text.strip():
+            is_new = True
+            continue
+        if TABLE.match(text) or FIGURE.match(text) or _are_years(_tokens(text), 2):
+            break
+        if PAGE_NUMBER.fullmatch(text):
+            continue
+        is_note = FOOTNOTE.match(fold(text[:MAX_LABEL])) or len(text.split()) <= SHORT_NOTE
+        if is_new and (not is_note or HEADING.match(text)):
+            # Another paragraph, which is no note.
+            break
+        if is_new or not notes or is_note:
             notes.append(text)
-        elif notes:
+        else:
             notes[-1] += f" {text.strip()}"
+        is_new = False
     return notes
 
 
