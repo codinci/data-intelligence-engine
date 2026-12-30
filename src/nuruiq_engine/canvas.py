@@ -474,9 +474,11 @@ class Canvas:
                     looks = [[Layer(None, groups=layer.groups)]]
                 self.looks[index] = self.painted, looks
                 below = self._below(middle, self.painted)
-                is_seen = any(self._stands_out(layers, below) for layers in looks)
-                # Otherwise it looks like what is around it.
-                self.states[index] = VISIBLE if is_seen else UNSEEN
+                if any(self._stands_out(layers, below) for layers in looks):
+                    self.states[index] = VISIBLE
+                elif state.reach(paint, colour):
+                    # Now it looks like what is around it.
+                    self.states[index] = UNSEEN
 
 
 def _places(glyph: Glyph, places: Sequence[Point] | None = None) -> list[Point]:

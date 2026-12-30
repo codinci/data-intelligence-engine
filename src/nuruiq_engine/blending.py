@@ -20,6 +20,8 @@ Colour = tuple[float, float, float] | None
 Coarse = tuple[int, ...] | None
 WHITE = (1.0, 1.0, 1.0)
 BLACK = (0.0, 0.0, 0.0)
+# These hide what is below, even if nobody knows its colour.
+CERTAIN = {("Multiply", BLACK), ("Darken", BLACK), ("Screen", WHITE), ("Lighten", WHITE)}
 _Rgb = tuple[float, ...]
 
 
@@ -255,7 +257,7 @@ def _between(one: _Shade, other: _Shade, part: float) -> _Shade:
 
 def _mixed(mode: str, shade: _Shade, below: _Paint) -> _Shade:
     other, before = below
-    if mode in NORMAL or not before:
+    if mode in NORMAL or not before or (mode, shade) in CERTAIN:
         return shade
     mixed: _Shade
     if (

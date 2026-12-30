@@ -1047,6 +1047,21 @@ def test_letters_that_were_cut_out_and_mixed_away(tmp_path):
     assert result.warnings == ["hidden_text"]
 
 
+def test_letters_that_were_cut_out_and_partly_mixed_away(tmp_path):
+    objects = {17: b"<< /Type /ExtGState /BM /Difference >>"}
+    stripe = "50 709 300 2 re f "
+    outline = f"0 g 0 G 2 w q 5 Tr {text('42', size=40)} /Blend gs 1 g {COVER} Q "
+    inside = f"q 7 Tr {text('42', size=40)} 0 g {COVER} /Blend gs 1 g {stripe} Q "
+    for page in (outline, inside):
+        [section], result = run(tmp_path, page, objects=objects)
+        assert (section.content, result.warnings) == ("42", [])
+
+
+def test_white_hides_what_is_unknown(tmp_path):
+    cut = f"q 7 Tr {text('42')} q /Mask gs 0 g {COVER} Q /Lighter gs 1 g {COVER} Q "
+    assert text_of(tmp_path, cut + text("1", y=500)) == "1"
+
+
 def test_nearly_black_does_not_hide_black(tmp_path):
     for colour, shown in ((".08 g ", "42"), (".02 g ", "")):
         page = text("42") + "/Blend gs " + colour + COVER + " 0 0 1 rg /Full gs" + text("1", y=500)
