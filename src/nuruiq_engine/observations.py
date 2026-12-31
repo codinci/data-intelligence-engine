@@ -2,16 +2,19 @@
 
 import csv
 import io
+import re
 from collections.abc import Iterator
+from dataclasses import replace
 
 from nuruiq_engine.domains import Pack
 from nuruiq_engine.finder import WORTHLESS, Context, Observation, Vocabulary
 from nuruiq_engine.folding import fold
 from nuruiq_engine.places import from_name
-from nuruiq_engine.prose import observe_text
+from nuruiq_engine.prose import QUALIFIER, find_qualifier, observe_text
 from nuruiq_engine.reading import CELL
 from nuruiq_engine.sections import MAX_RECORD_CHARACTERS, ExtractedSection
 from nuruiq_engine.tables import (
+    ABOUT_NEXT,
     ABRIDGED,
     FOOTNOTE,
     MAX_LABEL,
@@ -69,12 +72,20 @@ class Finder:
             # The paragraph below a table in a Word file is often a note about it.
             self._add_notes(footnotes(section.content.split("\n"), 0))
         self._table = None
-        skip = []
-        for grid, span in find_grids(section.content):
-            skip.append(span)
-            yield from self.tables.read(grid)
+        grids = list(find_grids(section.content))
+        skip = [span for _, span in grids]
+        qualified = find_qualifier(section.content, skip)
+        if any(map(QUALIFIER.search, section.headings)):
+            qualified = 0
+        for grid, (start, _) in grids:
+            for figure in self.tables.read(grid):
+                found = figure
+                is_qualified = qualified is not None and start >= qualified
+                if is_qualified and "title_not_understood" not in found.doubts:
+                    found = replace(found, doubts=[*found.doubts, "title_not_understood"])
+                yield found
         if self.context.is_english:
-            yield from observe_text(section.content, self.vocabulary, self.context, skip)
+            yield from observe_text(section.content, self.vocabulary, self.context, skip, qualified)
         self._before = section.content
 
     def _add_notes(self, notes: list[str]) -> None:
@@ -91,7 +102,9 @@ class Finder:
             above = [row for row in rows[:start] if any(cell.strip() for cell in row)]
             # A line with several cells is a part of the header, and one with a single cell a title.
             titles = [" ".join(row) for row in above if _filled(row) == 1]
-            self._title = " ".join([*section.headings[-1:], self._last_line(section), *titles])
+            headings = [text for text in section.headings[:-1] if QUALIFIER.search(text)]
+            headings += section.headings[-1:]
+            self._title = " ".join([*headings, self._last_line(section), *titles])
             self._columns = _join([*(row for row in above if _filled(row) > 1), *rows[start:][:1]])
             self._group = ""
             self._since, self._note = section.ordinal, []
@@ -118,13 +131,20 @@ class Finder:
                     i: f"{header} {units.get(i, '')}".strip() for i, header in self._columns.items()
                 }
                 continue
+            if self._is_marked_note(row):
+                # "1, Values in thousands": the number leads to the note.
+                text = text.removeprefix(first_cell.strip()).strip()
+                notes.append(text)
+                continue
             is_note = NOTE.match(text) and not any(map(_is_value, row))
+            is_note = is_note or self._is_note_over_header(rows, i)
             if is_note or NOTE_RECORD.match(text) or NOTE_CELL.fullmatch(first_cell):
                 notes.append(text)
             elif is_header := _is_header(row, self._columns):
                 # Another table below the first, without a title that we could know. If it has no
                 # numbers, it is perhaps a note in several cells.
-                notes += [line for line in below if FOOTNOTE.match(line)] + [text] * (i > last)
+                notes += [t for t in below if FOOTNOTE.match(t) or ABOUT_NEXT.search(t)]
+                notes += [text] * (i > last)
                 self._add_notes(notes)
                 yield from self.tables.read(Grid(self._title, self._columns, found, self._note))
                 found, notes, below = [], [], []
@@ -148,6 +168,25 @@ class Finder:
                 below = []
         self._add_notes(notes + below)
         yield from self.tables.read(Grid(self._title, self._columns, found, self._note))
+
+    def _is_note_over_header(self, rows: list[list[str]], at: int) -> bool:
+        """Whether a record without numbers is a note and no header, because one follows it."""
+        text = " ".join(rows[at])
+        if any(map(_is_value, rows[at])) or not (FOOTNOTE.match(text) or ABOUT_NEXT.search(text)):
+            return False
+        following = next((row for row in rows[at + 1 : at + 3] if _filled(row)), None)
+        return following is not None and _is_header(following, self._columns) is True
+
+    def _is_marked_note(self, row: list[str]) -> bool:
+        """Whether a record is a note with its number before it, and no row without a figure."""
+        first, *others = (cell.strip() for cell in row if cell.strip())
+        return (
+            re.fullmatch(r"\(?\d{1,2}[.)]?", first) is not None
+            and bool(others)
+            and not any(map(_is_value, others))
+            # "Rank", with 1 and the name of a country below it.
+            and not from_name(fold(others[0]))
+        )
 
     def _last_line(self, section: ExtractedSection) -> str:
         """The paragraph above a table in a Word file is often its title."""

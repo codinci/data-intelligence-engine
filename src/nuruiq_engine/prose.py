@@ -4,7 +4,7 @@ import itertools
 import re
 from bisect import bisect_left
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 
 from nuruiq_engine.finder import (
@@ -179,6 +179,17 @@ PLAIN = re.compile(
 LISTED = re.compile(r"\s*(?:,|/|–|&|,?\s*(?:and|or))\s*(?:(?:in|for|of) )?(?:the )?")
 
 
+# A heading with such a word says that what follows is not measured, or not all of it.
+QUALIFIER = re.compile(
+    r"(?i:\b(?:project(?:ed|ions?)|forecast(?:s|ed)?|predict(?:ed|ions?)|scenarios?|targets?"
+    r"|planned|goals?|expected|assum(?:ed|ptions?)|modell?ed|simulat(?:ed|ions?)|hypothetical"
+    r"|outlook|BAU|business[- ]as[- ]usual|commitments?|future|potential"
+    r"|thousands?|millions?|billions?|excluding|without)\b)"
+)
+MAX_HEADING_WORDS = 12
+CAPTION = re.compile(r"\s*(?:Table|Tab\.|Figure|Fig\.|Chart|Graph|Map)\s", re.IGNORECASE)
+
+
 @dataclass(frozen=True)
 class Sentence:
     text: str
@@ -220,16 +231,49 @@ def _headings(text: str, start: int, end: int, width: int) -> Iterator[tuple[int
         yield at, end
 
 
-def observe_text(
-    content: str, vocabulary: Vocabulary, context: Context, skip: Sequence[tuple[int, int]] = ()
-) -> Iterator[Observation]:
-    """All figures in the running text of a section, without those parts of it."""
+def _is_heading(text: str) -> bool:
+    if CAPTION.match(text):
+        return False
+    words = len(text.split())
+    return words <= 4 or (words <= MAX_HEADING_WORDS and not text.rstrip().endswith((".", "!")))
+
+
+def _without(content: str, skip: Sequence[tuple[int, int]]) -> tuple[Folded, str]:
+    """A text with blanks in place of those parts of it."""
     folded = Folded(content)
     text = folded.text
-    if skip:
-        for start, end in skip:
-            first, last = bisect_left(folded.origin, start), bisect_left(folded.origin, end)
-            text = text[:first] + re.sub(r"[^\n]", " ", text[first:last]) + text[last:]
+    for start, end in skip:
+        first, last = bisect_left(folded.origin, start), bisect_left(folded.origin, end)
+        text = text[:first] + re.sub(r"[^\n]", " ", text[first:last]) + text[last:]
+    return folded, text
+
+
+def find_qualifier(content: str, skip: Sequence[tuple[int, int]] = ()) -> int | None:
+    """Where the first heading ends that says that what follows was not measured.
+
+    Nothing says where the part below it ends, so it holds for the rest of the section.
+    """
+    folded, text = _without(content, skip)
+    if not QUALIFIER.search(text):
+        return None
+    for start, end in sentences(text):
+        if _is_heading(text[start:end]) and QUALIFIER.search(text[start:end]):
+            return folded.span(start, end)[1]
+    return None
+
+
+def observe_text(
+    content: str,
+    vocabulary: Vocabulary,
+    context: Context,
+    skip: Sequence[tuple[int, int]] = (),
+    qualified: int | None = None,
+) -> Iterator[Observation]:
+    """All figures in the running text of a section, without those parts of it.
+
+    From the position "qualified" on, a heading says that they are not measured.
+    """
+    folded, text = _without(content, skip)
     previous: Sentence | None = None
     for start, end in sentences(text):
         if end - start > MAX_SENTENCE or SOURCE.match(text[start:end]):
@@ -247,6 +291,8 @@ def observe_text(
         sentence = Sentence(part, start, periods, find_places(part, context.country))
         observations = []
         for target, amount, reading in _read(sentence, previous, vocabulary):
+            if qualified is not None and folded.span(start, end)[0] >= qualified:
+                reading = replace(reading, doubts=(*reading.doubts, "title_not_understood"))
             first, last = folded.span(start + amount.start, start + amount.end)
             q = folded.span(start, end)
             one = assemble(

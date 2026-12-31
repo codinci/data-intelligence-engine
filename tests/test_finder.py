@@ -1,8 +1,11 @@
 """Finding figures: mostly about the numbers that must not be taken for one."""
 
+import itertools
 import time
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from string import ascii_lowercase
 
 import pytest
 
@@ -594,6 +597,103 @@ def test_notes_on_a_page_are_about_the_whole_table():
         assert all(o.is_certain for o in read(f"{page}{note}\n")), note
 
 
+COLUMNS = "Country    Year    Forest area (ha)"
+
+
+def doubts_about(text, **source):
+    """What makes the figure of Kenya uncertain."""
+    found = [o for o in read(text, **source) if o.value == 500]
+    assert len(found) == 1
+    return None if found[0].is_certain else found[0].doubts
+
+
+@pytest.mark.parametrize("cell", ["X", "2030.0"])
+@pytest.mark.parametrize("header", ["Category", "Projection year"])
+def test_a_code_that_nobody_explains(header, cell):
+    record = f"Country,Year,Forest area (ha),{header}\nKenya,2020,500,{cell}\n"
+    assert doubts_about(record, row_start=1, row_end=2)
+    page = f"{COLUMNS}     {header}\nKenya      2020    500                  {cell}\n"
+    assert doubts_about(f"{page}Uganda     2021    600\n")
+
+
+@pytest.mark.parametrize("cell", ["12", "X"])
+def test_a_number_that_belongs_to_no_column_of_a_page(cell):
+    page = f"{COLUMNS}\nKenya      2020    500                  {cell}\nUganda     2021    600\n"
+    assert doubts_about(page)
+    assert doubts_about(
+        f"Country,Year,Forest area (ha),Category\nKenya,2020,500,{cell}\n", row_start=1, row_end=2
+    )
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        "Source: FAO. Values in thousands.",
+        "Source: FAO  Values in thousands",
+        "FAO, values in thousands",
+        "1  Values in thousands",
+        "Projected",
+    ],
+)
+def test_a_note_before_a_repeated_header_of_a_page(note):
+    text = f"{COLUMNS}\nKenya      2020    500\n{note}\n{COLUMNS}\nUganda     2021    600\n"
+    assert doubts_about(text)
+
+
+def test_harmless_lines_between_the_rows_of_a_page():
+    text = f"{COLUMNS}\nKenya      2020    500\n%s\nUganda     2021    600\n"
+    assert doubts_about(text % "Source: FAO") is None
+    assert doubts_about(text % "Projected") is None
+
+
+@pytest.mark.parametrize(
+    ("text", "source"),
+    [
+        (
+            "Country,Year,Forest area (ha)\nKenya,2020,500\nUganda,2021,600\n"
+            "1,Values in thousands,\n",
+            {"row_start": 1, "row_end": 4},
+        ),
+        (
+            f"{COLUMNS}\nKenya      2020    500\nUganda     2021    600\n1  Values in thousands\n",
+            {},
+        ),
+        (
+            "Country,Year,Forest area (ha)\nKenya,2020,500\nFAO,Values in thousands,\n"
+            "Country,Year,Forest area (ha)\nUganda,2021,600\n",
+            {"row_start": 1, "row_end": 5},
+        ),
+    ],
+)
+def test_a_note_with_its_number_in_another_cell(text, source):
+    assert doubts_about(text, **source)
+
+
+@pytest.mark.parametrize("heading", ["Projected values", "Projected:", "4.2 Targets for 2030"])
+def test_a_heading_can_say_that_nothing_was_measured(heading):
+    sentence = "Forest area in Kenya was 500 ha in 2020."
+    assert doubts_about(f"{heading}\n{sentence}") == ["title_not_understood"]
+    assert doubts_about(f"{heading}\n\nKenya\n\n{sentence}") == ["title_not_understood"]
+    assert doubts_about(f"Forest area\n{sentence}") is None
+    # Not what the page says before it, but the tables after it.
+    assert doubts_about(f"{sentence}\n{heading}\n") is None
+    page = "The forest service looked at all of the plots again in both years.\n\n"
+    page += f"Table 1: Forest area (ha)\n{COLUMNS}\n"
+    page += "Kenya      2020    500\nUganda     2021    600\n"
+    assert doubts_about(page) is None
+    assert doubts_about(f"{heading}\n\n{page}") == ["title_not_understood"]
+
+
+def test_a_heading_of_a_word_file_can_say_that_nothing_was_measured():
+    section = ExtractedSection(
+        0, "Forest area in Kenya was 500 ha in 2020.", block_start=1, block_end=1
+    )
+    for headings, is_certain in ((["Forests", "Kenya"], True), (["Projections", "Kenya"], False)):
+        finder = Finder(packs()["environment"], Context(None, "en"))
+        (found,) = finder.read(replace(section, headings=headings))
+        assert found.is_certain == is_certain
+
+
 @pytest.mark.parametrize("header", ["Country   2021   2022", "Country   2021   Target"])
 def test_a_header_between_the_rows_of_a_page(header):
     page = "Table 1: Forest area (ha)\nCountry   2019   2020\nKenya      500    600\n"
@@ -729,6 +829,12 @@ WIDE = {
     "units": "A," * 20_000 + "Value\n" + "Unit\n" * 20_000 + "Kenya,500\n",
     "headers": "Country,2020\n" * 15_000,
     "marks": "Q," * 49_000 + "Value\n" + "X," * 49_000 + "5\n",
+    "many labels": "Country,"
+    + "," * 54_998
+    + "Value\nKenya,"
+    + ",".join(map("".join, itertools.islice(itertools.product(ascii_lowercase, repeat=3), 17_000)))
+    + ",1" * 38_000
+    + "\n",
     "long label": "A," + "x" * 90_000 + "," * 90_000 + TAIL,
     "long header": "Source " + "x" * 90_000 + ",Value\n" + "a,1\n" * 25_000,
     "long year": "Year " + "x" * 90_000 + ",Value\n" + "2001,1\n" * 15_000,
