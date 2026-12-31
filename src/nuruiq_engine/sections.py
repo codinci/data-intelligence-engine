@@ -65,3 +65,12 @@ def table_text(rows: Iterable[list[str]]) -> str:
     out = io.StringIO(newline="")
     csv.writer(out, lineterminator="\n").writerows(rows)
     return out.getvalue()
+
+
+def table_rows(content: str) -> list[list[str]]:
+    """A cell of a Word table may be longer than one of a CSV file."""
+    before = csv.field_size_limit(MAX_RECORD_CHARACTERS)
+    try:
+        return list(csv.reader(io.StringIO(content, newline="")))
+    finally:
+        csv.field_size_limit(before)

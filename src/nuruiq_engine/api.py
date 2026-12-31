@@ -1,4 +1,4 @@
-"""HTTP interface. Internal: only the CMS worker can reach it."""
+"""HTTP interface. Internal: only the CMS worker and the portal can reach it."""
 
 import logging
 import re
@@ -17,6 +17,7 @@ from starlette.datastructures import FormData, UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
 from nuruiq_engine import jobs, observation_store
+from nuruiq_engine import search as document_search
 from nuruiq_engine.config import Settings, get_settings
 from nuruiq_engine.db import session_factory
 from nuruiq_engine.files import FileStore
@@ -30,8 +31,10 @@ from nuruiq_engine.schemas import (
     ObservationsOut,
     ReviewIn,
 )
-from nuruiq_engine.signing import verified_body
-from nuruiq_engine.worker import dispatch
+from nuruiq_engine.search import SearchIn, SearchOut
+from nuruiq_engine.search_index import SearchUnavailable
+from nuruiq_engine.signing import verified_body, verified_portal_body
+from nuruiq_engine.worker import announce_changes, dispatch
 
 log = logging.getLogger(__name__)
 Body = Annotated[IO[bytes], Depends(verified_body)]
@@ -131,6 +134,7 @@ def _register(document: DocumentIn, file: IO[bytes], settings: Settings) -> tupl
             files.keep(session, incoming)
     # After the commit: a worker must be able to see the job.
     if created:
+        announce_changes()
         dispatch(job.id)
         log.info("Document registered", extra={"document_uuid": document.document_uuid})
     return result, created
@@ -168,6 +172,7 @@ def review_observations(document_uuid: uuid.UUID, body: Body) -> dict[str, dict[
     given = _parsed(ReviewIn, body)
     with session_factory().begin() as session:
         counts = observation_store.review(session, document_uuid, given)
+    announce_changes()
     log.info(
         "Figures reviewed",
         extra={
@@ -178,6 +183,18 @@ def review_observations(document_uuid: uuid.UUID, body: Body) -> dict[str, dict[
         },
     )
     return {"counts": counts}
+
+
+@app.post("/v1/search")
+def search_documents(body: Annotated[IO[bytes], Depends(verified_portal_body)]) -> SearchOut:
+    """Public documents that match, with the passages and what one can filter by."""
+    query = _parsed(SearchIn, body)
+    try:
+        with session_factory()() as session:
+            return document_search.search(session, query)
+    except SearchUnavailable as error:
+        log.warning("Search failed", extra={"reason": str(error)})
+        raise Problem(503, "search_unavailable", "Try again later.") from error
 
 
 def _parsed[T: BaseModel](model: type[T], body: IO[bytes]) -> T:
@@ -241,6 +258,7 @@ def remove_document(
     """Withdraw a document: this revision and everything before it."""
     with session_factory().begin() as session:
         hashes = jobs.remove(session, document_uuid, revision_id)
+    announce_changes()
     log.info("Document removed", extra={"document_uuid": document_uuid, "revision_id": revision_id})
     # After the commit, one by one. What fails here is found by the worker.
     for sha256 in hashes:

@@ -27,6 +27,7 @@ from nuruiq_engine.models import (
 from nuruiq_engine.observation_store import Collector, retire
 from nuruiq_engine.problems import Problem
 from nuruiq_engine.schemas import DocumentIn
+from nuruiq_engine.search_index import note_change, note_removal
 from nuruiq_engine.sections import Extraction
 
 log = logging.getLogger(__name__)
@@ -93,6 +94,7 @@ def register(
     )
     session.add(version)
     session.flush()
+    note_change(session, version.id)
     return _new_job(session, version.id, correlation_id), True
 
 
@@ -160,6 +162,7 @@ def remove(session: Session, document_uuid: uuid.UUID, revision_id: int) -> set[
             .execution_options(synchronize_session=False)
         )
     )
+    note_removal(session, document_uuid)
     # What people decided about files that no newer revision has.
     kept = select(DocumentVersion.sha256).where(DocumentVersion.document_id == known.id)
     session.execute(
@@ -251,6 +254,7 @@ def complete(
             .values(warnings=[*extraction.warnings, *collector.warnings])
             .execution_options(synchronize_session=False)
         )
+    note_change(session, job.version_id)
     return count, collector.count
 
 
@@ -277,6 +281,7 @@ def fail(session: Session, job: ProcessingJob, code: str, detail: str, retryable
     )
     # An earlier job may have left some. A failure never comes with text.
     session.execute(delete(Section).where(Section.version_id == job.version_id))
+    note_change(session, job.version_id)
 
 
 def release(session: Session, job: ProcessingJob) -> None:

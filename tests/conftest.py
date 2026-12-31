@@ -27,7 +27,9 @@ def clean_stores(tmp_path, monkeypatch):
     # The tests erase everything, so refuse any database that is not for tests.
     assert get_settings().database_url.endswith("_test")
     with session_factory().begin() as session:
-        session.execute(text("TRUNCATE document, used_nonce RESTART IDENTITY CASCADE"))
+        session.execute(
+            text("TRUNCATE document, used_nonce, search_change RESTART IDENTITY CASCADE")
+        )
     # Not the files of other tests either. The worker shares this object.
     monkeypatch.setattr(get_settings(), "files_path", tmp_path / "files")
 
@@ -47,6 +49,7 @@ def queued(monkeypatch) -> list[tuple[str, float]]:
         messages.append((args[0], countdown))
 
     monkeypatch.setattr(worker.process, "apply_async", record)
+    monkeypatch.setattr(worker.update_index, "apply_async", lambda **_: None)
     return messages
 
 

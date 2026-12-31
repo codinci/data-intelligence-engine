@@ -112,6 +112,15 @@ def _regions() -> set[str]:
 
 
 @lru_cache
+def _first_names() -> dict[str, str]:
+    return {row["code"]: row["name"] for row in _rows()}
+
+
+def name_of(code: str) -> str | None:
+    return _first_names().get(code)
+
+
+@lru_cache
 def _codes() -> dict[str, str]:
     """What a column of codes can hold."""
     codes: dict[str, str] = {}

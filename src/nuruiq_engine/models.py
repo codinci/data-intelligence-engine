@@ -14,6 +14,7 @@ from sqlalchemy import (
     Identity,
     Index,
     Numeric,
+    Sequence,
     SmallInteger,
     Text,
     UniqueConstraint,
@@ -244,6 +245,22 @@ class ObservationReview(Base):
     # The user of the CMS.
     reviewer: Mapped[uuid.UUID]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class SearchChange(Base):
+    """A document that changed since it was written to the search index.
+
+    Kept until the index has it. Searches leave these documents out.
+    """
+
+    __tablename__ = "search_change"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    document_id: Mapped[uuid.UUID]
+
+
+# Gives every write to the search index its version. No clock, because one can be set back.
+search_version = Sequence("search_version", metadata=Base.metadata)
 
 
 class UsedNonce(Base):

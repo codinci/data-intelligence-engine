@@ -1,7 +1,5 @@
 """From the sections of a document to its observations, whatever kind of file it was."""
 
-import csv
-import io
 import re
 from collections.abc import Iterator
 from dataclasses import replace
@@ -12,7 +10,7 @@ from nuruiq_engine.folding import fold
 from nuruiq_engine.places import from_name
 from nuruiq_engine.prose import QUALIFIER, UNMEASURED, find_qualifier, observe_text
 from nuruiq_engine.reading import CELL
-from nuruiq_engine.sections import MAX_RECORD_CHARACTERS, ExtractedSection
+from nuruiq_engine.sections import ExtractedSection, table_rows
 from nuruiq_engine.tables import (
     ABOUT_NEXT,
     ABRIDGED,
@@ -130,7 +128,7 @@ class Finder:
             self._note, self.doubted_since = [note], self._since
 
     def _read_records(self, section: ExtractedSection, first: int) -> Iterator[Observation]:
-        rows = _records(section.content)
+        rows = table_rows(section.content)
         start = 0
         is_below_header = False
         if self._table != (section.block_start, first):
@@ -293,12 +291,3 @@ def _join(rows: list[list[str]]) -> dict[int, str]:
             columns[i] = f"{columns.get(i, '')} {above}".strip()
     # Longer ones are not understood, and would be looked at again for every record.
     return {i: text[: MAX_LABEL + 1] for i, text in columns.items()}
-
-
-def _records(content: str) -> list[list[str]]:
-    """A cell of a Word table may be longer than one of a CSV file."""
-    before = csv.field_size_limit(MAX_RECORD_CHARACTERS)
-    try:
-        return list(csv.reader(io.StringIO(content, newline="")))
-    finally:
-        csv.field_size_limit(before)

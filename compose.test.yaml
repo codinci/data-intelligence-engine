@@ -22,6 +22,21 @@ services:
       interval: 2s
       retries: 60
 
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      plugins.security.disabled: "true"
+      action.auto_create_index: "false"
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+      OPENSEARCH_JAVA_OPTS: -Xms384m -Xmx384m
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9200/_cluster/health"]
+      interval: 3s
+      retries: 60
+
   tests:
     build: { context: ., target: dev }
     # A test that takes too much must not take the computer with it.
@@ -30,10 +45,13 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
+      opensearch: { condition: service_healthy }
     environment:
       ENGINE_DATABASE_URL: postgresql+psycopg://engine:test@postgres/engine_test
       ENGINE_REDIS_URL: redis://redis:6379/0
       ENGINE_INGESTION_KEYS: test:0123456789abcdef0123456789abcdef
+      ENGINE_PORTAL_KEYS: portal:fedcba9876543210fedcba9876543210
+      ENGINE_SEARCH_URL: http://opensearch:9200
       ENGINE_FILES_PATH: /tmp/files
       PYTHONDONTWRITEBYTECODE: "1"
     command: ["sh", "scripts/checks.sh"]

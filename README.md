@@ -1,8 +1,8 @@
 # data-intelligence-engine
 
-Receives published documents from the CMS and turns them into text with a known source. Python 3.13, FastAPI, Celery, PostgreSQL and Redis.
+Receives published documents from the CMS and turns them into text with a known source. Finds figures in it and makes it searchable. Python 3.13, FastAPI, Celery, PostgreSQL, Redis and OpenSearch.
 
-**Today:** signed registration and removal, extraction of CSV, DOCX and PDF, retries and status. Indicators, search and AI come later.
+**Today:** signed registration and removal, extraction of CSV, DOCX and PDF, figures with their review, and search in public documents. AI comes later.
 
 Start it through `data-intelligence-infrastructure`. The variables are in [.env.example](.env.example).
 
@@ -22,6 +22,8 @@ Start it through `data-intelligence-infrastructure`. The variables are in [.env.
 | `domains/`, `reading.py`, `places.py` | Domain packs, and how numbers, units, periods and places are read |
 | `observations.py`, `prose.py`, `tables.py`, `finder.py` | Figures in the text, with every reason to doubt them |
 | `observation_store.py` | Stored figures, decisions of people, conflicts |
+| `search_index.py` | Keeps the search index up to date, and builds it anew |
+| `search.py` | The question to the index, with who may see what, and the answer |
 | `files.py` | Files stored under their SHA-256 |
 | `migrations/` | Alembic; the only way the schema changes |
 
@@ -43,10 +45,22 @@ PostgreSQL holds the state; a Celery message only says "look at job X". A worker
 
 Sending a retryable revision again starts a new job.
 
+## Search
+
+OpenSearch has a copy of what PostgreSQL knows, and may be deleted at any time. A change is noted in `search_change`, in the transaction that makes it. The task `nuruiq.index` writes it to the index. **Until then a search leaves the document out**, so nobody finds what was withdrawn or restricted a moment ago.
+
+If there is no index, or the code needs another structure, the same task builds a new one from PostgreSQL. The old one answers until an alias moves to the new one. By hand:
+
+```sh
+python -m nuruiq_engine.search_index
+```
+
+Without `ENGINE_SEARCH_URL` everything else works, and a search gets `503`.
+
 ## Tests
 
 ```sh
-sh scripts/test.sh    # lint, types, migrations and tests, with a real PostgreSQL and Redis
+sh scripts/test.sh    # lint, types, migrations and tests, with a real PostgreSQL, Redis and OpenSearch
 ```
 
 [evaluation/](evaluation/README.md) says how many figures in real reports the finder gets right. After changing the finder, write its results anew: `python -m evaluation.measure > evaluation/results.md`.
