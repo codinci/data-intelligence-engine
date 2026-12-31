@@ -191,9 +191,9 @@ QUALIFIER = re.compile(
     rf"{UNMEASURED.pattern}|(?i:\b(?:thousands?|millions?|billions?|excluding|without"
     r"|per capita|would)\b"
     # "1000", "1,000", "1 000s", "10³", "10^3", "in 103 ha" and "'000".
-    # Also in "Table 2,1000 ha": what is before a comma can be another cell.
-    r"|\b(?:10{3,}s?\b|1(?:[\s,.'’]000)+(?:\.0+|s)?\b(?![.,]?\d))"
-    r"|\b10\s?\^\s?\d|\b10[²³⁴-⁹]|\b(?:in|x|×)\s*10[369]\b|(?<!\d)(?<!\d[\s,.'’])000s?\b)"
+    # Also in "Table 2,1000 ha", where another cell ends before the comma, and in "x1000ha".
+    r"|(?<!\d)(?:10{3,}(?!\d)|1(?:[\s,.'’]000)+(?:\.0+)?(?![.,]?\d))"
+    r"|(?:\b|x)10(?:\s?\^\s?\d|[²³⁴-⁹])|\b(?:in|x|×)\s*10[369]\b|(?<!\d)(?<!\d[\s,.'’])000s?\b)"
 )
 MAX_HEADING_WORDS = 12
 # "All values are in thousands", which can be about the figures before it as well.
