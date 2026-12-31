@@ -25,7 +25,7 @@ from nuruiq_engine.files import FileStore
 from nuruiq_engine.logs import configure_logging, correlation_id
 from nuruiq_engine.models import DocumentVersion, JobStatus, ProcessingJob
 from nuruiq_engine.problems import Problem, handle_problem, handle_validation, problem_response
-from nuruiq_engine.public_figures import FiguresIn, FiguresOut
+from nuruiq_engine.public_figures import DomainsOut, FiguresIn, FiguresOut
 from nuruiq_engine.schemas import (
     DocumentIn,
     JobOut,
@@ -209,6 +209,12 @@ def search_figures(body: Annotated[IO[bytes], Depends(verified_portal_body)]) ->
     except (OperationalError, InternalError) as error:
         log.warning("Figures could not be read", extra={"reason": type(error.orig).__name__})
         raise Problem(503, "figures_unavailable", "Try again later.") from error
+
+
+@app.get("/v1/domains", dependencies=[Depends(verified_portal_body)])
+def list_domains() -> DomainsOut:
+    """The domains, and what a dashboard about each shows."""
+    return public_figures.domains()
 
 
 def _parsed[T: BaseModel](model: type[T], body: IO[bytes]) -> T:

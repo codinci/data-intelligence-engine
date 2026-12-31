@@ -13,6 +13,7 @@ from sqlalchemy import ColumnExpressionArgument, Select, String, func, select, t
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.orm import Session
 
+from nuruiq_engine.domains import packs
 from nuruiq_engine.models import Document, DocumentVersion, Observation, Section
 from nuruiq_engine.observation_store import conflicts_of, is_public, names_of, plain
 from nuruiq_engine.places import name_of
@@ -40,6 +41,8 @@ class FiguresIn(BaseModel):
     # Figures whose period touches these years.
     from_year: Year | None = None
     to_year: Year | None = None
+    # For each measure and place only the newest period that has begun, with all its figures.
+    newest: bool = False
     offset: Annotated[int, Field(ge=0, le=10_000)] = 0
     limit: Annotated[int, Field(ge=1, le=5_000)] = 50
 
@@ -112,6 +115,46 @@ class FiguresOut(BaseModel):
     places: list[PlaceCount]
 
 
+class DashboardMeasure(BaseModel):
+    key: MeasureKey
+    indicator: str
+    measure: str
+    unit: str
+
+
+class DomainOut(BaseModel):
+    key: str
+    name: str
+    # In the order in which the pack wants them shown.
+    dashboard: list[DashboardMeasure]
+
+
+class DomainsOut(BaseModel):
+    domains: list[DomainOut]
+
+
+def domains() -> DomainsOut:
+    """What the packs say about how to show their figures."""
+    return DomainsOut(
+        domains=[
+            DomainOut(
+                key=pack.key,
+                name=pack.name,
+                dashboard=[
+                    DashboardMeasure(
+                        key=f"{pack.key}.{key}",
+                        indicator=pack.measures[key][0].name,
+                        measure=pack.measures[key][1].name,
+                        unit=pack.measures[key][1].unit,
+                    )
+                    for key in pack.dashboard
+                ],
+            )
+            for pack in packs().values()
+        ]
+    )
+
+
 def find(session: Session, query: FiguresIn) -> FiguresOut:
     # All parts of the answer are from the same moment.
     session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
@@ -125,8 +168,9 @@ def find(session: Session, query: FiguresIn) -> FiguresOut:
             select(Observation, Section.page, Section.block_start, DocumentVersion.document_id)
             .join(Section, Section.id == Observation.section_id),
             query,
+            *by_measure,
+            *by_place,
         )
-        .where(*by_measure, *by_place)
         .order_by(*_order(query))
         .offset(query.offset)
         .limit(query.limit)
@@ -163,7 +207,7 @@ def find(session: Session, query: FiguresIn) -> FiguresOut:
         )
     return FiguresOut(
         total=session.scalar(
-            _public(select(func.count(Observation.id)), query).where(*by_measure, *by_place)
+            _public(select(func.count(Observation.id)), query, *by_measure, *by_place)
         )
         or 0,
         items=items,
@@ -177,12 +221,14 @@ def find(session: Session, query: FiguresIn) -> FiguresOut:
     )
 
 
-def _public[S: Select[*tuple[Any, ...]]](statement: S, query: FiguresIn) -> S:
-    """Only what anyone may see, and of that, what the query is about at all."""
+def _public[S: Select[*tuple[Any, ...]]](
+    statement: S, query: FiguresIn, *chosen: ColumnExpressionArgument[bool]
+) -> S:
+    """Only what anyone may see, and of that, what the query is about and what was chosen."""
     found = (
         statement.join(DocumentVersion, DocumentVersion.id == Observation.version_id)
         .join(Document, Document.id == DocumentVersion.document_id)
-        .where(*is_public(Observation))
+        .where(*is_public(Observation), *chosen)
     )
     if query.document_uuid:
         found = found.where(Document.id == query.document_uuid)
@@ -192,6 +238,28 @@ def _public[S: Select[*tuple[Any, ...]]](statement: S, query: FiguresIn) -> S:
             date(query.to_year + 1, 1, 1) if query.to_year else None,
         )
         found = found.where(Observation.period.overlaps(years))
+    if query.newest:
+        rank = func.rank().over(
+            partition_by=(
+                Observation.indicator_key,
+                Observation.measure_key,
+                Observation.place_code,
+            ),
+            # Of "1990 to 2024" and "2024", the second is about now.
+            order_by=(
+                func.upper(Observation.period).desc(),
+                func.lower(Observation.period).desc(),
+            ),
+        )
+        ranked = _public(
+            select(Observation.id, rank.label("rank")),
+            query.model_copy(update={"newest": False}),
+            *chosen,
+            Observation.place_code.is_not(None),
+            # Also none without a period. What is said of the future is not known yet.
+            func.lower(Observation.period) <= func.current_date(),
+        ).subquery()
+        found = found.where(Observation.id.in_(select(ranked.c.id).where(ranked.c.rank == 1)))
     return found
 
 
@@ -210,8 +278,7 @@ def _order(query: FiguresIn) -> list[ColumnExpressionArgument[Any]]:
 def _measures(session: Session, query: FiguresIn, chosen: Chosen) -> list[MeasureCount]:
     keys = (Observation.indicator_key, Observation.measure_key)
     rows = session.execute(
-        _public(select(*keys, func.count()).select_from(Observation), query)
-        .where(*chosen)
+        _public(select(*keys, func.count()).select_from(Observation), query, *chosen)
         .group_by(*keys)
         .order_by(*keys)
     )
@@ -226,9 +293,12 @@ def _measures(session: Session, query: FiguresIn, chosen: Chosen) -> list[Measur
 def _places(session: Session, query: FiguresIn, chosen: Chosen) -> list[PlaceCount]:
     code = func.coalesce(Observation.place_code, "", type_=String)
     rows = session.execute(
-        _public(select(code, func.count()).select_from(Observation), query)
-        .where(Observation.place_code.is_not(None), *chosen)
-        .group_by(code)
+        _public(
+            select(code, func.count()).select_from(Observation),
+            query,
+            Observation.place_code.is_not(None),
+            *chosen,
+        ).group_by(code)
     )
     found = [PlaceCount(key=key, name=name_of(key), count=count) for key, count in rows]
     return sorted(found, key=lambda one: one.name or one.key)

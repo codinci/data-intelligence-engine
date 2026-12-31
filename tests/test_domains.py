@@ -75,6 +75,8 @@ def test_a_pack_of_another_domain_needs_no_code():
         ('spellings = ["k people"]', 'spellings = ["per-of-son"]', "a spelling of person and of"),
         ('version = "1.0.0"', 'version = "1"', "version"),
         ('key = "cases"', 'key = "New Cases"', "key"),
+        ('name = "Health"', 'name = "Health"\ndashboard = ["cases.new"]', "is no measure"),
+        ('name = "Health"', 'name = "Health"\ndashboard = ["cases.total", "cases.total"]', "twice"),
     ],
 )
 def test_a_mistake_in_a_pack_is_found_when_it_is_read(old, new, problem):

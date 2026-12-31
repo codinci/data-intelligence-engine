@@ -220,3 +220,39 @@ def test_only_the_newest_revision_counts(cms, portal, session):
     assert [answer["total"], answer["measures"][0]["count"], answer["places"][0]["count"]] == [
         1
     ] * 3
+
+
+def test_the_newest_figures_of_each_place(cms, portal):
+    kenya = ["Kenya,2020,500", "Kenya,2010,400"]
+    uganda = ["Uganda,2015,300", "Uganda,2090,900"]
+    publish(cms, table(*kenya, *uganda, "Atlantis,2020,1"))
+    another(cms, table("Kenya,2020,600", "Kenya,2019,450"))
+    # What they say about the same year is all there. The future is not known yet.
+    assert sorted(values(portal, newest=True)) == ["300", "500", "600"]
+    assert len(ask(portal, newest=True, places=["KE"])["items"][0]["conflicts"]) == 1
+    assert values(portal, newest=True, to_year=2012) == ["400"]
+    assert values(portal, newest=True, places=["UG"]) == ["300"]
+
+    answer = ask(portal, newest=True, places=["UG"])
+    assert answer["total"] == 1
+    assert {one["key"]: one["count"] for one in answer["places"]} == {"KE": 2, "UG": 1}
+
+
+def test_a_newer_figure_that_is_not_public_does_not_replace_one(cms, portal):
+    publish(cms, table("Kenya,2020,500"))
+    another(cms, table("Kenya,2022,700"), access_level="restricted")
+    assert values(portal, newest=True) == ["500"]
+
+
+def test_the_pack_says_what_a_dashboard_shows(cms, portal):
+    answer = portal.request("GET", "/v1/domains")
+    assert answer.status_code == 200
+    (environment,) = answer.json()["domains"]
+    assert (environment["key"], environment["name"]) == ("environment", "Environment")
+    assert environment["dashboard"][0] == {
+        "key": "environment.forest_cover.share",
+        "indicator": "Forest cover",
+        "measure": "Forest as a share of the land area",
+        "unit": "%",
+    }
+    assert cms.request("GET", "/v1/domains").status_code == 401

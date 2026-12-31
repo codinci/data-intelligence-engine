@@ -126,6 +126,8 @@ class Pack(Part):
     name: Name
     units: list[Unit]
     indicators: Annotated[list[Indicator], Field(min_length=1)]
+    # The measures that a dashboard shows, in this order: "forest_cover.share".
+    dashboard: list[str] = []
 
     @model_validator(mode="after")
     def _is_consistent(self) -> Self:
@@ -147,7 +149,16 @@ class Pack(Part):
                         raise ValueError(f"{measure.key}: '{symbol}' is not a base unit")
                 if not units[measure.unit].spellings and not measure.bare:
                     raise ValueError(f"{measure.key}: its unit is never written, so set bare")
+        _unique("measure of the dashboard", self.dashboard)
+        for key in self.dashboard:
+            if key not in self.measures:
+                raise ValueError(f"the dashboard has '{key}', which is no measure")
         return self
+
+    @cached_property
+    def measures(self) -> dict[str, tuple[Indicator, Measure]]:
+        """By "forest_cover.share"."""
+        return {f"{i.key}.{m.key}": (i, m) for i in self.indicators for m in i.measures}
 
     @cached_property
     def conversions(self) -> dict[str, tuple[str, Decimal]]:
