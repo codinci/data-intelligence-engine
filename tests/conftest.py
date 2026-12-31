@@ -1,6 +1,8 @@
 """Tests use a real PostgreSQL and Redis; only the queue is replaced."""
 
+import base64
 import hashlib
+import hmac
 import json
 import os
 import time
@@ -124,3 +126,21 @@ class Cms:
 def cms(queued):
     with TestClient(app) as client:
         yield Cms(client)
+
+
+@pytest.fixture
+def portal(cms):
+    return Cms(cms.client, key_id="portal", secret=b"fedcba9876543210fedcba9876543210")
+
+
+READER_SECRET = b"00112233445566778899aabbccddeeff"
+
+
+def reader_pass(
+    reader: str, restricted: str = "own", *, secret: bytes = READER_SECRET, **changes: Any
+) -> str:
+    """What the CMS gives the portal for somebody who signed in."""
+    known = {"reader": reader, "restricted": restricted, "expires": int(time.time()) + 60}
+    content = base64.urlsafe_b64encode(json.dumps(known | changes).encode()).rstrip(b"=")
+    mac = hmac.new(secret, b"nuruiq-reader-1\n" + content, hashlib.sha256).hexdigest()
+    return f"{content.decode()}.{mac}"

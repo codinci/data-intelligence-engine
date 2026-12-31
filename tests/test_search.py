@@ -14,7 +14,7 @@ from nuruiq_engine.config import Settings, get_settings
 from nuruiq_engine.models import DocumentVersion, SearchChange, Section
 from nuruiq_engine.search_index import ALIAS, OpenSearch, Refused, SearchUnavailable, pieces
 from nuruiq_engine.worker import process, update_index
-from tests.conftest import Cms
+from tests.conftest import Cms, reader_pass
 
 REPORT = b"Country,Year,Forest area (ha)\nKenya,2022,5226000\nDrained Wetlands,2022,..\n"
 
@@ -26,11 +26,6 @@ def opensearch():
         for index in client.indices():
             client.drop(index.name)
         yield client
-
-
-@pytest.fixture
-def portal(cms):
-    return Cms(cms.client, key_id="portal", secret=b"fedcba9876543210fedcba9876543210")
 
 
 def publish(cms, content=REPORT, *, document=None, update=True, **metadata):
@@ -83,6 +78,7 @@ def test_a_document_is_found_with_its_passage(cms, portal):
         "licence": "CC-BY-4.0",
         "publication_date": "2023-05-01",
         "source_url": "https://example.org/a",
+        "is_restricted": False,
         "is_doubtful": False,
         "is_cut": False,
     }
@@ -141,6 +137,48 @@ def test_nothing_tells_of_a_restricted_document(cms, portal):
         assert facet(answer, "languages") in ({"en": 1}, {})
     assert ask(portal)["total"] == 1
     assert ask(portal, countries=["UG"])["total"] == 0
+
+
+def test_readers_find_what_their_pass_allows(cms, portal):
+    me, somebody = str(uuid.uuid4()), str(uuid.uuid4())
+    publish(cms, title="Open", owner=somebody)
+    publish(cms, title="Mine", access_level="restricted", owner=me, countries=["UG"])
+    publish(cms, title="Other", access_level="restricted", owner=somebody, countries=["KE"])
+    publish(cms, title="Nobody's", access_level="restricted")
+
+    def seen(**query):
+        answer = ask(portal, q="forest", **query)
+        found = {one["title"]: one["is_restricted"] for one in answer["items"]}
+        assert answer["total"] == len(found)
+        assert ("Mine" in found) == ("UG" in facet(answer, "countries"))
+        assert ("Other" in found) == ("KE" in facet(answer, "countries"))
+        assert me not in json.dumps(answer)
+        return found
+
+    assert seen() == {"Open": False}
+    assert seen(reader=None) == {"Open": False}
+    assert seen(reader=reader_pass(me)) == {"Open": False, "Mine": True}
+    assert seen(reader=reader_pass(somebody)) == {"Open": False, "Other": True}
+    assert seen(reader=reader_pass(str(uuid.uuid4()))) == {"Open": False}
+    everything = {"Open": False, "Mine": True, "Other": True, "Nobody's": True}
+    assert seen(reader=reader_pass(me, "all")) == everything
+
+
+def test_a_document_can_get_another_owner(cms, portal):
+    me, somebody = str(uuid.uuid4()), str(uuid.uuid4())
+    publish(cms, title="Moved", access_level="restricted", owner=me)
+    assert titles(portal, reader=reader_pass(me)) == ["Moved"]
+    # The same revision again: a person was deleted, and somebody else got the documents.
+    known = cms.metadata(REPORT, title="Moved", language="en", access_level="restricted")
+    assert cms.send(REPORT, metadata=known | {"owner": somebody}).status_code == 200
+    assert titles(portal, reader=reader_pass(me)) == []
+    assert titles(portal, reader=reader_pass(somebody)) == []
+    update_index()
+    assert titles(portal, reader=reader_pass(me)) == []
+    assert titles(portal, reader=reader_pass(somebody)) == ["Moved"]
+    assert cms.send(REPORT, metadata=known).status_code == 200
+    update_index()
+    assert titles(portal, reader=reader_pass(somebody)) == []
 
 
 @pytest.mark.parametrize("change", ["restricted", "withdrawn"])

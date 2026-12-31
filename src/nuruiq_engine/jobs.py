@@ -46,6 +46,7 @@ def register(
         .values(
             id=document.document_uuid,
             access_level=document.access_level,
+            owner=document.owner,
             latest_revision_id=document.revision_id,
         )
         .on_conflict_do_nothing()
@@ -68,6 +69,10 @@ def register(
     if version is not None:
         if version.sha256 != document.file.sha256:
             raise Problem(409, "revision_conflict", "This revision has a different file.")
+        # The CMS can give a document to somebody else without a new revision.
+        if known.owner != document.owner:
+            known.owner = document.owner
+            note_change(session, version.id)
         job = latest_job(session, version.id)
         if job.status != JobStatus.FAILED or not job.retryable:
             return job, False
@@ -84,6 +89,7 @@ def register(
         retire(session, replaced)
     known.latest_revision_id = document.revision_id
     known.access_level = document.access_level
+    known.owner = document.owner
     version = DocumentVersion(
         document_id=known.id,
         revision_id=document.revision_id,
@@ -143,6 +149,7 @@ def remove(session: Session, document_uuid: uuid.UUID, revision_id: int) -> set[
     if known.latest_revision_id <= revision_id:
         known.latest_revision_id = revision_id
         known.access_level = "restricted"
+        known.owner = None
 
     old = select(DocumentVersion.id).where(
         DocumentVersion.document_id == known.id, DocumentVersion.revision_id <= revision_id

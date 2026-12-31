@@ -53,6 +53,8 @@ class Document(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
     access_level: Mapped[str]
+    # Who may read it although it is restricted. The UUID of a user in the CMS.
+    owner: Mapped[uuid.UUID | None]
     latest_revision_id: Mapped[int] = mapped_column(BigInteger)
     # Everything up to this revision was withdrawn and is never accepted again.
     # The row outlives the content, or a late request could bring it back.

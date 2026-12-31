@@ -51,6 +51,7 @@ services:
       ENGINE_REDIS_URL: redis://redis:6379/0
       ENGINE_INGESTION_KEYS: test:0123456789abcdef0123456789abcdef
       ENGINE_PORTAL_KEYS: portal:fedcba9876543210fedcba9876543210
+      ENGINE_READER_KEYS: cms:00112233445566778899aabbccddeeff
       ENGINE_SEARCH_URL: http://opensearch:9200
       ENGINE_FILES_PATH: /tmp/files
       PYTHONDONTWRITEBYTECODE: "1"

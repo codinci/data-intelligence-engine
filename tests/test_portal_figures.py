@@ -8,17 +8,12 @@ import pytest
 from sqlalchemy import text, update
 from sqlalchemy.dialects.postgresql import Range
 
-from nuruiq_engine import public_figures
+from nuruiq_engine import portal_figures
 from nuruiq_engine.models import Observation
-from tests.conftest import Cms
+from tests.conftest import Cms, reader_pass
 from tests.test_observations import REPORT, decide, figures, publish
 
 FOREST = "environment.forest_cover.area"
-
-
-@pytest.fixture
-def portal(cms):
-    return Cms(cms.client, key_id="portal", secret=b"fedcba9876543210fedcba9876543210")
 
 
 def ask(portal, **query):
@@ -47,7 +42,9 @@ def test_only_certain_figures_are_public(cms, portal):
     (kenya,) = answer.pop("items")
     assert answer == {
         "total": 1,
-        "documents": {cms.document_uuid: {"title": "Forests", "bundle": "dataset"}},
+        "documents": {
+            cms.document_uuid: {"title": "Forests", "bundle": "dataset", "is_restricted": False}
+        },
         "measures": [
             {"key": FOREST, "indicator": "Forest cover", "measure": "Forest area", "count": 1}
         ],
@@ -114,6 +111,48 @@ def test_nothing_tells_of_a_restricted_document(cms, portal):
     assert hidden.document_uuid not in json.dumps(answer)
     assert ask(portal, document_uuid=hidden.document_uuid)["total"] == 0
     assert ask(portal, document_uuid=str(uuid.uuid4()))["total"] == 0
+
+
+def test_readers_see_what_their_pass_allows(cms, portal):
+    me, somebody = str(uuid.uuid4()), str(uuid.uuid4())
+    publish(cms, title="Open")
+    mine = another(
+        cms, REPORT.replace(b"500", b"600"), title="Mine", access_level="restricted", owner=me
+    )
+    other = another(
+        cms,
+        REPORT.replace(b"500", b"700"),
+        title="Other",
+        access_level="restricted",
+        owner=somebody,
+    )
+    nobodys = another(cms, REPORT.replace(b"500", b"800"), access_level="restricted")
+
+    def seen(**query):
+        answer = ask(portal, places=["KE"], **query)
+        everything = json.dumps(answer)
+        values = sorted(one["value"] for one in answer["items"])
+        # The counts and the contradictions say the same as the list.
+        assert answer["total"] == answer["places"][0]["count"] == len(values)
+        for one in answer["items"]:
+            against = sorted(c["value"] for c in one["conflicts"])
+            assert against == [v for v in values if v != one["value"]]
+        for value, document in (("600", mine), ("700", other), ("800", nobodys)):
+            assert (document.document_uuid in everything) == (value in values)
+        return values
+
+    assert seen() == ["500"]
+    assert seen(reader=reader_pass(me)) == ["500", "600"]
+    assert seen(reader=reader_pass(somebody)) == ["500", "700"]
+    assert seen(reader=reader_pass(str(uuid.uuid4()))) == ["500"]
+    assert seen(reader=reader_pass(me, "all")) == ["500", "600", "700", "800"]
+    documents = ask(portal, reader=reader_pass(me))["documents"]
+    assert {one["title"]: one["is_restricted"] for one in documents.values()} == {
+        "Open": False,
+        "Mine": True,
+    }
+    newest = ask(portal, places=["KE"], newest=True, reader=reader_pass(me))
+    assert newest["total"] == 2
 
 
 def test_public_documents_that_disagree_are_named(cms, portal):
@@ -197,9 +236,9 @@ def test_queries_that_take_too_long_together_are_no_empty_answer(cms, portal, mo
             session.execute(text("SELECT pg_sleep(0.2)"))
         return {}
 
-    monkeypatch.setattr(public_figures, "TIMEOUT_MS", 500)
+    monkeypatch.setattr(portal_figures, "TIMEOUT_MS", 500)
     with monkeypatch.context() as patch:
-        patch.setattr(public_figures, "_documents", slow)
+        patch.setattr(portal_figures, "_documents", slow)
         answer = portal.request("POST", "/v1/observations/search", b"{}")
         assert (answer.status_code, answer.json()["type"]) == (
             503,

@@ -17,6 +17,7 @@ from nuruiq_engine.config import get_settings
 from nuruiq_engine.domains import packs
 from nuruiq_engine.models import SearchChange
 from nuruiq_engine.places import name_of
+from nuruiq_engine.readers import Pass, Reader, may_find, reader_of
 from nuruiq_engine.schemas import Short
 from nuruiq_engine.search_index import ALIAS, OpenSearch, SearchUnavailable
 
@@ -51,6 +52,8 @@ class SearchIn(BaseModel):
     sort: Literal["relevance", "newest"] = "relevance"
     offset: Annotated[int, Field(ge=0, le=9_900)] = 0
     limit: Annotated[int, Field(ge=1, le=50)] = 20
+    # Who asks, signed by the CMS. Without it, a visitor.
+    reader: Pass | None = None
 
 
 class Fragment(BaseModel):
@@ -80,6 +83,8 @@ class HitOut(BaseModel):
     licence: str | None
     publication_date: date | None
     source_url: str | None
+    # Not everybody can see this document.
+    is_restricted: bool
     is_doubtful: bool
     is_cut: bool
     passages: list[PassageOut]
@@ -99,6 +104,7 @@ class SearchOut(BaseModel):
 
 
 def search(session: Session, query: SearchIn) -> SearchOut:
+    reader = reader_of(query.reader)
     url = get_settings().search_url
     if url is None:
         raise SearchUnavailable("ENGINE_SEARCH_URL is not set.")
@@ -113,7 +119,7 @@ def search(session: Session, query: SearchIn) -> SearchOut:
         found = client.call(
             "POST",
             f"/{ALIAS}/_search?allow_partial_search_results=false",
-            question(query, hidden, mark),
+            question(query, reader, hidden, mark),
         )
     if found.get("timed_out"):
         raise SearchUnavailable("The search took too long.")
@@ -130,10 +136,12 @@ def search(session: Session, query: SearchIn) -> SearchOut:
     )
 
 
-def question(query: SearchIn, hidden: list[str], mark: str) -> dict[str, Any]:
-    # Whatever is no public document is not even counted.
+def question(
+    query: SearchIn, reader: Reader | None, hidden: list[str], mark: str
+) -> dict[str, Any]:
+    # What this reader may not see is not even counted.
     allowed: dict[str, Any] = {
-        "filter": [{"term": {"access_level": "public"}}],
+        "filter": may_find(reader),
         "must_not": [{"terms": {"document_uuid": hidden}}],
     }
     if words := query.q.strip():
@@ -161,7 +169,7 @@ def question(query: SearchIn, hidden: list[str], mark: str) -> dict[str, Any]:
         "size": query.limit,
         "track_total_hits": True,
         "timeout": "5s",
-        "_source": {"excludes": ["passages", "access_level", "year"]},
+        "_source": {"excludes": ["passages", "owner", "year"]},
     }
 
 
@@ -210,7 +218,10 @@ def _hit(hit: dict[str, Any], mark: str) -> HitOut:
         for one in inner
         if (texts := one.get("highlight", {}).get("passages.content"))
     ]
-    return HitOut(**hit["_source"], passages=passages)
+    source = hit["_source"]
+    # Only what is certainly public counts as that.
+    is_restricted = source.pop("access_level", None) != "public"
+    return HitOut(**source, is_restricted=is_restricted, passages=passages)
 
 
 def _name(facet: str, key: str | int) -> str | None:

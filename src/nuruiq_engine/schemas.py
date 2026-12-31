@@ -29,6 +29,8 @@ class DocumentIn(BaseModel):
     bundle: Short
     title: Annotated[str, StringConstraints(min_length=1, max_length=1000, pattern=NO_NUL)]
     access_level: Literal["public", "restricted"] = "restricted"
+    # The UUID of a user in the CMS. Without it, the document is nobody's.
+    owner: uuid.UUID | None = None
     language: Short | None = None
     licence: Short | None = None
     publication_date: date | None = None
