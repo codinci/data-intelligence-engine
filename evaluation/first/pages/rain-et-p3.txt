@@ -1,0 +1,46 @@
+trend in their respective study areas. In contrast, [20] reported an absence of clear rainfall trends in their respective
+study areas, while studies by [19,26] showed an increasing time series of yearly rainfall. Conducting climate trend and
+variability studies at local scales is vigorous to understand what has been changing and to develop targeted adaptation
+strategies [21].
+  Bure Zuria district, in northwestern Ethiopia, is particularly vulnerable to climate variability due to its reliance on
+rain-fed agriculture and its rugged topography, which heightens risks of soil erosion, landslides, and climate-induced
+agricultural impacts. This approach aligns with those [17], who conducted a comprehensive 146-year trend anal-
+ysis of Indian monsoon rainfall revealing nuanced trend patterns with real-world implications for agronomy, water
+resources and various associated sectors of the economy in India. The district’s average annual rainfall ranges
+from 1274 to 1750 mm, but its timing and distribution have become unpredictable over recent decades. The district’s
+average annual temperature varies between 14°C and 24°C, with a visible warming trend in recent decades. Further-
+more, in the district, human activities such as deforestation for firewood and agriculture, overgrazing, and poor land
+management practices have further intensified land degradation, and ultimately increased the district’s vulnerability.
+  Regardless of the impact of climate change in Bure Zuria, long-term empirical analyses of rainfall and temperature
+trends are limited. Previous study in the study area concentrated on climate change adaptation strategies [27], which have
+a gap in understanding long-term climate trends. To fill this gap, the present study analyzes 42 years of temperature and
+rainfall data by employing CV, SRA and PCI for examining climate variability and the Mann-Kendall test as well as Sen’s
+slope estimator for time-series trends. Therefore, the objective of this study is to analyze the variability and trends of the
+rainfall and temperature of Bure Zuria district.
+
+2. Methodology
+2.1. Description of the study area
+Bure Zuria district is found between 10◦18′N-10◦49′29″N latitude and 36◦52′1″E − 37◦7′9″E longitude (Fig 1). It is 400
+kilometers away from the capital, Addis Ababa. The district’s elevation ranges from 700 to 2350 meters above sea
+level (m.a.s.l). It includes three agro-ecological zones: 82% of midland, 10% of lowland, and 8% of highland. The
+district has average maximum, minimum, and mean temperatures of 24°C, 14°C, and 19°C, respectively. The district
+has a tropical highland climate with marked seasonality. The majority of the annual rainfall, which varies between
+1274 and 1750 mm, falls in the kiremt season. The rainy season in the district is influenced by monsoonal winds,
+which bring moisture from the Indian and Atlantic Ocean through the Inter-tropical Convergence Zone (ITCZ). Wind
+speed tends to increase during the seasonal transition period. Humidity levels are high in the kiremt (>80%) and
+this level drops to below 40% in the dry season, leading to moisture stress. Subsistence mixed agriculture (crop
+production and livestock rearing) is the main source of income in the area. Maize, teff, wheat, finger millet, barley,
+beans and chili pepper are the most commonly grown crops. Domestic animals include cattle, goats, sheep, equines,
+donkeys, chickens and bees [28].
+
+2.2. Data collection
+Daily rainfall data, maximum and minimum temperature for Bure station, and satellite gridded data for 42 years (1983–
+2024) were obtained from the National Meteorological Agency of Ethiopia Table 1. The years from 1983-2024 were
+selected due to the observed variability in rainfall and events in the recent decades and represent a continuous dataset
+available with reliable and complete records for the study area. The World Meteorological Organization suggests that a
+minimum of 30 years of data is needed to investigate signs of climate change [29]. The selection of these climatic param-
+eters was made due to their significant impact on the agricultural sector.
+  To determine if there’s a notable difference between the merged station (from the Ethiopian meteorology agency) and
+satellite-gridded data (TAMSAT data), the F test was conducted and revealed no substantial variation between the two
+
+PLOS Climate | https://doi.org/10.1371/journal.pclm.0000700 November 14, 2025                 3 / 18

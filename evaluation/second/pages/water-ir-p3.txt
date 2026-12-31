@@ -1,0 +1,45 @@
+  While fluorescence spectroscopy with PARAFAC analysis has become a powerful tool for DOM characterization, most
+applications have focused on temperate or tropical rivers, leaving significant gaps in understanding Mediterranean-climate
+systems like the Tajan River. Three distinctive features make our study particularly novel: 1) the river’s unique hydrological
+regime, with intense seasonal variations from dry summers to heavy winter rainfall, creates DOM dynamics unlike those
+in more consistently flowing systems; 2) its compressed land-use gradient from forested headwaters through agricul-
+tural zones to urban/industrial areas within just 140 km produces complex DOM mixing patterns; and 3) the influence of
+Caspian Sea brackish water at the river mouth may alter DOM flocculation and photodegradation processes in ways not
+previously documented.
+  Despite these methodological advances, significant knowledge gaps persist regarding DOM dynamics in
+Mediterranean-climate rivers like the Tajan, where strong seasonal precipitation patterns and intensive human land use
+create unique DOM cycling regimes [22]. Previous Tajan River studies have focused on heavy metal contamination [20]
+or macroinvertebrate communities [23], while DOM research has been limited to bulk parameter measurements [24]. No
+prior investigation has employed advanced optical techniques to characterize DOM composition or examined its rela-
+tionships with water quality parameters across spatial and temporal gradients – a critical omission given DOM’s central
+role in ecosystem processes and water treatment challenges. This study provides the first comprehensive assessment
+of DOM dynamics in the Tajan River using an integrated analytical approach. We combine EEM-PARAFAC with multivar-
+iate statistics to: 1) quantify spatial and seasonal variations in DOM quantity and quality across the river’s environmen-
+tal gradients; (2) identifying dominant fluorescent DOM components and their potential sources; (3) establish empirical
+relationships between DOM characteristics and key water quality parameters; 4) assess anthropogenic impacts on DOM
+composition through land-use correlation analysis. Our findings advance fundamental understanding of DOM cycling in
+Mediterranean-climate rivers while providing actionable insights for water resource management in the Tajan watershed.
+The methodological framework developed here – combining state-of-the-art optical spectroscopy with environmental gra-
+dient analysis – offers a transferable approach for assessing human impacts on aquatic ecosystems in similar developing
+regions worldwide.
+
+2. Materials and methods
+2.1. Study area
+The Tajan River, located in the Mazandaran province of northern Iran, is a significant freshwater ecosystem with signifi-
+cant ecological and socio-economic importance. Geographically, it spans latitudes 36°09′17″– 36°29′49″N and longitudes
+53°04′57″–53°18′26″E [5,23]. Originating in the forested mountains, this river extends approximately 140 km, flowing
+through diverse landscapes, including agricultural zones dominated by rice cultivation, before discharging into the Cas-
+pian Sea—the world’s largest inland water body. Beyond its ecological value, the Tajan River supports a range of human
+activities, including aquaculture, agriculture, sand mining, dam construction, and industrial operations A key feature of
+the river is the Shahid-Rajaei Dam, situated 45 km southwest of Sari city (36° 14′ N, 53°14′ E), which serves as a critical
+water resource infrastructure, supplying water for agricultural, industrial, and domestic needs across the basin.
+
+2.2. Sampling strategy
+Water samples were collected from 10 strategically selected stations along the Tajan River over four seasons, from March
+2023 to February 2024. These stations were chosen to capture the influence of various anthropogenic activities, includ-
+ing agricultural runoff, industrial discharges, and domestic wastewater inputs. The geographical coordinates, pollutant
+sources, and types of pollutants associated with each station are detailed in Table 1 and illustrated in Fig 1.
+  To ensure sample integrity, water was collected from a depth of 20 cm below the surface near the central axis
+of the river using pre-cleaned polyethylene containers. Samples were collected at 20 cm depth to: 1) avoid surface
+
+PLOS One | https://doi.org/10.1371/journal.pone.0324097 August 5, 2025                        3 / 18

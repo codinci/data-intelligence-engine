@@ -1,0 +1,79 @@
+   OPEN ACCESS
+
+Citation: Nigatu MB, Assefa E, Fentie M,
+Aklog D, Wondim TT, Amogne C, et al. (2026)
+Seasonal assessment of microbiological and
+physicochemical water quality in Lake Tana:
+Implications for drinking water in island
+communities. PLOS Water 5(5): e0000483.
+https://doi.org/10.1371/journal.pwat.0000483
+
+Editor: Matthew C Freeman, Emory University,
+UNITED STATES OF AMERICA
+
+Received: November 14, 2025
+
+Accepted: April 30, 2026
+
+Published: May 21, 2026
+
+Peer Review History: PLOS recognizes the
+benefits of transparency in the peer review
+process; therefore, we enable the publication
+of all of the content of peer review and
+author responses alongside final, published
+articles. The editorial history of this article is
+available here: https://doi.org/10.1371/journal.
+pwat.0000483
+
+Copyright: © 2026 Nigatu et al. This is an open
+access article distributed under the terms of
+the Creative Commons Attribution License,
+which permits unrestricted use, distribution,
+
+RESEARCH ARTICLE
+Seasonal assessment of microbiological
+and physicochemical water quality in Lake
+Tana: Implications for drinking water in island
+communities
+
+                        1                  1                  1                    1
+Menber Berihun Nigatu    *, Eshetu Assefa  , Mesenbet Fentie   , Dagnachew Aklog   ,
+                                                              2
+Tilik Tena Wondim¹, Chalachew Amogne¹, Yibeltal Amlak Telake
+
+1 Department of Water Supply and Sanitary Engineering, Faculty of Civil and Water Resources
+Engineering, Bahir Dar Institute of Technology, Bahir Dar University, Bahir Dar, Ethiopia, 2 Abay Basin
+Development Office, Bahir Dar, Ethiopia
+
+* [address left out]
+
+Abstract
+
+Surface water is one of the common drinking water sources used by many people in
+low- and middle-income countries. In Ethiopia, individuals living around Lake Tana,
+particularly those on the islands, consume water directly from the lake despite the
+risk of contamination. This study characterizes the water quality of the lake to assess
+its suitability for drinking for the island communities. Samples from the lake, taken
+near the islands, were analyzed for fecal coliform and physicochemical parameters,
+including pH, temperature, electrical conductivity, total dissolved solids, turbidity,
+nitrate, ammonia, phosphate, total alkalinity, total hardness, sulfate, and fluoride
+during both wet and dry seasons. The wet season water quality analysis was con-
+ducted in August 2024, while the dry season analysis took place in January 2025.
+The results indicated that the lake is highly contaminated with fecal coliform and
+affected by turbidity, with the degree of contamination worsening in the wet season.
+The maximum fecal coliform count in the wet season was greater than 2000 CFU/100
+mL. None of the samples met the fecal coliform drinking water quality standard in
+the wet season; the majorities were classified under the high-risk category. In the dry
+season, the maximum fecal coliform count was 420 CFU/100 mL, with only 23.5%
+of samples categorized as conforming. The maximum turbidity was 92.7 NTU in the
+wet season and 30.7 NTU in the dry season, with all samples in the wet season and
+94.2% in the dry season remaining unacceptable for drinking. These results indicate
+insufficient access to clean water, undermining the achievement of SDG 6, and they
+also compromise the health and wellbeing of people, undermining the achievement
+of SDG 3. Other physicochemical parameters, however, were within guideline limits.
+The findings highlight the urgent need for implementing household level or commu-
+nity scale treatment facilities to ensure safe drinking water and enhance the public
+health.
+
+PLOS Water | https://doi.org/10.1371/journal.pwat.0000483 May 21, 2026                                               1 / 15

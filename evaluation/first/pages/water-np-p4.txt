@@ -1,0 +1,53 @@
+PLOS ONE                                                               Spatial variation of water quality index of Ratuwa river and its tributaries
+
+Table 1. The instruments and methods used for the analysis of water parameters with relative weight calculation.
+S.  Parameters     Instrument used              Methods        Standard values   Recommended       Assigned weight  Relative weight
+N                                               adopted             (Si)            Agency             (Wa)             (Wr)
+1.   Temperature    Thermometer                 -             -               -                  -                        -
+2.   pH             PH meter (HI98107)          APHA– 4500H   7.5             NDWQS              4                      0.100
+                                                +
+3.   EC             Conductivity meter (model PCD-  APHA– 2510  300           WHO                5                      0.125
+                    431)
+4.   TDS            Conductivity meter (model PCD-  APHA– 2540C  500          WHO                4                      0.100
+                    431)
+5.   DO             DO meter (model DO-5509)    APHA– 5520B   6               NDWQS              5                      0.125
+6.   Turbidity      Turbidity meter(EI Model 331)  APHA– 2130B  5             NDWQS              4                      0.100
+7.   Nitrate as NO₃-N  UV-VIS Spectrophotometer  APHA– 4500   -               -                  -                        -
+8.   Chloride as Cl  Titrimetric                APHA– 2500B   250             NDWQS              3                      0.075
+9.   TH as CaCO₃    Titrimetric                 APHA– 2340    500             NDWQS              2                      0.050
+10.  TA as CaCO₃    Titrimetric                 APHA– 2320    200             WHO                2                      0.050
+11.  Sulphate       Gravimetric                 APHA– 4500    250             NDWQS              4                      0.100
+12.  Sodium         Atomic Absorption Spectrometer  APHA– 3500  200           WHO                2                      0.050
+13.  Potassium      Atomic Absorption Spectrometer  APHA– 3500  12            NDWQS              2                      0.050
+14.  Calcium        Titrimetric                 APHA– 3500    75              WHO                2                      0.050
+15.  Magnesium      Titrimetric                 APHA– 3500    50              WHO                1                      0.025
+16.                                                                                              Wa = 40
+https://doi.org/10.1371/journal.pone.0285164.t001
+
+                                        The pH tester (HI98107) is a portable instrument that has a resolution of 0.1pH and
+                                        accuracy ± 0.1pH. It can operate within a temperature range of 0–50˚C and in a 100% humid
+                                        environment.
+                                           Thermo Scientific™ GENESYS 10 UV UV-Vis spectrophotometer was utilized for nonmetal
+                                        analysis (Nitrate). It has a high-intensity xenon lamp to perform accurate analysis over the
+                                        entire wavelength range of 190-1100nm with scan speeds up to 3600 nm/minute and offers an
+                                        excellent value providing high performance, reliability, and ease of use.
+                                           The iCE 3000 Series Atomic Absorption Spectrometer was used to estimate the concentra-
+                                        tion of Na⁺ and K⁺ in flame emission mode. It is based on the principle of absorption of light
+                                        in the ground state of their ions. Due to their volatile nature, it measures elements up to the
+                                        trace (μg/mL) and ultra-trace (sub-μg/mL) levels with great accuracy and acceptable precision.
+                                        Analytical performance was controlled by Thermo Scientific SOLAAR software under a Win-
+                                        dows¹ operating system.
+
+                                        Water quality index
+                                        To calculate the WQI, each measure was given an assigned weight (Wa) from 1 to 5 based on
+                                        its relative impact on total water quality [29, 30]. The parameters with the greatest impact on
+                                        water quality, such as EC and DO, were given a weight of 5, while the least impact parameter,
+                                        such as magnesium was given a weight of 1. The relative weight for each parameter was then
+                                        determined using Eq (1) in Table 1.
+
+                                                                          Wr ¼ XðnWaÞi                                         ð1Þ
+                                                                                    i¼₁ðWaÞi
+
+                                        where, n represents the number of parameters taken into account for WQI.
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0285164 May 2, 2023                                                           4 / 13

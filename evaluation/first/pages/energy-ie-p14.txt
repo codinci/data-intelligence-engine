@@ -1,0 +1,17 @@
+Energy in Ireland                                                                         13
+
+Figure 1.3: Ireland’s energy-related emissions in 2023 and compared to 2022, split into transport
+emissions and electricity emissions (as they are defined in the national carbon budgets) and all other
+remaining ‘heat’ emissions
+
+1.1.1  Electricity Emissions in 2023 and 2024
+
+Approximately three-quarters of the reduced electricity emissions observed in 2023 can be attributed to the
+increased use of net-imported electricity. Ireland’s gross electricity supply in 2023 included 3.0 TWh more
+net-imported electricity, and 1.0 TWh more electricity from renewables, compared to 2022. Electricity
+generation from natural gas, coal, oil, and peat in Ireland’s power plants all reduced in 2023, and this reduced
+use of fossil generation led to the 2.1 MtCO₂eq reduction in electricity emissions in 2023. Further details on
+net-imported electricity are given in Section 1.4.2 and Section 4.4.2.
+
+Figure 1.4: 2022 to 2023 changes in Ireland’s gross supply of electricity and its impact on electricity
+generation emissions (NRW: Non-renewable wastes)

@@ -1,0 +1,52 @@
+PLOS ONE                                            Analysis of spatiotemporal distribution, variability, and trends of rainfall in Wollo area, Ethiopia
+
+                                       summer rain-bearing winds (equatorial westerlies). The mean annual temperature during the
+                                       growing period varies from 10 to 15˚C.
+                                         The eastern part of the study area includes part of the western escarpment of the Ethiopia
+                                       rift valley, stretching north to south. The topography downslopes eastward, interspersed by a
+                                       high plateau, until it merges with the Afar lowlands. It also includes scattered graben lands
+                                       (many groundwater potential sites) that have a genetic relationship with the Ethiopian Rift
+                                       Valley. The altitude varies from 958 to 4239 m above sea level (Fig 1), and much of the area
+                                       falls within the qolla ecological zone. It lies on the equatorial westerlies’ leeward side, bringing
+                                       summer rainfall to many parts of Ethiopia. The mean temperature during the growing season
+                                       may range from 15 to 20˚C, and the mean annual precipitation reaches 500 mm.
+                                         The up streams and tributaries of Abbay-Awash-Tekkeze River systems drain Wollo (Fig
+                                       1). It strides on the water divide of the northwestern drainage system, where streams and rivers
+                                       from the rugged highlands discharge their contents into the Abbay-Beshilo-Tekkezae river sys-
+                                       tems in the west and the rift valley drainage system where the Awash River receives the waters
+                                       of numerous streams.
+                                         In a typical year, many parts of Wollo experience two rainfall seasons, and many peasants
+                                       follow a bimodal farming system. The two seasons are known as belg (short rainy season),
+                                       which fall between mid-February to the end of April, and meher (main rainy season), from
+                                       mid-June to early September, which is responsible for 65%-95% of total annual rainfall in the
+                                       country [21] (Segele et al. 2015). As a result, the meher rainy season is the foundation of agri-
+                                       culture in the Ethiopian highlands and, a key driver of economic development and the primary
+                                       determinant factor for famines that punctuate the country’s history. The rainfall characteristics
+                                       in the study area are influenced by several factors ranging from micro- to global scale. These
+                                       factors include the micro-scale of topography, the meso-scale circulation induced by regional
+                                       wind systems, and the Inter-Tropical Convergence Zone (ITCZ). The region has high agricul-
+                                       tural activity for subsistence and plantation farming. The agricultural activities in this area are
+                                       mainly under rainfed conditions. During years of good harvest, the average peasant practicing
+                                       the bimodal system will have just enough food from his meher harvest to tide him over to the
+                                       belg season.
+
+                                       Methods
+                                         Data type and sources. Climate datasets are mainly measured in two ways viz: Gauge-
+                                       based observations and Satellite Estimates. Although gauge observations are accurate and
+                                       trusted measurements at a single point, they suffer from several constraints and deficiencies.
+                                       These include measurement accuracy, incomplete areal coverage of sparsely populated sta-
+                                       tions, and deficiencies in data quality [22]. This is particularly evident in developing countries
+                                       like Ethiopia. For instance, WMO estimates that the observational network systems in Africa
+                                       are eight times less dense than their recommended level of one station per 26,000 km2. The
+                                       few stations that do exist are unevenly distributed and suffer from maintenance problems leav-
+                                       ing much of the continent unmonitored.
+                                         Gridded estimates of climate parameters are considered as potential alternatives to
+                                       observed data since they provide coverage that is more spatially homogeneous and temporally
+                                       complete [23]. Thus, this study utilizes Climate Hazards Group Infrared Precipitation with
+                                       Stations version two (CHIRPS-v2) data, which is obtained through a cloud-based geospatial
+                                       platform, Google Earth Engine (GEE).CHIRPS is a quasi-global dataset (covering the area
+                                       between 50˚ N and 50˚ S) available from 1981 to the present at 0.05˚ spatial resolution (* 5.3
+                                       km), and it is produced using multiple data sources [24]. The CHIRPS data product is devel-
+                                       oped by the United States Geological Survey (USGS) and the Climate Hazards Group (CHG)
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0312889 January 24, 2025                                                  4 / 29

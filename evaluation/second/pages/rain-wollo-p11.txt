@@ -1,0 +1,53 @@
+PLOS ONE                                            Analysis of spatiotemporal distribution, variability, and trends of rainfall in Wollo area, Ethiopia
+
+Table 4. Error metric values i.e. MAPE and NMRE in JJA (main rainy season) rainfall between station data and CHIRPS data set before and after bias correction.
+Location                    Before bias correction                            After bias correction
+                            MAPE (%)                  NRMSE                   MAPE (%)                  NRMSE
+Ajbar                       75.02                     0.23                    69.44                     0.26
+Debre Zebit                 31.73                     0.27                    18.61                     0.18
+Dessie                      28.43                     0.19                    14.23                     0.27
+Kobo                        40.77                     0.25                    22.43                     0.19
+Koke Ager                   52.67                     0.67                    33.02                     0.43
+Lalibela                    49.31                     0.93                    19.89                     0.57
+Mekane selam                15.27                     0.22                    13.12                     0.20
+Mersa                       23.46                     0.28                    21.45                     0.17
+Wegel Tena                  28.39                     0.12                    19.03                     0.15
+Wereillu                    14.78                     0.14                    16.4                      0.19
+https://doi.org/10.1371/journal.pone.0312889.t004
+
+                                       rainfall at the chosen stations ranged from 22.5% at Dessie to 39.8% at Kobo, and it varied
+                                       from roughly 842.88 mm at Lalibela to 1075.93 mm at Wereilu.
+                                         The gridded data set’s annual rainfall ranges from 695.83 mm at Kobo to 1086 mm at Wer-
+                                       eilu while the coefficient of variation (CV) from the same data set ranges from 13.9% at Mersa
+                                       to 33.4% at Debre Zebit. While the discrepancy is within the lower limits of 0.5–5% for Wer-
+                                       eillu, Dessie, Ajbar, and Lalibela, the CV from the station data at Kobo is about double that
+                                       observed with CHIRPS. The mean monthly rainfall amount from gridded data improved sig-
+                                       nificantly and matched well with observed data after bias correction (Fig 2). The minimum
+                                       and maximum values of monthly rainfall values from the CHIRPS data sets matched well with
+                                       the observed data after bias correction.
+                                         The statistical indices generated in Table 4 also demonstrate the better fit between the
+                                       observed and gridded data set. After bias correction, there were 70% of locations with fewer
+                                       than 20% MAPE values, a considerable improvement according to CHIRPS estimates, as
+                                       opposed to 40% before bias correction. A minor decline in the error residuals with bias correc-
+                                       tion has also been noted in the average difference in the NRMSE values between the gridded
+                                       and observed data sets. The number of places with an NRMSE value of less than 0.2 grew from
+                                       3 to 5 or from 30 to 50%, indicating an improvement.
+
+                                       Spatio- temporal distribution of rainfall in the study area
+                                         Monthly distribution of rainfall. The spatial distribution of monthly rainfall in the
+                                       Wollo area from 1981 to 2022 is shown in Fig 4. Most of the study area experiences rain from
+                                       March to May, a brief but significant rainy season for many areas, and from July to September,
+                                       the main rainy season with the heaviest rainfall in July and August. During the main rainy sea-
+                                       son, some areas of the region receive up to 350 mm of rainfall each month.
+                                         The spatiotemporal distribution of monthly rainfall is significantly influenced by altitude
+                                       and ruggedness of the terrain. As a result, the study area’s northeastern districts, including
+                                       Raya Kobo, Habru, Werebabo, and Kalu, continue to lack moisture. On the other hand, the
+                                       monthly rainfall in the northeast region of the study area decreased during the main rainy sea-
+                                       son (Fig 3). Since many parts of Ethiopia receive summer rainfall thanks to the equatorial west-
+                                       erlies, which pass through this portion of the study area, topography undoubtedly affects the
+                                       study area’s rainfall patterns both spatially and temporally. The study reveals that June through
+                                       August has a high concentration of rainfall, demonstrating the study area’s high temporal vari-
+                                       ability in rainfall. This suggests that there is a higher monthly as well as inter-seasonal variabil-
+                                       ity in the study area.
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0312889 January 24, 2025                                                 11 / 29

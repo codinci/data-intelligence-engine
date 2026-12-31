@@ -1,0 +1,54 @@
+                                                                                  Drought and rainfall trend analysis in Southeast Florida
+
+                                      where Ds is the drought severity, n is drought duration, and i is SPI values of successive
+                                      months of the given SPI-x such that the SPI is negative.
+                                         Drought frequency analysis. The Fourier transform is used to calculate the frequency of
+                                      wet-dry cycles evaluated by SPI-x [38]. For such hydrological data with equal sampling interval
+                                      and specific period, the Discrete Fourier Transform (DFT) frequency analysis is commonly
+                                      applied [38,39]:
+                                                                             PN�
+                                                                                       i²Npkj
+                                                                        Xj ¼    k¼₀¹xke�                                    ð3Þ
+
+                                                                                                      pffiffiffiffiffiffi
+                                                          k ¼ 0;1;...;N � 1; j ¼ 0;1;...;N � 1; i ¼     � 1
+
+                                      where Xj is the jth discrete frequency component of the SPI-x time sequence Xk, and N is the
+                                      total numbr of data.
+                                         Alternatively, the transform result can be interpreted by using the amplitude spectra or
+                                      power spectral density (PSD). The amplitude spectra is a normalized absolute value of the
+                                      complex array, and the PSD is a standardized product of the frequency-domain signal and its
+                                      complex conjugate, given as:
+
+                                                                          A ¼ jXij; and                                     ð4Þ
+                                                                                N
+
+                                                                             XjXj�    jXjj²
+                                                                        Pj ¼ N � N ¼                                        ð5Þ
+                                                                                      N²
+                                      where A is the scaled amplitude spectra, and Pj is the power spectral density.
+
+                                      Results and discussion
+                                      This section contains the trend analyses of monthly, interannual, and yearly rainfall evaluated
+                                      by linear regression and MK trend tests. We present the results of long-term rainfall homoge-
+                                      neity for seasonal and total annual records, the historical drought evaluation, drought severity,
+                                      and drought frequency; and we discuss the implications of rainfall trend and drought to fresh-
+                                      water availability.
+
+                                      Monthly rainfall trend and homogeneity
+                                      There is a decreasing pattern in the monthly rainfall for October, November, January, and
+                                      May, and an increasing pattern for February, March, April, July, December, June, August, and
+                                      September (Fig 3).
+                                         However, only the rainfall trends in October, June, and August are statistically significant
+                                      (Table 2). The decreasing trend in October is 0.91mm/year, while the rainfall for June and
+                                      August are increasing 0.98 mm/year, and 1.1 mm/year, respectively (Table 2).
+                                         The rainfall for June, July, and August showed increases by 1.003mm/year, 0.408 mm/year,
+                                      1.025 mm/year, and 0.711 mm/year, respectively. The calculated test statistics of rainfall for
+                                      June (3.5mm), July (2.1mm), August (4.3mm), and September (2.2mm) indicates the presence
+                                      of a significantly increasing rainfall trend over the recorded period (Table 2).
+                                         The months of May through October contribute the most rainfall to the area (Table 2). Spe-
+                                      cifically, June and August contribute almost 30% of the total annual precipitation. Hence, an
+                                      increasing trend of the rainfall for these months can have a significant impact on the total wet
+                                      season rainfall. Because it is balanced by the increase in earlier months, the decreasing
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0212008 February 12, 2019                                                 7 / 20

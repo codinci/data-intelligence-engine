@@ -1,0 +1,62 @@
+(2022) No. 205; QKHZK (2024) No. 498]. Karst
+Plateau Resources and Environmental Remote
+Sensing Talent Team [BWRLT (2023) No. 14],
+Intelligent Geographic Spatial Information
+Application Engineering Center [BKLH (2023)
+No. 08]. Bijie Scientist Workstation Project
+"Bijie City Scientist Workstation for Mountain
+Resources, Environment, and Disaster
+Research" [BKHPT (2025) NO. 2] The funders
+had no role in study design, data collection and
+analysis, decision to publish, or preparation of
+the manuscript.
+
+Competing interests: The authors have
+declared that no competing interests exist.
+
+health [4–6]. With increasing urbanization, lake ecosystems face growing pressure,
+necessitating comprehensive assessments to safeguard their ecological integrity
+and support the communities that rely on them [7]. Effective management of these
+ecosystems requires a detailed understanding of spatial and temporal variations in
+water quality parameters [8–10]. Such evaluations are critical for identifying pollution
+sources, monitoring nutrient dynamics, and implementing targeted interventions to
+mitigate adverse effects on aquatic life and human health [11,12].
+  Current methodologies for assessing lake water quality incorporate a range of
+physical, chemical, and biological indicators [13,14]. Techniques such as remote
+sensing [15–17], in-situ monitoring [18–21], and ecological modeling [22–25] are
+widely used to measure parameters like nutrient concentrations, dissolved oxygen
+levels, and microbial communities. For instance, GIS enable spatial analysis and
+mapping of water quality parameters [26–28], while the Analytic Hierarchy Process
+(AHP) structures complex decision-making by evaluating alternatives based on mul-
+tiple criteria. Fuzzy set analysis integrates qualitative and quantitative data to assess
+water quality accounting for uncertainty and variability [29–31]. The single-factor
+assessment, focusing on individual parameters such as pH, dissolved oxygen, and
+nutrient levels, remains the most common approach [32]. In contrast, index-based
+methods such as the Water Quality Index (WQI), combine multiple parameters to
+provide a holistic evaluation of water quality [33]. Recent advancements include
+artificial neural networks (ANNs), which use machine learning to model complex
+relationships among water quality variables [34–37]. Despite their utility, these meth-
+ods have limitations. First, limited spatial and temporal resolution may hinder the
+detection of subtle water quality variations across seasons or specific locations. Sec-
+ond, reliance on traditional parameters like pH and nutrients may overlook emerging
+pollutants or ecological indicators. Third, index-based methods oversimplify complex
+interactions among parameters, potentially masking subtle environmental changes.
+Finally, challenges in interpreting data uncertainty and variability can undermine
+assessment reliability.
+  This study addresses these gaps by conducting a comprehensive evaluation of
+eutrophication levels and water quality status in Lake Aha, located in the Karst Pla-
+teau, a region characterized by karst hilly topography. As a typical karst sub-basin
+in central Guiyang, Lake Aha is a critical drinking water source heavily influenced
+by human activities. The Lake is fed by several rivers including the Youyu, Baiyan,
+Jinzhong, Lanni, and Caichong Rivers. The Youyu River basin features forest and
+shrubland in its northeastern, northwestern, and southeastern regions, with mini-
+mal human impact. However, its northern and southwestern areas are dominated
+by agriculture--dry fields and rice paddies--where chemical fertilization and tillage
+signifificantly degrade water quality. Industrial activity, primarily from coal mines,
+accounts for 99% of the industrial pollution in the Youyu River, with wastewater from
+numerous small, abandoned mines causing iron and manganese deposition in the
+riverbed. The Baiyan River basin maintains a relatively healthy ecological environ-
+ment with limited human influence, though surrounding residential areas, dry fields,
+and sloped farmland contribute pollution from domestic wastewater and agricultural
+
+PLOS One | https://doi.org/10.1371/journal.pone.0321562 May 7, 2025                                     2 / 20

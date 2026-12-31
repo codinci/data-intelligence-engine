@@ -1,0 +1,84 @@
+PLOS ONE
+
+   OPEN ACCESS
+
+Citation: Aryal M, Adhikary S (2024) Solid waste
+management practices and challenges in Besisahar
+municipality, Nepal. PLoS ONE 19(3): e0292758.
+https://doi.org/10.1371/journal.pone.0292758
+
+Editor: Noe´ Aguilar-Rivera, Veracruzana University:
+Universidad Veracruzana, MEXICO
+
+Received: February 14, 2023
+
+Accepted: September 27, 2023
+
+Published: March 21, 2024
+
+Peer Review History: PLOS recognizes the
+benefits of transparency in the peer review
+process; therefore, we enable the publication of
+all of the content of peer review and author
+responses alongside final, published articles. The
+editorial history of this article is available here:
+https://doi.org/10.1371/journal.pone.0292758
+
+Copyright: © 2024 Aryal, Adhikary. This is an open
+access article distributed under the terms of the
+Creative CommonsAttribution License, which
+permits unrestricted use, distribution, and
+reproduction in any medium, provided the original
+author and source are credited.
+
+Data Availability Statement: The manuscript
+encompasses all relevant data, along with its
+accompanying Supporting Informationfiles.
+
+Funding: The author(s) received no specific
+funding for this work.
+
+RESEARCH ARTICLE
+Solid waste management practices and
+challenges in Besisahar municipality, Nepal
+
+                 1
+Mahendra Aryal    *, Sanju Adhikary²
+
+1 Departmentof Chemistry, Tribhuvan University, Tri-Chandra Campus, Kathmandu, Nepal, 2 Department
+of Economics, School of Law, Kathmandu University, Dhulikhel,Nepal
+
+* [address left out]
+
+Abstract
+
+This study is a comprehensive assessment of the waste management system in Besisahar
+municipality. Information and some data have been collected from the municipality of Besi-
+sahar, followed by interviews with municipal officials responsible for waste management,
+stakeholders, waste workers, and residents. A total of 230 households, 20 schools, 10 gov-
+ernment and private offices, 10 financial institutions, 60 commercial hotels, restaurants, and
+shops, and 20 medical shops and healthcare institutions, were selected in this study by ran-
+dom sampling. An extensive field study was conducted within all municipal wards and at
+dump sites. The results indicated that 42.14% of solid waste was collected through door-to-
+door collection services, 5.87% was mismanaged in open public places, 11.21% was used
+as compost manure, and the rest was discarded on riverbanks, dug up, and burned. A large
+component of the characterization of household waste consisted of organic waste
+(68.03%), followed by paper/paper products (8.13%), agricultural waste (5.5%), plastic
+(5.21%), construction (3.81%), textile (2.72%), metals (0.54%), glass (1.01%), rubber
+(0.10%), electronic (0.05%), pharmaceutical (0.1%) and others (4.78%) in the Besishahar
+municipality. Solid waste generation was found to be at 197.604 g/capita/day, as revealed
+by cluster sampling in 230 households. Around 4.285 tons-solid waste/day were generated
+in urban areas, while 16.13 tons-solid waste/day was estimated for the whole municipality.
+An important correlation between the parameters of solid waste was found by statistical
+analysis. Currently, solid waste is dumped on riverbanks, open fields, and springs, creating
+environmental and health hazards. The findings of this study will be useful to Besisahar
+municipality and its stakeholders in forming policies that facilitate waste management prac-
+tices in this region and promote sustainable waste management systems.
+
+Introduction
+Minimizing solid waste management (SWM) has become a global challenge due to limited
+resources, an increasing population, and rapid urbanization and industrialization [1]. In devel-
+oping countries, most waste is composed of organic materials, which are generally three times
+higher than in industrialized countries [2]. The improper disposal of electronic waste,
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0292758 March 21, 2024                                                    1 / 23

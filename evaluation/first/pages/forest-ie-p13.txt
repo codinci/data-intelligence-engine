@@ -1,0 +1,48 @@
+Department of Agriculture, Food & the Marine
+2.4 Forest Ownership
+Within the national forest estate there are three main forest ownership categories:
+    1. Public: all State owned forests, mainly Coillte;
+    2. Private (grant-aided): private afforested land which was in receipt of either grant
+       and/or premium since 1980;
+    3. Private (non grant-aided): private forests not in receipt of grant-aid post 1980. Includes
+       areas semi-natural forests that have regenerated naturally and other long-standing
+       plantations on private estate holdings.
+
+For the first time in the history of the state, there are more privately owned forests than publicly
+owned forests. In 2022, 49.1% of forests were in State ownership, a reduction from 50.8% in
+2017 (Table 4). The expansion of the private sector forest cover is a result of afforestation and
+natural expansion of semi-natural forests.
+
+Table 4: Forest ownership in Ireland (NFI, 2022)
+                    Ownership                  Area (ha)        %
+                    Public                      397,364       49.1
+                    Private (grant-aided)       288,497       35.7
+                    Private (non grant-aided)   122,987       15.2
+                    Total                       808,848       100
+
+2.5 Forest composition
+The national forest estate is expanding and now stands at 11.6% of the total land area, with a
+wide variety of forest types present. The majority (88.2%) of the forests are considered stocked
+as there are tree species present. Forest open areas (e.g. firebreaks) and temporarily unstocked
+areas (e.g. areas awaiting replanting) are also present and these are an integral part of the forest
+estate (Table 5).
+
+Sitka spruce is the most common species, occupying 44.6% of the total forest area and over one
+quarter (27%) of the overall forest area contains broadleaves. The percentage of each species is
+also presented in terms of the total stocked forest area (Table 6).
+
+The interpretation of stocked areas of individual species presented in Table 5 and Table 6 needs
+to be carefully considered since many forests contain an intimate mixture of species¹⁹. Methods
+are used to apportion the constituent individual species from these intimate mixtures into the
+total area covered by the forest. The total area of a given species therefore does not represent
+distinct areas of land covered by pure stands of the species but represent the areas of mixed forest
+apportioned to them.
+
+¹⁹ For most NFI statistical outputs, it was more convenient to work with the species groups than with individual species.
+The data would not have been sufficiently representative if processed by species. The species group composition of
+long living broadleaves are as follows: field maple, maple, horse chestnut, strawberry tree, hornbeam, sweet chestnut,
+holly, nothofagus spp., white poplar, black poplar, Turkey oak, red oak, whitebeam, small-leaved lime, large-leaved
+lime, wych elm. The species group composition of short living broadleaves are as follows: crab apple, aspen, cherry,
+blackthorn, goat willow, other willows, mountain ash, and hazel.
+
+                                             7

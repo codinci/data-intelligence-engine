@@ -1,0 +1,36 @@
+Trends in Municipal Solid Waste
+Our MSW, or trash, is comprised of various items consumers throw away. These items include packaging, food,
+yard trimmings, furniture, electronics, tires and appliances. MSW does not include industrial, hazardous or C&D
+waste. Sources of MSW include residential waste, as well as waste from commercial and institutional locations,
+such as restaurants, grocery stores, other businesses, schools, hospitals and industrial facilities. Industrial
+facility waste includes waste from sources such as offices, cafeterias and packaging, but not process waste.
+Over the last few decades, the generation, recycling, composting, combustion with energy recovery and
+landfilling of MSW has changed substantially. Solid waste generation peaked at 4.74 pounds per person per day
+in 2000 and 2005, falling to 4.51 pounds per person per day in 2017. The higher rate of 4.91 pounds per person
+per day in 2018 reflects the change in food waste measurement methodology (See Figure 1 and text box).
+The combined recycling and composting rate increased from less than 10 percent of generated MSW in 1980 to
+35.0 percent in 2017. In 2018, the recycling and composting rate was 32.1 percent (See Figure 2). Without
+including composting, recycling alone rose from 14.5 million tons (9.6 percent of MSW) in 1980 to 69 million
+tons (23.6 percent) in 2018. Although more tons were recycled in 2018 than ever before, the recycling rate
+decreased to the lowest levels since 2006. Composting was negligible in 1980, but it rose to 24.9 million tons in
+2018 (8.5 percent).
+In 2018, for the first time in this report series, EPA revised its food measurement methodology to more fully
+capture flows of excess food and food waste throughout the food system. The resulting category, other food
+management pathways, accounted for 17.7 million tons (6.1 percent) (See Figure 3, Table 2 and text box for
+details).
+Combustion with energy recovery was less than 2 percent of generation in 1980 at 2.8 million tons. In 2018,
+34.6 million tons (11.8 percent of MSW generated) were combusted with energy recovery (See Table 2).
+Since 1990, the total amount of MSW going to landfills has increased by less than one million tons, from 145.3
+million tons in 1990 to 146.1 million tons in 2018 (See Table 2). The net per capita 2018 landfilling rate was 2.4
+pounds per day, which was lower than the 3.2 per capita rate in 1990 (See Table 3).
+
+    New Enhanced Food Measurement Methodology
+    EPA enhanced its food measurement methodology to more fully estimate flows of food throughout the food
+    system. Expanding beyond composting, combustion with energy recovery and landfilling, 2018 estimates
+    include food flowing to a total of nine pathways. The food waste generation estimates for 2018 account for the
+    additional food flowing to the six new pathways which are:
+        - animal feed                     - bio-based materials/biochemical processing
+        - land application                - donation
+        - codigestion/anaerobic digestion  - sewer/wastewater treatment
+
+                                                5

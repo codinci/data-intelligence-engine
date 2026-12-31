@@ -1,0 +1,54 @@
+Water quality index (WQI) calculations
+The WQI is a statistical tool that integrates individual pollutant indices to provide an overall assessment of a water body’s
+pollution level. This method evaluates the extent of pollution, identifies key pollutants, and offers a comprehensive mea-
+sure of water quality. Typically, the WQI assumes that each parameter contributes approximately equally to water quality.
+The calculation involves averaging the individual pollutant indices, reflecting the combined influence of multiple water
+quality parameters relative to their respective standards. Higher WQI values indicate greater pollution and poorer water
+quality, while lower values signify reduced pollution and better water quality. The specific classification standards are
+detailed in Table 2 [45].
+  In this study, six evaluation parameters were selected: pH, dissolved oxygen, permanganate index, ammonia
+nitrogen, total phosphorus, and total nitrogen, using Class III water standards from the Surface Water Quality
+Standard of China [46] as the reference framework [43,45]. Due to the absence of standards for turbidity, transpar-
+ency, chlorophyll-a, and total organic carbon in GB3838–2002, alternative standards were adopted. For turbidity, a
+lake standard of 5 NTU was used [47], sourced from the Reuse of urban recycling water-Water quality standard for
+scenic environment use [48]. For total organic carbon, a standard of 5 mg/L was applied, derived from the Stan-
+dards for drinking water quality was used [48,49]. For transparency and chlorophyll-a, Class III standard values
+of 2.5 m and 0.04 mg/L, respectively, were adopted from the “Suggested Control Indicators for Transparency and
+Chlorophyll in Key Lakes and Reservoirs of Yunnan Province” [50]. The detailed calculation process of WQI is
+shown in S1 File.
+  The calculation formula for the single-factor pollutant index is as follows [51]:
+
+                                                WQIi = ci/cs
+                                                                                                          (1)
+
+where WQIi is the single-factor pollutant index for water quality indicator i, ci is the measured value of water quality indica-
+tor i (mg/L), and cs is the corresponding environmental standard value for water quality indicator i (mg/L).
+  For the Dissolved Oxygen (DO) Pollution Index, the calculation formula is [52]:
+
+                                                  �DOf–DO�
+                                         WQIDO =         DOf ≥ DOs
+                                                  DOf–DOs
+                                                                                                          (2)
+
+                                         WQIDO = 10 – 9DOs DO < DOs
+                                                                                                          (3)
+
+                                                        468
+                                                DOf =
+                                                       316+T
+                                                                                                          (4)
+
+where WQIDO is the pollution index for dissolved oxygen, DO is the actual measured value of dissolved oxygen in mg/L,
+DOs is the water quality standard value for dissolved oxygen in mg/L, DOf is the saturated concentration of dissolved oxy-
+gen in mg/L, and T is the water temperature in °C.
+
+Table 2. Water Quality Index Evaluation Standards.
+WQI                      Grade              Classification Criteria
+WQI < 60                 Excellent          Most indicators are undetected, and a few detected indicators are within standards
+60 ≤ WQI < 80            Good               Most indicators are detected within standards
+80 ≤ WQI < 100           Moderate           A few indicators exceed the standards
+100 ≤ WQI < 200          Poor               A significant portion of indicators exceed the standards
+WQI ≥ 200                Very Poor          A significant portion of indicators exceed the standards by several times or tens of times
+https://doi.org/10.1371/journal.pone.0321562.t002
+
+PLOS One | https://doi.org/10.1371/journal.pone.0321562 May 7, 2025                                     6 / 20

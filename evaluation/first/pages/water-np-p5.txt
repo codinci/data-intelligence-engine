@@ -1,0 +1,56 @@
+PLOS ONE                                                               Spatial variation of water quality index of Ratuwa river and its tributaries
+
+                                           Then, using Eq (2), the quality rating scale Qi was determined for each of the ith parameters.
+                                                                              �        �
+                                                                               Ci � Vi
+                                                                        Qi ¼             � 100                                 ð2Þ
+                                                                                Si � Vi
+
+                                        Where Qi refers to quality rating and Ci, Si, and Vi are the measured concentration, standard
+                                        reference, and ideal values for each parameter respectively. The standard reference values were
+                                        employed by Nepal Drinking Water Quality Standards (NDWQS) and WHO [31, 32]. The
+                                        ideal value of pH = 7.0 and DO = 14.6 was chosen, whereas, for other parameters, it was set to
+                                        zero [33]. The sub-indices were used to calculate WQI, which was obtained using Eq (3).
+                                        Finally, WQI is determined by Eq (4)
+                                                                            SIi ¼ Wr � Qi                                      ð3Þ
+
+                                                                                     n
+                                                                                    X
+                                                                           WQI ¼        ðSIÞi                                  ð4Þ
+                                                                                    i¼1
+
+                                           The WQI and water quality status were classified using the proposed scaling by Nayak and
+                                        Mohanty 2018 [34]. In this scale, a low score represents a good water quality status. According to
+                                        the WQI values, water quality status was divided into five degrees: “excellent” (0–25), “good” (26–
+                                        50), “Poor” (51–75), “very poor” (76–100), and “unsuitable for drinking purposes” above 100.
+
+                                        Results and discussion
+                                        Descriptive statistics of the analyzed elements have been reported in Table 2 including the
+                                        number of observations, means, minima, maxima, and standard deviations. The results of
+                                        measured parameters were compared with the standard values established by WHO and
+                                        NDWQS guidelines.
+
+                                        pH
+                                        pH shows the acidic or basic nature of water. The mild alkaline nature of water at all sites
+                                        except the slightly acidic water of Hariom Colony suggests there may be the presence of
+
+Table 2. Descriptive statistics of water quality parameters of Ratuwa river and its tributaries.
+S.N        Parameters         Unit             No of Obs.       Minimum         Maximum          Mean         Standard Deviation
+1          Temperature        ˚C           6                23.5             38.7            29.05                   5.17
+2          PH                 -            6                6.5              7.9             7.40                    0.50
+3          EC                 μS/cm        6                137              285             239                    54.20
+4          TDS                mg/L         6                91               189             159.17                 36.02
+5          DO                 mg/L         6                3.3              6.5             5.42                    1.20
+6          Turbidity          NTU          6                2.0              11              5.67                    3.79
+7          Nitrate            mg/L         6                <0.05            <0.05           —                       —
+8          Chloride           mg/L         6                1                8               4.17                    2.79
+9          TH                 mg/L         6                29               84              69.67                  20.81
+10         TA                 mg/L         6                47.6             103.70          85.28                  20.07
+11         Sulphate           mg/L         6                3                44              21.50                  13.37
+12         Sodium             mg/L         6                6.65             9.64            7.78                    1.19
+13         Potassium          mg/L         6                4.84             5.98            5.27                    0.43
+14         Calcium            mg/L         6                8.02             30.86           21.38                   7.83
+15         Magnesium          mg/L         6                0.73             7.05            4.17                    2.31
+https://doi.org/10.1371/journal.pone.0285164.t002
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0285164 May 2, 2023                                                           5 / 13

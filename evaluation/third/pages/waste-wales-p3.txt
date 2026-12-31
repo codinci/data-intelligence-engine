@@ -1,0 +1,32 @@
+Local authority municipal (household and non-household) that was
+reused/recycled/composted
+
+The headline recycling rate is defined as: the amount of local authority municipal waste (excluding
+abandoned vehicles) that was sent for reuse, recycling or composting divided by the total amount
+of waste in tonnes collected by or on behalf of local authorities. It includes both household and
+non-household waste. More information about recycling rates can be found on the My Recycling
+Wales website.
+
+The overall recycling rate for Wales increased from 65.7% in 2022-23 to 66.6% in 2023-24.
+
+Figure 2: Percentage of local authority municipal waste prepared for reuse,
+recycling or composting in Wales, 2010-11 to 2023-24
+
+Description of Figure 2: A line chart to show the percentage of local authority municipal waste
+prepared for reuse, recycling or composting in Wales between 2010-11 and 2022-23. The chart
+shows that, generally, both household and non-household recycling rates have increased.
+
+Source: WasteDataFlow
+
+Main points
+
+   •  The household recycling rate increased from 64.3% in 2022-23 to 64.6% in 2023-24.
+
+   •  In the same period, the non-household recycling rate increased by 4.9 percentage points to
+      80.9%.
+
+   •  Household waste accounts for the majority of all municipal waste collected (87%), and
+      therefore changes in household recycling rates have a greater impact on the overall
+      recycling rate than the non-household recycling rate.
+
+                                       3

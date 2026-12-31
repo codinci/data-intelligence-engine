@@ -1,0 +1,38 @@
+PLOS ONE                                                              Spatial variation of water quality index of Ratuwa river and its tributaries
+
+                                       Fig 1. Map of the study area with sampling stations.
+                                       https://doi.org/10.1371/journal.pone.0285164.g001
+
+                                       forest and agricultural land around it with no human settlement and almost free from anthro-
+                                       pogenic activities. Hariom Colony (26o 40⁰ 1.4⁰⁰ N and 87o 41⁰ 35.9⁰⁰ E) was also fixed to repre-
+                                       sent the water quality of the Dipeni River due to anthropogenic activities. The Dipeni river
+                                       always collects domestic and municipal wastes because there is a dense human settlement
+                                       around it. Another sampling station was chosen at Ratuwa Bridge (26o 39⁰ 12.6⁰⁰ N and 87o 42⁰
+                                       13.4⁰⁰ E) at the mainstream. At this spot, some domestic waste was accumulated through the
+                                       drain. Baluwatar (26o 37⁰ 31.5⁰⁰ N and 87o 40⁰ 41.6⁰⁰ E) is located in the mainstream where
+                                       Dipeni river mixed with Ratuwa river and it is choosen to evaluate the change in water quality
+                                       of the mainstream due to Dipeni river. The last station is Setumari (26o 45⁰ 6.6⁰⁰ N and 87o 38⁰
+                                       45.4⁰⁰ E), downstream of the Damak where Mawa river comes to mix with Ratuwa river. This
+                                       point is chosen to find the overall water quality of Ratuwa river due to human activity in
+                                       Damak city. All six sampling locations, including their tributaries, are shown in Fig 1. Only
+                                       Damak section of Ratuwa is the main focus of the study. It has a subtropical monsoon, with
+                                       summer temperatures ranging from 32 to 35˚C, winter temperatures ranging from 8 to 15˚C,
+                                       and an average annual rainfall of 2448 mm [27].
+
+                                       Sample analysis
+                                       The samples were collected from all sites on 17th March 2019 in clean one-liter plastic bottles.
+                                       Sample bottles were first rinsed with sample water, then sealed after sampling, and labeled
+                                       properly on site. The samples were collected by pumping from 5 to10 cm below the surface
+                                       water to avoid contamination of the river basin [28]. The instrument and method used to
+                                       determine fifteen physicochemical parameters are reported in Table 1. The quality control of
+                                       laboratory equipment is according to ISO 17025:2017 documentation process and the detec-
+                                       tion limit for the instrument used for chemical analysis is 0.05mg/L.
+                                         The digital turbidity meter of EI model 331 was used to measure turbidity that has a resolu-
+                                       tion of 1NTU and ranged from 0–1000 NTU with an accuracy of ±3% FS, ±1 digit. The photo-
+                                       diode is used to detect the suspension in the solution and amplified to display on a 3A½ digit
+                                       seven segments LED display.
+                                         The conductivity meter of model PCD-431 is a portable device that can operate up to 50˚C
+                                       and humidity less than 80%. The instrument’s resolution is 1μS/cm while measuring the elec-
+                                       trical conductivity and 1ppm while measuring the TDS and the accuracy is ± (3% F.S. +1digit).
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0285164 May 2, 2023                                                       3 / 13

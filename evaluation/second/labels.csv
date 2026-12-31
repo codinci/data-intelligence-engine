@@ -1,0 +1,57 @@
+document,page,measure,value,period,place,note
+air-cn,9,air_pollution.pm2_5,75.1,2014,CN-BJ,
+air-cn,9,air_pollution.pm2_5,62,2016,CN-BJ,
+air-cn,9,air_pollution.pm2_5,59.4,2016,CN-BJ,optional: winter only
+energy-uk,1,renewable_energy_generation.electricity,136800,2023,GB,
+energy-uk,1,renewable_energy_generation.electricity,143700,2024,GB,
+forest-id,5,forest_cover.area,115307,,?Sipurak,"optional: a baseline, and the page does not say of which year"
+forest-id,5,forest_cover.area,112876,,?Bungo,"optional: a baseline, and the page does not say of which year"
+forest-id,5,forest_cover.area,115721,,?Ipuh,"optional: a baseline, and the page does not say of which year"
+forest-id,5,forest_cover.area,110038,,?RKE,"optional: a baseline, and the page does not say of which year"
+forest-id,8,forest_cover.area,112876.2,2005,?Bungo,
+forest-id,8,forest_cover.area,115307.4,2005,?Sipurak,
+forest-id,8,forest_cover.area,109931.2,2005,?RKE,
+forest-id,8,forest_cover.area,115721.4,2005,?Ipuh,
+forest-id,8,forest_cover.area,109608.6,2009,?Bungo,
+forest-id,8,forest_cover.area,110838.9,2009,?Sipurak,
+forest-id,8,forest_cover.area,108728.5,2009,?RKE,
+forest-id,8,forest_cover.area,113609.1,2009,?Ipuh,
+forest-id,8,forest_cover.area,109182.3,2010,?Bungo,
+forest-id,8,forest_cover.area,110270.4,2010,?Sipurak,
+forest-id,8,forest_cover.area,108506.1,2010,?RKE,
+forest-id,8,forest_cover.area,113142.2,2010,?Ipuh,
+forest-id,8,forest_cover.area,106221.6,2014,?Bungo,
+forest-id,8,forest_cover.area,105972.6,2014,?Sipurak,
+forest-id,8,forest_cover.area,107190.7,2014,?RKE,
+forest-id,8,forest_cover.area,109481.2,2014,?Ipuh,
+forest-cd,2,forest_cover.area,178000000,,?Congo Basin,
+forest-cd,12,forest_cover.area,234258000,1990,?Congo Basin,optional: dense forest only
+forest-cd,12,forest_cover.area,212664100,2000,?Congo Basin,optional: dense forest only
+forest-cd,12,forest_cover.share,56.9,1990,?Congo Basin,optional: dense forest only
+forest-cd,12,forest_cover.share,51.7,2000,?Congo Basin,optional: dense forest only
+rain-us,3,rainfall.total,1507,,?Southeast Florida,
+waste-ie,8,waste_generation.municipal,3200000,2020,IE,
+waste-ie,10,waste_generation.total,16200000,2020,IE,
+waste-ie,10,waste_generation.total,12700000,2012,IE,
+air-hebei,11,air_pollution.pm2_5,41.82,,CN-HE,
+air-hebei,11,air_pollution.pm2_5,58.03,,CN-HE,
+air-xinjiang,3,air_pollution.pm2_5,47,2020,CN-XJ,
+air-xinjiang,14,air_pollution.pm2_5,36.63,2015/2020,?Yining,
+air-xinjiang,14,air_pollution.pm2_5,41.45,2015/2020,?Bole,
+air-xinjiang,14,air_pollution.pm2_5,49.69,2015/2020,?Karamay,
+air-xinjiang,14,air_pollution.pm2_5,49.63,2015/2020,?Urumqi,
+air-xinjiang,14,air_pollution.pm2_5,58.17,2015/2020,?Shihezi,
+air-xinjiang,14,air_pollution.pm2_5,52.44,2015/2020,?Changji,
+air-xinjiang,14,air_pollution.pm2_5,67.26,2015/2020,?Korla,
+air-xinjiang,14,air_pollution.pm2_5,71.08,2015/2020,?Aksu,
+air-xinjiang,14,air_pollution.pm2_5,48.45,2015/2020,?Artux,
+air-xinjiang,14,air_pollution.pm2_5,73.06,2015/2020,?Hotan,
+air-xinjiang,14,air_pollution.pm2_5,61.41,2015/2020,?Kashgar,
+air-xinjiang,14,air_pollution.pm2_5,57.04,2015/2020,?Tur,
+air-xinjiang,14,air_pollution.pm2_5,64.7,2015,CN-XJ,
+air-xinjiang,14,air_pollution.pm2_5,77.8,2016,CN-XJ,
+rain-wollo,4,rainfall.total,500,,?east,the eastern part
+rain-wollo,11,rainfall.total,842.88,,?Lalibela,
+rain-wollo,11,rainfall.total,1075.93,,?Wereilu,
+rain-wollo,11,rainfall.total,695.83,,?Kobo,
+rain-wollo,11,rainfall.total,1086,,?Wer,

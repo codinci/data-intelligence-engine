@@ -1,0 +1,53 @@
+                                                                     Estimate PM₂.₅ Using Generalized Additive Model with Multi-Source Data
+
+                                       conditions with less than 40–50% relative humidity, was also validated in six other locations
+                                       worldwide: Sydney, Delhi, Hong Kong, New York City, and Switzerland, where the linear cor-
+                                       relation coefficient between bin-averaged AOT and PM₂.₅ concentration is 0.96 [22], and
+                                       China [23–26]. Therefore, this product is substantiated by a series of experiments to demon-
+                                       strate that AOT values have strong positive correlations with PM₂.₅ concentrations [27–31].
+                                       However, the relationship between AOT values and PM₂.₅ concentrations is also complex and
+                                       non-linear, as they are both mixture that the ratios of components are different [32–36], and
+                                       the relationship depends on multiple factors such as aerosol concentrations, relative humidity,
+                                       and cloud coverage [22]. Seasonality appeared in the relationship between AOT and PM₂.₅
+                                       concentrations in the experiments conducted in the United States, Guangdong Province, and
+                                       North China [37–39]. In northern China, the strong seasonal variation of the relationship is
+                                       caused by the dominant aerosol types, implying that large dust particles and soil aerosols are
+                                       the primary types in spring and summer, and smoke and soot aerosols are the dominant types
+                                       in autumn and winter [39, 40].
+                                          In addition, gas-phase concentrations such as SO₂ and NO₂ could be the auxiliary variables
+                                       for PM₂.₅ concentrations prediction, since they are the precursor gas contents of secondary
+                                       ions of water-soluble inorganic salts [41], and can share a common emission source, be pro-
+                                       cessed in the atmosphere and partition to the particulate-phase. In China, the mass concentra-
+                                       tions of water-soluble inorganic salts and carbonaceous components make up more than 50%
+                                       of PM₂.₅ [42–44]. Moreover, a few studies showed that the variations of PM₂.₅ concentrations
+                                       were sensitive to meteorological variables [45, 46]. The integrated action of these variables,
+                                       such as temperature, humidity and wind renders PM₂.₅ concentrations highly variable between
+                                       different periods and regions.
+                                          A regular diurnal cycle with two maxima and two minima per day was obvious in the hourly
+                                       PM₂.₅ concentrations of Xi'an City [47].The AOT values during particulate matter events
+                                       including haze, dust storms, straw combustion, and fireworks displays, were twice as large as
+                                       those of normal days [48]. Based on the emissions of organic and elemental carbon, gasoline
+                                       engine exhaust, diesel exhaust and coal burning were the main contributors to PM₂.₅ in fall and
+                                       winter in Xi’an City [49]. In 2010, the concentrations of organic and elemental carbon in PM₂.₅
+                                       in winter were 2.62 and 1.75 times higher than those in summer, primarily due to traffic emis-
+                                       sions and adverse weather conditions [50]. Thus, the variation of PM₂.₅ in Xi’an city was
+                                       related to the above emissions and meteorological conditions.
+                                          For these studies, linear regression analysis is utilized to determine the types of variables
+                                       related to PM₂.₅. However, non-linear relationships between many variables render linear
+                                       regression model descriptions inaccurate. Moreover, due to the complex and various chemical
+                                       components of PM₂.₅ and the potential variables in different places and periods, their relation-
+                                       ships and variation patterns can be inadequate in Xi'an City. For instance, the dominant species
+                                       and their ratios are different for AOT in various seasons and areas, indicating that the relation-
+                                       ships between AOT and PM₂.₅ concentration to be seasonal and non-linear. Additionally, the
+                                       relationships (e.g., the effects, degrees and patterns) between meteorological variables and air
+                                       quality indexes, and PM₂.₅ concentrations are complex. We expect that effects of temperature,
+                                       wind directions and other variables are non-linear. Therefore, to understand the relationships
+                                       among the multiple sources and various types of variables, we will have to use non-linear
+                                       models.
+                                          The objective of this work is to explore statistical relationships between the variables and
+                                       PM₂.₅ concentrations in Xi'an City in 2013, identify the primary variables, and to interpret the
+                                       patterns of the relationships and understand the source patterns on the basis of the spatio-tem-
+                                       poral evolution of PM₂.₅ concentrations. Ground-based monitoring data are provided by sev-
+                                       eral ministries. Satellite remote sensing products will be used as well. Different types of data
+
+PLOS ONE | DOI:10.1371/journal.pone.0142149 November 5, 2015                                                                 3 / 22

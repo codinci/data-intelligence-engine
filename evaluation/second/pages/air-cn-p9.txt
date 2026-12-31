@@ -1,0 +1,53 @@
+PLOS ONE                                                                      Estimating of ground-level PM₂.₅ concentrations over Beijing
+
+                                       autumn. The R² has about 0.08-0.09 increase in different years, and reaches 0.81 in 2014 and
+                                       2015, 0.79 in 2016, demonstrating the effectiveness of BLH correction in autumn. For winter,
+                                       the BLH corrected model achieved a slight improvement in 2014 and 2015 and a significant
+                                       improvement in 2016. However, the R² of the BLH corrected model had a decrease in summer,
+                                       which because higher BLH cannot limit aerosol diffusion, as well as the poor quality of
+                                       MODIS AOD products in summer because of cirrocumulus and rainfall.
+                                         The R² of model III can be interpreted as the correlation between measured PM₂.₅ concen-
+                                       tration and RH corrected AOD. With RH correction separately (Model III), a obvious increase
+                                       of R² are appeared in summer, 2016, from 0.62 to 0.73. However, the results change little in
+                                       other times, and the fluctuation range of R² is within 0.02. When considering BLH and f(RH)
+                                       correction simultaneously (as Model IV), the results are very close to Model II.
+                                         When introduced NDVI, ST and SPD as auxiliary variables, the R² of Model V-VIII in all
+                                       seasons have about 2% increase correspondingly in most situations. Fig 3 show the scatter
+                                       plots and regression results between estimated and measured PM₂.₅ concentration in the dif-
+                                       ferent seasons with the best results among all kinds of modified corrected models. In total, the
+                                       correlation between estimated and measured PM₂.₅ concentration is more higher in spring
+                                       and autumn. The R² are 0.77, 0.74 and 0.84 in spring, 0.69, 0.75 and 0.74 in summer, 0.82, 0.82
+                                       and 0.80 in autumn, 0.70, 0.73 and 0.82 in winter during 2014 to 2016 respectively.
+                                         In our study, even though the complicated PM₂.₅ concentration distribution in Beijing, the
+                                       modified corrected AOD-PM₂.₅ models achieved higher model fitting R² values than those in
+                                       previous studies, e.g., an observation-based algorithm that considers the effect of the main
+                                       aerosol characteristics applied to the Beijing-Tianjin-Hebei region with R² of 0.70 [3], the
+                                       GWR model applied to the whole China mainland with an overall R² of 0.64 [5], an improved
+                                       model applied to the Beijing-Tianjin-Hebei region with an R² of 0.77 [15], satellite-driven
+                                       PM₂.₅ models with VIIRS nighttime data applied to the Beijing-Tianjin-Hebei region with R²
+                                       of 0.75 [19], and NAQPMS data incorporated to MODIS data applied to the Beijing-Tianjin-
+                                       Hebei region from January to December 2017 with seasonal R² values of 0.75, 0.62, 0.80, and
+                                       0.78 in the spring, summer, autumn, and winter, respectively [22].
+                                         Table 3 is comparison between estimated and measured seasonal average PM₂.₅ concentra-
+                                       tion of 15 monitoring stations from 2014 to 2016. Minor difference reflects the good perfor-
+                                       mance of the established models in each season. Table 4. is the comparison of regional average
+                                       PM₂.₅ concentration from 2014 to 2016 over Beijing. In term of interannual seasonal change,
+                                       PM₂.₅ concentration in summer are more lower the other seasons because of a great deal of
+                                       rainfall. PM₂.₅ concentration in spring and winter is general higher than other seasons because
+                                       of low rainfall and home-heating. In term of annual change of PM₂.₅ concentration during
+                                       2014 to 2016, it witnesses a downward trend in the same season. The annual average PM₂.₅
+                                       concentration decrease from 75.1 μg/m³ to 62.0 μg/m³, about a 17% decrease, which confirms
+                                       the effectiveness of a series of stringent clean air actions implemented by the Chinese govern-
+                                       ment from 2013 to 2017 [29]. In 2016 winter, the PM₂.₅ concentration decreased to 59.4 μg/
+                                       m³, which is inspiring.
+                                         The spatial distribution of the seasonal and annual average PM₂.₅ concentration are
+                                       mapped to investigate its spatial distribution characteristics over Beijing during 2014 to
+                                       2017, as shown in Fig 4. The measured average PM₂.₅ concentration is represented as a circle
+                                       using the same color scheme. In Beijing, PM₂.₅ concentration spatial distribution reveals the
+                                       trend of “southeast high and northwest low”. In spring, autumn and winter of 2014, autumn
+                                       and winter of 2015, autumn of 2016, this trend is more obvious. PM₂.₅ concentration of the
+                                       southeast of Beijing during these seasons are higher than 75 μg/m³. This conforms to the
+                                       urbanization level and population distribution in Beijing. Human activities directly affect the
+                                       PM₂.₅ concentration.
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0240430 October 13, 2020                                                  9 / 15

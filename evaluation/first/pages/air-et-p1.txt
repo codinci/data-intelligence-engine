@@ -1,0 +1,82 @@
+PLOS ONE
+
+   OPEN ACCESS
+
+Citation: Taye AE, Chandravanshi BS, Beshah FZ,
+Sahle-Demessie E (2024) Elemental composition
+and health risk assessment of PM₁₀, PM₂.₅, at
+different microenvironments: Addis Ababa,
+Ethiopia. PLoS ONE 19(10): e0309995. https://doi.
+org/10.1371/journal.pone.0309995
+
+Editor: Worradorn Phairuang, Chiang Mai
+University, THAILAND
+
+Received: July 3, 2024
+
+Accepted: August 21, 2024
+
+Published: October 25, 2024
+
+Copyright: This is an open access article, free of all
+copyright, and may be freely reproduced,
+distributed, transmitted, modified, built upon, or
+otherwise used by anyone for any lawful purpose.
+The work is made available under the Creative
+Commons CC0 public domain dedication.
+
+Data Availability Statement: All relevant data are
+within the manuscript and its Supporting
+Information files.
+
+Funding: The author(s) received no specific
+funding for this work.
+
+Competing interests: The authors declare that
+there are no conflicts of interest.
+
+RESEARCH ARTICLE
+Elemental composition and health risk
+assessment of PM₁₀, PM₂.₅, at different
+microenvironments: Addis Ababa, Ethiopia
+
+                        1
+Asamene Embiale Taye     *, Bhagwan Singh Chandravanshi², Feleke Zewge Beshah²,
+Endalkachew Sahle-Demessie³
+
+1 Departmentof Chemistry, College of Natural and Computational Sciences, Woldia University, Woldia,
+Ethiopia, 2 Department of Chemistry, College of Natural and Computational Sciences, Addis Ababa
+University, Addis Ababa, Ethiopia, 3 Department of Chemistry, Missouri University of Science and
+Technology, Rolla, Missouri, United States of America
+
+* [address left out]
+
+Abstract
+
+This study was designed to evaluate the health risks faced by inhabitants living in the slum
+areas of Addis Ababa, Ethiopia. The levels of PM₂.₅ and PM₁₀ and elemental composition of
+the PM₁₀ were measured in indoors (in the kitchen and living room) and outdoors (at the
+roadside). A total of 75 sampling locations (45 indoor and 30 outdoor) were selected for the
+study. The levels of PM₂.₅ and PM₁₀ were determined using an AROCET531S instrument,
+while an universal air pump was used for the sampling of PM₁₀ for the determination of trace
+elements by inductively coupled plasma-optical emission spectroscopy (ICP–OES). The
+health impacts of PMs on the inhabitants of twelve microenvironments (MEs), where they
+spend much of their daily time, were estimated. The total amounts of PM₂.₅ and PM₁₀, and
+trace metals in PM₁₀ found in the nine or twelve MEs ranged from 10.6–119, 128–185, and
+0.007–0.197 μg m⁻³, respectively. According to the United States Environment Protection
+Agency (USEPA) guidelines, ten of the twelve MEs can cause significant health problems
+for inhabitants (HI > 1) due to PM₂.₅ and PM₁₀. Thus, special attention should be given by
+stakeholders/inhabitants to minimize the health impacts on long-term exposure. This study
+assessed the risk of levels of trace elements on the inhabitants who spend most of their
+daily lives. The study revealed that the lifetime cancer risk values for the individual and
+cumulative trace elements were within the tolerable range set by the USEPA guidelines.
+
+Introduction
+Air pollution is major concern in the world due to its impact on the longevity of humans and
+ecosystems [1]. Although the world’s air quality has greatly improved, many regions, especially
+those in developing countries with dense populations, continue to experience poor air quality
+[2,3]. Indoor and outdoor air pollution in low- and middle-income countries accounts for
+99% and 90%, respectively, of the total deaths worldwide [4]. Chronic and acute exposure to
+polluted air causes a variety of health complexities in humans, including premature death,
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0309995 October 25, 2024                                              1 / 19

@@ -1,0 +1,45 @@
+document,page,measure,value,period,place,note
+air-xian,2,air_pollution.pm2_5,133,2013,?Xi,
+energy-trends,14,renewable_energy_generation.share_of_electricity,56.3,2026,GB,optional: only the third quarter
+energy-trends,36,renewable_energy_generation.share_of_electricity,39.8,2021,GB,
+energy-trends,36,renewable_energy_generation.share_of_electricity,52.1,2025,GB,
+env-ni,3,air_pollution.no2,40.6,2012,GB-NIR,urban traffic
+env-ni,3,air_pollution.no2,26.3,2025,GB-NIR,urban traffic
+env-ni,3,carbon_emissions.greenhouse_gases,18200000,2023,GB-NIR,
+env-ni,16,carbon_emissions.greenhouse_gases,18200000,2023,GB-NIR,
+env-ni,16,renewable_energy_generation.share_of_electricity,47,2025,GB-NIR,"optional: share of the consumption"
+env-ni,21,air_pollution.no2,40.6,2012,GB-NIR,urban traffic
+env-ni,21,air_pollution.no2,26.3,2025,GB-NIR,urban traffic
+env-ni,21,air_pollution.no2,27.2,2025,GB-NIR,mean of ten sites
+env-ni,21,air_pollution.pm10,13.1,2025,GB-NIR,urban areas
+env-ni,21,air_pollution.pm10,7.3,2025,?Lough Navar,
+env-ni,21,air_pollution.pm2_5,7.3,2025,GB-NIR,urban areas
+env-ni,21,air_pollution.pm2_5,4.5,2025,?Lough Navar,
+forest-alemsaga,2,forest_cover.area,1030,,?Alemsaga|Alemesaga,
+forest-alemsaga,2,forest_cover.area,245,,?Fogera,optional: a part of that forest
+forest-alemsaga,2,forest_cover.area,785,,?Farta,optional: a part of that forest
+forest-uk,3,forest_cover.area,3286000,2025,GB,
+forest-uk,3,forest_cover.area,1345000,2025,GB-ENG,
+forest-uk,3,forest_cover.area,313000,2025,GB-WLS,
+forest-uk,3,forest_cover.area,1510000,2025,GB-SCT,
+forest-uk,3,forest_cover.area,119000,2025,GB-NIR,
+ghg-uk,1,carbon_emissions.greenhouse_gases,371000000,2024,GB,
+ghg-uk,1,carbon_emissions.greenhouse_gases,385000000,2023,GB,
+ghg-uk,5,carbon_emissions.greenhouse_gases,371000000,2024,GB,
+ghg-uk,5,carbon_emissions.greenhouse_gases,385000000,2023,GB,
+rain-mara,4,rainfall.total,650,,?Mara,southeast of the reserve
+rain-mara,4,rainfall.total,1300,,?Mara,northwest of the reserve
+rain-mara,5,rainfall.total,750,,?Narok,
+rain-mara,5,rainfall.total,350,,?Serengeti,optional: one end of a range
+rain-mara,5,rainfall.total,450,,?Serengeti,optional: one end of a range
+waste-wales,2,waste_generation.municipal,1400000,2023/2024,GB-WLS,
+water-tana,1,water_quality.turbidity,92.7,,?Tana,"optional: highest value, wet season"
+water-tana,1,water_quality.turbidity,30.7,,?Tana,"optional: highest value, dry season"
+water-tana,8,water_quality.ph,7.52,,?Tana|study area,wet season
+water-tana,8,water_quality.ph,7.89,,?Tana|study area,dry season
+water-tana,8,water_quality.turbidity,34.32,,?Tana|study area,wet season
+water-tana,8,water_quality.turbidity,14.43,,?Tana|study area,dry season
+water-tana,8,water_quality.turbidity,5.26,,?Munlight|MU|Bahir Dar,wet season
+water-tana,8,water_quality.turbidity,92.7,,?Qirqos,wet season
+water-tana,8,water_quality.turbidity,4.11,,?Munlight|MU|Bahir Dar,dry season
+water-tana,8,water_quality.turbidity,30.7,,?Qirqos,dry season

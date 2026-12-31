@@ -1,0 +1,17 @@
+Fig 1. Sampling points and location of Aha Lake. Note: Based on the standard map production of the National Natural Geographic Information
+Public Service Platform Tiantu website (GS (2024)0650), the base map boundaries have not been modified. (https://cloudcenter.tianditu.gov.cn/
+administrativeDivision=GS(2024)0650).
+https://doi.org/10.1371/journal.pone.0321562.g001
+
+acidified to pH < 2 and analyzed on the same day, with the pH adjusted to approximately 7 prior to testing. Standards and
+parallel samples were included regularly during analysis, achieving a test accuracy of better than ±5%.
+  Field measurements of total dissolved solids (TDS), salinity, electrical conductivity (EC), dissolved oxygen (DO), and
+pH were performed using a YSI ProPlus multiparameter water quality instrument. Turbidity was measured in situ with the
+HACH 2100P portable turbidity meter, and transparency was assessed using a standard Secchi disk. After collection, lake
+water samples were digested with NaOH and K₂S₂O₈, and total nitrogen (TN) and total phosphorus (TP) were quantified
+by colorimetric methods. Following filtration through a 0.45 μm nitrocellulose membrane, ammonia nitrogen and
+chlorophyll-a were measured. For total organic carbon (TOC) analysis, samples were acidified and aerated to convert
+inorganic carbon to carbon dioxide, which was then removed, before injection into a high-temperature combustion tube.
+The permanganate index was determined by adding a known amount of potassium permanganate and sulfuric acid to the
+
+PLOS One | https://doi.org/10.1371/journal.pone.0321562 May 7, 2025                                     4 / 20

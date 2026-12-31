@@ -1,0 +1,40 @@
+              Ireland’s Final Greenhouse Gas Emissions 1990-2024
+
+              2. Ireland’s Final Greenhouse Gas Emissions in 2024
+
+              Total national greenhouse gas emissions in 2024 (excluding LULUCF) are estimated to be 53.93 million
+              tonnes carbon dioxide equivalent (Mt CO₂eq) which is 1.9% lower (or 1.06 Mt CO₂eq) than emissions in
+              2023 (54.99 Mt CO₂eq) and follows a 6.8% decrease in emissions reported for 2023. Emissions in 2024
+              are 3.3% lower than the historical 1990 baseline. This marks the second successive year these emissions
+              have been under this key international baseline.
+
+              National total emissions including LULUCF decreased by 2.6% to 56.45 Mt CO₂eq. ETS⁴ and ESR emissions
+              decreased by 7.4% and 0.4%, respectively. LULUCF emissions are discussed in more detail in section 4.7.
+
+              Emissions per capita decreased from 10.4 tonnes CO₂eq/person in 2023 to 10.0 tonnes CO₂eq/person in
+              2024. Over the past 10 years, Ireland’s average tonnes of CO₂eq/person is 11.9 tonnes. With recent CSO
+              2024 data showing a population of 5.4 million people and with population projected to increase to 5.7
+              million in 2030, 6.0 million in 2040 and 6.3 million by 2050, per capita emissions need to reduce significantly
+              in order to meet reduction targets. At current per capita emission levels, each additional 500,000 people
+              would contribute an additional five million tonnes of CO₂eq annually.
+
+              The inter-annual change in total greenhouse gas emissions is presented in Figure 1 and sectoral share of
+              emissions (excluding LULUCF) in Figure 2 and Table 4. The annual reduction in 2024 at 1.1 Mt CO₂eq
+              follows a 4.0 Mt CO₂eq reduction in 2023, the largest annual reduction since the economic recession
+              in 2009-2011. Detailed sectoral data are shown in Table A.1 in the Appendix.
+
+              Agriculture is the largest contributor to the overall emissions at 37.9% of the total (excluding LULUCF).
+              Transport and Energy Industries are the second and third largest contributors at 21.8% and 13.3%,
+              respectively. Residential and Manufacturing Combustion emissions account for 10.2% and 8.0%,
+              respectively. These five sectors accounted for 91.2% of national total emissions in 2024. The remainder
+              is made up by the Industrial Processes sector at 3.5%, F-Gases at 1.1%, Commercial Services at 1.4%,
+              Public Services at 1.3% and Waste at 1.5%. Figure 2 shows the contributions from each of the sectors
+              in 1990 and 2024.
+
+              4  ETS emissions in this report refers to CO₂ emissions from stationary installations and from domestic aviation. It does
+                 not include emissions from intra-EU aviation as those are not considered part of Ireland’s total reportable greenhouse
+                 gas emissions.
+
+              Environmental Protection Agency
+
+Page 6

@@ -1,0 +1,16 @@
+                                                                                  Drought and rainfall trend analysis in Southeast Florida
+
+  Fig 1. Location map of the study area. Cartographic Boundary Shape files are freely available at US Census Bureau.
+  https://doi.org/10.1371/journal.pone.0212008.g001
+
+                                      Hydrometeorology
+                                      Southeast Florida has a tropical monsoon climate characterized by hot and humid rainy sum-
+                                      mer, and mild winters. The annual average minimum, mean, and maximum temperatures in
+                                      the area are 15˚C, 26˚C, and 32˚C, respectively. A wide range of temperature with standard
+                                      deviation of 3˚C -6˚C is recorded in the area. Southeast Flori has a bi-modal rainfall distribu-
+                                      tion with a long-term total annual average of 1507 mm. The total annual average potential
+                                      evapotranspiration (ETP) loss in the area ranges from 1220 mm to 1320 mm per year (Fig 2).
+                                         Rainfall in Southeast Florida is highly variable and is driven by local and regional hydrocli-
+                                      matic factors [2]. The area receives rainfall from convective, tropical cyclone, and frontal
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0212008 February 12, 2019                                                 3 / 20

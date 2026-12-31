@@ -1,0 +1,59 @@
+PLOS ONE                                              Elemental composition and health risk assessment of PM₁₀, PM₂.₅, at different microenvironments
+
+Table 1. The time required for all activity (TA), exposure frequency (EF), body weight (BW), exposure longevity (EL), average time (days), intake rate (IR) and
+exposure duration (ED).
+ Code of                           Inhabitants’ activity                        TA (h   EF (days   EL          ED      AT      IR (m³   BW
+   ME                                                                           day-¹)  year⁻¹)    (years)   (days)   (days)   day⁻¹)   (kg)
+‘A’      Cooking Wot using electricity fuel, baking Injera using clean stove, seating in  10.1  104  50.0    2209    18250    20.0     60.7
+         living room for family discussion, and commuting to work in roadside
+‘B       Cooking Wot using kerosene fuel, baking Injera using clean stove, seating in  10.3  104    50.0     2253    18250    20.0     60.7
+         living room for family discussion, and commuting to work in roadside,
+‘C’      Cooking Wot using charcoal fuel, baking Injera using clean stove, seating in  10.5  104    50.0     2297    18250    20.0     60.7
+         living room for family discussion, and commuting to work in roadside
+‘D’      Cooking Wot using electricity fuel, baking Injera using improved stove, seating  10.0  104  50.0    2188    18250    20.0     60.7
+         in living room for family discussion, and commuting to work in roadside
+‘E’      Cooking Wot using kerosene fuel, baking Injera using clean stove, seating in  10.3  104    50.0     2253    18250    20.0     60.7
+         living room for family discussion, and commuting to work in roadside
+‘F’      Cooking Wot using charcoal fuel, baking Injera using improved, seating in living  10.5  104  50.0   2297    18250    20.0     60.7
+         room for family discussion, and commuting to work in roadside,
+‘G’      Cooking Wot using electricity fuel, baking Injera using traditional stove, seating  10.0  104  50.0  2188   18250    20.0     60.7
+         in living room for family discussion, and commuting to work in roadside,
+‘H’      Cooking Wot using kerosene fuel, baking Injera using traditional stove, seating  10.3  104  50.0    2253    18250    20.0     60.7
+         in living room for family discussion, and commuting to work in roadside and
+‘I’      Cooking Wot using charcoal fuel, baking Injera using traditional stove, seating  10.5  104  50.0    2297    18250    20.0     60.7
+         in living room for family discussion, and commuting to work in roadside.
+‘AA’     Cooking Wot using electricity fuel, seating in living room for family discussion,  8.85  365  50.0  6730    18250    20.0     60.7
+         and commuting to work in roadside
+‘BB’     Cooking Wot using kerosene fuel, seating in living room for family discussion,  9.28  365  50.0     7056    18250    20.0     60.7
+         and commuting to work in roadside
+‘CC’     Cooking Wot using charcoal fuel, seating in living room for family discussion,  9.07  365  50.0     6904    18250    20.0     60.7
+         and commuting to work in roadside
+
+Note: TA and EF for each ME were calculated based on the time required for each activity.
+
+https://doi.org/10.1371/journal.pone.0309995.t001
+
+                                           where ADD is the average daily intake (μg kg⁻¹day⁻¹); ED is the exposure duration (days); IR is
+                                           the intake rate (m³ day⁻¹); C is the concentration of pollutant in the air (μg m⁻³); EF is the time
+                                           spent in polluted ME (days year⁻¹); TA is the exposure time spent for all activities (hours day⁻
+                                           1
+                                            ); AT represents the averaging time (DE x 365 days year⁻¹); EL is the length of the exposure
+                                           period (years); 1 day per 24 h is used as the conversion factor; BW is the body weight of inhabi-
+                                           tants (60.7 kg, which is the average weight of an African adult); and RfD for PM₂.₅ and PM₁₀
+                                           are 10 μg m⁻³ and 20 μg m⁻³, respectively [12,28,30]. AT is the average time (67 years, which is
+                                           Ethiopia’s current average life expectancy) [31].
+
+                                           Assessment of the health risk of inhabitants due to trace elements in PM₁₀
+                                           PM₁₀ is a pollutant that significantly impacts human health, causing serious disease and pre-
+                                           mature death worldwide [32]. The air pollutants in general and the trace elements in PM₁₀ can
+                                           enter the human body through three main exposure routes: inhalation, ingestion, and dermal
+                                           absorption [33]. The levels of carcinogenic trace elements, including Cd, As, Pb, Cr, and Ni,
+                                           and noncarcinogenic elements, including Cu, Fe, Zn, and Mn, bound to PM₁₀ were investi-
+                                           gated in this study [34]. The U.S. EPA’s integrated risk analysis framework, as expressed in Eqs
+                                           5–10, has been implemented to estimate the cancer and noncancer risk of inhabitants by ele-
+                                           ments in PM₁₀ via ingestion, inhalation, and dermal contact exposure routes [35].
+                                                                                      C:InhR:ED:EF
+                                                                               Dinh ¼                                                     ð5Þ
+                                                                                          BW:AT
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0309995 October 25, 2024                                                                6 / 19

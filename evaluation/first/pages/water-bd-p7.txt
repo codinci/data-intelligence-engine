@@ -1,0 +1,59 @@
+2.5 Weighted Arithmetic Water Quality Index (WAWQI)
+The overall status of water quality can be known from the WAWQI which based on taking a weighted average of the
+selected parameters and then comparing with the standard limit set for them [43,44]. This index is usually used for the
+evaluation of the affects caused by waste discharge to the surface water as it is quite easy to calculate and its results can
+also be compared between locations. Still, it has some weaknesses, such as the subjective choice of weights and the
+possibility of reducing complex conditions to a single value [23,45–49]. In this study, the WAWQI for the Halda River was
+calculated using twelve parameters: temperature, electrical conductivity (EC), dissolved oxygen (DO), pH, turbidity, total
+suspended solids (TSS), total dissolved solids (TDS), ammonia, chloride, calcium, chemical oxygen demand (COD), and
+biological oxygen demand (BOD₅). The WAWQI is computed using the following equations:
+
+                                                  n
+                                                  i=₁ qiwi
+                                          WQI = �n
+                                                  i=₁ wi
+                                                                                               (3)
+
+Where qi is the quality rating of the ith water quality parameter and wi is the unit weight of that parameter, as shown below.
+
+                                              n
+                                             �
+                                                wi = 1
+                                             i=1
+                                                                                               (4)
+
+In addition, qi can be used to determine the correlation between the contaminated water parameter’s value and the stan-
+dard permitted value.
+
+                                             vi – vio
+                                        qi =        × 100
+                                             si – vio
+                                                                                               (5)
+
+Where, ith parameter’s measured value (vi), ideal value (vio), and standard permitted value (si) are defined. With the excep-
+tion of pH and DO, vio = 0 whenever possible. Specifically, vio = 14.6 mg/L for DO and vio = 7 for pH. There is a negative
+correlation between wi and the suggested criteria, as shown below.
+
+                                                  k
+                                              wi =
+                                                  Si
+                                                                                               (6)
+
+            1
+Where, k = ∑n
+              1
+            i=1  si
+  Weighted arithmetic index values can be classified from 0 to 100. If the value is near 0, then the water is of high quality.
+Extremely low water quality is indicated by values near 100. Table 3 shows the results of the physicochemical parameters,
+with the Bangladesh surface water quality guidelines serving as the standard permitted value for computing the WAWQI.
+The water can be ranked as excellent (0–25), good (26–50), poor (51–75), very poor (76–100), or above (60–100) if it is
+not fit for human consumption [49,50].
+
+2.6 British Columbia Water Quality Index (BCWQI)
+The British Columbia Water Quality Index (BCWQI) was developed in 1995 by the British Columbia Ministry of Envi-
+ronment after assessing more than a hundred water bodies to evaluate their compliance with established water quality
+objectives [21]. This index was designed to measure both how often and by how much the observed values exceed the
+prescribed standards, offering a systematic way to assess goal attainment and compliance trends over long-term monitor-
+ing periods.
+
+PLOS One | https://doi.org/10.1371/journal.pone.0350672 June 18, 2026                         7 / 30

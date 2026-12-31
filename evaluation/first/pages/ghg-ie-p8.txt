@@ -1,0 +1,58 @@
+              Ireland’s Final Greenhouse Gas Emissions 1990-2024
+
+              1. Introduction
+
+              The EPA is responsible for compiling the inventories of greenhouse gas emissions for Ireland and for reporting
+              the data to the relevant European and international institutions. As such, Ireland’s legal reporting obligations
+              require that we submit preliminary and final data for the period 1990-2024 in January 2026, March 2026 to
+              the European Commission and by April 2026 to the United Nations Framework Convention on Climate
+              Change (UNFCCC).
+
+              The EPA published the provisional inventory data in July 2025 to facilitate the early monitoring and reporting
+              processes associated with the National Climate Objective and associated carbon budgets, annual review of
+              the Climate Action Plan and greater level of sectoral reporting and more in-depth assessment and reporting
+              of Policies and Measures.
+
+              The final estimates of Ireland’s greenhouse gas figures for the years 1990-2024 are based on final energy
+              balances provided by the Sustainable Energy Authority of Ireland (SEAI) in October 2025 and the latest
+              available data from other data providers such as the Central Statistics Office and the Department of
+              Agriculture, Food and the Marine (DAFM). These are compiled using methodologies in accordance
+              with UNFCCC reporting guidelines. Verified emissions data from installations within the EU’s Emissions
+              Trading Scheme (ETS) are included.
+
+              Ireland’s Emissions Targets
+
+              Ireland’s EU and National legislative commitments have different emissions reduction requirements and
+              timeframes for achievement. Ireland’s revised 2030 target under the EU’s Effort Sharing Regulation¹ (ESR)
+              is to deliver a 42% reduction of emissions compared to 2005 levels by 2030. There are also annual binding
+              emission allocations over the 2021-2030 period to meet that target. Ireland’s compliance status in 2030 can
+              only be determined when the 2030 inventory is compiled. Under the ESR, two flexibilities may be utilised
+              (use of EU Emissions Trading Scheme allowances and credit from action undertaken in the Land Use, Land
+              Use Change and Forestry (LULUCF) sector) to allow for a fair and cost-efficient achievement of the targets.
+
+              The revised Annex III of the LULUCF Regulation (2023)² sets out Member State LULUCF targets for 2030.
+              Ireland’s target is an emission reduction of 626 kt of CO₂eq by 2030 on an average baseline of 2016 to
+              2018. There is a high degree of uncertainty relating to the estimation of emission/removals from the
+              LULUCF sector, however, significant research is currently underway to address this uncertainty.
+
+              Ireland’s national emission reduction objectives as set out in the Climate Action and Low Carbon
+              Development (Amendment) Act 2021, are to achieve a 51% emissions reduction (including LULUCF) by
+              2030 compared to 2018 and achieve a climate neutral economy by no later than the end of 2050. The Act
+              provides for the establishment of carbon budgets to support achievement of Ireland’s climate ambition. The
+              51% target, relative to 2018, is the primary constraint on carbon budgets over the course of the first two
+              budget periods ending on 31 December 2030; see Table 1. The Climate Action Plan 2025 (CAP 25), and
+              previous CAPs, sets out a major programme of policies and measures that aim to achieve significant
+              progress towards those objectives.
+
+              Ireland’s emissions inventory has been compiled using Global Warming Potentials (GWPs) as specified in
+              the 5th IPCC assessment report (AR5)³. Ireland’s national emissions reduction objective, carbon budgets
+              and European target under the ESR are estimated on an AR5 basis.
+
+              1  Regulation (EU) 2018/842 Annex I: http://data.europa.eu/eli/reg/2018/842/2023-05-16
+              2  Regulation (EU) 2023/839 Annex III: https://data.europa.eu/eli/reg/2023/839/oj
+              3  IPCC, 2013: Climate Change 2013: The Physical Science Basis. Contribution of Working Group I to the Fifth
+                 Assessment Report of the Intergovernmental Panel on Climate Change https://www.ipcc.ch/report/ar5/wg1/
+
+              Environmental Protection Agency
+
+Page 4

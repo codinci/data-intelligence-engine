@@ -1,0 +1,34 @@
+ UK local and regional greenhouse gas emissions statistics, 2005-2023
+ 3 July 2025                                      Accredited Official Statistics
+
+This publication presents the latest estimates of greenhouse gas emissions for local authority
+and Protected Landscape areas in the UK for 2005 to 2023. Emissions are reported against
+the areas where they occurred except for energy supply emissions that are distributed to
+sectors and locations based on where the “end-use” of the energy occurred and emissions
+from waste that have been distributed based on the waste arising in each area.
+The main findings from the statistics are:
+•  Between 2022 and 2023, greenhouse gas emissions decreased in 94% (340) of the 361
+   local authority areas in the UK. This is consistent with the decrease seen in overall UK
+   emissions in 2023. Most of the fall is the result of reduced emissions from electricity supply,
+   reflective of higher electricity imports from France (unlike 2022 when the UK had higher
+   than usual exports), a continued decrease in electricity demand, and an increased share of
+   renewables to meet remaining demand.
+
+•  In 2023, 32% of emissions assigned to local authority areas were attributed to the transport
+   sector, 22% to the domestic sector, 15% to the industry sector, 14% to the agriculture
+   sector, and 8% to the commercial sector. The remaining 9% of emissions were from the
+   waste sector, the public sector, and the land use, land use change and forestry sector.
+
+•  The scale and sources of emissions vary between local authority areas, mainly due to
+   economic and geographical differences. The transport sector had the highest share of
+   emissions in 58% of local authority areas, followed by the domestic sector (19%),
+   agriculture (13%), industry (7%), the commercial sector (2%) and the waste sector (1%).
+
+•  Between 2005 and 2023, emissions fell by 29% in Northern Ireland, 40% in Scotland, 42%
+   in Wales, and 46% in England. The North East of England was the region with the largest
+   proportional fall in emissions over this period, at 67%, in part due to industrial closures.
+
+Figure 1: Greenhouse gas emissions by region, 2005 to 2023
+
+[contact details left out]
+[contact details left out]

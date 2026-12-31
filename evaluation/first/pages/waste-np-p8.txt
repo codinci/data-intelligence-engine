@@ -1,0 +1,56 @@
+PLOS ONE                                                                                                              Solid waste management
+
+Table 5. Assessment of the household waste composition generated in each ward of the Besisahar municipality.
+Waste type     Minimum and maximum          Mean (Kg/day)  Total waste in BM (Kg/day)  %     Statistical parameters
+               waste generation in BM’s
+                                                                                             Median   AVEDEV    STDEV     Skewness  Kurtosis
+               wards
+               Min (Kg/day)   Max (Kg/day)
+Organic         125 (4)*      912 (7)*      449.82          4948.02                   68.03  372      196.82     250.9    0.788     -0.196
+Paper           16.25 (5)*    139 (8)*      58.04           638.5                     8.13   45.1     29.85      39.42    0.941     0.707
+Agricultural    27.35 (3)*    62.89 (11)*   38.31           421.44                    5.5    34.07    7.62       10.44    1.32      2.23
+Plastics        9.3 (4)*      80 (8)*       9.64            412.38                    5.21   37.48    17.55      23.63    0.477     -0.676
+Construction    7.13 (5)*     72.14 (8)*    26.72           293.95                    3.81   17.1     18.54      22.87    1.11      0.201
+Textile         7.5 (5)*      41 (7)*       19.5            214.5                     2.72   12       11.72      13.47    0.736     -1.23
+Metals          1.26 (5)*     8.51 (7)*     3.89            42.84                     0.54   3.79     31.71      2.24     0.586     0.255
+Glass           3.32 (3)*     19 (7)*       7.25            79.84                     1.01   5.1      3.90       5.04     1.32      1.81
+Rubber          0.13 (4)*     3.01 (7)*     0.782           8.61                      0.109  0.26     0.782      1.02     1.45      1.57
+Electronic      0102 (5)*     1.12 (8)*     0.391           4.30                      0.055  0.23     0.293      0.375    1.25      0.728
+Pharmaceutical  0.12 (3)*     3.08 (8)*     0.761           8.374                     0.108  0.35     0.67       0.937    1.64      3.28
+Others          14 (4)*       64 (7)*       32.27           355                       4.78   28       13.07      16.59    0.817     -0.195
+
+Note: *: Total waste generated in respective ward numbers.
+
+https://doi.org/10.1371/journal.pone.0292758.t005
+
+                                              In general, a normal distribution of waste generation has coefficients of skewness and kur-
+                                           tosis of 0 and 3, respectively [11, 23, 24]. An asymmetric distribution is measured by the skew-
+                                           ness coefficient. Perfect symmetry is indicated by a coefficient of zero, while positive and
+                                           negative skewness suggests longer right and left tails. Our values for skewness range from
+                                           0.477 to 1.64, the distribution is moderately skewed and is approximately symmetric. It shows
+                                           that all waste types had a positive skewness (to the right). The kurtosis coefficient measures the
+                                           peakedness or flatness of a distribution. The calculated values of kurtosis range from -0.195 to
+                                           3.28, where positive kurtosis indicates heavier tails and the presence of outliers, while negative
+                                           kurtosis suggests lighter tails and fewer outliers. Overall values of both coefficients showed the
+                                           normal distribution of waste generation in BM.
+                                              Studies have consistently shown that a significant proportion of municipal solid waste is
+                                           organic in nature. The composition of household waste in Jeetpur Simara Sub-Metropolitan
+                                           City was estimated to be 80% organic, 10% plastic, 6% paper, and 4% inert [25]. Among 53
+                                           municipalities in Nepal, organic waste had the highest household waste composition at 66%,
+                                           followed by plastics at 12%, and paper products and paper waste at 9% [9]. Pokhrel and Virara-
+                                           ghavan [1] found that more than 70% of the waste fraction falls into this category. ADB [9]
+                                           reported that organic waste accounts for 56% of the total waste generated, excluding agricul-
+                                           tural waste. In the specific context of Pokhara Metropolitan City, it was found that organic
+                                           waste makes up the largest fraction, constituting 73% of the total waste generated, followed by
+                                           inorganic waste at 24%, and other wastes at 3%. Similar patterns were observed in Janakpurd-
+                                           ham Sub-Metropolitan City, where organic waste comprised the largest fraction, followed by
+                                           inorganic waste and other wastes [20]. Even though the high level of food percentage in Nepal,
+                                           is still lower than in Iran (Rasht city) with a value of 85% [17]. Our findings align with the
+                                           waste composition results reported by Das et al. [26] for Pokhara Metropolitan City.
+
+                                           Pearson correlation matrix between population and various wastes
+                                           The Pearson correlation matrix is a useful tool for analyzing relationships in the field of solid
+                                           waste management. Researchers and waste management professionals can build efficient
+                                           waste management strategies by understanding the relationships between population and
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0292758 March 21, 2024                                                                  8 / 23

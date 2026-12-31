@@ -1,0 +1,38 @@
+PLOS ONE                                                                  Relationship between PM₂.₅ concentration and intensive land use
+
+                                       Fig 4. Calendar chart of daily PM₂.₅ concentration in Hebei Province in 2015.
+                                       https://doi.org/10.1371/journal.pone.0238547.g004
+
+                                       atmospheric environment. With the rise of the air temperature after sunrise, secondary parti-
+                                       cles begin to form, eventually making the peak concentration of particles appear around 8:00–
+                                       10:00, and with the enhancement of the vertical exchange capacity of turbulence, the concen-
+                                       tration of particles decreases. At night, due to surface radiation, the temperature of the air near
+                                       the ground is lower than that of the air far above the ground, which leads to temperature inver-
+                                       sion. The continuous thickening of the inversion layer leads to the accumulation of particulate
+                                       matter and the air pollutants emitted by motor vehicles in the evening peak, which makes the
+                                       concentration of PM₂.₅ increase again.
+                                         Spatial distribution characteristics. Fig 2 shows that the PM₂.₅ concentration in
+                                       Chengde, Zhangjiakou, northern Qinhuangdao is relatively low, while that in Baoding, Shijia-
+                                       zhuang, Xingtai and Handan is relatively high, presenting the trend of a southeast high and
+                                       northwest low.
+                                         With the implementation of engineering projects (such as the west-to-east natural gas
+                                       transmission project and the west-east electricity transmission project) aimed at promoting
+                                       the cross-regional flow of energy, the spatial association of PM₂.₅ emissions in various cities
+                                       has become more universal and extensive, surpassing the "close neighbour" relationship in the
+                                       simple geographical sense and gradually presenting a multi-threaded complex network struc-
+                                       ture. Based on the characteristics, this paper uses the modified gravity model to analyse the
+                                       spatial association of PM₂.₅ and uses social network analysis (SNA) to re-examine the network
+                                       structure of PM₂.₅ in Hebei Province.
+                                         As a commonly used index in SNA, network density can reflect the degree of compactness
+                                       of the PM₂.₅ spatial association network. With the increase of network density, the PM₂.₅ con-
+                                       nection between cities also increases. The density of the whole network can be calculated using
+                                       UCINET software, and the specific results are shown in Fig 5. This study can be divided into
+                                       two periods. In the first period (2000–2010), the density of the PM₂.₅ spatial association net-
+                                       work in Hebei Province decreased from 0.282 to 0.255. In these 11 years, the density of the
+                                       PM₂.₅ spatial association network decreased by 9.57% and the average annual growth rate
+                                       decreased by 0.87%, which shows that the PM₂.₅ pollution spillover phenomenon is weaken-
+                                       ing, and the change range is relatively small. The reason may be the increase in the number of
+                                       days with stationary weather at this stage. To explore whether this result is related to stationary
+                                       weather, the stationary weather index is introduced for analysis. The stationary weather index
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0238547 September 18, 2020                                               10 / 21

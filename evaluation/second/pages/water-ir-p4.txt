@@ -1,0 +1,50 @@
+Table 1. Characteristics of Sampling Stations along the Tajan River.
+Stations   Station    Latitude     Longitude     Land Use          Description
+No.        code                                  Description
+1          S₁         36.26561◦    53.21847◦     Forested headwaters  Downstream of the dam, after the village of Aramesh and after the
+                                                                   first salmon farming in the vicinity of the village of Aramesh
+2          S₂         36.38660◦    53.16596◦     Agricultural      Crossing the village of Nodeh, in front of Farmanbar chicken
+                                                 (rice fields)     slaughterhouse
+3          S₃         36.47786◦    53.09316◦     Industrial        After the wood and paper industries, the boundary between the
+                                                 (paper mills)     crossing of Sangtrashan and Salar Dareh Street
+4          S₄         36.49953◦    53.08270◦     Mixed (urban/     Passing the tanghe Lete, under the bridge crossing the tanghe Lete
+                                                 residential)
+5          S₅         36.56513◦    53.08600◦     Urban             Under Tajen Sari Bridge – North side
+                                                 (bridge crossing)
+6          S₆         36.58488◦    53.08176◦     Industrial (asphalt/  Under the ring bridge of Sari-Gorgan, after Zaytoun residential com-
+                                                 concrete)         plex, former asphalt factory and Irfan Tabaristan concrete company
+7          S₇         36.60512◦    53.09138◦     Wastewater        Aliwak, after the Sari sewage treatment plant, near the water inlet of
+                                                 treatment plant   the Aliwak drainage channel
+8          S₈         36.63589◦    53.10210◦     Industrial        Firouzkandeh, Antibioticsazi St., after Antibiotic factory – near the
+                                                 (pharmaceutical)  sewage outlet of Antibiotic factory
+9          S₉         36.767989◦   53.119148◦    Agricultural (mixed  Sote village, under the bridge, after Arin Sina factory
+                                                 crops)
+10         S₁₀        36.81456◦    53.111550◦    Coastal/estuarine  Farah Abad, after the coastal concrete bridge on the Tajen river and
+                                                                   before the mouth of the river, near the beach
+https://doi.org/10.1371/journal.pone.0324097.t001
+
+microlayer contamination while remaining within the photic zone, 2) ensure consistency with mixing layer dynam-
+ics (confirmed by acoustic Doppler measurements), and 3) minimize diurnal temperature effects observed in top
+10 cm waters. This depth balances representativeness and practicality, aligning with EPA (2024) river sampling
+guidelines [25].
+   Immediately after collection, samples were stored on ice at 4°C and transported to the laboratory for analysis. Sampling
+was conducted during the midpoints of each season to capture representative seasonal variations in water quality and
+DOM composition. This approach ensured a comprehensive understanding of spatial and temporal dynamics within the
+river system.
+   Moreover, River discharge data were obtained from continuous monitoring records maintained by the Mazandaran
+Water Authority to interpret seasonal flow variations.
+
+2.3. Water quality measurements in the Tajan River
+Water quality parameters, including temperature, dissolved oxygen (DO), electrical conductivity (EC), and turbidity, were
+measured in situ during sampling. DO was measured using a portable DO meter (AZ 8403, Thailand), EC was determined
+using an EC-meter (AQUALYTIC, Germany), and turbidity was assessed using a turbidity meter (2100 P Hach, United
+Kingdom). For laboratory analysis, water samples were filtered through 0.45 μm GF/F glass fiber filters to remove partic-
+ulate matter. The filtered samples were then stored at 4°C in a refrigerator to maintain sample integrity until analysis. All
+laboratory analyses were completed within one week of sample collection.
+   Dissolved organic carbon (DOC) concentrations were quantified using a Shimadzu TOC-L CSH analyzer (Japan).
+Chemical Oxygen Demand (COD) was measured using method 5220-D, Total Nitrogen (TN) was determined following
+method 4500-N.C, and Total Phosphorus (TP) was analyzed according to method 4500-P.D, adhering to standard proto-
+cols for accurate quantification. Chlorophyll-a (Chl-a) levels were measured according to the 10200 standard method [26].
+Ultraviolet (UV) absorbance at 254 nm (UV₂₅₄) was measured using a UV spectrophotometer (CE2040, CECIL, England)
+
+PLOS One | https://doi.org/10.1371/journal.pone.0324097 August 5, 2025                                               4 / 18

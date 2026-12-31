@@ -1,0 +1,81 @@
+PLOS ONE
+
+   OPEN ACCESS
+
+Citation: Adane A, Asmerom B (2025) Analysis of
+spatiotemporal distribution, variability, and trends
+of rainfall in Wollo area, Northeastern Ethiopia.
+PLoS ONE 20(1): e0312889. https://doi.org/
+10.1371/journal.pone.0312889
+
+Editor: Majid Niazkar, Euro-Mediterranean Center
+for Climate Change: Fondazione Centro Euro-
+Mediterraneo sui Cambiamenti Climatici, ITALY
+
+Received: April 26, 2024
+
+Accepted: October 10, 2024
+
+Published: January 24, 2025
+
+Copyright: © 2025 Adane, Asmerom. This is an
+open access article distributed under the terms of
+the Creative Commons Attribution License, which
+permits unrestricted use, distribution, and
+reproduction in any medium, provided the original
+author and source are credited.
+
+Data Availability Statement: The data are available
+in the CHIRPs website (https://data.chc.ucsb.edu/
+products/CHIRPS-2.0/).
+
+Funding: The author(s) received no specific
+funding for this work.
+
+Competing interests: The authors have declared
+that no competing interests exist.
+
+RESEARCH ARTICLE
+Analysis of spatiotemporal distribution,
+variability, and trends of rainfall in Wollo area,
+Northeastern Ethiopia
+
+                1
+Asnake Adane     *, Birhanu Asmerom²
+
+1 Departmentof Geography and Environmental Studies, Wollo University, Dessie, Ethiopia, 2 Departmentof
+Physics (Atmospheric Physics), Wollo university, Dessie, Ethiopia
+
+* [address left out]
+
+Abstract
+
+Ethiopia’s agriculture is mostly dependent on rain, though the rainfall distribution and
+amount are varied in spatiotemporal context. The study was conducted to analyze the distri-
+bution, trends, and variability of monthly, seasonal, and annual rainfall data over the Wollo
+area from 1981 to 2022. To accomplish this, the study utilized the Climate Hazards Group
+Infrared Precipitation with Stations version two (CHIRPS-v2) data. Standard Rainfall Anom-
+aly Index (SRA) and Coefficient of Variation (CV) were employed to examine rainfall variabil-
+ity and develop drought indices over southern Ethiopia. The Modified Mann Kendall (MMK)
+test, Sen’s slope estimator and the innovative trend analysis (ITA) were employed to detect
+temporal changes in rainfall trends over the study period. The study found that the area
+experienced considerable rainfall variability and change, resulting in extended drought and
+flood events within the study period. Results from SRA and CV revealed interannual and
+seasonal rainfall variability, with the proportions of years below and above the long-term
+mean being estimated at 56% and 44%, respectively. The MMK test showed that the annual
+rainfall during the Kiremt (summer-main rainy season) had an increasing trend. On the other
+hand, rainfall for the Belg (short rain season for the study area) season and the Bega (win-
+ter) season showed a significantly decreasing trend (p < 0.05). Results from the innovative
+trend analysis (ITA) also revealed that the annual and seasonal rainfall trends exhibited dif-
+ferent trends in varied magnitude for different stations. On a spatial basis, the eastern and
+northeastern regions of the study area showed trends of increasing rainfall during the Kiremt
+(JJA). Decision-makers and development planners need to design strategies to mitigate the
+risks posed by changes in rainfall variability and distribution and enhance community adap-
+tation and mitigation capacities in Wollo, Ethiopia.
+
+Background
+Socio-ecological systems across the world are being disrupted due to climate change and vari-
+ability. Although climate change is a global issue, different countries, continents, and socioeco-
+nomic levels may experience varying degrees of adverse effects from climate change [1]. East
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0312889 January 24, 2025                                               1 / 29

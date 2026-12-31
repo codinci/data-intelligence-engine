@@ -1,0 +1,59 @@
+PLOS ONE                                                              Design and implementation of a Li River WQMAS based on outlier data analysis
+
+Zou are the funders and have the role in study
+                                           disposal, emissions from garbage, mineral extraction, and the excessive use of fertilizers and
+design, data collection and analysis, decision to
+                                           pesticides in agriculture. Human activities have become major contributors to water pollution,
+publish, or preparation of the manuscript.
+                                           with approximately 50% of untreated wastewater being discharged directly into rivers or
+Competing interests: The authors have declared
+                                           oceans, leading to severe ecological damage and long-term consequences [3]. Seasonal rainfall
+that no competing interests exist.
+                                           and other natural processes can lead to increased river pollution through surface runoff, which
+                                           contributes to the deterioration of water quality. Therefore, monitoring water quality is of the
+                                           utmost importance. This study monitors the Li River, which is a true gem in Guilin’s natural
+                                           landscape, and its breathtaking views have long been renowned worldwide. Recognizing the
+                                           importance of this natural beauty, stating that the Li River is a natural heritage shared by all
+                                           humanity, we must take good care of it. To further fortify the accomplishments of previous
+                                           governance efforts, it is imperative to conduct water quality monitoring and analysis of the Li
+                                           River. This undertaking holds considerable implications for the continued preservation of the
+                                           river’s ecological integrity and the sustainability of the surrounding ecosystem.
+                                              The monitoring and assessment of water quality represents a multifaceted process that
+                                           encompasses a range of indicators. These indicators include temperature, pH, conductivity,
+                                           TDS (Total Dissolved Solids), turbidity, total alkalinity, organic substances (such as ammonia
+                                           nitrogen, dissolved oxygen, chemical oxygen demand, nitrate, and phosphate), and Escheri-
+                                           chia coli, among others. Scholars select water quality parameters for their studies based on
+                                           their research requirements. The principal indicators of water quality incorporate PH, Tem-
+                                           perature, Chemical oxygen demand, Turbidity, Conductivity, and TDS. A partial analysis of
+                                           these indicators is provided herein, along with the associated national measurement standards
+                                           as displayed in Table 1.
+                                              The national standard GB 3838–2002 prescribes a method for measuring water temperature
+                                           in bodies of water such as rivers and lakes. In compliance with the national standard HJ1147-
+                                           2020, the glass electrode method is utilized to measure PH, and water turbidity is measured
+                                           using the turbidimetric method in accordance with the national standard HJ 1075–2019. The
+                                           methodology for measuring conductivity is specified in the national standard JJG 376–2007.
+                                           Additionally, the maximum permissible value for TDS in water samples is specified in
+                                           GB5749-2022. The national standard HJ/T 91–2022 delineates the environmental quality
+
+Table 1. Emission limit values for indicators of rural domestic sewage.
+No    Indicators    National                                                     Description
+                    standard
+1    Temperature  GB 3838–2002   Human-induced changes in environmental water temperature should be limited to:
+                                 Weekly average maximum temperature increase �1˚C,
+                                 Weekly average maximum temperature decrease �2˚C.
+2    PH          HJ1147-2020     The PH range deemed acceptable for surface water is typically between 6 and 9, whereas the PH range commonly observed in
+                                 urban drinking water falls within the interval of 6.5 to 8.5.
+3    Turbidity   HJ 1075–2019    1. According to the national standard for potable water, the turbidity must not surpass 1 NTU, although in cases where the water
+                                 source and water treatment technology impose restrictions, a maximum of 3 NTU is allowed.
+                                 2. Small water treatment facilities should be a minimum of turbidity less than 5 NTU, preferably less than 1 NTU [4].
+                                 3. When the turbidity exceeds 1 but is less than 5, it should be set to moderate, and when it exceeds 5, it should be set to high.
+4    Conductivity  JJG 376–2007  1. Conductivity is deemed a significant parameter as it can serve as an indicator for several other parameters, including total
+                                 dissolved solids, salinity, and the total ion concentration present in the solution.
+                                 2. When the conductivity value is less than 1200 μS/cm, it is of good quality. When the value is between 1200 and 2000 μS/cm, it
+                                 is considered moderate. If the value exceeds 2000 μS/cm, it is considered excessive [4].
+5    TDS         GB5749-2022     1. TDS can be cross-validated with the conductivity parameter.
+                                 2. When the TDS is less than 600 mg/L, it is of good quality. When the value is between 600 and 1,000 mg/L, it is considered
+                                 moderate. If the value exceeds 1,000 mg/L, it is considered excessive [4].
+https://doi.org/10.1371/journal.pone.0299435.t001
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0299435 March 18, 2024                                                                  2 / 36

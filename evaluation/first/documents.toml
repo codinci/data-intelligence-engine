@@ -1,0 +1,75 @@
+# The reports that the labels are from. "pages" holds the text of the labelled pages, as the
+# engine reads it, copied under the licence of each report.
+# "country" is what the person who uploads the report says about it.
+
+[forest-ie]
+country = "IE"
+title = "Forest Statistics Ireland 2023"
+author = "Department of Agriculture, Food and the Marine, Ireland"
+url = "https://teagasc.ie/wp-content/uploads/2025/05/Forest-Statistics-Ireland-2023-4.pdf"
+licence = "Re-use of Public Sector Information, CC BY 4.0: https://www.gov.ie/en/department-of-agriculture-food-and-the-marine/publications/re-use-of-public-sector-information"
+sha256 = "7494a7943c04350557b1573ff2fb40f5e81a75c64c69dcb7790836346c30d96f"
+
+[ghg-ie]
+country = "IE"
+title = "Ireland's Final Greenhouse Gas Emissions 1990-2024"
+author = "Environmental Protection Agency, Ireland"
+url = "https://www.epa.ie/publications/monitoring--assessment/climate-change/air-emissions/EPA-Final-GHG-Emissions-Report-1990-2024.pdf"
+licence = "May be reproduced if the source is acknowledged"
+sha256 = "1cf507b960bae8780ca7167bb1a5a0db84bb67db7c9155f40437f3025220cfaa"
+
+[energy-ie]
+country = "IE"
+title = "Energy in Ireland 2024"
+author = "Sustainable Energy Authority of Ireland"
+url = "https://seai.ie/sites/default/files/publications/energy-in-ireland-2024.pdf"
+licence = "May be reproduced if the source is acknowledged"
+sha256 = "5fb23e924ea0260b375d493d7ee27b95dc270a826f0a382e18388067aadf7872"
+
+[waste-us]
+country = "US"
+title = "Advancing Sustainable Materials Management: 2018 Fact Sheet"
+author = "United States Environmental Protection Agency"
+url = "https://www.epa.gov/sites/default/files/2021-01/documents/2018_ff_fact_sheet_dec_2020_fnl_508.pdf"
+licence = "Work of the United States government, public domain"
+sha256 = "94f6dde3c23054319c89fde6b19e8230d150a0b5e45088a9aace4a1fd5cdcd75"
+
+[waste-np]
+country = "NP"
+title = "Solid waste management practices and challenges in Besisahar municipality, Nepal"
+author = "Aryal M, Adhikary S (2024), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0292758"
+licence = "CC BY 4.0"
+sha256 = "b5b5d1cdb48ae8890dcb82109013e8bc642f3383ef21b3c58724f20e0496732c"
+
+[water-bd]
+country = "BD"
+title = "Assessment of water quality of the Halda River using multiple WQI approaches"
+author = "Karim A and others (2026), PLOS One"
+url = "https://doi.org/10.1371/journal.pone.0350672"
+licence = "CC BY 4.0"
+sha256 = "80574cb2be487127e8c1f5480fcd6219a6687caa1fc69cb08cb90cc776919685"
+
+[water-np]
+country = "NP"
+title = "A preliminary assessment of spatial variation of water quality of Ratuwa river"
+author = "Shrestha AK and others (2023), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0285164"
+licence = "CC BY 4.0"
+sha256 = "1f67046a5c07f171ba1fe1458709be5b78fae68869be62070e5c6c55a35e65ea"
+
+[air-et]
+country = "ET"
+title = "Elemental composition and health risk assessment of PM10, PM2.5, at different microenvironments: Addis Ababa, Ethiopia"
+author = "Taye AE and others (2024), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0309995"
+licence = "CC BY 4.0"
+sha256 = "50dae5c6abeb704da73f7c51166d6335211488f9896f42f35ce4ba1d185d1cda"
+
+[rain-et]
+country = "ET"
+title = "Variability and trend analysis of rainfall and temperature in Bure Zuria District, Northwestern Ethiopia"
+author = "Molla E, Melka Y (2025), PLOS Climate"
+url = "https://doi.org/10.1371/journal.pclm.0000700"
+licence = "CC BY 4.0"
+sha256 = "05784d112896596c3572211986cc58e53a0c407637b88b8ff12385681e0b5c92"

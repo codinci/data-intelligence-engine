@@ -1,0 +1,38 @@
+                                                    Ireland’s Forests – Statistics 2023
+2.3 County Forest Area
+Leitrim is the county with the highest percentage of forest cover (20.1%), while Cork has the
+largest forest area (92,471 ha) (Table 3).
+
+Table 3: Forest Area by County (NFI, 2022)
+                           Forest Area      Percent Forest Cover
+              County
+                              (ha)           within County (%)
+            Carlow            8,803                9.8
+            Cavan            19,635               10.1
+            Clare            57,447               18.0
+            Cork             92,471               12.4
+            Donegal          57,155               11.8
+            Dublin            6,011                6.5
+            Galway           63,795               10.4
+            Kerry            57,540               12.1
+            Kildare          11,196                6.6
+            Kilkenny         20,634               10.0
+            Laois            28,466               16.6
+            Leitrim          32,039               20.1
+            Limerick         28,332               10.5
+            Longford         10,355                9.5
+            Louth             2,428                2.9
+            Mayo             55,736               10.0
+            Meath            13,729                5.9
+            Monaghan          5,997                4.6
+            Offaly           33,351               16.7
+            Roscommon        31,547               12.4
+            Sligo            22,167               12.1
+            Tipperary        52,235               12.3
+            Waterford        27,351               14.9
+            Westmeath        16,759                9.1
+            Wexford          16,200                6.9
+            Wicklow          37,470               18.5
+            Total           808,848
+
+                                      6

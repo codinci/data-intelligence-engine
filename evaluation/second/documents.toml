@@ -1,0 +1,89 @@
+# The reports that the labels are from. "pages" holds the text of the labelled pages, as the
+# engine reads it, copied under the licence of each report.
+
+[air-cn]
+country = "CN"
+title = "Estimation of ground-level PM2.5 concentration using MODIS AOD and corrected regression model over Beijing, China"
+author = "Xu and others (2020), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0240430"
+licence = "CC BY 4.0"
+sha256 = "6d2dac264ed35886e1f25769577fb2c3429276c7bc3861e52ff5a86847fa891e"
+
+[energy-uk]
+country = "GB"
+title = "Regional renewable electricity in 2024"
+author = "Department for Energy Security and Net Zero, United Kingdom"
+url = "https://assets.publishing.service.gov.uk/media/68da6dc6ef1c2f72bc1e4b72/Regional_renewable_electricity_in_2024.pdf"
+licence = "Open Government Licence 3.0"
+sha256 = "563d02d9e11fd1dec44adbb302e385b5a55f08ed72708543aa4af3bd7b59c0e5"
+
+[forest-id]
+country = "ID"
+title = "Population dynamics of threatened felids in response to forest cover change in Sumatra"
+author = "Haidir and others (2020), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0236144"
+licence = "CC BY 4.0"
+sha256 = "5a28512b7063de277390e7d2f8ebb878f5530b8ce76c4a485a644fa86c0cfa31"
+
+[forest-cd]
+title = "Monitoring forest cover and land use change in the Congo Basin under IPCC climate change scenarios"
+author = "Yuh and others (2024), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0311816"
+licence = "CC BY 4.0"
+sha256 = "a40062570eebf5732ee340d648f4bc662f66cc1bf1c686a029b99ffa03f9edf0"
+
+[rain-us]
+country = "US"
+title = "Rainfall trend and variability in Southeast Florida: Implications for freshwater availability in the Everglades"
+author = "Abiy and others (2019), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0212008"
+licence = "CC BY 4.0"
+sha256 = "db1eac8cdcf7aaff6955f785306c64a5ae1f6e75a680374e57a649f96cb85b56"
+
+[waste-ie]
+country = "IE"
+title = "National Waste Statistics: Summary Report for 2020"
+author = "Environmental Protection Agency, Ireland"
+url = "https://www.epa.ie/publications/monitoring--assessment/waste/national-waste-statistics/EPA_National_Waste_Stats_Summary_Report_2020.pdf"
+licence = "May be reproduced if the source is acknowledged"
+sha256 = "d3417c4168349ae1e2c2ebe4b527736158b6b4ccae2f1cfb9aed59282ca45fac"
+
+[water-cn]
+country = "CN"
+title = "Design and implementation of a Li River water quality monitoring and analysis system based on outlier data analysis"
+author = "Lu and others (2024), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0299435"
+licence = "CC BY 4.0"
+sha256 = "f14df6ac97bc85fae2a8ce29ad87a19b6d19603d86557879c7b2a40f1fe94aa9"
+
+[water-ir]
+country = "IR"
+title = "Exploring dissolved organic matter diversity and water quality in the Tajan River using PARAFAC techniques"
+author = "Zazouli and others (2025), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0324097"
+licence = "CC BY 4.0"
+sha256 = "fc5000b8ec3647f47b3da3581c2fa09856bd44db40a95691feae510195483140"
+
+[air-hebei]
+country = "CN"
+title = "Study on the relationship between PM2.5 concentration and intensive land use in Hebei Province based on a spatial regression model"
+author = "Shao and others (2020), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0238547"
+licence = "CC BY 4.0"
+sha256 = "9bfd66583ca56b50ac2602f84281872fd6585edd183f43d3569ab0f543e46197"
+
+[air-xinjiang]
+country = "CN"
+title = "PM2.5 concentration assessment based on geographical and temporal weighted regression model and MCD19A2 from 2015 to 2020 in Xinjiang, China"
+author = "Quan and others (2023), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0285610"
+licence = "CC BY 4.0"
+sha256 = "a84195b943100d6c257ca8c4c392cf211d5d7e652d0570bb0c924da382999170"
+
+[rain-wollo]
+country = "ET"
+title = "Analysis of spatiotemporal distribution, variability, and trends of rainfall in Wollo area, Northeastern Ethiopia"
+author = "Adane and others (2025), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0312889"
+licence = "CC BY 4.0"
+sha256 = "ba692da2b4f0cf7939a4d32baf3293f2c8e30dcf73dcd2020e9121a8b45d1988"

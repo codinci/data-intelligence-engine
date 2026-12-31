@@ -1,0 +1,52 @@
+                                                                             Rainfall trends and variation in the Maasai Mara ecosystem
+
+                                      Victoria, reaching about 750 mm in Narok Town in Kenya and 350–450 mm on the south-
+                                      eastern Serengeti plains in Tanzania [63].
+                                        During the dry season, the seasonal watercourses dry out and the remaining isolated pools,
+                                      ponds, springs and the Mara River, the only permanent river in the Mara-Serengeti ecosystem,
+                                      serve as the only sources of water for wildlife and livestock across the area [71]. As water levels
+                                      drop, the water quality of these remaining sources becomes very poor, in part because wildlife
+                                      concentrate near water as the dry season progresses [71]. Forage quality and quantity progres-
+                                      sively decline with time after the wet season [72]. Consequently, wildebeest migrate back from
+                                      the south-eastern Serengeti Plains to the Mara in Kenya where the dry season rainfall is higher
+                                      [55]. Poor rainfall can force wildebeest to leave these nutrient-rich grass plains in Serengeti
+                                      earlier than usual but increased rainfall can cause them to return earlier [25].
+                                        Direct correlations between rainfall and ENSO appear weak in the Mara-Serengeti ecosys-
+                                      tem [53,73] but major El Niño events can cause substantial mortality of herbivores [74]. Simi-
+                                      larly, La Niña events [50,51] are sometimes followed by marked reductions in herbivore
+                                      biomass [75]. The dominant rainfall cycles in the Mara-Serengeti ecosystem have periods of
+                                      about 5 to 10 years but cycle lengths can vary widely [76].
+                                        In addition to rainfall variability, water flow in the Mara River has been declining as a con-
+                                      sequence of upstream deforestation of the Mau forest and excessive water abstraction for irri-
+                                      gation in Kenya [77].
+
+                                      Data sources and processing
+                                      We obtained total monthly rainfall data for 15 gauges in the Mara spanning 1965–2014 (S1
+                                      Data) and for one gauge for Narok Town spanning 1913–2015 (S2 Data) from the sources
+                                      listed in Table 1. Thirteen of the 15 gauges in the Mara were operated by the World Wide
+                                      Fund for Nature (WWF) and Friends of Conservation (FOC) as part of the Maasai Mara Eco-
+                                      logical Monitoring Programme from 1989 to 2003. The records for 5 of the 15 gauges were
+                                      taken daily and then summed to obtain monthly totals. Rainfall for the other gauges was mea-
+                                      sured at monthly intervals.
+                                        Due to some obvious inconsistencies and discrepancies in the rainfall data sets supplied by
+                                      government institutions, administrative bodies, research institutions and individual research-
+                                      ers [4], the Kenya Meteorological Department verified 93% of the monthly values for Narok
+                                      Town Meteorological Station and 97% of the monthly rainfall values for Keekorok Hydromet
+                                      Station availed to us against the original records that were handwritten either on data cards or
+                                      in ledger books. When data cards were not available, we used the values recorded in the ledger
+                                      books or other digital files. Thus we were able to compile, in our estimation, the most accurate
+                                      historical rainfall dataset available for the study region for 1913–2015. For periods when no
+                                      records were available for any of the gauges in the Mara (e.g. March 1968 to April 1969) we
+                                      imputed total monthly rainfall values using the state space method of Piepho and Ogutu [78].
+                                      Only one missing monthly record (January 2014) was imputed for Narok Town.
+                                        We derived a single time series of rainfall across all available gauges in the Mara after
+                                      adjusting monthly rainfall by the mean monthly rainfall at individual gauges (Eq 3 in S1 Text).
+                                      This method performed best among four different standardisation approaches considered for
+                                      accounting for spatial variation in rainfall in the Mara region (S1 Text). The standardisation
+                                      methods (S1 Fig) were assessed in terms of how well they accounted for the level shift in rain-
+                                      fall due to the closure of several recording stations after 2003 and whether they reproduced the
+                                      well-documented incidences of extreme events in the Mara-Serengeti ecosystem such as the
+                                      extreme floods of 1998, the extreme droughts of 1982 and 2006, and the severe droughts of
+                                      1984, 1993, 1999, 2000 and 2009 [29,75,79–82].
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0202814 September 19, 2018                                             5 / 30

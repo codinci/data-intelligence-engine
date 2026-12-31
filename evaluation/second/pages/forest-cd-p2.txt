@@ -1,0 +1,62 @@
+PLOS ONE
+
+Ecological Society Ecologist for Africa award (Grant
+number: EA21/1322). The funders had no role in
+study design, data collection and analysis, decision
+to publish, or preparation of the manuscript".
+
+Competing interests: The authors have declared
+that no competing interests exist.
+
+                                     Monitoring forest cover and land use change in the Congo Basin
+
+1. Introduction
+Forests cover approximately one third of the Earth’s surface and serve as home to diverse spe-
+cies of plants, animals and fungi, however these ecosystems are threatened due to increased
+human socioeconomic needs and the impacts of climate change [1, 2]. According to the
+United Nations Food and Agricultural Organization (FAO), over 420 million hectares (Mha)
+of forest cover have been lost globally since 1990, with approximately 110 Mha loss between
+2010 and 2020 [3]. Africa alone has lost over 3.9 Mha over the last 10 years, a trend expected to
+continue for the long-term, especially in the Congo Basin where the activities of humans are
+increasing [4], and the effects of climate-driven vegetation change expected to be exercebated
+by socioeconomic land use change activities [5].
+   The tropical forests of the Congo Basin cover approximately 178 Mha [6], and are home to
+over 10,000 plant, 1000 bird, 400 mammal, 280 reptile, and 700 fish species [7]. However, the
+Congo Basin is losing over 1Mha of forest cover per year as a result of often externally operated
+neocolonial economic activities (e.g., industrial logging, small and large-scale clearing for agri-
+culture, and development projects such as the construction of roads and buildings) [2].
+Changes in human population density (used as a partial indicator for a combination of anthro-
+pogenic drivers, impacts and pressures arising from economic neocolonialism) and human-
+driven climate change are also contributing factors in forest declines, land use and land cover
+change (LULCC), and habitat fragmentation and associated loss in habitat connectivity–trends
+that are expected to continue [2, 8]. However, very little has been done to document the
+region’s rapid deforestation and forest degradation, to assess its effects and consequences, or
+to project future forest cover loss to aid in effective planning.
+   Deforestation and forest degradation are major factors contributing to desertification, bio-
+diversity loss, reduction in ecosystem services, and critically, increased global carbon emmis-
+sions [9–13]. For example, between 2001–2019, it has been estimated that globally, over 8.1 ±
+2.5 GtCO2 (gigatonnes of carbon dioxide) were emitted to the atmosphere per year as a result
+of deforestation and forest degradation [12]. Tropical and subtropical regions were estimated
+to contribute over 78% of these emissions, with primary socioeconomic forest disturbance
+activities such as small scale clearing for agriculture and logging in forests, contributing
+between 2–2.4% of all tropical forest carbon emissions [12].
+   The Congo Basin, which functions as a large tropical carbon sink, and where many large-
+scale anthropogenic land use activities are supported by local and externally operated neocolo-
+nial economic practices and policies [2], is a region of the world where issues with Global car-
+bon emissions seem particularly alarming [12]. With an annual loss of approximately 1Mha of
+forest reported for this region, and an anticipated fivefold increase in forest loss expected for
+the future [2], there is an urgent need to monitor and assess long-term deforestation and forest
+degradation patterns in this region. Such monitoring projects could assist the United Nations
+Framework Convention on Climate Change (UNFCCC) REDD+ (Reduce Emissions from
+Deforestation and Forest Degradation) program by providing reliable spatial and quantitative
+data and maps required for establishing long-term mitigation plans. Moreover, forest cover
+loss and land use change problems are expected to negatively affect the livelihoods of most
+rural communities in the tropics (including those in the Congo Basin). Negative impacts
+include reduced access on customary rights to traditional or community forest managed lands
+by country governments, which then lead to increased poverty, hunger, and reduced access to
+non-timber forest medicinal products by forest-dependent communities [11, 14]. In the
+Congo Basin in particular, almost all forested areas are state-owned, and there already exist
+several conflicts between national governments and customary land owners [15], suggesting
+that loss in forest cover could lead to a loss in access to community forests lands, through
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0311816 December 2, 2024                                                  2 / 43

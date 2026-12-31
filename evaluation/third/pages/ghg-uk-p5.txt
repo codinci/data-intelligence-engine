@@ -1,0 +1,38 @@
+2024 UK Greenhouse Gas Emissions, Provisional Figures
+2024 provisional greenhouse gas
+emissions
+
+  In the data tables accompanying this publication, Table 1a shows annual greenhouse gas
+  emissions by source sector and Table 1b shows annual CO2 emissions by source sector.
+  Tables 2a and 2b show greenhouse gas and CO2 emissions totals respectively for
+  individual quarters, and tables 3a and 3b the moving annual totals. Temperature adjusted
+  totals are also shown in each table.
+
+In 2024, total UK net territorial greenhouse gas emissions are provisionally estimated to have
+been 371 MtCO2e, a decrease of 4% from the 2023 estimate of 385 MtCO2e. Total emissions
+were 54% lower than they were in 1990. Carbon dioxide made up around 78% of the 2024
+total. Where they relate to energy use, the provisional emissions estimates are mostly based
+on provisional UK energy statistics. Meanwhile, provisional estimates of other emissions are
+largely based on projections. The rest of this section is focused on trends for the source
+sectors where energy use accounts for the majority of their emissions.
+
+The fall in emissions in 2024 is largely due to reduced gas and coal use in the electricity supply
+and industry sectors. Electricity supply sector emissions are estimated to have fallen by 15% (6
+MtCO2e), owing to lower gas use driven by record high net imports of electricity and increased
+domestic generation from renewable sources. Coal use for electricity generation also fell due
+to the closure of the last coal powered station in September 2024. Industry sector emissions
+are estimated to have fallen by 9% (5 MtCO2e), largely due to blast furnace closures in the
+iron and steel industry and lower coal use across the sector. In addition, domestic transport
+sector emissions are estimated to have fallen by 2% (2 MtCO2e), largely due to a reduction in
+road vehicle diesel use that outweighed increased road vehicle petrol use. Meanwhile,
+buildings and product uses sector emissions are estimated to have increased by 2% (1
+MtCO2e), as result of higher gas use in residential buildings likely driven by an easing of
+energy and other cost pressures.
+
+Figure 1: Percentage change in quarterly greenhouse gas emissions from previous
+year, UK, Q1 2015-Q4 2024
+
+Source:  Table 2a, Provisional UK territorial greenhouse gas emissions statistics 2024 Excel data tables
+Note:  2024 estimates are provisional.
+
+                                                                           5

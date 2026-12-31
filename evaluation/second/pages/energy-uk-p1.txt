@@ -1,0 +1,56 @@
+                            Special article – Energy Trends collection 30 September 2025
+
+Regional renewable electricity in 2024
+
+[contact details left out]
+
+Key headlines
+Renewable generation in the UK increased by 5.1 per cent from 136.8 TWh in 2023 to 143.7 TWh
+in 2024. This was a result of increased wind and plant biomass generation. Within this:
+   •  Generation in England was up 4.4 per cent
+   •  Generation in Northern Ireland was down 6.1 per cent
+   •  Generation in Scotland was up 11.5 per cent
+   •  Generation in Wales was down 8.2 per cent
+
+Overall capacity increased by 7.3 per cent from 56.5 GW at the end of 2023 to 60.6 GW at the end
+of 2024. Within this:
+   •  Capacity in England was up 5.7 per cent
+   •  Capacity in Northern Ireland was up 1.5 per cent
+   •  Capacity in Scotland was up 12.9 per cent
+   •  Capacity in Wales was up 4.1 per cent
+
+Background
+
+This article provides information and analysis on the amount of electricity from renewable
+sources, disaggregated below the UK level. It includes information on capacity, generation, and
+number of operational sites, as well as derived load factors, for the four UK countries, the nine
+English regions and, from 2014, UK Local Authorities. It updates the previously published figures
+in the October 2024 edition of Energy Trends.
+
+These data are consistent with those published in the Digest of United Kingdom Energy Statistics
+2025 (DUKES)¹, and use similar categories². The UK totals for 2024 published here are
+consistent with the figures published in Energy Trends. In addition, data for 2022 and 2023 have
+been revised to reflect DUKES, except for a small revision to solar capacity in 2022 which will be
+revised in DUKES next year.
+
+The UK totals published here are consistent with the figures published in Energy Trends.
+However, there are small differences between the totals published for England, Northern Ireland,
+Scotland and Wales published here and those published in ET 6.1. Some sites cannot be
+allocated to local authorities where it would disclose the generation of individual schemes. This
+leads to some differences for generation between DUKES and these tables for 2022, 2023 and
+2024.
+
+Generation from liquid biofuels (biodiesel) is not included here. This is because there are a
+relatively small number of sites that generate from biodiesel and publishing their totals would be
+disclosive. In total there are:
+   •  55 sites that generate from biodiesel, with 53 in England
+   •  Their total capacity is 35.5 MW
+   •  In 2024, they generated 144 GWh in total (0.1 per cent of total renewable generation).
+
+¹ https://www.gov.uk/government/statistics/renewable-sources-of-energy-chapter-6-digest-of-united-kingdom-
+energy-statistics-dukes
+
+² On occasion, it has been necessary to combine some renewable sources into categories so that information
+about individual sites, provided in confidence to DESNZ, is not disclosed.
+
+                                                                              1

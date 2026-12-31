@@ -1,0 +1,84 @@
+PLOS ONE
+
+   OPEN ACCESS
+
+Citation: Lu Q, Zou J, Ye Y, Wang Z (2024) Design
+and implementation of a Li River water quality
+monitoring and analysis system based on outlier
+data analysis. PLoS ONE 19(3): e0299435.https://
+doi.org/10.1371/journal.pone.0299435
+
+Editor: Sathishkumar Veerappampalayam
+Easwaramoorthy, Sunway University, MALAYSIA
+
+Received: November 1, 2023
+
+Accepted: February 11, 2024
+
+Published: March 18, 2024
+
+Copyright: © 2024 Lu et al. This is an open access
+article distributed under the terms of the Creative
+Commons Attribution License, which permits
+unrestricted use, distribution, and reproduction in
+any medium, provided the original author and
+source are credited.
+
+Data Availability Statement: The data and code
+presented in this study have been deposited in the
+author’s GitHub repository (https://github.com/
+aJanm/Paper-code-and-data/tree/master) to
+facilitate free access.
+
+Funding: This research was funded by The
+National Natural Science Foundation of China
+Project (No. 62166012), the Guangxi Key
+Laboratory of Embedded Technology and
+Intelligent System Foundation, China, and the
+Innovation Project of Guangxi Graduate Education,
+China (No. YCSW2022319). Qirong Lu and Jian
+
+RESEARCH ARTICLE
+Design and implementation of a Li River water
+quality monitoring and analysis system based
+on outlier data analysis
+
+                         1,2
+Qirong Lu¹,², Jian Zou     *, Yingya Ye¹,², Zexin Wang¹,²
+
+1 Collegeof Information Science and Engineering, Guilin University of Technology, Guilin, China, 2 Guangxi
+Key Laboratory of Embedded Technology and Intelligent System, Guilin University of Technology, Guilin,
+China
+
+* [address left out]
+
+Abstract
+
+The detection of water quality indicators such as Temperature, pH, Turbidity, Conductivity,
+and TDS involves five national standard methods. Chemically based measurement tech-
+niques may generate liquid residue, causing secondary pollution. The water quality monitor-
+ing and data analysis system can effectively address the issues that conventional methods
+require multiple pieces of equipment and repeated measurements. This paper analyzes the
+distribution characteristics of the historical data from five sensors at a specific time, displays
+them graphically in real time, and provides an early warning of exceeding the standard; It
+selects four water samples from different sections of the Li River, based on the national
+standard method, the average measurement errors of Temperature, PH, TDS, Conductivity
+and Turbidity are 0.98%, 2.23%, 2.92%, 3.05% and 3.98%.;It further uses the quartile
+method to analyze the outlier data over 100,000 records and five historical periods are
+selected. Experiment results show the system is relatively stable in measuring Tempera-
+ture, PH and TDS, and the proportion of outlier is 0.42%, 0.84% and 1.24%. When Turbidity
+and Conductivity are measured, the proportion is 3.11% and 2.92%. In the experiment of
+using 7 methods to fill outlier, K nearest neighbor algorithm is better than others. The analy-
+sis of data trends, outliers, means, and extreme values assists in making decisions, such as
+updating and maintaining equipment, addressing extreme water quality situations, and
+enhancing regional water quality oversight.
+
+Introduction
+The water quality in rivers is a critical issue that affects human health and well-being. Chemi-
+cals from both human activities and natural sources are entering freshwater lakes and water
+supply systems, resulting in a decline in water quality and posing risks to human health [1].
+According to a report from the World Health Organization, about 159 million people world-
+wide rely on unsafe surface water sources, posing significant health risks [2]. Human activities
+contributing to water quality issues include discharges from septic tanks, improper waste
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0299435 March 18, 2024                                                            1 / 36

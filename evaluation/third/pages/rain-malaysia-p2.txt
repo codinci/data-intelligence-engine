@@ -1,0 +1,52 @@
+collection and analysis, decision to publish, or
+preparation of the manuscript.
+
+Competing interests: The authors have
+declared that no competing interests exist.
+
+1. Introduction
+Malaysia, which is located west of the Maritime Continent, experiences a unique
+climate that is influenced by significant seasonal variations throughout the year [1], as
+well as interannual variations [2–4] and intraseasonal variations [5]. Two distinct mon-
+soon regimes dominate Malaysia’s climate: the boreal winter monsoon, known locally
+as the Northeast Monsoon, is typically associated with wetter conditions, whereas
+the boreal summer monsoon, known locally as the Southwest Monsoon, is compara-
+tively drier. The period of transition between these two monsoons is referred to as the
+inter-monsoon phase [6].
+  The Northeast Monsoon has a significant impact on Malaysia's climate, primarily
+by triggering convection via interactions with the local sea and land breeze circulation
+and through the orographic lifting effect [7]. This impact typically dominates from late
+November to February [6,8–10], and largely affect areas that face the South China
+Sea, such as Peninsular Malaysia's eastern coast. However, Peninsular Malaysia's
+west coast can also be affected [11]. During this period, Peninsular Malaysia's east
+coast experiences a significant increase in rainfall, with approximately 50% of the
+annual precipitation occurring at the beginning of the Northeast Monsoon in Novem-
+ber and December. In years characterized by active monsoon conditions, this contri-
+bution can rise dramatically, with up to 70% of the annual rainfall concentrated within
+these months [12]. This intensified monsoon rainfall has led to widespread flooding,
+resulting in severe mortality, displacement of communities, and damage to infrastruc-
+ture. Looking ahead, the situation is expected to become even more challenging, as
+projections indicate that extreme monsoon rainfall will increase in both frequency and
+intensity, resulting from the ongoing impacts of climate change [13–15].
+  On average, the low-level northeasterly winds during November to February can
+abruptly intensify into episodes of strong and persistent winds about five to six times a
+year. This intensification is caused by the strengthening of the Siberian High-pressure
+system. This results in a phenomenon called ‘cold surge’, which is one of the most
+energetic monsoonal circulation systems [16]. Another prominent circulation feature
+during the Northeast Monsoon season is the Borneo Vortex [17]. These are the two
+primary features that dominate low-level circulation patterns over Malaysia on synoptic
+time scales [5,10,16–18]. Cold surges are pulses of strong northeasterly winds that
+propagate across the South China Sea toward Peninsular Malaysia, which is triggered
+by a strong pressure gradient between the Siberian High and the lower pressures near
+the South China Sea. In addition, the cold surge also enhances the near-surface north-
+easterly winds that rapidly progress southward, with Malaysia’s topography acting as
+a barrier that channels the flow equatorward. These winds begin as dry flows but gain
+moisture while traveling across the South China Sea, becoming more humid by the
+time they reach Malaysia [9,16]. The Borneo Vortex is an anti-clockwise mesoscale cir-
+culation over Borneo and its surrounding regions. It is usually formed through the inter-
+action between shear vorticity induced by northeasterly winds over the South China
+Sea and the relatively weaker winds along the western coast of Borneo [7,17,19]. This
+feature has a significant influence on moisture recirculation, and is frequently related to
+intense latent heat release and deep convection [16].
+
+PLOS Climate | https://doi.org/10.1371/journal.pclm.0000847 June 29, 2026                     2 / 21

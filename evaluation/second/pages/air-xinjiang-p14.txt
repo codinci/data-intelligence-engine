@@ -1,0 +1,53 @@
+PLOS ONE                                                             PM₂.₅ concentration assessment from 2015 to 2020 in Xinjiang, China
+
+                                      altitude areas are less affected by human activities and have more precipitation, which has a
+                                      removal effect on pollutants, so the PM₂.₅ concentration value is lower. Low altitude areas have
+                                      high intensity of human activities and more PM₂.₅ emissions, in addition, the terrain of low
+                                      altitude areas is surrounded by mountains on all sides, which hinders the removal and diffu-
+                                      sion of PM₂.₅, resulting in higher pollution levels of PM₂.₅, such as the Junggar Basin in the
+                                      north and the Tarim Basin in the south. From 2015 to 2020, under the implementation of a
+                                      series of pollution prevention policies such as 《The Action Plan for the Prevention and Con-
+                                      trol of Air Pollution》 and 《The Three-Year Action Plan for Winning the Blue Sky Defense
+                                      War》, the total PM₂.₅ level in Xinjiang was decreasing, and the area of high value areas of
+                                      PM₂.₅ continued to decrease, especially in the Tarim Basin. In addition, taking Tianshan Moun-
+                                      tains as the boundary, the PM₂.₅ concentrations in the south and north of the Tianshan Moun-
+                                      tains are obviously different, thereby showing a geographical distribution pattern of high in the
+                                      southwest and low in the northeast, which is compatible with the research results of Fu et al.
+                                      [44] on the inversion of PM₂.₅ in Xinjiang.
+                                         To investigate the regional peculiarities of PM₂.₅ dispersion in Xinjiang further, the six-year
+                                      average PM₂.₅ value from 2015 to 2020 was calculated (Fig 7). It also analyzes the PM₂.₅ hot
+                                      spots of the urban agglomeration on the northern slope of the Tianshan Mountain, the urban
+                                      agglomeration on the northern slope of Kunlun Mountain and Turpan City in the east of Xin-
+                                      jiang. The urban agglomerations on the north slope of Tianshan Mountains, mainly including
+                                      Yining, Bole, Karamay, Urumqi, Shihezi, and Changji, are located in the Junggar Basin in the
+                                      north of Xinjiang. Their six-year average PM₂.₅ is 36.63μg/m³, 41.45μg/m³, 49.69μg/m³,
+                                      49.63μg/m³, 58.17μg/m³, and 52.44μg/m³. The PM₂.₅ pollution in these areas is mainly related
+                                      to dust weather, industrial emissions in economic activities, and fossil fuel emissions during
+                                      heating period [45]. The urban agglomerations on the northern slope of the Kunlun Moun-
+                                      tains, including Korla, Aksu, Artux, Hotan, and Kashgar, are located at the edge of the Tarim
+                                      Basin in the south of Xinjiang. Their six-year average PM₂.₅ values are 67.26μg/m³, 71.08μg/
+                                      m³, 48.45μg/m³, 73.06μg/m³ and 61.41μg/m³ respectively, which are overall high compared
+                                      with the cities on the northern slope of Tianshan Mountain. The Taklimakan Desert, located
+                                      in the Tarim Basin, is the world’s second biggest movable desert, providing a vast number of
+                                      dust sources for northwest China. [46]. Therefore, under the influence of high temperatures,
+                                      low precipitation, and frequent sandstorms, the PM₂.₅ level in the Tarim Basin becomes
+                                      extremely high [47, 48]. Wind-blown sand erosion in the Tarim Basin is also an important
+                                      contributor to PM₂.₅ [49]. The annual average number of sandstorm days in various regions of
+                                      southern Xinjiang is 0–32 d. Hotan and Korla are areas with high incidence of sandstorms
+                                      [50]. Therefore, PM₂.₅ levels in these regions are often higher than those in other regions. Tur-
+                                      pan in the east of Xinjiang is also a hot spot of PM₂.₅, with an average PM₂.₅ concentration of
+                                      57.04μg/m³ in six years. The area is a basin surrounded by mountains, thereby hindering the
+                                      diffusion of particles. Thus, the PM₂.₅ concentration is relatively high.
+                                         Fig 8 shows that the yearly average concentration change trend of PM₂.₅ in Xinjiang from
+                                      2015 to 2020 takes 2016 as the turning point, showing a single peak distribution. Before 2016,
+                                      the concentration of PM₂.₅ in Xinjiang showed an increasing trend, from 64.7μg/m³ in 2015 to
+                                      77.8μg/m³ in 2016. After 2016, the concentration of PM₂.₅ in Xinjiang has decreased year by
+                                      year, with an average annual decrease of about 10.85μg/m³. The statistics of《The bulletin on
+                                      the ecological environment of Xinjiang Uygur Autonomous Region》from 2015 to 2020 indi-
+                                      cates that with the formulation of the 《2016 Key Points for the Prevention and Control of Air
+                                      pollution in Xinjiang Uygur Autonomous Region》by the people’s Government of Xinjiang
+                                      Uygur Autonomous Region in 2016 and the implementation of the《Action Plan for the Pre-
+                                      vention and Control of Unmanned Air in Xinjiang Autonomous Region》in 2016, the pollution
+                                      prevention and control work has been continuously implemented, and the environmental
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0285610 May 11, 2023                                                  14 / 25

@@ -1,0 +1,52 @@
+PLOS ONE                                                                                              Estimating forest carbon stock
+
+                                       forest health, reflecting its forest stages [3, 4]. Accurate carbon measurements can help guide
+                                       forest management and development efforts to combat climate change by increasing carbon
+                                       storage in soil and forest [5]. Field measurements provide the most reliable forest carbon data;
+                                       but, they are expensive and time-consuming for wide areas [6, 7].
+                                         Remote sensing (RS) has recently emerged as a reliable and effective method of collecting
+                                       data over wide areas, allowing for detailed forest mapping and tracking at both local and
+                                       regional scales [6, 7]. RS, which detects how trees reflect light, can be used to map and track
+                                       plant growth and biomass over time [8], as well as to collect information on forest cover
+                                       change, biomass and carbon stocks [9]. Although it is not possible to quantify forest biomass
+                                       directly, optical remote sensing is sensitive to variables that are correlated with biomass, such
+                                       as tree size, density, and shadow (particularly in infrared wavelengths) [10]. Because of this, it
+                                       is an affordable tool for biomass investigations, providing consistent data collection and a
+                                       respectable level of accuracy at different forest scales [8, 11, 12]. Vegetation indices (VIs) are
+                                       widely used in research to quantify biomass. VIs are used to interpret forest cover on land and
+                                       are derived from satellite data [5].
+                                         Ethiopia is one of the most climate-vulnerable nations, and uncontrolled human actions
+                                       and its effects on several sectors have recently become national issues [13, 14]. Thus, one of the
+                                       areas of Ethiopia covered with forests is Alemsaga Forest. But starting in 1978, it was protected
+                                       with the intention of restoring the deteriorated land, preserving the remaining natural forests,
+                                       and serving as a seed source [13]. The region was transformed into farmlands and grasslands
+                                       due to unlawful operations that occurred between 1990 and 1992, during the government tran-
+                                       sition. Following the country’s political stabilization in 1993, the study zone was once again
+                                       designated as a forest [15].
+                                         While Alemsaga Forest has been studied before [15–17], this study combines the use of
+                                       Geographic Information Systems (GIS) and satellite images (Landsat) to immediately produce
+                                       a map of the forest’s carbon storage that corresponds with ground-based measurement refer-
+                                       ences. Landsat’s free availability, wide coverage, and long history make it an important tool for
+                                       forest assessments [7]. Therefore, this study used Landsat images from 1992 to 2022 to monitor
+                                       forest cover change and estimate carbon storage in Alemsaga forest. The study developed
+                                       models based on satellite-derived vegetation indices (VIs) and validated them with ground
+                                       based measurements.
+
+                                       Materials and methods
+                                       Researchers in this study used a combination of satellite data analysis (including preparing the
+                                       data, classifying land cover, and extracting plant health indicators) with on-the-ground mea-
+                                       surements. They then employed statistical methods to link changes in land use and land cover
+                                       (LULC) to plant health (measured by vegetation indices), biomass and the amount of carbon
+                                       stored (carbon stock). The findings were presented visually through maps and with statistical
+                                       summaries.
+
+                                       Study area description
+                                       The study was conducted on Alemesaga forest (here after called Alemsaga), South Gondar
+                                       Zone, Amhara Region of Northwestern Ethiopia. Alemsaga is found between Farta woreda of
+                                       Qoley, Dengors and, Arengoe kebele and Fogera woreda of Alember zuria kebele. It is located
+                                       at 646 km north of Addis Ababa, 82 km east of Bahir Dar city and 20 km west of Debre Tabor
+                                       town. The forest covers 1030 hectares (ha) including plantation around the edges of the forest
+                                       and Fogera woreda forest conservation area [13]. From this 245 ha is covered by Fogera wor-
+                                       eda and the remaining 785 ha is covered by Farta woreda South Gondar Zone Natural
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0310780 February 6, 2025                                                  2 / 24
