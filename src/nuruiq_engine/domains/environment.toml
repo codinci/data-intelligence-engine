@@ -2,8 +2,19 @@
 # docs/domain-packs.md in the nuruiq repository explains every field.
 format = 1
 key = "environment"
-version = "1.0.0"
+version = "1.1.0"
 name = "Environment"
+# One measure of each indicator that says something about a whole country, the best known first.
+# Water quality is missing: reports state it for a river or a station.
+dashboard = [
+  "forest_cover.share",
+  "carbon_emissions.greenhouse_gases",
+  "renewable_energy_generation.share_of_electricity",
+  "waste_generation.municipal",
+  "air_pollution.pm2_5",
+  "rainfall.total",
+  "biodiversity.threatened_species",
+]
 
 # --- Units -------------------------------------------------------------------
 # A space in a spelling may be missing in a document, or be a line break, "-" or "of". Spellings with

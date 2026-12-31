@@ -86,7 +86,7 @@ def test_figures_are_stored_with_their_source(cms, session):
         "doubts": [],
         "confidence": 0.95,
         "status": "accepted",
-        "pack_version": "1.0.0",
+        "pack_version": "1.1.0",
         "schema_version": 1,
         "conflicts": [],
     }
