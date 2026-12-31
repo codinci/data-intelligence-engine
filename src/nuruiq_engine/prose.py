@@ -191,8 +191,9 @@ QUALIFIER = re.compile(
     rf"{UNMEASURED.pattern}|(?i:\b(?:thousands?|millions?|billions?|excluding|without"
     r"|per capita|would)\b"
     # "1000", "1,000", "1 000s", "10³", "10^3", "in 103 ha" and "'000".
-    r"|(?<![\d.,])10{3,}s?\b|(?<![\d.,])1(?:[\s,.'’]000)+s?\b(?![.,]?\d)|\b10\s?\^\s?\d"
-    r"|\b10[³⁶⁹]|\b(?:in|x|×)\s*10[369]\b|(?<!\d)(?<!\d[\s,.'’])000s?\b)"
+    # "Scale,1000" is one as well: only a comma after a digit belongs to the number.
+    r"|(?<!\d)(?<!\d[.,])(?:10{3,}s?\b|1(?:[\s,.'’]000)+(?:\.0+|s)?\b(?![.,]?\d))"
+    r"|\b10\s?\^\s?\d|\b10[²³⁴-⁹]|\b(?:in|x|×)\s*10[369]\b|(?<!\d)(?<!\d[\s,.'’])000s?\b)"
 )
 MAX_HEADING_WORDS = 12
 # "All values are in thousands", which can be about the figures before it as well.

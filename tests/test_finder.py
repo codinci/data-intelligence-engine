@@ -12,6 +12,7 @@ import pytest
 from nuruiq_engine.domains import packs
 from nuruiq_engine.finder import DOUBTS, Context
 from nuruiq_engine.observations import Finder
+from nuruiq_engine.prose import QUALIFIER
 from nuruiq_engine.sections import SECTION_CHARACTERS, ExtractedSection
 
 
@@ -717,11 +718,30 @@ def test_a_group_holds_until_the_table_ends():
 
 
 @pytest.mark.parametrize(
-    "scale", ["thousands", "'000 ha", "1 000 ha", "10³ ha", "1000s", "10^3 ha"]
+    "row",
+    [
+        "Values in thousands,,",
+        "Values in '000 ha,,",
+        "Values in 1 000 ha,,",
+        '"Values in 1,000.0 ha",,',
+        "Values in 10³ ha,,",
+        "Values in 10⁴ ha,,",
+        "Values in 1000s,,",
+        "Values in 10^3 ha,,",
+        '"Scale factor,1000",,',
+        '"Units,1,000 ha",,',
+    ],
 )
-def test_a_scale_holds_for_all_groups_below(scale):
-    rows = [f"Values in {scale},,", "Kenya,2020,500", "2021,,", "Uganda,2021,600"]
-    assert not any(o.is_certain for o in table("Country,Year,Forest area (ha)", *rows))
+def test_a_scale_holds_for_all_groups_below(row):
+    rows = [row, "Kenya,2020,500", "2021,,", "Uganda,2021,600"]
+    found = table("Country,Year,Forest area (ha)", *rows)
+    assert len(found) == 2
+    assert not any(o.is_certain for o in found)
+
+
+@pytest.mark.parametrize("number", ["1,000,5", "3,1000", "2.1000", "1,000.05", "21000", "5,000"])
+def test_a_long_number_is_no_scale(number):
+    assert QUALIFIER.search(number) is None
 
 
 @pytest.mark.parametrize(
