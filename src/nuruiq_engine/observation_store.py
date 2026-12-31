@@ -369,6 +369,16 @@ def _conflicts(session: Session, ids: Sequence[int]) -> dict[int, list[ConflictO
 def review(session: Session, document_uuid: uuid.UUID, given: ReviewIn) -> dict[str, int] | None:
     """Record a decision about some figures of the newest revision, or about none of them."""
     version = _newest(session, document_uuid, lock=True)
+    # A repeat must not undo what somebody decided after it, and its figures may be gone.
+    if session.scalar(
+        select(ObservationReview.id)
+        .where(
+            ObservationReview.document_id == document_uuid,
+            ObservationReview.decision_id == given.decision_id,
+        )
+        .limit(1)
+    ):
+        return counts(session, version)
     ids = sorted(set(given.ids))
     fingerprints = session.scalars(
         update(Observation)
@@ -386,6 +396,7 @@ def review(session: Session, document_uuid: uuid.UUID, given: ReviewIn) -> dict[
                 "document_id": document_uuid,
                 "sha256": version.sha256,
                 "fingerprint": fingerprint,
+                "decision_id": given.decision_id,
                 "decision": given.decision,
                 "reviewer": given.reviewer,
             }

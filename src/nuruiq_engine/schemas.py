@@ -72,6 +72,8 @@ class ObservationQuery(BaseModel):
 class ReviewIn(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
+    # The same again if the CMS did not get the answer.
+    decision_id: uuid.UUID
     ids: Annotated[list[Annotated[int, Field(gt=0, lt=2**63)]], Field(min_length=1, max_length=100)]
     decision: Literal["confirmed", "rejected"]
     # The UUID of the user in the CMS.

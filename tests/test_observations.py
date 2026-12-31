@@ -39,7 +39,16 @@ def figures(cms, **query):
 
 
 def decide(cms, decision, *ids):
-    return post(cms, "review", {"ids": ids, "decision": decision, "reviewer": EDITOR})
+    return post(cms, "review", decided(decision, *ids))
+
+
+def decided(decision, *ids):
+    return {
+        "decision_id": str(uuid.uuid4()),
+        "ids": ids,
+        "decision": decision,
+        "reviewer": EDITOR,
+    }
 
 
 def test_figures_are_stored_with_their_source(cms, session):
@@ -186,6 +195,26 @@ def test_a_decision_holds_when_the_file_is_read_again(cms, session):
     other = Cms(cms.client)
     publish(other)
     assert figures(other)["counts"]["confirmed"] == 0
+
+
+def test_a_repeated_decision_counts_once(cms, session):
+    publish(cms)
+    ids = [o["id"] for o in figures(cms)["items"]]
+    first = decided("rejected", *ids)
+    assert post(cms, "review", first).status_code == 200
+    decide(cms, "confirmed", *ids)
+    # Also after the file was read again, when no figure has its old ID.
+    for _ in range(2):
+        answer = post(cms, "review", first)
+        assert answer.status_code == 200
+        assert answer.json()["counts"]["confirmed"] == 2
+        worker.process(cms.reprocess().json()["job_id"])
+    assert session.scalar(select(func.count()).select_from(ObservationReview)) == 4
+    # Another document has decisions of its own.
+    other = Cms(cms.client)
+    publish(other)
+    mine = [o["id"] for o in figures(other)["items"]]
+    assert post(other, "review", first | {"ids": mine}).json()["counts"]["rejected"] == 2
 
 
 def test_a_decision_is_about_one_figure_only(cms):
@@ -363,11 +392,18 @@ def test_wrong_queries_are_refused(cms, body):
 
 @pytest.mark.parametrize(
     "change",
-    [{"ids": []}, {"ids": [0]}, {"ids": [1] * 101}, {"decision": "accepted"}, {"reviewer": "me"}],
+    [
+        {"ids": []},
+        {"ids": [0]},
+        {"ids": [1] * 101},
+        {"decision": "accepted"},
+        {"reviewer": "me"},
+        {"decision_id": "1"},
+    ],
 )
 def test_wrong_decisions_are_refused(cms, change):
     publish(cms)
-    body = {"ids": [1], "decision": "confirmed", "reviewer": EDITOR} | change
+    body = decided("confirmed", 1) | change
     assert post(cms, "review", body).status_code == 422
 
 

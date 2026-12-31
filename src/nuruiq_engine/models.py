@@ -228,12 +228,14 @@ class ObservationReview(Base):
             "decision IN ('confirmed', 'rejected')", name="observation_review_decision"
         ),
         Index("observation_review_figure", "document_id", "sha256", "fingerprint", "id"),
+        Index("observation_review_decision_id", "document_id", "decision_id"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("document.id", ondelete="CASCADE"))
     sha256: Mapped[str]
     fingerprint: Mapped[str]
+    decision_id: Mapped[uuid.UUID]
     decision: Mapped[str]
     # The user of the CMS.
     reviewer: Mapped[uuid.UUID]

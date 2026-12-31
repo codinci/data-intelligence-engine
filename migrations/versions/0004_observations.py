@@ -76,6 +76,7 @@ def upgrade() -> None:
         ),
         sa.Column("sha256", sa.Text(), nullable=False),
         sa.Column("fingerprint", sa.Text(), nullable=False),
+        sa.Column("decision_id", sa.Uuid(), nullable=False),
         sa.Column("decision", sa.Text(), nullable=False),
         sa.Column("reviewer", sa.Uuid(), nullable=False),
         sa.Column(
@@ -89,6 +90,9 @@ def upgrade() -> None:
         "observation_review_figure",
         "observation_review",
         ["document_id", "sha256", "fingerprint", "id"],
+    )
+    op.create_index(
+        "observation_review_decision_id", "observation_review", ["document_id", "decision_id"]
     )
 
 
