@@ -404,6 +404,27 @@ def test_a_failing_document_goes_to_the_end(cms, portal, session, opensearch, mo
     assert {str(one.document_id) for one in session.query(SearchChange)} == {bad}
 
 
+def test_failing_documents_do_not_keep_the_worker_busy(cms, portal, monkeypatch):
+    publish(cms, title="Old")
+    entry = search_index.entry
+
+    def too_large(session, document_id):
+        raise MemoryError
+
+    for number in range(4):
+        publish(cms, title=str(number), update=False)
+    monkeypatch.setattr(search_index, "entry", too_large)
+    assert search_index.update_index(0) is False
+    # Those that can be written still get their turn, one with each regular run.
+    good = publish(cms, title="Good", update=False)
+    monkeypatch.setattr(
+        search_index, "entry", lambda s, one: (entry if str(one) == good else too_large)(s, one)
+    )
+    for _ in range(5):
+        search_index.update_index(0)
+    assert sorted(titles(portal)) == ["Good", "Old"]
+
+
 def test_all_countries_are_found_by_name(cms, portal):
     codes = [row["code"] for row in places._rows() if row["kind"] == "country"]
     publish(cms, title="t" * 1000, countries=codes)

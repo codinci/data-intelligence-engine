@@ -297,6 +297,7 @@ def _only_writer(*, wait: bool) -> Iterator[bool]:
 
 def _work(search: OpenSearch, deadline: float) -> bool:
     refused: set[uuid.UUID] = set()
+    total = 0
     while True:
         known = search.indices()
         live = [index for index in known if index.is_live]
@@ -313,14 +314,16 @@ def _work(search: OpenSearch, deadline: float) -> bool:
             continue
         # What changed goes into both, also while the new one is being built. Each of the two
         # steps handles at least one document, so neither can keep the other from its end.
-        has_changes = _apply_changes(search, live + building, refused, deadline)
+        written = _apply_changes(search, live + building, refused, deadline)
+        total += written or 0
         if building and not _copy_more(search, building[0], deadline):
             search.switch(building[0].name, [index.name for index in live])
-        if not has_changes and not building:
+        if written is None and not building:
             return False
         if time.monotonic() > deadline:
-            # Not at once again for those that were refused.
-            return bool(building) or _has_changes(refused)
+            # Not at once again after a run that only met documents that are refused. They would
+            # keep the worker busy for ever. The next regular run looks at them.
+            return bool(building) or (total > 0 and _has_changes(refused))
 
 
 def _has_changes(refused: set[uuid.UUID]) -> bool:
@@ -331,7 +334,8 @@ def _has_changes(refused: set[uuid.UUID]) -> bool:
 
 def _apply_changes(
     search: OpenSearch, indices: list[Index], refused: set[uuid.UUID], deadline: float
-) -> bool:
+) -> int | None:
+    """Returns how many documents were written, or nothing if there were no changes."""
     with session_factory()() as session:
         changes = session.execute(
             select(SearchChange.id, SearchChange.document_id)
@@ -340,7 +344,7 @@ def _apply_changes(
             .limit(BATCH)
         ).all()
     if not changes:
-        return False
+        return None
     ids = list(dict.fromkeys(document_id for _, document_id in changes))
     written, failed = _write(search, indices, ids, deadline)
     refused |= failed
@@ -350,7 +354,7 @@ def _apply_changes(
         session.execute(delete(SearchChange).where(SearchChange.id.in_(done)))
         # Behind all others, or a slow one would use up the time of every run.
         _note(session, failed)
-    return True
+    return len(written)
 
 
 def _copy_more(search: OpenSearch, index: Index, deadline: float) -> bool:
