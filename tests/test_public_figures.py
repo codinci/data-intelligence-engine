@@ -4,9 +4,10 @@ import json
 import uuid
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import text, update
 
 from nuruiq_engine import public_figures
+from nuruiq_engine.models import Observation
 from tests.conftest import Cms
 from tests.test_observations import REPORT, decide, figures, publish
 
@@ -185,10 +186,37 @@ def test_only_the_portal_may_ask(cms):
     assert cms.request("POST", "/v1/observations/search", b"{}").status_code == 401
 
 
-def test_a_query_that_takes_too_long_is_no_empty_answer(portal, monkeypatch):
-    def slow(session, query):
-        session.execute(text("SET LOCAL statement_timeout = '10ms'"))
-        session.execute(text("SELECT pg_sleep(1)"))
+def test_queries_that_take_too_long_together_are_no_empty_answer(cms, portal, monkeypatch):
+    publish(cms)
 
-    monkeypatch.setattr(public_figures, "find", slow)
-    assert portal.request("POST", "/v1/observations/search", b"{}").status_code == 503
+    def slow(session, ids):
+        # Each of them alone would be fast enough.
+        for _ in range(4):
+            session.execute(text("SELECT pg_sleep(0.2)"))
+        return {}
+
+    monkeypatch.setattr(public_figures, "TIMEOUT_MS", 500)
+    with monkeypatch.context() as patch:
+        patch.setattr(public_figures, "_documents", slow)
+        answer = portal.request("POST", "/v1/observations/search", b"{}")
+        assert (answer.status_code, answer.json()["type"]) == (
+            503,
+            "urn:nuruiq:problem:figures_unavailable",
+        )
+    # The next one gets a connection that works.
+    assert ask(portal)["total"] == 1
+
+
+def test_only_the_newest_revision_counts(cms, portal, session):
+    """Also in the moment before the figures of the old one are marked."""
+    publish(cms)
+    other = another(cms, REPORT.replace(b"500", b"600"))
+    other.send(REPORT, revision_id=2)
+    session.execute(update(Observation).values(is_current=True))
+    session.commit()
+    answer = ask(portal)
+    assert [one["value"] for one in answer["items"]] == ["500"]
+    assert answer["items"][0]["conflicts"] == []
+    assert [answer["total"], answer["measures"][0]["count"], answer["places"][0]["count"]] == [
+        1
+    ] * 3

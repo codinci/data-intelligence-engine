@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import select, text
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import InternalError, OperationalError
 from starlette.datastructures import FormData, UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
@@ -206,7 +206,7 @@ def search_figures(body: Annotated[IO[bytes], Depends(verified_portal_body)]) ->
     try:
         with session_factory()() as session:
             return public_figures.find(session, query)
-    except OperationalError as error:
+    except (OperationalError, InternalError) as error:
         log.warning("Figures could not be read", extra={"reason": type(error.orig).__name__})
         raise Problem(503, "figures_unavailable", "Try again later.") from error
 

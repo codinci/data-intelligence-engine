@@ -24,6 +24,7 @@ MeasureKey = Annotated[
 PlaceCode = Annotated[str, StringConstraints(max_length=20, pattern=r"^[A-Z0-9-]+$")]
 Year = Annotated[int, Field(ge=1, le=9998)]
 
+TIMEOUT_MS = 5_000
 MEASURE = Observation.indicator_key + "." + Observation.measure_key
 Chosen = list[ColumnExpressionArgument[bool]]
 
@@ -114,8 +115,9 @@ class FiguresOut(BaseModel):
 def find(session: Session, query: FiguresIn) -> FiguresOut:
     # All parts of the answer are from the same moment.
     session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-    # Anyone can ask, so nobody may keep the database busy.
-    session.execute(text("SET LOCAL statement_timeout = '5s'"))
+    # Anyone can ask, so nobody may keep the database busy. For all queries together. After
+    # it, PostgreSQL ends the connection, and the pool opens another one.
+    session.execute(text(f"SET LOCAL transaction_timeout = {TIMEOUT_MS}"))
     by_measure: Chosen = [MEASURE.in_(query.measures)] if query.measures else []
     by_place: Chosen = [Observation.place_code.in_(query.places)] if query.places else []
     rows = session.execute(
