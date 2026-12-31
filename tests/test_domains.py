@@ -77,6 +77,7 @@ def test_a_pack_of_another_domain_needs_no_code():
         ('key = "cases"', 'key = "New Cases"', "key"),
         ('name = "Health"', 'name = "Health"\ndashboard = ["cases.new"]', "is no measure"),
         ('name = "Health"', 'name = "Health"\ndashboard = ["cases.total", "cases.total"]', "twice"),
+        ('name = "Health"', f'name = "Health"\ndashboard = {["cases.total"] * 51}', "at most 50"),
     ],
 )
 def test_a_mistake_in_a_pack_is_found_when_it_is_read(old, new, problem):
