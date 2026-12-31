@@ -44,8 +44,11 @@ log = logging.getLogger(__name__)
 ALIAS = "nuruiq-documents"
 # Raise it when the same structure gets other content.
 CONTENT_VERSION = 1
-# Of one document. The rest of a longer one is not searched, and "is_cut" says so.
+# Of one document, with the title and headings that each passage repeats, because all of it is
+# in memory at once. The rest of a longer one is not searched, and "is_cut" says so.
 MAX_CHARACTERS = 5_000_000
+# Of the title and the countries. A document can be about all of them.
+MAX_ABOUT = 2_000
 # OpenSearch takes 10,000 at most.
 MAX_PASSAGES = 9_000
 PASSAGE_CHARACTERS = 4_000
@@ -61,6 +64,9 @@ STRUCTURE: dict[str, Any] = {
     "settings": {
         "number_of_shards": 1,
         "number_of_replicas": 0,
+        # How long it remembers the version of what was deleted, so that a late request
+        # cannot bring it back.
+        "index.gc_deletes": "1h",
         "analysis": {
             "analyzer": {
                 "words": {
@@ -189,8 +195,11 @@ class OpenSearch:
         self.call("DELETE", f"/{index}")
         log.info("Search index deleted", extra={"index": index})
 
-    def put(self, index: str, document_id: uuid.UUID, body: dict[str, Any] | None) -> None:
-        path = f"/{index}/_doc/{document_id}"
+    def put(
+        self, index: str, document_id: uuid.UUID, version: int, body: dict[str, Any] | None
+    ) -> None:
+        """Write a document, or delete it. Refused with 409 if a newer version was there."""
+        path = f"/{index}/_doc/{document_id}?version={version}&version_type=external"
         if body is not None:
             self.call("PUT", path, body)
             return
@@ -288,19 +297,20 @@ def _work(search: OpenSearch, deadline: float) -> bool:
             search.create()
             continue
         # What changed goes into both, also while the new one is being built.
-        names = [index.name for index in live + building]
-        while _apply_changes(search, names, refused):
+        while _apply_changes(search, live + building, refused, deadline):
             if time.monotonic() > deadline:
                 return True
         if not building:
             return False
-        if not _copy_more(search, building[0]):
+        if not _copy_more(search, building[0], deadline):
             search.switch(building[0].name, [index.name for index in live])
         if time.monotonic() > deadline:
             return True
 
 
-def _apply_changes(search: OpenSearch, indices: list[str], refused: set[uuid.UUID]) -> bool:
+def _apply_changes(
+    search: OpenSearch, indices: list[Index], refused: set[uuid.UUID], deadline: float
+) -> bool:
     with session_factory()() as session:
         changes = session.execute(
             select(SearchChange.id, SearchChange.document_id)
@@ -310,50 +320,86 @@ def _apply_changes(search: OpenSearch, indices: list[str], refused: set[uuid.UUI
         ).all()
     if not changes:
         return False
-    failed = _write(search, indices, sorted({document_id for _, document_id in changes}))
+    ids = list(dict.fromkeys(document_id for _, document_id in changes))
+    written, failed = _write(search, indices, ids, deadline)
     refused |= failed
     # Exactly those that were seen before the documents were read. A later one stays.
-    done = [change for change, document_id in changes if document_id not in failed]
+    done = [change for change, document_id in changes if document_id in written]
     with session_factory().begin() as session:
         session.execute(delete(SearchChange).where(SearchChange.id.in_(done)))
     return True
 
 
-def _copy_more(search: OpenSearch, index: Index) -> bool:
-    after = uuid.UUID(index.after) if index.after else uuid.UUID(int=0)
+def _copy_more(search: OpenSearch, index: Index, deadline: float) -> bool:
+    statement = select(Document.id).order_by(Document.id).limit(BATCH)
+    if index.after:
+        statement = statement.where(Document.id > uuid.UUID(index.after))
     with session_factory()() as session:
-        ids = session.scalars(
-            select(Document.id).where(Document.id > after).order_by(Document.id).limit(BATCH)
-        ).all()
+        ids = session.scalars(statement).all()
     if not ids:
         return False
-    failed = _write(search, [index.name], ids)
+    written, failed = _write(search, [index], ids, deadline)
     if failed:
         # So searches leave them out, and somebody tries again.
         with session_factory().begin() as session:
             session.execute(insert(SearchChange), [{"document_id": one} for one in failed])
-    search.remember(index.name, ids[-1])
+    search.remember(index.name, max(written | failed))
     return True
 
 
-def _write(search: OpenSearch, indices: list[str], ids: Sequence[uuid.UUID]) -> set[uuid.UUID]:
-    """Write the present state of documents. Returns those that OpenSearch does not accept."""
-    failed = set()
+def _write(
+    search: OpenSearch, indices: list[Index], ids: Sequence[uuid.UUID], deadline: float
+) -> tuple[set[uuid.UUID], set[uuid.UUID]]:
+    """Write the present state of documents, in their order, until the time is up.
+
+    At least one, so that every run makes progress. Returns those that are written, and those
+    that could not be.
+    """
+    written: set[uuid.UUID] = set()
+    failed: set[uuid.UUID] = set()
     for document_id in ids:
-        with session_factory()() as session:
-            body = entry(session, document_id)
+        if (written or failed) and time.monotonic() > deadline:
+            break
         try:
+            with session_factory()() as session:
+                # Before the document is read. A request that OpenSearch still carries out after
+                # we gave it up has a lower one, and is refused.
+                version = session.scalars(
+                    text("SELECT (extract(epoch FROM clock_timestamp()) * 1000000)::bigint")
+                ).one()
+                session.rollback()
+                body = entry(session, document_id)
             for index in indices:
-                search.put(index, document_id, body)
-        except Refused as error:
-            # The fault of this document, which must not keep the others. Anything else may pass.
-            if error.status not in (400, 413):
+                _put(search, index, document_id, version, body)
+        except (Refused, MemoryError) as error:
+            # The fault of this document, which must not keep the others. Or somebody wrote a
+            # newer version, and then we look again later. Anything else may pass.
+            if isinstance(error, Refused) and error.status not in (400, 409, 413):
                 raise
             log.exception("Not accepted by the index", extra={"document_uuid": document_id})
             failed.add(document_id)
+        else:
+            written.add(document_id)
     for index in indices:
-        search.refresh(index)
-    return failed
+        search.refresh(index.name)
+    return written, failed
+
+
+def _put(
+    search: OpenSearch,
+    index: Index,
+    document_id: uuid.UUID,
+    version: int,
+    body: dict[str, Any] | None,
+) -> None:
+    try:
+        search.put(index.name, document_id, version, body)
+    except Refused as error:
+        if error.status != 400 or index.fingerprint == FINGERPRINT:
+            raise
+        # An index that is about to be replaced has another structure. It must not keep what the
+        # document was before, so it answers without it.
+        search.put(index.name, document_id, version, None)
 
 
 def entry(session: Session, document_id: uuid.UUID) -> dict[str, Any] | None:
@@ -383,7 +429,7 @@ def entry(session: Session, document_id: uuid.UUID) -> dict[str, Any] | None:
         .order_by(ProcessingJob.created_at.desc())
         .limit(1)
     ).one_or_none()
-    about = " \n".join([meta["title"], *(name_of(code) or code for code in countries)])
+    about = " \n".join([meta["title"], *(name_of(code) or code for code in countries)])[:MAX_ABOUT]
     # The first has no text: a document that could not be read is still found by its title.
     passages: list[dict[str, Any]] = [{"about": about}]
     is_cut = False
@@ -415,16 +461,17 @@ def _add_passages(
     size = 0
     sections = session.scalars(
         select(Section).where(Section.version_id == version_id).order_by(Section.ordinal),
-        execution_options={"yield_per": 20},
+        execution_options={"yield_per": 5},
     )
     for section in sections:
+        repeated = len(about) + sum(map(len, section.headings))
         place = {
             key: getattr(section, key)
             for key in ("page", "row_start", "row_end", "block_start", "block_end")
             if getattr(section, key) is not None
         }
         for piece in pieces(section.content):
-            size += len(piece)
+            size += len(piece) + repeated
             if size > MAX_CHARACTERS or len(passages) >= MAX_PASSAGES:
                 return True
             passages.append(

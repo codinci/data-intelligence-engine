@@ -1,14 +1,17 @@
 """Against a real OpenSearch, because the rules about access are a part of its query."""
 
 import json
+import subprocess
+import sys
 import uuid
 
 import pytest
 from pydantic import SecretStr
+from sqlalchemy import insert, select
 
 from nuruiq_engine import search_index
 from nuruiq_engine.config import Settings, get_settings
-from nuruiq_engine.models import SearchChange
+from nuruiq_engine.models import DocumentVersion, SearchChange, Section
 from nuruiq_engine.search_index import ALIAS, OpenSearch, Refused, SearchUnavailable, pieces
 from nuruiq_engine.worker import process, update_index
 from tests.conftest import Cms
@@ -322,6 +325,115 @@ def test_an_update_that_fails_is_done_later(cms, portal, monkeypatch):
         assert titles(portal) == []
     update_index()
     assert titles(portal) == ["Second"]
+
+
+def test_a_write_that_arrives_late_changes_nothing(cms, portal, opensearch, monkeypatch):
+    document = publish(cms, title="First")
+    publish(cms, document=document, update=False, revision_id=2, title="Second")
+    late = []
+
+    def lost(_, *request):
+        late.append(request)
+        raise SearchUnavailable("ReadTimeout")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(OpenSearch, "put", lost)
+        update_index()
+    for change in ("Third", None):
+        if change:
+            publish(cms, document=document, revision_id=3, title=change)
+        else:
+            cms.remove(3)
+            update_index()
+        with pytest.raises(Refused) as caught:
+            opensearch.put(*late[0])
+        assert caught.value.status == 409
+        opensearch.refresh(late[0][0])
+        assert titles(portal) == ([change] if change else [])
+
+
+def test_every_run_makes_progress(cms, portal, session, opensearch):
+    for number in range(3):
+        publish(cms, title=str(number), update=False)
+    # One document each, first while the index is built and then for changes.
+    runs = 1
+    while search_index.update_index(0):
+        runs += 1
+        assert runs < 20
+    assert len(titles(portal)) == 3
+    for number in range(3):
+        publish(cms, title=f"new {number}", update=False)
+    left = []
+    while search_index.update_index(0):
+        session.rollback()
+        left.append(len({one.document_id for one in session.query(SearchChange)}))
+        assert len(left) < 20
+    assert left == sorted(left, reverse=True)
+    assert len(titles(portal)) == 6
+
+
+def test_the_first_possible_document_is_copied_too(cms, portal, opensearch):
+    publish(cms, document=str(uuid.UUID(int=0)), title="Zero")
+    opensearch.drop(opensearch.indices()[0].name)
+    update_index()
+    assert titles(portal) == ["Zero"]
+
+
+def test_an_old_structure_does_not_keep_old_content(cms, portal, opensearch, monkeypatch):
+    document = publish(cms, title="Was open")
+    publish(cms, title="Other")
+    new = json.loads(json.dumps(search_index.STRUCTURE))
+    new["mappings"]["properties"]["colour"] = {"type": "keyword"}
+    entry = search_index.entry
+    monkeypatch.setattr(search_index, "STRUCTURE", new)
+    monkeypatch.setattr(search_index, "FINGERPRINT", "new")
+    monkeypatch.setattr(
+        search_index, "entry", lambda s, one: (b := entry(s, one)) and b | {"colour": "red"}
+    )
+    publish(cms, document=document, update=False, revision_id=2, title="Changed")
+    search_index.update_index(0)
+    # The old one still answers. It refuses the new field, so it loses the document.
+    assert not all(index.fingerprint == "new" for index in opensearch.indices())
+    while search_index.update_index(0):
+        assert "Was open" not in titles(portal)
+    assert sorted(titles(portal)) == ["Changed", "Other"]
+
+
+def test_the_largest_entry_fits_into_the_memory_of_a_worker(cms, session):
+    # Letters of four bytes, short sections, and all that each passage repeats.
+    document = publish(
+        cms,
+        update=False,
+        title="\U0001f333" * 1000,
+        countries=["x" * 255] * 300,
+    )
+    version = session.scalar(select(DocumentVersion.id))
+    session.execute(
+        insert(Section),
+        [
+            {
+                "version_id": version,
+                "ordinal": number + 10,
+                "page": 1,
+                "content": "\U0001f333" * 200_000 if number < 40 else "short",
+                "headings": ["\U0001f333" * 1000],
+            }
+            for number in range(10_000)
+        ],
+    )
+    session.commit()
+    code = f"""
+import uuid
+from nuruiq_engine import worker, search_index as i
+worker.limit_memory()
+from nuruiq_engine.config import get_settings
+with i.OpenSearch(get_settings().search_url, 60) as search:
+    search.create()
+    index = search.indices()[0]
+    print(i._write(search, [index], [uuid.UUID("{document}")], 0))
+"""
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)  # noqa: S603
+    assert done.stdout.splitlines()[-1] == f"({{UUID('{document}')}}, set())", done.stderr
 
 
 def test_without_opensearch(cms, portal, monkeypatch, session):
