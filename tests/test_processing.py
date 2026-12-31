@@ -133,7 +133,7 @@ def test_result_of_a_replaced_worker_is_dropped(cms, session):
         assert jobs.claim(s, job_id, LEASE) is not None
 
     with pytest.raises(jobs.LeaseLost), session_factory().begin() as s:
-        jobs.complete(s, slow, Extraction(iter([]), {}))
+        jobs.complete(s, slow, Extraction(iter([]), {}), deadline=0)
     assert cms.status().json()["status"] == "processing"
 
 

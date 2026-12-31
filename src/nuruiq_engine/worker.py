@@ -2,6 +2,7 @@
 
 import logging
 import resource
+import time
 import uuid
 from datetime import timedelta
 from itertools import batched
@@ -87,12 +88,21 @@ def process(job_id: str) -> None:
         if job.attempts > settings.max_attempts:
             # Only reached when workers die without reporting an error.
             raise ExtractionError("worker_lost", "Processing was cut off repeatedly.")
+        # Then there is time left to store the text.
+        deadline = time.monotonic() + settings.soft_time_limit_seconds / 2
         extraction = extract(FileStore(settings.files_path).path(version.sha256), version.file_name)
         with sessions.begin() as session:
-            count = jobs.complete(session, job, extraction)
+            sections, figures = jobs.complete(session, job, extraction, deadline)
+        with sessions.begin() as session:
+            jobs.retire_if_replaced(session, job)
         log.info(
             "Job completed",
-            extra={**context, "sections": count, "needs_review": extraction.needs_review},
+            extra={
+                **context,
+                "sections": sections,
+                "figures": figures,
+                "needs_review": extraction.needs_review,
+            },
         )
     except jobs.LeaseLost:
         log.warning("Job is gone or was taken over", extra=context)

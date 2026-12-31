@@ -16,7 +16,15 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from nuruiq_engine.files import FileStore
-from nuruiq_engine.models import Document, DocumentVersion, JobStatus, ProcessingJob, Section
+from nuruiq_engine.models import (
+    Document,
+    DocumentVersion,
+    JobStatus,
+    ObservationReview,
+    ProcessingJob,
+    Section,
+)
+from nuruiq_engine.observation_store import Collector, retire
 from nuruiq_engine.problems import Problem
 from nuruiq_engine.schemas import DocumentIn
 from nuruiq_engine.sections import Extraction
@@ -65,6 +73,14 @@ def register(
         # Sending a revision again is how the CMS retries a failure that may pass.
         return _new_job(session, version.id, correlation_id), True
 
+    replaced = session.scalar(
+        select(DocumentVersion.id).where(
+            DocumentVersion.document_id == known.id,
+            DocumentVersion.revision_id == known.latest_revision_id,
+        )
+    )
+    if replaced is not None:
+        retire(session, replaced)
     known.latest_revision_id = document.revision_id
     known.access_level = document.access_level
     version = DocumentVersion(
@@ -136,7 +152,7 @@ def remove(session: Session, document_uuid: uuid.UUID, revision_id: int) -> set[
         .where(ProcessingJob.version_id.in_(old))
         .execution_options(synchronize_session=False)
     )
-    return set(
+    hashes = set(
         session.scalars(
             delete(DocumentVersion)
             .where(DocumentVersion.id.in_(old))
@@ -144,6 +160,14 @@ def remove(session: Session, document_uuid: uuid.UUID, revision_id: int) -> set[
             .execution_options(synchronize_session=False)
         )
     )
+    # What people decided about files that no newer revision has.
+    kept = select(DocumentVersion.sha256).where(DocumentVersion.document_id == known.id)
+    session.execute(
+        delete(ObservationReview)
+        .where(ObservationReview.document_id == known.id, ObservationReview.sha256.not_in(kept))
+        .execution_options(synchronize_session=False)
+    )
+    return hashes
 
 
 def _new_job(session: Session, version_id: int, correlation_id: str) -> ProcessingJob:
@@ -189,8 +213,13 @@ def claim(session: Session, job_id: uuid.UUID, lease: timedelta) -> ProcessingJo
     )
 
 
-def complete(session: Session, job: ProcessingJob, extraction: Extraction) -> int:
-    """Store the result and finish the job in one transaction."""
+def complete(
+    session: Session, job: ProcessingJob, extraction: Extraction, deadline: float
+) -> tuple[int, int]:
+    """Store the text and the figures, and finish the job, in one transaction.
+
+    Returns how many of both there are. After the deadline no more figures are looked for.
+    """
     # First, so that the row lock keeps other workers away while we write.
     _finish(
         session,
@@ -199,14 +228,42 @@ def complete(session: Session, job: ProcessingJob, extraction: Extraction) -> in
         warnings=extraction.warnings,
         source_format=extraction.source_format,
     )
+    # Before its figures, as whoever decides about them does.
+    version = session.get_one(
+        DocumentVersion, job.version_id, with_for_update={"key_share": True}, populate_existing=True
+    )
     session.execute(delete(Section).where(Section.version_id == job.version_id))
+    collector = Collector(session, version, doubtful=extraction.needs_review, deadline=deadline)
     count = 0
     for batch in batched(extraction.sections, 10, strict=False):
-        session.execute(
-            insert(Section), [{"version_id": job.version_id, **asdict(s)} for s in batch]
-        )
+        ids = session.scalars(
+            insert(Section).returning(Section.id, sort_by_parameter_order=True),
+            [{"version_id": job.version_id, **asdict(s)} for s in batch],
+        ).all()
+        for section, section_id in zip(batch, ids, strict=True):
+            collector.read(section, section_id)
         count += len(batch)
-    return count
+    collector.finish()
+    if collector.warnings:
+        session.execute(
+            update(ProcessingJob)
+            .where(ProcessingJob.id == job.id)
+            .values(warnings=[*extraction.warnings, *collector.warnings])
+            .execution_options(synchronize_session=False)
+        )
+    return count, collector.count
+
+
+def retire_if_replaced(session: Session, job: ProcessingJob) -> None:
+    """Catch up on what registration left to the worker, once the result is stored."""
+    latest = session.execute(
+        select(Document.latest_revision_id, DocumentVersion.revision_id)
+        .join(DocumentVersion)
+        .where(DocumentVersion.id == job.version_id)
+        .with_for_update(of=Document)
+    ).one_or_none()
+    if latest and latest[0] != latest[1]:
+        retire(session, job.version_id)
 
 
 def fail(session: Session, job: ProcessingJob, code: str, detail: str, retryable: bool) -> None:

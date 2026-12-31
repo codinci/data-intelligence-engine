@@ -133,7 +133,7 @@ def test_removal_waits_for_a_result_that_is_being_stored(cms, session):
         job = jobs.claim(s, job_id, timedelta(seconds=60))
     with ThreadPoolExecutor(1) as pool:
         with session_factory().begin() as s:
-            jobs.complete(s, job, Extraction(iter([]), {}))
+            jobs.complete(s, job, Extraction(iter([]), {}), deadline=0)
             removal = pool.submit(cms.remove)
             wait_until_blocked()
             # Needs the version that the removal is waiting to delete.

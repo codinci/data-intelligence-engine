@@ -119,6 +119,11 @@ class Finder:
         if is_qualified and section.block_start is not None:
             self._qualified.add(tuple(section.headings))
 
+    def stop(self) -> None:
+        """Nothing more is read. Perhaps the rest of the table had a note about it."""
+        if self._table and self.doubted_since is None:
+            self.doubted_since = self._since
+
     def _add_notes(self, notes: list[str]) -> None:
         strange = (note for note in notes if not self.tables.are_plain([note], self._title))
         if not self._note and (note := next(strange, None)):

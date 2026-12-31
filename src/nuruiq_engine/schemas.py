@@ -6,6 +6,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
+from nuruiq_engine.models import ObservationStatus
+
 # PostgreSQL cannot store NUL characters.
 NO_NUL = r"^[^\x00]*$"
 Short = Annotated[str, StringConstraints(max_length=255, pattern=NO_NUL)]
@@ -51,3 +53,76 @@ class JobOut(BaseModel):
     error_detail: str | None
     retryable: bool
     warnings: list[str]
+    # How many figures there are by status. Nothing if nobody has looked for them.
+    observations: dict[str, int] | None = None
+
+
+class ObservationQuery(BaseModel):
+    """Sent as a body, because a signature does not cover the query of a URL."""
+
+    # Strict: "true" is not the number 1.
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    status: ObservationStatus | None = None
+    # The last id of the page before.
+    after: Annotated[int, Field(ge=0, lt=2**63)] = 0
+    limit: Annotated[int, Field(ge=1, le=100)] = 50
+
+
+class ReviewIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    # The same again if the CMS did not get the answer.
+    decision_id: uuid.UUID
+    ids: Annotated[list[Annotated[int, Field(gt=0, lt=2**63)]], Field(min_length=1, max_length=100)]
+    decision: Literal["confirmed", "rejected"]
+    # The UUID of the user in the CMS.
+    reviewer: uuid.UUID
+
+
+class ConflictOut(BaseModel):
+    document_uuid: uuid.UUID
+    id: int
+    value: str
+    unit: str
+    page: int | None
+    row: int | None
+    status: str
+
+
+class ObservationOut(BaseModel):
+    id: int
+    indicator_key: str
+    indicator: str
+    measure_key: str
+    measure: str
+    # As text, because a JSON number would not keep every digit.
+    value: str
+    unit: str
+    raw_text: str
+    quote: str
+    period: str | None
+    period_start: date | None
+    # The day after the last.
+    period_end: date | None
+    place: str | None
+    place_code: str | None
+    page: int | None
+    block: int | None
+    row: int | None
+    headings: list[str]
+    method: str
+    doubts: list[str]
+    confidence: float
+    status: str
+    pack_version: str
+    schema_version: int
+    conflicts: list[ConflictOut]
+
+
+class ObservationsOut(BaseModel):
+    document_uuid: uuid.UUID
+    revision_id: int
+    counts: dict[str, int] | None
+    items: list[ObservationOut]
+    next: int | None

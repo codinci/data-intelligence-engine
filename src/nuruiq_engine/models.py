@@ -2,7 +2,8 @@
 
 import enum
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
@@ -12,12 +13,15 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Index,
+    Numeric,
+    SmallInteger,
     Text,
     UniqueConstraint,
     func,
     text,
+    true,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import DATERANGE, JSONB, Range
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -57,7 +61,7 @@ class Document(Base):
 
 
 class DocumentVersion(Base):
-    """One published revision with its file. Never changes once written."""
+    """One published revision with its file. Of it, only the version of the figures changes."""
 
     __tablename__ = "document_version"
     __table_args__ = (
@@ -75,6 +79,8 @@ class DocumentVersion(Base):
     # What the CMS said about this revision, as received.
     meta: Mapped[dict[str, Any]]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # The schema version of its observations. Empty if nobody has looked for any.
+    figures_version: Mapped[int | None] = mapped_column(SmallInteger)
 
 
 class ProcessingJob(Base):
@@ -143,6 +149,101 @@ class Section(Base):
     # The headings above the text, from the outermost to the nearest.
     headings: Mapped[list[str]] = mapped_column(server_default="[]")
     content: Mapped[str]
+
+
+class ObservationStatus(enum.StrEnum):
+    # By the engine
+    ACCEPTED = "accepted"
+    NEEDS_REVIEW = "needs_review"
+    # By a person
+    CONFIRMED = "confirmed"
+    REJECTED = "rejected"
+
+
+class Observation(Base):
+    """A figure that a document states. Two that disagree are two rows."""
+
+    __tablename__ = "observation"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('accepted', 'needs_review', 'confirmed', 'rejected')",
+            name="observation_status",
+        ),
+        CheckConstraint("method IN ('text', 'table')", name="observation_method"),
+        CheckConstraint(
+            "value NOT IN ('NaN', 'Infinity', '-Infinity')", name="observation_value_is_a_number"
+        ),
+        CheckConstraint("confidence BETWEEN 0 AND 1", name="observation_confidence"),
+        Index("observation_version_status", "version_id", "status", "id"),
+        Index("observation_section", "section_id"),
+        Index(
+            "observation_subject",
+            "indicator_key",
+            "measure_key",
+            "place_code",
+            "unit",
+            "period",
+            "value",
+            "id",
+            # What a person rejected contradicts nothing.
+            postgresql_where=text("is_current AND status <> 'rejected' AND place_code IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    version_id: Mapped[int] = mapped_column(ForeignKey("document_version.id", ondelete="CASCADE"))
+    section_id: Mapped[int] = mapped_column(ForeignKey("section.id", ondelete="CASCADE"))
+    # With the key of the pack before it, as in the CMS: "environment.rainfall".
+    indicator_key: Mapped[str]
+    measure_key: Mapped[str]
+    # There is no row without a value. What a document does not say stays missing.
+    value: Mapped[Decimal] = mapped_column(Numeric)
+    unit: Mapped[str]
+    raw_text: Mapped[str]
+    quote: Mapped[str]
+    period_text: Mapped[str | None]
+    period: Mapped[Range[date] | None] = mapped_column(DATERANGE)
+    place_text: Mapped[str | None]
+    place_code: Mapped[str | None]
+    method: Mapped[str]
+    # Where it starts in the text of the section; in a record, the number of the column.
+    position: Mapped[int]
+    row: Mapped[int | None]
+    doubts: Mapped[list[str]]
+    confidence: Mapped[Decimal] = mapped_column(Numeric(3, 2))
+    status: Mapped[str]
+    # Not set for figures of a revision that was replaced. For a moment it can be set too long,
+    # so it only makes a search fast: the document says which revision is the newest.
+    is_current: Mapped[bool] = mapped_column(server_default=true())
+    pack_version: Mapped[str]
+    # Of the finder and of this table. It says how to read the other columns.
+    schema_version: Mapped[int] = mapped_column(SmallInteger)
+    # The same for the same statement in the same file, so that a decision of a person
+    # still holds after the file was read again.
+    fingerprint: Mapped[str]
+
+
+class ObservationReview(Base):
+    """A decision of a person. It is never changed; a later one counts."""
+
+    __tablename__ = "observation_review"
+    __table_args__ = (
+        CheckConstraint(
+            "decision IN ('confirmed', 'rejected')", name="observation_review_decision"
+        ),
+        Index("observation_review_figure", "document_id", "sha256", "fingerprint", "id"),
+        Index("observation_review_decision_id", "document_id", "decision_id"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("document.id", ondelete="CASCADE"))
+    sha256: Mapped[str]
+    fingerprint: Mapped[str]
+    decision_id: Mapped[uuid.UUID]
+    decision: Mapped[str]
+    # The user of the CMS.
+    reviewer: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class UsedNonce(Base):
