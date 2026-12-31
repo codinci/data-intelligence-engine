@@ -143,6 +143,11 @@ class Index:
     # The last document that was copied into it, while it is being built.
     after: str | None
 
+    @property
+    def number(self) -> int:
+        number = self.name.removeprefix(f"{ALIAS}-").partition("-")[0]
+        return int(number) if number.isdecimal() else 0
+
 
 class OpenSearch:
     """The few requests that we need."""
@@ -185,7 +190,10 @@ class OpenSearch:
 
     def create(self) -> None:
         mappings = STRUCTURE["mappings"] | {"_meta": {"fingerprint": FINGERPRINT}}
-        name = f"{ALIAS}-{FINGERPRINT}-{time.time_ns()}"
+        # Numbered, because a clock can be set back. The rest is for a late request, which must
+        # not reach a new index that got the number of a deleted one.
+        number = max((index.number for index in self.indices()), default=0) + 1
+        name = f"{ALIAS}-{number}-{uuid.uuid4().hex[:12]}"
         self.call("PUT", f"/{name}", STRUCTURE | {"mappings": mappings})
         log.info("New search index", extra={"index": name})
 
@@ -292,27 +300,33 @@ def _work(search: OpenSearch, deadline: float) -> bool:
     while True:
         known = search.indices()
         live = [index for index in known if index.is_live]
-        right = [index.name for index in known if index.fingerprint == FINGERPRINT]
-        is_right = any(index.name in right for index in live)
-        # Only the newest can be under construction. An older one was replaced by it. The names
-        # have the time in them.
-        building = [i for i in known if i.name == max(right, default=None) and not i.is_live]
+        right = [index for index in known if index.fingerprint == FINGERPRINT]
+        newest = max(right, key=lambda index: index.number, default=None)
+        is_right = any(index in live for index in right)
+        # Only the newest can be under construction. An older one was replaced by it.
+        building = [newest] if newest and not newest.is_live else []
         for index in known:
             if index not in live + building:
                 search.drop(index.name)
         if not is_right and not building:
             search.create()
             continue
-        # What changed goes into both, also while the new one is being built.
-        while _apply_changes(search, live + building, refused, deadline):
-            if time.monotonic() > deadline:
-                return True
-        if not building:
-            return False
-        if not _copy_more(search, building[0], deadline):
+        # What changed goes into both, also while the new one is being built. Each of the two
+        # steps handles at least one document, so neither can keep the other from its end.
+        has_changes = _apply_changes(search, live + building, refused, deadline)
+        if building and not _copy_more(search, building[0], deadline):
             search.switch(building[0].name, [index.name for index in live])
+        if not has_changes and not building:
+            return False
         if time.monotonic() > deadline:
-            return True
+            # Not at once again for those that were refused.
+            return bool(building) or _has_changes(refused)
+
+
+def _has_changes(refused: set[uuid.UUID]) -> bool:
+    with session_factory()() as session:
+        left = select(SearchChange.id).where(SearchChange.document_id.not_in(refused)).limit(1)
+        return session.scalar(left) is not None
 
 
 def _apply_changes(

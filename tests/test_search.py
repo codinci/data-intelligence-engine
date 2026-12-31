@@ -269,7 +269,7 @@ def test_building_by_hand(cms, portal, opensearch):
     (old,) = opensearch.indices()
     search_index.rebuild()
     assert [i.is_live for i in opensearch.indices()] == [True]
-    assert opensearch.indices()[0].name != old.name
+    assert opensearch.indices()[0].number == old.number + 1
     assert ask(portal)["total"] == 1
 
 
@@ -376,7 +376,7 @@ def test_every_run_makes_progress(cms, portal, session, opensearch):
     assert len(titles(portal)) == 6
 
 
-def test_a_failing_document_goes_to_the_end(cms, portal, session, monkeypatch):
+def test_a_failing_document_goes_to_the_end(cms, portal, session, opensearch, monkeypatch):
     publish(cms, title="Old")
     bad = publish(cms, title="Bad", update=False)
     publish(cms, title="Good", update=False)
@@ -391,6 +391,15 @@ def test_a_failing_document_goes_to_the_end(cms, portal, session, monkeypatch):
     # Each run has time for one document only.
     for _ in range(4):
         search_index.update_index(0)
+    assert sorted(titles(portal)) == ["Good", "Old"]
+    assert {str(one.document_id) for one in session.query(SearchChange)} == {bad}
+
+    # Nor does it keep a lost index from being built, or make the worker try without a pause.
+    opensearch.drop(opensearch.indices()[0].name)
+    runs = 0
+    while search_index.update_index(0):
+        runs += 1
+        assert runs < 10
     assert sorted(titles(portal)) == ["Good", "Old"]
     assert {str(one.document_id) for one in session.query(SearchChange)} == {bad}
 
