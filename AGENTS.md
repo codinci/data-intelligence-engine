@@ -19,4 +19,6 @@
 - `tests/fixtures/signature_vector.json` is identical in the CMS repository. Change both, with the contract.
 - Never delete a `document` row: its `removed_revision_id` keeps a late request from bringing back what was withdrawn.
 - Add and delete stored files only through `FileStore`, inside the transaction that changes the versions. Its lock keeps a file from being deleted while a new version arrives.
+- Whoever changes what a search can find calls `note_change()` in the same transaction. Without it, a restricted document could stay in the results.
+- Only the holder of the lock in `search_index.py` writes to OpenSearch.
 - Error details reach the CMS. No stack traces, paths or document text in them.

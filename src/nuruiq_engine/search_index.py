@@ -1,0 +1,470 @@
+"""The search index: a copy of what PostgreSQL has, which can be deleted at any time.
+
+Whoever changes a document notes it in the same transaction. One writer at a time brings the
+index up to date. Until then searches leave the document out, so that nobody finds what was
+withdrawn or restricted a moment ago.
+
+An index has the fingerprint of its own structure. If the code has another one, or if there is
+no index, a new one is built from PostgreSQL beside the old one, and then an alias moves over.
+
+Run "python -m nuruiq_engine.search_index" to build it anew by hand.
+"""
+
+import hashlib
+import json
+import logging
+import time
+import uuid
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass
+from typing import Any
+
+import httpx
+from sqlalchemy import Connection, delete, insert, select, text
+from sqlalchemy.orm import Session
+
+from nuruiq_engine.config import get_settings
+from nuruiq_engine.db import session_factory
+from nuruiq_engine.logs import configure_logging
+from nuruiq_engine.models import (
+    Document,
+    DocumentVersion,
+    JobStatus,
+    Observation,
+    ObservationStatus,
+    ProcessingJob,
+    SearchChange,
+    Section,
+)
+from nuruiq_engine.places import name_of
+
+log = logging.getLogger(__name__)
+
+ALIAS = "nuruiq-documents"
+# Raise it when the same structure gets other content.
+CONTENT_VERSION = 1
+# Of one document. The rest of a longer one is not searched, and "is_cut" says so.
+MAX_CHARACTERS = 5_000_000
+# OpenSearch takes 10,000 at most.
+MAX_PASSAGES = 9_000
+PASSAGE_CHARACTERS = 4_000
+BATCH = 20
+# Any number, as long as nobody else uses it.
+LOCK = 7_263_501
+
+KEYWORD = {"type": "keyword"}
+TEXT = {"type": "text", "analyzer": "words"}
+STORED = {"type": "keyword", "index": False, "doc_values": False}
+STORED_NUMBER = {"type": "integer", "index": False, "doc_values": False}
+STRUCTURE: dict[str, Any] = {
+    "settings": {
+        "number_of_shards": 1,
+        "number_of_replicas": 0,
+        "analysis": {
+            "analyzer": {
+                "words": {
+                    "tokenizer": "standard",
+                    # English endings: "forests" finds "forest". Other languages lose little,
+                    # because the same is done to the question.
+                    "filter": ["lowercase", "english_possessive", "asciifolding", "english"],
+                }
+            },
+            "filter": {
+                "english_possessive": {"type": "stemmer", "language": "possessive_english"},
+                "english": {"type": "stemmer", "language": "light_english"},
+            },
+        },
+    },
+    "mappings": {
+        "dynamic": "strict",
+        "properties": {
+            "document_uuid": KEYWORD,
+            "access_level": KEYWORD,
+            "title": STORED,
+            "source_url": STORED,
+            "licence": STORED,
+            "bundle": KEYWORD,
+            "language": KEYWORD,
+            "domain": KEYWORD,
+            "countries": KEYWORD,
+            "indicators": KEYWORD,
+            "publication_date": {"type": "date"},
+            "year": {"type": "integer"},
+            # The text may be wrong, and nobody has looked at it.
+            "is_doubtful": {"type": "boolean"},
+            "is_cut": {"type": "boolean"},
+            "passages": {
+                "type": "nested",
+                "properties": {
+                    # The title and the countries, so that "forest Kenya" finds a page about
+                    # forests in a report on Kenya.
+                    "about": TEXT,
+                    "content": TEXT,
+                    "headings": TEXT,
+                    "page": STORED_NUMBER,
+                    "row_start": STORED_NUMBER,
+                    "row_end": STORED_NUMBER,
+                    "block_start": STORED_NUMBER,
+                    "block_end": STORED_NUMBER,
+                },
+            },
+        },
+    },
+}
+FINGERPRINT = hashlib.sha256(json.dumps([STRUCTURE, CONTENT_VERSION]).encode()).hexdigest()[:12]
+
+
+class SearchUnavailable(Exception):
+    """OpenSearch does not answer, or not as expected."""
+
+
+class Refused(SearchUnavailable):
+    """OpenSearch answers, but does not accept this request."""
+
+    def __init__(self, status: int, kind: str) -> None:
+        super().__init__(f"OpenSearch answered {status}: {kind}")
+        self.status = status
+
+
+@dataclass(frozen=True)
+class Index:
+    name: str
+    is_live: bool
+    fingerprint: str
+    # The last document that was copied into it, while it is being built.
+    after: str | None
+
+
+class OpenSearch:
+    """The few requests that we need."""
+
+    def __init__(self, url: str, timeout: float) -> None:
+        # Never through a proxy of the environment: it would see the documents.
+        self._http = httpx.Client(base_url=url, timeout=timeout, trust_env=False)
+
+    def __enter__(self) -> "OpenSearch":
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self._http.close()
+
+    def call(self, method: str, path: str, body: object = None) -> Any:  # noqa: ANN401
+        try:
+            response = self._http.request(method, path, json=body)
+        except httpx.HTTPError as error:
+            raise SearchUnavailable(type(error).__name__) from error
+        if response.is_success:
+            return response.json()
+        try:
+            # Only the kind. The reason can repeat parts of a document.
+            kind = str(response.json()["error"]["type"])
+        except (ValueError, KeyError, TypeError):
+            kind = "unknown"
+        raise Refused(response.status_code, kind)
+
+    def indices(self) -> list[Index]:
+        found = self.call("GET", f"/{ALIAS}-*")
+        return [
+            Index(
+                name=name,
+                is_live=ALIAS in one["aliases"],
+                fingerprint=one["mappings"].get("_meta", {}).get("fingerprint", ""),
+                after=one["mappings"].get("_meta", {}).get("after"),
+            )
+            for name, one in sorted(found.items())
+        ]
+
+    def create(self) -> None:
+        mappings = STRUCTURE["mappings"] | {"_meta": {"fingerprint": FINGERPRINT}}
+        name = f"{ALIAS}-{FINGERPRINT}-{time.time_ns()}"
+        self.call("PUT", f"/{name}", STRUCTURE | {"mappings": mappings})
+        log.info("New search index", extra={"index": name})
+
+    def remember(self, index: str, after: uuid.UUID) -> None:
+        meta = {"fingerprint": FINGERPRINT, "after": str(after)}
+        self.call("PUT", f"/{index}/_mapping", {"_meta": meta})
+
+    def drop(self, index: str) -> None:
+        self.call("DELETE", f"/{index}")
+        log.info("Search index deleted", extra={"index": index})
+
+    def put(self, index: str, document_id: uuid.UUID, body: dict[str, Any] | None) -> None:
+        path = f"/{index}/_doc/{document_id}"
+        if body is not None:
+            self.call("PUT", path, body)
+            return
+        try:
+            self.call("DELETE", path)
+        except Refused as error:
+            # It was not in it.
+            if error.status != 404:
+                raise
+
+    def refresh(self, index: str) -> None:
+        """Without it, a search would still see for a moment what was before."""
+        self.call("POST", f"/{index}/_refresh")
+
+    def switch(self, new: str, old: Sequence[str]) -> None:
+        actions: list[dict[str, Any]] = [{"add": {"index": new, "alias": ALIAS}}]
+        actions += [{"remove": {"index": name, "alias": ALIAS}} for name in old]
+        self.call("POST", "/_aliases", {"actions": actions})
+        log.info("Search index is live", extra={"index": new})
+
+
+def note_change(session: Session, version_id: int) -> None:
+    """The index has to learn something about the document of this version."""
+    # No foreign key: it would wait for the lock on the document, and so could block both.
+    session.execute(
+        insert(SearchChange).from_select(
+            ["document_id"],
+            select(DocumentVersion.document_id).where(DocumentVersion.id == version_id),
+        )
+    )
+
+
+def note_removal(session: Session, document_id: uuid.UUID) -> None:
+    session.execute(insert(SearchChange).values(document_id=document_id))
+
+
+def update_index(seconds: float) -> bool:
+    """Bring the index up to date. Returns whether there is more to do."""
+    url = get_settings().search_url
+    if url is None:
+        return False
+    with OpenSearch(url, timeout=30) as search, _only_writer(wait=False) as is_mine:
+        if not is_mine:
+            return False
+        return _work(search, time.monotonic() + seconds)
+
+
+def rebuild() -> None:
+    """Build a new index, also if the present one looks right."""
+    url = get_settings().search_url
+    if url is None:
+        raise SystemExit("ENGINE_SEARCH_URL is not set.")
+    with OpenSearch(url, timeout=30) as search, _only_writer(wait=True):
+        for index in search.indices():
+            if not index.is_live:
+                search.drop(index.name)
+        search.create()
+        while _work(search, time.monotonic() + 60):
+            pass
+
+
+@contextmanager
+def _only_writer(*, wait: bool) -> Iterator[bool]:
+    """Two writers could overtake each other and leave the older state."""
+    function = "pg_advisory_lock" if wait else "pg_try_advisory_lock"
+    connection: Connection
+    with session_factory().kw["bind"].connect() as connection:
+        if wait:
+            connection.execute(text("SET statement_timeout = 0"))
+        got = connection.scalar(text(f"SELECT {function}({LOCK})"))
+        # The lock belongs to the connection. An open transaction would only be in the way.
+        connection.commit()
+        try:
+            # The waiting function returns nothing.
+            yield got is not False
+        finally:
+            # Not back into the pool: it ends here, and with it the lock.
+            connection.invalidate()
+
+
+def _work(search: OpenSearch, deadline: float) -> bool:
+    refused: set[uuid.UUID] = set()
+    while True:
+        known = search.indices()
+        live = [index for index in known if index.is_live]
+        right = [index.name for index in known if index.fingerprint == FINGERPRINT]
+        is_right = any(index.name in right for index in live)
+        # Only the newest can be under construction. An older one was replaced by it. The names
+        # have the time in them.
+        building = [i for i in known if i.name == max(right, default=None) and not i.is_live]
+        for index in known:
+            if index not in live + building:
+                search.drop(index.name)
+        if not is_right and not building:
+            search.create()
+            continue
+        # What changed goes into both, also while the new one is being built.
+        names = [index.name for index in live + building]
+        while _apply_changes(search, names, refused):
+            if time.monotonic() > deadline:
+                return True
+        if not building:
+            return False
+        if not _copy_more(search, building[0]):
+            search.switch(building[0].name, [index.name for index in live])
+        if time.monotonic() > deadline:
+            return True
+
+
+def _apply_changes(search: OpenSearch, indices: list[str], refused: set[uuid.UUID]) -> bool:
+    with session_factory()() as session:
+        changes = session.execute(
+            select(SearchChange.id, SearchChange.document_id)
+            .where(SearchChange.document_id.not_in(refused))
+            .order_by(SearchChange.id)
+            .limit(BATCH)
+        ).all()
+    if not changes:
+        return False
+    failed = _write(search, indices, sorted({document_id for _, document_id in changes}))
+    refused |= failed
+    # Exactly those that were seen before the documents were read. A later one stays.
+    done = [change for change, document_id in changes if document_id not in failed]
+    with session_factory().begin() as session:
+        session.execute(delete(SearchChange).where(SearchChange.id.in_(done)))
+    return True
+
+
+def _copy_more(search: OpenSearch, index: Index) -> bool:
+    after = uuid.UUID(index.after) if index.after else uuid.UUID(int=0)
+    with session_factory()() as session:
+        ids = session.scalars(
+            select(Document.id).where(Document.id > after).order_by(Document.id).limit(BATCH)
+        ).all()
+    if not ids:
+        return False
+    failed = _write(search, [index.name], ids)
+    if failed:
+        # So searches leave them out, and somebody tries again.
+        with session_factory().begin() as session:
+            session.execute(insert(SearchChange), [{"document_id": one} for one in failed])
+    search.remember(index.name, ids[-1])
+    return True
+
+
+def _write(search: OpenSearch, indices: list[str], ids: Sequence[uuid.UUID]) -> set[uuid.UUID]:
+    """Write the present state of documents. Returns those that OpenSearch does not accept."""
+    failed = set()
+    for document_id in ids:
+        with session_factory()() as session:
+            body = entry(session, document_id)
+        try:
+            for index in indices:
+                search.put(index, document_id, body)
+        except Refused as error:
+            # The fault of this document, which must not keep the others. Anything else may pass.
+            if error.status not in (400, 413):
+                raise
+            log.exception("Not accepted by the index", extra={"document_uuid": document_id})
+            failed.add(document_id)
+    for index in indices:
+        search.refresh(index)
+    return failed
+
+
+def entry(session: Session, document_id: uuid.UUID) -> dict[str, Any] | None:
+    """What the index holds about a document, or nothing if it was withdrawn."""
+    # All parts are from the same moment.
+    session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+    row = session.execute(
+        select(Document.access_level, DocumentVersion)
+        .join(DocumentVersion)
+        .where(
+            Document.id == document_id,
+            DocumentVersion.revision_id == Document.latest_revision_id,
+        )
+    ).one_or_none()
+    if row is None:
+        return None
+    access_level, version = row
+    meta = version.meta
+    published = meta.get("publication_date")
+    countries = meta.get("countries") or []
+    job = session.execute(
+        select(ProcessingJob.status, ProcessingJob.warnings)
+        .where(
+            ProcessingJob.version_id == version.id,
+            ProcessingJob.status.in_([JobStatus.COMPLETED, JobStatus.NEEDS_REVIEW]),
+        )
+        .order_by(ProcessingJob.created_at.desc())
+        .limit(1)
+    ).one_or_none()
+    about = " \n".join([meta["title"], *(name_of(code) or code for code in countries)])
+    # The first has no text: a document that could not be read is still found by its title.
+    passages: list[dict[str, Any]] = [{"about": about}]
+    is_cut = False
+    # A table that can be read in more than one way must not be used before a person decided.
+    if job and "delimiter_ambiguous" not in job.warnings:
+        is_cut = _add_passages(session, version.id, about, passages)
+    return {
+        "document_uuid": str(document_id),
+        "access_level": access_level,
+        "title": meta["title"],
+        "source_url": meta.get("source_url"),
+        "licence": meta.get("licence"),
+        "bundle": meta["bundle"],
+        "language": meta.get("language"),
+        "domain": meta.get("domain"),
+        "countries": countries,
+        "indicators": _indicators(session, version.id),
+        "publication_date": published,
+        "year": int(published[:4]) if published else None,
+        "is_doubtful": bool(job and job.status == JobStatus.NEEDS_REVIEW),
+        "is_cut": is_cut,
+        "passages": passages,
+    }
+
+
+def _add_passages(
+    session: Session, version_id: int, about: str, passages: list[dict[str, Any]]
+) -> bool:
+    size = 0
+    sections = session.scalars(
+        select(Section).where(Section.version_id == version_id).order_by(Section.ordinal),
+        execution_options={"yield_per": 20},
+    )
+    for section in sections:
+        place = {
+            key: getattr(section, key)
+            for key in ("page", "row_start", "row_end", "block_start", "block_end")
+            if getattr(section, key) is not None
+        }
+        for piece in pieces(section.content):
+            size += len(piece)
+            if size > MAX_CHARACTERS or len(passages) >= MAX_PASSAGES:
+                return True
+            passages.append(
+                {"about": about, "content": piece, "headings": section.headings} | place
+            )
+    return False
+
+
+def pieces(content: str) -> Iterator[str]:
+    """Short enough to be one topic. Ends at a line or at least at a word."""
+    start = 0
+    while start < len(content):
+        end = start + PASSAGE_CHARACTERS
+        if end < len(content):
+            half = start + PASSAGE_CHARACTERS // 2
+            end = (
+                max(content.rfind("\n", half, end), 0)
+                or max(content.rfind(" ", half, end), 0)
+                or end
+            )
+        if piece := content[start:end].strip():
+            yield piece
+        start = end
+
+
+def _indicators(session: Session, version_id: int) -> list[str]:
+    """Only those with a figure that is certain, or that a person confirmed."""
+    return list(
+        session.scalars(
+            select(Observation.indicator_key)
+            .where(
+                Observation.version_id == version_id,
+                Observation.status.in_([ObservationStatus.ACCEPTED, ObservationStatus.CONFIRMED]),
+            )
+            .distinct()
+            .order_by(Observation.indicator_key)
+        )
+    )
+
+
+if __name__ == "__main__":
+    configure_logging(get_settings().log_level)
+    rebuild()

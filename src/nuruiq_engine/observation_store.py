@@ -35,6 +35,7 @@ from nuruiq_engine.schemas import (
     ObservationsOut,
     ReviewIn,
 )
+from nuruiq_engine.search_index import note_change
 from nuruiq_engine.sections import ExtractedSection
 
 SCHEMA_VERSION = 1
@@ -440,4 +441,5 @@ def review(session: Session, document_uuid: uuid.UUID, given: ReviewIn) -> dict[
             for fingerprint in sorted(fingerprints)
         ],
     )
+    note_change(session, version.id)
     return counts(session, version)

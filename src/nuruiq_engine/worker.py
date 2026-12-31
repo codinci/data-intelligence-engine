@@ -13,7 +13,7 @@ from celery.exceptions import SoftTimeLimitExceeded
 from celery.signals import setup_logging, worker_process_init
 from sqlalchemy import select
 
-from nuruiq_engine import jobs
+from nuruiq_engine import jobs, search_index
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
 from nuruiq_engine.domains import packs
@@ -46,6 +46,8 @@ app.conf.update(
     broker_transport_options={"socket_timeout": 5, "socket_connect_timeout": 5},
     beat_schedule={
         "sweep": {"task": "nuruiq.sweep", "schedule": 60.0},
+        # Also when no message came: after a new start, or if OpenSearch was away.
+        "index": {"task": "nuruiq.index", "schedule": 60.0},
         "discard-files": {"task": "nuruiq.discard_files", "schedule": 3600.0},
     },
 )
@@ -69,6 +71,28 @@ def dispatch(job_id: uuid.UUID, countdown: float = 0) -> None:
         process.apply_async(args=(str(job_id),), countdown=countdown, retry=False)
     except Exception:
         log.warning("Could not queue job", extra={"job_id": job_id}, exc_info=True)
+
+
+def announce_changes() -> None:
+    """Have the search index updated soon, and not only at the next regular time."""
+    if settings.search_url is None:
+        return
+    try:
+        update_index.apply_async(retry=False)
+    except Exception:
+        log.warning("Could not queue the update of the index", exc_info=True)
+
+
+@app.task(name="nuruiq.index")
+def update_index() -> None:
+    try:
+        # In parts, so that new documents do not wait for a whole new index.
+        has_more = search_index.update_index(seconds=settings.soft_time_limit_seconds / 4)
+    except search_index.SearchUnavailable as error:
+        log.warning("The search index was not updated", extra={"reason": str(error)})
+        return
+    if has_more:
+        announce_changes()
 
 
 @app.task(name="nuruiq.process")
@@ -95,6 +119,7 @@ def process(job_id: str) -> None:
             sections, figures = jobs.complete(session, job, extraction, deadline)
         with sessions.begin() as session:
             jobs.retire_if_replaced(session, job)
+        announce_changes()
         log.info(
             "Job completed",
             extra={
@@ -136,6 +161,7 @@ def _fail(job: ProcessingJob, code: str, detail: str, retryable: bool) -> None:
     try:
         with session_factory().begin() as session:
             jobs.fail(session, job, code, detail, retryable)
+        announce_changes()
     except jobs.LeaseLost:
         log.warning("Job is gone or was taken over", extra={"job_id": job.id})
 

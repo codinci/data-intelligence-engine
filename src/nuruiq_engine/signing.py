@@ -1,4 +1,4 @@
-"""Verification of signed requests from the CMS.
+"""Verification of signed requests from the CMS and the portal.
 
 Checks run from cheap to expensive. The signature covers the declared hash of
 the body, so a caller without a key is rejected before any body is read.
@@ -40,7 +40,9 @@ def _unauthorised(detail: str) -> Problem:
     return Problem(401, "invalid_signature", detail)
 
 
-def check_headers(request: Request, settings: Settings, now: float) -> tuple[str, str]:
+def check_headers(
+    request: Request, settings: Settings, now: float, *, portal: bool = False
+) -> tuple[str, str]:
     """Verify the signature. Returns the nonce and the declared body hash."""
     h = request.headers
     key_id = h.get("x-nuruiq-key-id", "")
@@ -58,7 +60,7 @@ def check_headers(request: Request, settings: Settings, now: float) -> tuple[str
     if request.url.query:
         raise _unauthorised("Query strings are not covered by the signature.")
 
-    secret = settings.key(key_id)
+    secret = settings.key(key_id, portal=portal)
     # Compute something for an unknown key too, so timing does not reveal it.
     expected = signature(
         secret or b"unknown", request.method, request.url.path, key_id, timestamp, nonce, declared
@@ -109,8 +111,23 @@ def forget_old_nonces(session: Session) -> None:
 async def verified_body(
     request: Request, settings: Annotated[Settings, Depends(get_settings)]
 ) -> AsyncIterator[IO[bytes]]:
-    """FastAPI dependency: the body of a genuine, unrepeated request."""
-    nonce, declared = check_headers(request, settings, time.time())
+    """FastAPI dependency: the body of a genuine, unrepeated request of the CMS."""
+    async for body in _verified(request, settings, portal=False):
+        yield body
+
+
+async def verified_portal_body(
+    request: Request, settings: Annotated[Settings, Depends(get_settings)]
+) -> AsyncIterator[IO[bytes]]:
+    """The same for the portal, whose key opens nothing else."""
+    async for body in _verified(request, settings, portal=True):
+        yield body
+
+
+async def _verified(
+    request: Request, settings: Settings, *, portal: bool
+) -> AsyncIterator[IO[bytes]]:
+    nonce, declared = check_headers(request, settings, time.time(), portal=portal)
 
     try:
         fresh = await run_in_threadpool(use_nonce, nonce, settings.nonce_ttl_seconds)

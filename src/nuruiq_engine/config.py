@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr, field_validator
+from pydantic import SecretStr, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     files_path: Path = Path("/var/lib/engine/files")
     # "id:secret" pairs separated by commas. Two entries allow rotation.
     ingestion_keys: SecretStr
+    # In the same form. They can search and nothing else.
+    portal_keys: SecretStr = SecretStr("")
+    # Without it there is no search. Changes are kept until there is one.
+    search_url: str | None = None
     log_level: str = "INFO"
 
     # The largest file, and the largest request around it.
@@ -34,19 +38,29 @@ class Settings(BaseSettings):
     # A queued job untouched for this long has lost its message.
     stale_after_seconds: int = 600
 
-    @field_validator("ingestion_keys")
+    @field_validator("search_url")
     @classmethod
-    def _keys_are_usable(cls, value: SecretStr) -> SecretStr:
+    def _empty_is_none(cls, value: str | None) -> str | None:
+        # Compose can only set a variable to nothing.
+        return value or None
+
+    @field_validator("ingestion_keys", "portal_keys")
+    @classmethod
+    def _keys_are_usable(cls, value: SecretStr, info: ValidationInfo) -> SecretStr:
+        if info.field_name == "portal_keys" and not value.get_secret_value():
+            return value
         for pair in value.get_secret_value().split(","):
             key_id, _, secret = pair.strip().partition(":")
             if not key_id or len(secret) < 32:
                 raise ValueError("each key needs an id and a secret of at least 32 characters")
         return value
 
-    def key(self, key_id: str) -> bytes | None:
-        for pair in self.ingestion_keys.get_secret_value().split(","):
+    def key(self, key_id: str, *, portal: bool = False) -> bytes | None:
+        keys = self.portal_keys if portal else self.ingestion_keys
+        for pair in keys.get_secret_value().split(","):
             candidate, _, secret = pair.strip().partition(":")
-            if candidate == key_id:
+            # Without any keys there is one empty pair, which must open nothing.
+            if secret and candidate == key_id:
                 return secret.encode()
         return None
 

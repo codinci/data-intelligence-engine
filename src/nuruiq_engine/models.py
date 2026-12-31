@@ -246,6 +246,18 @@ class ObservationReview(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
+class SearchChange(Base):
+    """A document that changed since it was written to the search index.
+
+    Kept until the index has it. Searches leave these documents out.
+    """
+
+    __tablename__ = "search_change"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    document_id: Mapped[uuid.UUID]
+
+
 class UsedNonce(Base):
     """Nonces of accepted requests, kept until their timestamps are too old.
 
