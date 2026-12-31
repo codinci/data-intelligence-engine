@@ -127,7 +127,8 @@ class Pack(Part):
     units: list[Unit]
     indicators: Annotated[list[Indicator], Field(min_length=1)]
     # The measures that a dashboard shows, in this order: "forest_cover.share".
-    dashboard: list[str] = []
+    # One question of the portal can be about 50 measures.
+    dashboard: Annotated[list[str], Field(max_length=50)] = []
 
     @model_validator(mode="after")
     def _is_consistent(self) -> Self:

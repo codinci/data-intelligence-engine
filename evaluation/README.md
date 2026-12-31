@@ -42,6 +42,7 @@ In the third set a fixed rule picked the pages: the first three of each report t
 | `rain-mara` | 4 | 650 mm is in the southeast of the reserve and 1,300 mm in the northwest. The labels accept "Mara" for both |
 | `water-tana` | 8 | 4.11 NTU was measured at one station in Bahir Dar. The label accepts the name of the city |
 | `waste-wales` | 2 | 2023-24 is a year from April to March, not two calendar years. The figure is wrong in any case, because of its place |
+| `energy-trends` | 14 | 56.3% is about the third quarter of 2026. The label takes it for the year, and so does the finder, which leaves it to a person |
 
 If the first three figures are not counted as right, 8 of 27 (30%) are right and 8 of 36 (22%) are found.
 
