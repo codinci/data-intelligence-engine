@@ -716,8 +716,11 @@ def test_a_group_holds_until_the_table_ends():
     assert last.is_certain
 
 
-def test_a_scale_holds_for_all_groups_below():
-    rows = ["Values in thousands,,", "Kenya,2020,500", "2021,,", "Uganda,2021,600"]
+@pytest.mark.parametrize(
+    "scale", ["thousands", "'000 ha", "1 000 ha", "10³ ha", "1000s", "10^3 ha"]
+)
+def test_a_scale_holds_for_all_groups_below(scale):
+    rows = [f"Values in {scale},,", "Kenya,2020,500", "2021,,", "Uganda,2021,600"]
     assert not any(o.is_certain for o in table("Country,Year,Forest area (ha)", *rows))
 
 
@@ -746,10 +749,15 @@ def test_a_text_of_a_word_file_is_about_the_tables_below(said):
     assert certain(3, ["Forest area"], said + caption) == []
     assert certain(4, ["Forest area", "Kenya"]) == [False]
     assert certain(5, ["Kenya"]) == [True]
+    # What a part says does not replace what the whole said.
+    assert certain(6, ["Forest area", "Uganda"], "The following figures are projections.") == []
+    assert certain(7, ["Forest area", "Kenya"], "Table 2: Forest area") == []
+    assert certain(8, ["Forest area", "Kenya"]) == [False]
 
 
-def test_a_text_about_a_table_with_projections():
-    page = "Table 1: Projected forest area\nCountry    Year    Forest area (ha)\n"
+@pytest.mark.parametrize("title", ["Projected forest area", "Forest area ('000 ha)"])
+def test_a_text_about_a_table_with_projections(title):
+    page = f"Table 1: {title}\nCountry    Year    Forest area (ha)\n"
     page += "Kenya      2020    500\nUganda     2021    600\n"
     text = "Forest area in Uganda was 600 ha in 2021 (Table 1)."
     for whole in (f"{page}\n{text}", f"{text}\n\n{page}"):
@@ -759,9 +767,9 @@ def test_a_text_about_a_table_with_projections():
 
 
 def test_two_notes_cause_a_doubt_once():
-    page = f"{COLUMNS}\nKenya      2020    500\nProjected values\nUganda     2021    600\n"
-    for o in read(page + "\nForest area in Nepal was 600 ha in 2021."):
-        assert len(o.doubts) == len(set(o.doubts))
+    rows = ["Values in thousands,,", "Kenya,2020,500*", "2021,,", "Uganda,2021,600*"]
+    for o in table("Country,Year,Forest area (ha)", *rows, "Note: Projections,,"):
+        assert o.doubts.count("note_not_understood") == 1
 
 
 def test_blank_records_between_a_note_and_a_header():

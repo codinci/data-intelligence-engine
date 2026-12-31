@@ -56,9 +56,9 @@ class Finder:
         # The block of the table that is being read. A CSV file is one table.
         self._table: tuple[int | None, int] | None = None
         self._before = ""
-        # The headings of a text or table in a Word file that said that figures are projected or
+        # The headings of texts and tables in a Word file that said that figures are projected or
         # in thousands. Nothing tells where that ends, so it holds for all below these headings.
-        self._qualified: list[str] | None = None
+        self._qualified: set[tuple[str, ...]] = set()
         # The section where it begins, and a note about it that is not understood.
         self._since = 0
         self._note: list[str] = []
@@ -68,8 +68,8 @@ class Finder:
 
     def read(self, section: ExtractedSection) -> Iterator[Observation]:
         """The figures of a section. Those with nothing but doubts are left out."""
-        said = self._qualified
-        is_qualified = said is not None and section.headings[: len(said)] == said
+        path = tuple(section.headings)
+        is_qualified = any(path[:i] in self._qualified for i in range(len(path) + 1))
         for found in self._read(section):
             # Two notes can cause the same doubt.
             doubts = list(dict.fromkeys(found.doubts))
@@ -95,7 +95,7 @@ class Finder:
             qualified = 0
         is_about_table = False
         for grid, (start, end) in grids:
-            is_about_table |= any(map(UNMEASURED.search, (grid.caption, *grid.columns.values())))
+            is_about_table |= any(map(QUALIFIER.search, (grid.caption, *grid.columns.values())))
             says = (*grid.notes, *(text for row in grid.rows for text in (row.group, row.beside)))
             for figure in self.tables.read(grid):
                 found = figure
@@ -117,7 +117,7 @@ class Finder:
     def _remember(self, section: ExtractedSection, is_qualified: bool) -> None:
         """In a Word file each table is a section, and so is the text before it."""
         if is_qualified and section.block_start is not None:
-            self._qualified = section.headings
+            self._qualified.add(tuple(section.headings))
 
     def _add_notes(self, notes: list[str]) -> None:
         strange = (note for note in notes if not self.tables.are_plain([note], self._title))
