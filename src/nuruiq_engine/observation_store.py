@@ -8,7 +8,7 @@ from collections import defaultdict
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
-from itertools import batched
+from itertools import batched, chain, zip_longest
 
 from sqlalchemy import func, insert, literal, select, true, union_all, update
 from sqlalchemy.dialects.postgresql import JSONB, Range, distinct_on
@@ -53,6 +53,7 @@ class Collector:
     ) -> None:
         self.session, self.version, self.deadline = session, version, deadline
         self.count = 0
+        self.has_begun = False
         # What was not searched, as a warning. It must not stay hidden.
         self.warnings: list[str] = []
         meta = version.meta
@@ -77,6 +78,7 @@ class Collector:
         if time.monotonic() > self.deadline:
             self._stop()
             return
+        self.has_begun = True
         rows: list[dict[str, object]] = []
         for pack, reader in self.finders:
             for found in reader.read(section):
@@ -176,7 +178,9 @@ class Collector:
 
     def finish(self) -> None:
         """Apply what people decided when the file was read before."""
-        self.version.figures_version = SCHEMA_VERSION if self.finders else None
+        # Without a pack or without any time, nobody looked. A file without text has none.
+        has_looked = self.has_begun or not self.warnings
+        self.version.figures_version = SCHEMA_VERSION if has_looked else None
         latest = (
             select(ObservationReview.fingerprint, ObservationReview.decision)
             .ext(distinct_on(ObservationReview.fingerprint))
@@ -198,6 +202,25 @@ class Collector:
         )
 
 
+def retire(session: Session, version_id: int) -> None:
+    """Take the figures of a replaced revision out of the index for conflicts.
+
+    Those that a worker is rewriting now are left out, so that nobody waits for it. It does
+    the same when it is done.
+    """
+    figures = (
+        select(Observation.id)
+        .where(Observation.version_id == version_id, Observation.is_current)
+        .with_for_update(key_share=True, skip_locked=True)
+    )
+    session.execute(
+        update(Observation)
+        .where(Observation.id.in_(figures))
+        .values(is_current=False)
+        .execution_options(synchronize_session=False)
+    )
+
+
 def counts(session: Session, version: DocumentVersion) -> dict[str, int] | None:
     """How many figures there are by status, or nothing if nobody looked for them."""
     if version.figures_version is None:
@@ -211,8 +234,8 @@ def counts(session: Session, version: DocumentVersion) -> dict[str, int] | None:
     return {status.value: found.get(status.value, 0) for status in ObservationStatus}
 
 
-def _newest(session: Session, document_uuid: uuid.UUID, lock: bool = False) -> DocumentVersion:
-    statement = (
+def _newest(session: Session, document_uuid: uuid.UUID) -> DocumentVersion:
+    version = session.scalar(
         select(DocumentVersion)
         .join(Document)
         .where(
@@ -220,11 +243,6 @@ def _newest(session: Session, document_uuid: uuid.UUID, lock: bool = False) -> D
             DocumentVersion.revision_id == Document.latest_revision_id,
         )
     )
-    if lock:
-        # Two people who decide about the same figures take turns, and so does a worker that
-        # reads the file again. It locks this row first as well.
-        statement = statement.with_for_update(of=DocumentVersion, key_share=True)
-    version = session.scalar(statement)
     if version is None:
         raise Problem(404, "unknown_document", "The engine does not have this document.")
     return version
@@ -312,7 +330,8 @@ def plain(value: Decimal) -> str:
 def _conflicts(session: Session, ids: Sequence[int]) -> dict[int, list[ConflictOut]]:
     """Other figures for the same measure, place and period that say something else.
 
-    From all documents, also restricted ones: the CMS decides who may see them.
+    From all documents, also restricted ones: the CMS decides who may see them. If there are
+    many, the lowest of the lower ones and the highest of the higher ones.
     """
     mine, other = aliased(Observation), aliased(Observation)
     ends = (mine.value * AGREEMENT, mine.value / AGREEMENT)
@@ -327,6 +346,8 @@ def _conflicts(session: Session, ids: Sequence[int]) -> dict[int, list[ConflictO
             other.place_code == mine.place_code,
             other.period == mine.period,
             other.status != ObservationStatus.REJECTED,
+            # The index has only these, so old revisions cost nothing. The next line decides.
+            other.is_current,
             DocumentVersion.revision_id == Document.latest_revision_id,
         )
         .correlate(mine)
@@ -339,20 +360,25 @@ def _conflicts(session: Session, ids: Sequence[int]) -> dict[int, list[ConflictO
         other.value.desc(), other.id.desc()
     )
     pairs = union_all(lower.subquery().select(), higher.subquery().select()).lateral()
-    found: dict[int, list[ConflictOut]] = defaultdict(list)
-    for mine_id, one, page, document_id in session.execute(
-        select(mine.id, Observation, Section.page, DocumentVersion.document_id)
+    lows: dict[int, list[ConflictOut]] = defaultdict(list)
+    highs: dict[int, list[ConflictOut]] = defaultdict(list)
+    for mine_id, is_lower, one, page, document_id in session.execute(
+        select(
+            mine.id,
+            Observation.value < mine.value,
+            Observation,
+            Section.page,
+            DocumentVersion.document_id,
+        )
         .select_from(mine)
         .join(pairs, true())
         .join(Observation, Observation.id == pairs.c.id)
         .join(Section, Section.id == Observation.section_id)
         .join(DocumentVersion, DocumentVersion.id == Observation.version_id)
         .where(mine.id.in_(ids), mine.status != ObservationStatus.REJECTED)
-        .order_by(mine.id, Observation.id)
+        .order_by(mine.id, Observation.value, Observation.id)
     ):
-        if len(found[mine_id]) == MAX_CONFLICTS:
-            continue
-        found[mine_id].append(
+        (lows if is_lower else highs)[mine_id].append(
             ConflictOut(
                 document_uuid=document_id,
                 id=one.id,
@@ -363,12 +389,23 @@ def _conflicts(session: Session, ids: Sequence[int]) -> dict[int, list[ConflictO
                 status=one.status,
             )
         )
-    return found
+    return {one: _furthest(lows[one], highs[one]) for one in ids}
+
+
+def _furthest(low: list[ConflictOut], high: list[ConflictOut]) -> list[ConflictOut]:
+    """Those that differ most, from both sides in turn. Both lists begin with the lowest."""
+    turns = chain.from_iterable(zip_longest(low, reversed(high)))
+    kept = {one.id for one in [one for one in turns if one][:MAX_CONFLICTS]}
+    return [one for one in low + high if one.id in kept]
 
 
 def review(session: Session, document_uuid: uuid.UUID, given: ReviewIn) -> dict[str, int] | None:
     """Record a decision about some figures of the newest revision, or about none of them."""
-    version = _newest(session, document_uuid, lock=True)
+    # First the document, as registration and withdrawal do. Without it, a new revision could
+    # miss this decision. Then its version, as a worker does that reads the file again.
+    session.execute(select(Document.id).where(Document.id == document_uuid).with_for_update())
+    version = _newest(session, document_uuid)
+    session.refresh(version, with_for_update={"key_share": True})
     # A repeat must not undo what somebody decided after it, and its figures may be gone.
     if session.scalar(
         select(ObservationReview.id)

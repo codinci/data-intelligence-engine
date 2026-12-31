@@ -93,6 +93,8 @@ def process(job_id: str) -> None:
         extraction = extract(FileStore(settings.files_path).path(version.sha256), version.file_name)
         with sessions.begin() as session:
             sections, figures = jobs.complete(session, job, extraction, deadline)
+        with sessions.begin() as session:
+            jobs.retire_if_replaced(session, job)
         log.info(
             "Job completed",
             extra={

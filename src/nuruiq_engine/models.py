@@ -19,6 +19,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
     text,
+    true,
 )
 from sqlalchemy.dialects.postgresql import DATERANGE, JSONB, Range
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -185,7 +186,7 @@ class Observation(Base):
             "value",
             "id",
             # What a person rejected contradicts nothing.
-            postgresql_where=text("status <> 'rejected' AND place_code IS NOT NULL"),
+            postgresql_where=text("is_current AND status <> 'rejected' AND place_code IS NOT NULL"),
         ),
     )
 
@@ -211,6 +212,9 @@ class Observation(Base):
     doubts: Mapped[list[str]]
     confidence: Mapped[Decimal] = mapped_column(Numeric(3, 2))
     status: Mapped[str]
+    # Not set for figures of a revision that was replaced. For a moment it can be set too long,
+    # so it only makes a search fast: the document says which revision is the newest.
+    is_current: Mapped[bool] = mapped_column(server_default=true())
     pack_version: Mapped[str]
     # Of the finder and of this table. It says how to read the other columns.
     schema_version: Mapped[int] = mapped_column(SmallInteger)

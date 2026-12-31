@@ -24,7 +24,7 @@ from nuruiq_engine.models import (
     ProcessingJob,
     Section,
 )
-from nuruiq_engine.observation_store import Collector
+from nuruiq_engine.observation_store import Collector, retire
 from nuruiq_engine.problems import Problem
 from nuruiq_engine.schemas import DocumentIn
 from nuruiq_engine.sections import Extraction
@@ -73,6 +73,14 @@ def register(
         # Sending a revision again is how the CMS retries a failure that may pass.
         return _new_job(session, version.id, correlation_id), True
 
+    replaced = session.scalar(
+        select(DocumentVersion.id).where(
+            DocumentVersion.document_id == known.id,
+            DocumentVersion.revision_id == known.latest_revision_id,
+        )
+    )
+    if replaced is not None:
+        retire(session, replaced)
     known.latest_revision_id = document.revision_id
     known.access_level = document.access_level
     version = DocumentVersion(
@@ -244,6 +252,18 @@ def complete(
             .execution_options(synchronize_session=False)
         )
     return count, collector.count
+
+
+def retire_if_replaced(session: Session, job: ProcessingJob) -> None:
+    """Catch up on what registration left to the worker, once the result is stored."""
+    latest = session.execute(
+        select(Document.latest_revision_id, DocumentVersion.revision_id)
+        .join(DocumentVersion)
+        .where(DocumentVersion.id == job.version_id)
+        .with_for_update(of=Document)
+    ).one_or_none()
+    if latest and latest[0] != latest[1]:
+        retire(session, job.version_id)
 
 
 def fail(session: Session, job: ProcessingJob, code: str, detail: str, retryable: bool) -> None:

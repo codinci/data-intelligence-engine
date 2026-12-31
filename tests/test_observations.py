@@ -10,6 +10,7 @@ from sqlalchemy import func, select, update
 from nuruiq_engine import jobs, observation_store, worker
 from nuruiq_engine.db import session_factory
 from nuruiq_engine.models import DocumentVersion, Observation, ObservationReview, Section
+from nuruiq_engine.sections import Extraction
 from tests.conftest import Cms
 
 REPORT = b"""Country,Year,Forest area (ha),Remark
@@ -321,6 +322,12 @@ def test_no_more_than_five_conflicts(cms):
     items = figures(cms)["items"]
     assert {len(o["conflicts"]) for o in items} == {5}
     assert all(c["id"] != o["id"] for o in items for c in o["conflicts"])
+    # Those that differ most.
+    values = {o["value"]: [c["value"] for c in o["conflicts"]] for o in items}
+    assert values["1000"] == ["100", "200", "300", "1900", "2000"]
+    assert values["100"] == ["1600", "1700", "1800", "1900", "2000"]
+    assert values["200"] == ["100", "1700", "1800", "1900", "2000"]
+    assert values["2000"] == ["100", "200", "300", "400", "500"]
 
 
 def test_an_old_revision_contradicts_nothing(cms):
@@ -331,6 +338,35 @@ def test_an_old_revision_contradicts_nothing(cms):
     other.send(REPORT, revision_id=2)
     assert figures(cms)["items"][0]["conflicts"] == []
     assert figures(other)["items"] == []
+
+
+def current(session):
+    """The revisions whose figures are looked at when others are searched for conflicts."""
+    session.rollback()
+    return set(
+        session.scalars(
+            select(DocumentVersion.revision_id).join(Observation).where(Observation.is_current)
+        )
+    )
+
+
+def test_searching_for_conflicts_skips_old_revisions(cms, session):
+    for revision_id in (1, 2):
+        publish(cms, REPORT.replace(b"500", b"60%d" % revision_id), revision_id=revision_id)
+        assert current(session) == {revision_id}
+    # A worker that is late finishes the old one after the new one was registered.
+    job_id = cms.reprocess(2).json()["job_id"]
+    cms.send(REPORT, revision_id=3)
+    assert current(session) == set()
+    worker.process(job_id)
+    assert current(session) == set()
+
+
+def test_a_new_revision_does_not_wait_for_the_worker(cms, session):
+    publish(cms)
+    with session_factory().begin() as reading:
+        reading.execute(select(Observation).with_for_update())
+        assert cms.send(REPORT, revision_id=2).status_code == 202
 
 
 def test_a_withdrawn_document_leaves_no_figures_and_no_decisions(cms, session):
@@ -368,6 +404,14 @@ def test_the_text_is_stored_when_there_is_no_time_for_figures(cms, session, monk
     status = publish(cms)
     assert (status["status"], status["warnings"]) == ("completed", ["figures_incomplete"])
     assert session.scalar(select(func.count()).select_from(Section)) == 4
+    # Zero would mean that somebody looked.
+    assert status["observations"] is None
+    assert figures(cms)["counts"] is None
+
+
+def test_a_file_without_text_has_no_figures(cms, monkeypatch):
+    monkeypatch.setattr(worker, "extract", lambda *_: Extraction(iter([]), {}))
+    assert sum(publish(cms)["observations"].values()) == 0
 
 
 @pytest.mark.parametrize(
@@ -445,6 +489,38 @@ def test_deciding_and_reading_again_do_not_block_each_other(cms, monkeypatch):
         assert decide(cms, "confirmed", *ids).status_code == 200
     thread.join(20)
     assert cms.status().json()["status"] == "completed"
+    assert figures(cms)["counts"]["confirmed"] == 2
+
+
+@pytest.mark.parametrize("then", ["withdraw", "register"])
+def test_a_document_that_changes_waits_for_a_decision(cms, monkeypatch, then):
+    publish(cms)
+    ids = [o["id"] for o in figures(cms)["items"]]
+    codes = []
+
+    def change():
+        response = cms.remove(1) if then == "withdraw" else cms.send(REPORT, revision_id=2)
+        codes.append(response.status_code)
+
+    thread = threading.Thread(target=change)
+    newest = observation_store._newest
+
+    def slow(*args):
+        monkeypatch.undo()
+        version = newest(*args)
+        thread.start()
+        thread.join(1)
+        assert thread.is_alive()
+        return version
+
+    monkeypatch.setattr(observation_store, "_newest", slow)
+    assert decide(cms, "confirmed", *ids).status_code == 200
+    thread.join(20)
+    if then == "withdraw":
+        assert codes == [204]
+        return
+    assert codes == [202]
+    worker.process(cms.status().json()["job_id"])
     assert figures(cms)["counts"]["confirmed"] == 2
 
 

@@ -44,6 +44,7 @@ def upgrade() -> None:
         sa.Column("doubts", postgresql.JSONB(), nullable=False),
         sa.Column("confidence", sa.Numeric(3, 2), nullable=False),
         sa.Column("status", sa.Text(), nullable=False),
+        sa.Column("is_current", sa.Boolean(), nullable=False, server_default=sa.true()),
         sa.Column("pack_version", sa.Text(), nullable=False),
         sa.Column("schema_version", sa.SmallInteger(), nullable=False),
         sa.Column("fingerprint", sa.Text(), nullable=False),
@@ -63,7 +64,7 @@ def upgrade() -> None:
         "observation_subject",
         "observation",
         ["indicator_key", "measure_key", "place_code", "unit", "period", "value", "id"],
-        postgresql_where=sa.text("status <> 'rejected' AND place_code IS NOT NULL"),
+        postgresql_where=sa.text("is_current AND status <> 'rejected' AND place_code IS NOT NULL"),
     )
     op.create_table(
         "observation_review",
