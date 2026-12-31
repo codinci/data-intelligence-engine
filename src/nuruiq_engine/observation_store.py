@@ -10,7 +10,16 @@ from datetime import date
 from decimal import Decimal
 from itertools import batched, chain, zip_longest
 
-from sqlalchemy import func, insert, literal, select, true, union_all, update
+from sqlalchemy import (
+    ColumnExpressionArgument,
+    func,
+    insert,
+    literal,
+    select,
+    true,
+    union_all,
+    update,
+)
 from sqlalchemy.dialects.postgresql import JSONB, Range, distinct_on
 from sqlalchemy.orm import Session, aliased
 
@@ -265,7 +274,7 @@ def search(session: Session, document_uuid: uuid.UUID, query: ObservationQuery) 
         statement = statement.where(Observation.status == query.status)
     rows = session.execute(statement).all()
     page = rows[: query.limit]
-    conflicts = _conflicts(session, [one.id for one, *_ in page])
+    conflicts = conflicts_of(session, [one.id for one, *_ in page])
     return ObservationsOut(
         document_uuid=document_uuid,
         revision_id=version.revision_id,
@@ -282,17 +291,7 @@ def _out(
     headings: list[str],
     conflicts: list[ConflictOut],
 ) -> ObservationOut:
-    domain, _, indicator_key = one.indicator_key.partition(".")
-    pack = packs().get(domain)
-    names = {
-        (i.key, m.key): (i.name, m.name)
-        for i in (pack.indicators if pack else ())
-        for m in i.measures
-    }
-    # An older pack may have had measures that this one has not.
-    indicator, measure = names.get(
-        (indicator_key, one.measure_key), (one.indicator_key, one.measure_key)
-    )
+    indicator, measure = names_of(one.indicator_key, one.measure_key)
     return ObservationOut(
         id=one.id,
         indicator_key=one.indicator_key,
@@ -322,17 +321,43 @@ def _out(
     )
 
 
+def names_of(indicator_key: str, measure_key: str) -> tuple[str, str]:
+    """The names of an indicator and its measure."""
+    domain, _, key = indicator_key.partition(".")
+    pack = packs().get(domain)
+    names = {
+        (i.key, m.key): (i.name, m.name)
+        for i in (pack.indicators if pack else ())
+        for m in i.measures
+    }
+    # An older pack may have had measures that this one has not.
+    return names.get((key, measure_key), (indicator_key, measure_key))
+
+
+def is_public(one: type[Observation]) -> list[ColumnExpressionArgument[bool]]:
+    """What anyone may see. For a query that joins its version and document."""
+    return [
+        Document.access_level == "public",
+        DocumentVersion.revision_id == Document.latest_revision_id,
+        one.is_current,
+        one.status.in_([ObservationStatus.ACCEPTED, ObservationStatus.CONFIRMED]),
+    ]
+
+
 def plain(value: Decimal) -> str:
     """All digits, without zeros at the end that say nothing: "0.5" and "4000000"."""
     text = format(value, "f")
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
-def _conflicts(session: Session, ids: Sequence[int]) -> dict[int, list[ConflictOut]]:
+def conflicts_of(
+    session: Session, ids: Sequence[int], *, public: bool = False
+) -> dict[int, list[ConflictOut]]:
     """Other figures for the same measure, place and period that say something else.
 
-    From all documents, also restricted ones: the CMS decides who may see them. If there are
-    many, the lowest of the lower ones and the highest of the higher ones.
+    From all documents, also restricted ones: the CMS decides who may see them. With "public",
+    only what anyone may see. If there are many, the lowest of the lower ones and the highest
+    of the higher ones.
     """
     mine, other = aliased(Observation), aliased(Observation)
     ends = (mine.value * AGREEMENT, mine.value / AGREEMENT)
@@ -350,6 +375,7 @@ def _conflicts(session: Session, ids: Sequence[int]) -> dict[int, list[ConflictO
             # The index has only these, so old revisions cost nothing. The next line decides.
             other.is_current,
             DocumentVersion.revision_id == Document.latest_revision_id,
+            *(is_public(other) if public else ()),
         )
         .correlate(mine)
         .limit(MAX_CONFLICTS)
