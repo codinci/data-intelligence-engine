@@ -189,7 +189,7 @@ UNMEASURED = re.compile(
 # A heading with such a word says that what follows is not measured, or not all of it.
 QUALIFIER = re.compile(
     rf"{UNMEASURED.pattern}|(?i:\b(?:thousands?|millions?|billions?|excluding|without"
-    r"|per capita|10{3,}|would)\b)"
+    r"|per capita|10{3,}|would)\b|\b10\s?\^\s?\d|(?<!\d)(?<!\d[\s,.'’])000s?\b)"
 )
 MAX_HEADING_WORDS = 12
 # "All values are in thousands", which can be about the figures before it as well.
@@ -205,9 +205,11 @@ ABOUT_FIGURES = re.compile(
     r"\W*(?:Notes?:?\s+)?(?:(?:all|the|these|our|both)\s+)?(?:of the\s+)?(?:\w+\s+)?"
     r"(?:figures|values|numbers|estimates|amounts|data)\s+(?:\w+\s+){0,3}?"
     r"(?:are|were|is|was|refers?|excludes?|includes?|represents?|covers?|relates?)\b"
-    r"(?!\s+(?:\w+\s+){0,2}?(?:collected|obtained|taken|analy[sz]ed|available|provided|based"
-    r"|from|sourced|presented|shown|given|rounded|described|listed|published|compiled"
-    r"|calculated|recorded|gathered|used|expressed|reported|checked|compared)\b)",
+    r"(?!\s+(?:\w+\s+){0,2}?(?:(?:collected|obtained|taken|analy[sz]ed|available|based|from"
+    r"|sourced|rounded|described|published|compiled|gathered|used|checked|compared)\b"
+    # "Shown in Table 2", but not "shown in '000 ha".
+    r"|(?:provided|presented|shown|given|listed|calculated|recorded|expressed|reported)\b"
+    r"(?!\s+(?:in|as|per)\b(?!\s+(?:the\s+)?(?:tables?|figures?|fig|appendix|annex)\b))))",
     re.IGNORECASE,
 )
 MAX_ABOUT_WORDS = 14

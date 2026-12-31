@@ -10,7 +10,7 @@ from nuruiq_engine.domains import Pack
 from nuruiq_engine.finder import WORTHLESS, Context, Observation, Vocabulary
 from nuruiq_engine.folding import fold
 from nuruiq_engine.places import from_name
-from nuruiq_engine.prose import QUALIFIER, find_qualifier, observe_text
+from nuruiq_engine.prose import QUALIFIER, UNMEASURED, find_qualifier, observe_text
 from nuruiq_engine.reading import CELL
 from nuruiq_engine.sections import MAX_RECORD_CHARACTERS, ExtractedSection
 from nuruiq_engine.tables import (
@@ -56,6 +56,9 @@ class Finder:
         # The block of the table that is being read. A CSV file is one table.
         self._table: tuple[int | None, int] | None = None
         self._before = ""
+        # The headings of a text or table in a Word file that said that figures are projected or
+        # in thousands. Nothing tells where that ends, so it holds for all below these headings.
+        self._qualified: list[str] | None = None
         # The section where it begins, and a note about it that is not understood.
         self._since = 0
         self._note: list[str] = []
@@ -65,7 +68,17 @@ class Finder:
 
     def read(self, section: ExtractedSection) -> Iterator[Observation]:
         """The figures of a section. Those with nothing but doubts are left out."""
-        return (found for found in self._read(section) if found.confidence >= WORTHLESS)
+        said = self._qualified
+        is_qualified = said is not None and section.headings[: len(said)] == said
+        for found in self._read(section):
+            # Two notes can cause the same doubt.
+            doubts = list(dict.fromkeys(found.doubts))
+            if is_qualified and "title_not_understood" not in doubts:
+                doubts.append("title_not_understood")
+            if doubts != found.doubts:
+                found = replace(found, doubts=doubts)
+            if found.confidence >= WORTHLESS:
+                yield found
 
     def _read(self, section: ExtractedSection) -> Iterator[Observation]:
         if section.row_start is not None:
@@ -80,7 +93,9 @@ class Finder:
         qualified = find_qualifier(section.content, skip)
         if any(map(QUALIFIER.search, section.headings)):
             qualified = 0
+        is_about_table = False
         for grid, (start, end) in grids:
+            is_about_table |= any(map(UNMEASURED.search, (grid.caption, *grid.columns.values())))
             says = (*grid.notes, *(text for row in grid.rows for text in (row.group, row.beside)))
             for figure in self.tables.read(grid):
                 found = figure
@@ -91,9 +106,18 @@ class Finder:
             if any(map(QUALIFIER.search, says)):
                 # The text below a table with projections is perhaps about them.
                 qualified = end if qualified is None else min(qualified, end)
+        if is_about_table:
+            # The text can repeat what such a table says, before or after it.
+            qualified = 0
+        self._remember(section, qualified is not None)
         if self.context.is_english:
             yield from observe_text(section.content, self.vocabulary, self.context, skip, qualified)
         self._before = section.content
+
+    def _remember(self, section: ExtractedSection, is_qualified: bool) -> None:
+        """In a Word file each table is a section, and so is the text before it."""
+        if is_qualified and section.block_start is not None:
+            self._qualified = section.headings
 
     def _add_notes(self, notes: list[str]) -> None:
         strange = (note for note in notes if not self.tables.are_plain([note], self._title))
@@ -181,6 +205,8 @@ class Finder:
                 self._has_rows = True
                 below = []
         self._add_notes(notes + below)
+        says = (self._title, self._group, self._carried, *self._columns.values())
+        self._remember(section, any(map(UNMEASURED.search, says)))
         yield from self.tables.read(Grid(self._title, self._columns, found, self._note))
 
     def _begin(self, group: str) -> None:

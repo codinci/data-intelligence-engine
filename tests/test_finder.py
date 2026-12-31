@@ -691,6 +691,7 @@ def test_a_heading_can_say_that_nothing_was_measured(heading):
         "All values are in thousands.",
         "The figures refer to 2019.",
         "All figures exclude plantations.",
+        "All figures are expressed in '000 ha.",
         "This section gives targets for 2020.",
         "If this goes on, the following would be reached.",
     ],
@@ -699,7 +700,8 @@ def test_a_sentence_can_be_about_all_figures(statement):
     sentence = "Forest area in Kenya was 500 ha in 2020."
     assert doubts_about(f"{statement}\n{sentence}") == ["title_not_understood"]
     assert doubts_about(f"{sentence}\n{statement}") == ["title_not_understood"]
-    assert doubts_about(f"The data were collected by the ministry.\n{sentence}") is None
+    for harmless in ("The data were collected by the ministry.", "The data are shown in Table 1."):
+        assert doubts_about(f"{harmless}\n{sentence}") is None
 
 
 def test_a_group_holds_until_the_table_ends():
@@ -712,6 +714,54 @@ def test_a_group_holds_until_the_table_ends():
     first, _, last = read(page.replace("Projected values\n", "") + after)
     assert first.is_certain
     assert last.is_certain
+
+
+def test_a_scale_holds_for_all_groups_below():
+    rows = ["Values in thousands,,", "Kenya,2020,500", "2021,,", "Uganda,2021,600"]
+    assert not any(o.is_certain for o in table("Country,Year,Forest area (ha)", *rows))
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "All values are in thousands.",
+        "All figures are expressed in '000 ha.",
+        "The following figures are projections.",
+    ],
+)
+def test_a_text_of_a_word_file_is_about_the_tables_below(said):
+    finder = Finder(packs()["environment"], Context(None, "en"))
+    caption = "\n\nTable 1: Forest area"
+    record = "Country,Year,Forest area (ha)\nKenya,2020,500\n"
+
+    def certain(block, headings, text=None):
+        rows = {} if text else {"row_start": 1, "row_end": 2}
+        section = ExtractedSection(
+            block, text or record, block_start=block, block_end=block, headings=headings, **rows
+        )
+        return [o.is_certain for o in finder.read(section)]
+
+    assert certain(1, ["Forest area"], "Forests are large." + caption) == []
+    assert certain(2, ["Forest area"]) == [True]
+    assert certain(3, ["Forest area"], said + caption) == []
+    assert certain(4, ["Forest area", "Kenya"]) == [False]
+    assert certain(5, ["Kenya"]) == [True]
+
+
+def test_a_text_about_a_table_with_projections():
+    page = "Table 1: Projected forest area\nCountry    Year    Forest area (ha)\n"
+    page += "Kenya      2020    500\nUganda     2021    600\n"
+    text = "Forest area in Uganda was 600 ha in 2021 (Table 1)."
+    for whole in (f"{page}\n{text}", f"{text}\n\n{page}"):
+        found = read(whole)
+        assert len(found) == 3
+        assert not any(o.is_certain for o in found)
+
+
+def test_two_notes_cause_a_doubt_once():
+    page = f"{COLUMNS}\nKenya      2020    500\nProjected values\nUganda     2021    600\n"
+    for o in read(page + "\nForest area in Nepal was 600 ha in 2021."):
+        assert len(o.doubts) == len(set(o.doubts))
 
 
 def test_blank_records_between_a_note_and_a_header():

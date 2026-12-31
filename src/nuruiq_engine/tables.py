@@ -26,7 +26,7 @@ from nuruiq_engine.finder import (
 )
 from nuruiq_engine.folding import fold
 from nuruiq_engine.places import Place, find_places, from_code, from_name
-from nuruiq_engine.prose import UNMEASURED
+from nuruiq_engine.prose import QUALIFIER
 from nuruiq_engine.reading import (
     CELL,
     MONTH,
@@ -1101,7 +1101,7 @@ def carry(before: str, group: str, has_rows: bool) -> str:
     "Projected values" stands above "2021", and nothing says where it ends. So does a line that
     has no rows of its own, if it may say something about the numbers.
     """
-    is_lasting = UNMEASURED.search(group) or NO_VALUES.search(group)
+    is_lasting = QUALIFIER.search(group) or NO_VALUES.search(group)
     if is_lasting or (not has_rows and (ABOUT_NEXT.search(group) or NOTE_BETWEEN.match(group))):
         return f"{before} {group}".strip()[: MAX_LABEL + 1]
     return before
