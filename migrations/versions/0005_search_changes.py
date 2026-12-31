@@ -16,7 +16,9 @@ def upgrade() -> None:
         sa.Column("id", sa.BigInteger(), sa.Identity(), primary_key=True),
         sa.Column("document_id", sa.Uuid(), nullable=False),
     )
+    op.execute(sa.schema.CreateSequence(sa.Sequence("search_version")))
 
 
 def downgrade() -> None:
+    op.execute(sa.schema.DropSequence(sa.Sequence("search_version")))
     op.drop_table("search_change")

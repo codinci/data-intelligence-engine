@@ -15,7 +15,7 @@ import json
 import logging
 import time
 import uuid
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
@@ -36,8 +36,10 @@ from nuruiq_engine.models import (
     ProcessingJob,
     SearchChange,
     Section,
+    search_version,
 )
 from nuruiq_engine.places import name_of
+from nuruiq_engine.sections import table_rows
 
 log = logging.getLogger(__name__)
 
@@ -48,7 +50,7 @@ CONTENT_VERSION = 1
 # in memory at once. The rest of a longer one is not searched, and "is_cut" says so.
 MAX_CHARACTERS = 5_000_000
 # Of the title and the countries. A document can be about all of them.
-MAX_ABOUT = 2_000
+MAX_ABOUT = 5_000
 # OpenSearch takes 10,000 at most.
 MAX_PASSAGES = 9_000
 PASSAGE_CHARACTERS = 4_000
@@ -236,6 +238,11 @@ def note_removal(session: Session, document_id: uuid.UUID) -> None:
     session.execute(insert(SearchChange).values(document_id=document_id))
 
 
+def _note(session: Session, documents: Iterable[uuid.UUID]) -> None:
+    if rows := [{"document_id": one} for one in documents]:
+        session.execute(insert(SearchChange), rows)
+
+
 def update_index(seconds: float) -> bool:
     """Bring the index up to date. Returns whether there is more to do."""
     url = get_settings().search_url
@@ -324,9 +331,11 @@ def _apply_changes(
     written, failed = _write(search, indices, ids, deadline)
     refused |= failed
     # Exactly those that were seen before the documents were read. A later one stays.
-    done = [change for change, document_id in changes if document_id in written]
+    done = [change for change, document_id in changes if document_id in written | failed]
     with session_factory().begin() as session:
         session.execute(delete(SearchChange).where(SearchChange.id.in_(done)))
+        # Behind all others, or a slow one would use up the time of every run.
+        _note(session, failed)
     return True
 
 
@@ -342,7 +351,7 @@ def _copy_more(search: OpenSearch, index: Index, deadline: float) -> bool:
     if failed:
         # So searches leave them out, and somebody tries again.
         with session_factory().begin() as session:
-            session.execute(insert(SearchChange), [{"document_id": one} for one in failed])
+            _note(session, failed)
     search.remember(index.name, max(written | failed))
     return True
 
@@ -364,9 +373,7 @@ def _write(
             with session_factory()() as session:
                 # Before the document is read. A request that OpenSearch still carries out after
                 # we gave it up has a lower one, and is refused.
-                version = session.scalars(
-                    text("SELECT (extract(epoch FROM clock_timestamp()) * 1000000)::bigint")
-                ).one()
+                version = session.scalars(select(search_version.next_value())).one()
                 session.rollback()
                 body = entry(session, document_id)
             for index in indices:
@@ -470,7 +477,8 @@ def _add_passages(
             for key in ("page", "row_start", "row_end", "block_start", "block_end")
             if getattr(section, key) is not None
         }
-        for piece in pieces(section.content):
+        is_table = section.row_start is not None
+        for piece in pieces(cells(section.content) if is_table else section.content):
             size += len(piece) + repeated
             if size > MAX_CHARACTERS or len(passages) >= MAX_PASSAGES:
                 return True
@@ -478,6 +486,13 @@ def _add_passages(
                 {"about": about, "content": piece, "headings": section.headings} | place
             )
     return False
+
+
+def cells(table: str) -> str:
+    """A table as people read it. In "2020,1.50", a search would see one number."""
+    return "\n".join(
+        " | ".join(" ".join(cell.split()) for cell in row) for row in table_rows(table)
+    )
 
 
 def pieces(content: str) -> Iterator[str]:

@@ -9,7 +9,7 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import insert, select
 
-from nuruiq_engine import search_index
+from nuruiq_engine import places, search_index
 from nuruiq_engine.config import Settings, get_settings
 from nuruiq_engine.models import DocumentVersion, SearchChange, Section
 from nuruiq_engine.search_index import ALIAS, OpenSearch, Refused, SearchUnavailable, pieces
@@ -101,6 +101,10 @@ def test_a_document_is_found_with_its_passage(cms, portal):
         ("overview wetlands", True),
         ("kenya drained", True),
         ("forest volcano", False),
+        # Cells of a table are apart, and a comma in a cell is a part of its number.
+        ("5226000", True),
+        ('"2022 5226000"', True),
+        ("2,022", False),
         ('"forest area"', True),
         ('"area forest"', False),
         # Nothing of this is a mistake, and nothing of it is an operator.
@@ -370,6 +374,32 @@ def test_every_run_makes_progress(cms, portal, session, opensearch):
         assert len(left) < 20
     assert left == sorted(left, reverse=True)
     assert len(titles(portal)) == 6
+
+
+def test_a_failing_document_goes_to_the_end(cms, portal, session, monkeypatch):
+    publish(cms, title="Old")
+    bad = publish(cms, title="Bad", update=False)
+    publish(cms, title="Good", update=False)
+    entry = search_index.entry
+
+    def too_large(session, document_id):
+        if str(document_id) == bad:
+            raise MemoryError
+        return entry(session, document_id)
+
+    monkeypatch.setattr(search_index, "entry", too_large)
+    # Each run has time for one document only.
+    for _ in range(4):
+        search_index.update_index(0)
+    assert sorted(titles(portal)) == ["Good", "Old"]
+    assert {str(one.document_id) for one in session.query(SearchChange)} == {bad}
+
+
+def test_all_countries_are_found_by_name(cms, portal):
+    codes = [row["code"] for row in places._rows() if row["kind"] == "country"]
+    publish(cms, title="t" * 1000, countries=codes)
+    for name in ("Afghanistan", "Zimbabwe"):
+        assert ask(portal, q=name)["total"] == 1
 
 
 def test_the_first_possible_document_is_copied_too(cms, portal, opensearch):

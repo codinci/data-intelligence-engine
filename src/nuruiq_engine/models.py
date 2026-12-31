@@ -14,6 +14,7 @@ from sqlalchemy import (
     Identity,
     Index,
     Numeric,
+    Sequence,
     SmallInteger,
     Text,
     UniqueConstraint,
@@ -256,6 +257,10 @@ class SearchChange(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     document_id: Mapped[uuid.UUID]
+
+
+# Gives every write to the search index its version. No clock, because one can be set back.
+search_version = Sequence("search_version", metadata=Base.metadata)
 
 
 class UsedNonce(Base):
