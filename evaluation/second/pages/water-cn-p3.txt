@@ -1,0 +1,53 @@
+PLOS ONE                                                       Design and implementation of a Li River WQMAS based on outlier data analysis
+
+                                       monitoring items, analysis techniques, and data handling procedures for surface water. We
+                                       have provided detailed supplements for indicators such as TDS, conductivity, and turbidity
+                                       based on the standards set by the World Health Organization [4].
+                                         In the context of organic water quality indicators, many scholars consider indirect methods
+                                       employing artificial intelligence and machine learning [5–7], such as artificial neural networks,
+                                       extreme learning machines, random forests, and swarm intelligence algorithms. For example,
+                                       the measurement of biochemical oxygen demand (BOD5) involves determining the amount of
+                                       molecular oxygen consumed in 1 liter of water at 20˚C over a 5-day incubation period, making
+                                       the process time-consuming. Therefore, based on historical data, optimization techniques
+                                       such as genetic algorithms are used in combination with linear regression and multilayer per-
+                                       ceptron models [8]. Similarly, spectral techniques are primarily used for the measurement of
+                                       chemical oxygen demand (COD) [9], making online monitoring challenging. Analyzing litera-
+                                       ture [5–9] reveals that, for organic water quality indicators, due to cost and measurement accu-
+                                       racy issues, and online monitoring methods are not widely adopted.
+                                         By analyzing the monitoring of chemical elements from rivers, estuaries, and seas, literature
+                                       [10] examined at the relationship between silicate and phytoplankton composition. The
+                                       research findings indicated that seasonal variations led to changes in physicochemical and
+                                       nutritional factors, which in turn were responsible for the succession of plankton. The refer-
+                                       ence [11] reviewed the scope, techniques, and technological requirements for monitoring sur-
+                                       face water quality in China, as well as the long-term advancements in the field. Computer
+                                       technology, Internet of Things (IoT) technology, and wireless sensor network technology are
+                                       widely used in the field of water quality monitoring. This has significantly advanced research
+                                       on water quality monitoring. The monitoring of water quality involves the tracking of physical,
+                                       biochemical, and other indicators and data analysis. The STM32 microcontroller [12–18] com-
+                                       bined with a range of sensors is extensively utilized in monitoring systems, which facilitate the
+                                       acquisition of environmental data. The International Atomic Energy Agency (IAEA) set up a
+                                       network of monitoring stations as cited in literature [19] to collect continuous, long-term data
+                                       from river water. Nonetheless, there is a lack of extensive records for Indian rivers. Govern-
+                                       ments can undertake regional groundwater management measures, and freshwater resources
+                                       are vital. To preserve freshwater supplies and improve water quality, methods such as artificial
+                                       recharge, rainwater collection, and routine disinfection can be used [20]. Twenty groundwater
+                                       samples were randomly collected from open wells for analysis. It was discovered that most
+                                       groundwater samples were unsuitable for irrigation due to conductivity concentration levels
+                                       that exceeded drinking water quality regulations. Subsequently, microcontrollers combined
+                                       with algorithms [21–24] enables the implementation of data acquisition, analysis, prediction,
+                                       management, and classification.
+                                         In the context of the smart city river monitoring project, a water quality monitoring system
+                                       [25] based on the Internet of Things was proposed, which offered an affordable and efficient
+                                       online monitoring scheme. To minimize the power consumption [26] of wireless sensor trans-
+                                       mission, an energy-aware geographic routing algorithm was implemented. In addition, a
+                                       microcontroller-based water contamination monitoring automation system [27] was intro-
+                                       duced, which principally focused on monitoring indicators such as PH, temperature, turbidity,
+                                       and dissolved oxygen. For other indicators, Turbidity was measured using a scattering method
+                                       [28], while PH and conductivity were measured using an electrode method. IoT system [29]
+                                       has been developed to analyze the Total Dissolved Solids (TDS), PH value, and turbidity. How-
+                                       ever, instead of real-time display and online acquisition, it utilizes an LED screen to display
+                                       data. To address this issue, the IoT technology is utilized to monitor the data and summarize it
+                                       for cloud-based data display [30]. To improve the efficiency of field monitoring network man-
+                                       agement, an improved algorithm [31] has been proposed. In addition, an algorithm [32] has
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0299435 March 18, 2024                                                    3 / 36

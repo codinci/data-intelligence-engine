@@ -1,0 +1,48 @@
+Table 1. Latitude, Longitude, and nearest location names of sampling sites.
+Sample_ID                           Latitude                         Longitude                           Location Name
+MS                                  11.867                           37.491                              Mistle Fasiledes
+EN                                  11.895                           37.496                              Tana Qirqos Enatoch
+RE                                  11.837                           37.473                              Rema Medhanialem
+YA                                  11.892                           37.496                              Tana Qirqos
+GU                                  11.884                           37.253                              Gurara
+DA                                  11.897                           37.312                              Daga Estifanos
+NA                                  11.915                           37.243                              Narga Selassie
+BE                                  11.707                           37.355                              Abune Betremariyam
+ENT                                 11.645                           37.368                              Entons Eyesus
+AZ                                  11.690                           37.354                              Azewa Mariam
+KI                                  11.650                           37.365                              Kibran Gebriel
+BA                                  11.597                           37.388                              Bahir Dar Taytu
+DE                                  11.621                           37.404                              Debre Mariam
+UR                                  11.690                           37.346                              Ura Kidane Mihret
+MU                                  11.599                           37.395                              Bahir Dar Munlight
+MI                                  11.610                           37.378                              Bahir Dar Mikael
+QI                                  11.896                           37.495                              Tana Qirqos
+https://doi.org/10.1371/journal.pwat.0000483.t001
+
+Table 2. Water quality parameters analyzed, measurement techniques, and equipment.
+Parameter             unit                  Methodology                   Equipment name               Model
+pH                    –                     4500-H + B-Electrometric      Hanna COMBO tester           HI98129
+EC                    µs/cm                 2510B-Electrometric           Hanna COMBO tester           HI98129
+TDS                   mg/L                  –                             Hanna COMBO tester           HI98129
+Temperature           oC                    –                             Hanna COMBO tester           HI98129
+Turbidity             NTU                   2130B-Nephelometric           Turbidity meter              Lamotte 2020t
+Phosphate             mg/L, PO₄             Colorimetric                  Photometer                   PTBH7500
+Nitrate               mg/L, NO₃             Colorimetric                  Photometer                   PTBH7500
+Ammonia               mg/L, NH₄             Colorimetric                  Photometer                   PTBH7500
+Sulfate               mg/L, SO₄             Colorimetric                  Photometer                   PTBH7500
+Fluoride              mg/L, F⁻              Colorimetric                  Photometer                   PTBH7500
+Hardness              mg/L, CaCO₃           Colorimetric                  Photometer                   PTBH7500
+Alkalinity            mg/L, CaCO₃           Colorimetric                  Photometer                   PTBH7500
+Fecal coliform        CFU/100mL             9222 D- Membrane              Membrane filter              HACH, Manchester, UK
+                                            filter
+
+Note: EC-Electrical conductivity, TDS-Total dissolved solid, NTU-Nephelometric turbidity units, CFU-Colony forming unit
+https://doi.org/10.1371/journal.pwat.0000483.t002
+
+3. Results anddiscussion
+3.1. Microbial water quality
+Each field and laboratory blank used to control the laboratory procedures exhibited a fecal coliform count of <1 CFU/100
+mL. This ensured that our laboratory procedures and nutrient media met the required aseptic conditions, allowing the
+laboratory results of actual samples to be trusted. Fecal coliform counts of actual samples were carried out using dilution
+
+PLOS Water | https://doi.org/10.1371/journal.pwat.0000483 May 21, 2026                                               5 / 15

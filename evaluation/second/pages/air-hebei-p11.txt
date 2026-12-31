@@ -1,0 +1,34 @@
+PLOS ONE                                                                  Relationship between PM₂.₅ concentration and intensive land use
+
+                                       Fig 5. PM₂.₅ network density and number of network association from 2000 to 2015.
+                                       https://doi.org/10.1371/journal.pone.0238547.g005
+
+                                       is a comprehensive meteorological condition index used to represent the diffusion of air pol-
+                                       lutants. The larger the index is, the more favourable the weather conditions are for the genera-
+                                       tion and concentration of atmospheric pollution [47]. Zhao found that the correlation
+                                       between the stationary weather index and the average PM₂.₅ concentration in Hebei is very
+                                       good; that is, as the stationary weather index gradually increases (decreases), the PM₂.₅ concen-
+                                       tration gradually increases (decreases), and the atmospheric diffusion conditions significantly
+                                       deteriorate (improve) [48]. In the first period, the mean concentration of PM₂.₅ in Hebei Prov-
+                                       ince gradually increased from 41.82 μg/m³ to 58.03 μg/m³. According to the conclusion that
+                                       the stationary weather index is positively related to PM₂.₅, the stationary weather index value
+                                       gradually increased in this stage. therefore, the air pollution spillover among cities in Hebei
+                                       Province weakened. In the second period (2010–2015), the network density of the PM₂.₅ spa-
+                                       tial association in Hebei Province increased to 0.264, with an average annual growth rate of
+                                       0.59%. The reason for this phenomenon may be that with the accelerated integration of infor-
+                                       matization and industrialization at this stage, the social and economic development level of cit-
+                                       ies in Hebei Province is increasing at a high speed, and the total industrial output value and
+                                       amount of pollution are correspondingly increasing, leading to increasing interregional pollu-
+                                       tion spillover year by year. In summary, this result reflects that the air pollution spillover in cit-
+                                       ies of Hebei Province is related to the weather, the economy and other natural economic
+                                       factors.
+
+                                       Evaluation of intensive land use in Hebei Province
+                                       Based on the statistical data of each index, the entropy weight method is used to compute the
+                                       weight of index layers and criteria layers (Table 3).
+                                         From Table 3, the weights of the four criteria layers are 0.152, 0.226, 0.168 and 0.454. The
+                                       land output benefit has a greater impact on intensive land use in Hebei Province, while land
+                                       use intensity and land input level have a smaller impact and the impact of land use structure is
+                                       average. According to the weight of a single index, the weights of per capita green area, per
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0238547 September 18, 2020                                               11 / 21

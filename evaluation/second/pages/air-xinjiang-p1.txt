@@ -1,0 +1,82 @@
+PLOS ONE
+
+   OPEN ACCESS
+
+Citation: Quan W, Xia N, Guo Y, Hai W, Song J,
+Zhang B (2023) PM₂.₅ concentration assessment
+based on geographical and temporal weighted
+regression model and MCD19A2 from 2015 to
+2020 in Xinjiang, China. PLoS ONE 18(5):
+e0285610. https://doi.org/10.1371/journal.
+pone.0285610
+
+Editor: Chun Liu, Jinan University, CHINA
+
+Received: October 19, 2022
+
+Accepted: April 26, 2023
+
+Published: May 11, 2023
+
+Peer Review History: PLOS recognizes the
+benefits of transparency in the peer review
+process; therefore, we enable the publication of
+all of the content of peer review and author
+responses alongside final, published articles. The
+editorial history of this article is available here:
+https://doi.org/10.1371/journal.pone.0285610
+
+Copyright: © 2023 Quan et al. This is an open
+access article distributed under the terms of the
+Creative CommonsAttribution License, which
+permits unrestricted use, distribution, and
+reproduction in any medium, provided the original
+author and source are credited.
+
+Data Availability Statement: The PM2.5 data used
+in this study is the hourly PM2.5 data of the
+national air quality real-time publishing platform of
+China National Environmental Monitoring Station
+
+RESEARCH ARTICLE
+PM₂.₅ concentration assessment based on
+geographical and temporal weighted
+regression model and MCD19A2 from 2015 to
+2020 in Xinjiang, China
+
+                             1,2,3☯
+Weilin Quan¹,²,³☯, Nan Xia        *, Yitu Guo¹, Wenyue Hai¹,²,³, Jimi Song¹,²,³,
+Bowen Zhang¹,²,³
+
+1 Collegeof Geography and Remote Sensing Sciences, XinjiangUniversity, Urumqi, China, 2 Xinjiang Key
+Laboratoryof Oasis Ecology, XinjiangUniversity, Urumqi, China, 3 Technology Innovation Center for
+Ecological Monitoring and Restoration of Desert-Oasis, MNR, Urumqi, China
+
+☯ These authors contributed equally to this work.
+* [address left out]
+
+Abstract
+
+PM₂.₅ is closely linked to both air quality and public health. Many studies have used models
+combined with remote sensing and auxiliary data to inverse a large range of PM₂.₅ concen-
+trations. However, the data’s spatial resolution is limited. and better results might have been
+obtained if higher resolution data had been used. Therefore, this paper establishes a geo-
+graphical and temporal weighted regression model (GTWR) and estimates the PM₂.₅ con-
+centration in Xinjiang from 2015 to 2020 using 1 km resolution MCD19A2 (MODIS/Terra
++Aqua Land Aerosol Optical Thickness Daily L2G Global 1km SIN Grid V006) data and 9
+auxiliary variables. The findings indicate that the GTWR model performs better than the sim-
+ple linear regression (SLR) and geographically weighted regression (GWR) models in terms
+of accuracy and feasibility in retrieving PM₂.₅ concentrations in Xinjiang. Simultaneously, by
+combining the GTWR model with MCD19A2 data, a spatial distribution map of PM₂.₅ with
+better spatial resolution can be obtained. Next, the regional distribution of annual PM₂.₅ con-
+centrations in Xinjiang is consistent with the terrain from 2015 to 2020. The low value area is
+primarily found in the mountainous area with higher terrain, while the high value area is pri-
+marily in the basin with lower terrain. Overall, the southwest is high and the northeast is low.
+In terms of time change, the six-year PM₂.₅ shows a single peak distribution with 2016 as
+the inflection point. Lastly, from 2015 to 2020, the seasonal average PM₂.₅ concentration in
+Xinjiang has a significant difference, thereby showing winter (66.15μg/m³)>spring (52.28μg/
+m³)>autumn (40.51μg/m³)>summer (38.63μg/m³). The research shows that the combina-
+tion of MCD19A2 data and GTWR model has good applicability in retrieving PM₂.₅
+concentration.
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0285610 May 11, 2023                                                              1 / 25

@@ -1,0 +1,60 @@
+funders had no role in study design, data collection
+and analysis, decision to publish, or preparation of
+the manuscript.
+
+Competing Interests: The authors have declared
+that no competing interests exist.
+
+                              Estimate PM₂.₅ Using Generalized Additive Model with Multi-Source Data
+
+PM₂.₅ is important because PM₂.₅ can negatively impact human health [2, 3]. Because of its
+small size, PM₂.₅ has a long lifetime in the atmosphere and can be transmitted great distance,
+leading to remote deposit locations in the respiratory tract of human beings. It can readily infil-
+trate people's lungs, reach alveoli and hardly be eliminated from the body [4]. The primary
+source of toxicity is the heavy metal elements and toxic organic matters attached on PM₂.₅,
+which could affect the normal functions of human body, delay the human development, and
+even cause heart disease and cancer after entering the body [5–7]. Individuals are more prone
+to respiratory disease after long-term exposure to high concentrations of PM₂.₅; additionally,
+the morbidity and mortality rates increase with exposure [8–10]. To protect public health,
+PM₂.₅ standards were proposed by US Environmental Protection Agency (USEPA) in 1997,
+with a short-term (24-h) standard value of 65 μg/m³ and a long-term (annual) standard value
+of 15 μg/m³ for PM₂.₅ [11]. Following several modifications derived from scientific research on
+the influence of PM₂.₅ on human health, the current short-term and long-term standards are
+35 μg/m³ and 12 μg/m³, respectively [12].
+   In recent years, days with continuously high concentrations of PM₂.₅ have occurred fre-
+quently in central and eastern China. Early death of 1.23 million people and 25 million DALYs
+(disability-adjusted life years) lost are attributed tohigh concentrations of outdoor PM₂.₅
+(2010) [3]. In January, 2013, approximately 600 million people living in a quarter of China's
+land area are at risk of PM₂.₅ [13]. Therefore, monitoring, predicting, and controlling PM₂.₅ is
+of great importance. On February 29, 2012, the Ministry of Environmental Protection of China
+unveiled a new revised "Ambient air quality standard" (GB3095-2012), which set the primary
+and secondary standards of PM₂.₅ concentrations for nature protection areas and residential
+districts respectively. The primary standards set an average of 35 μg/m³ for 24-hour period and
+15 μg/m³ for one year, while the secondary standards are 75 μg/m³ as a 24-hour average and
+35 μg/m³ as an annual average, respectively. With an annual average PM₂.₅ concentration of
+133 μg/m³ in 2013, Xi'an City features one of the highest average concentrations of PM₂.₅ in
+China. Among 365 days in 2013, in total, there were 352 days and 259 days with concentrations
+greater than 35 μg/m³ and 75 μg/m³, respectively [14]. Approximately 6.5 million people in
+nine municipal districts, according to the sixth National Census of China in 2010, are often
+exposed to high PM₂.₅ concentrations. The health impact of this exposure is a serious concern.
+Research has shown that deaths caused by PM₂.₅ accounted for 1.6% of all deaths in Xi'an in
+2010 [15]. Therefore, it is important to investigate the spatiotemporal and source patterns of
+PM₂.₅ concentrations in Xi'an City.
+   A series of models have been proposed to discern the relationships of pollutants and meteo-
+rological variables with PM₂.₅ concentrations. PM₂.₅ source apportionment models require the
+physical and chemical features of the chemical components and the quantitative determination
+theories [16, 17]. For these models, various chemical elements in PM₂.₅ are obtained with the
+help of chemical experiments by using the measurement of dozens of chemical elements (e.g.,
+carbon), certain water-soluble ions, and several types of organic matter [18, 19].
+   Satellite data is a source of air quality variables for estimating PM₂.₅ concentrations. The
+Moderate Resolution Imaging Spectroradiometer (MODIS) aerosol optical thickness (AOT)
+product, an integral of aerosol extinction coefficients in the vertical direction from ground to
+top of atmosphere, is the relevant satellite remote sensing product that could be used to study
+variations in PM₂.₅ concentrations. MODIS product can be used to estimate and continuously
+monitor air quality variation and factors globally, while the ground-based measurements are
+only representatives at specific positions, primarily in urban regions, with a lack of spatial cov-
+erage and sparse monitoring data in rural areas [20]. The experiment conducted in Jefferson
+County, Alabama in 2002 demonstrated a strong relationship between AOT and PM₂.₅ with a
+linear correlation coefficient of 0.7 [21]. The strong correlation, especially under clear sky
+
+PLOS ONE | DOI:10.1371/journal.pone.0142149 November 5, 2015                                                                 2 / 22

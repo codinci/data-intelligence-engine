@@ -1,0 +1,37 @@
+PLOS ONE                                                                                             Assessing felid occupancytrends in Sumatra
+
+                                           Fig 3. Forest cover change in four study areas over two sampling periods: 2005–2009; and, 2010–2014 (bars) and
+                                           mean annual percentage of forest loss with red lines indicating the temporal trend.
+                                           https://doi.org/10.1371/journal.pone.0236144.g003
+
+                                           perhaps even inflated, tiger densities inside the park [43]. In Sabah, on the neighbouring island
+                                           of Borneo, the carnivore community had ~28% higher relative abundance in previously logged
+                                           forest compared to old growth forest [44]. These findings indicate the pernicious threat posed
+                                           by active deforestation but also that populations of certain carnivore species can recover in
+                                           degraded forests, if the threats are removed, in turn underscoring their conservation value.
+                                           From our second survey period, clouded leopard and golden cat maintained higher occupan-
+                                           cies in areas closer to the forest edge, nearby formerly selectively-logged or degraded forests.
+                                           We speculate that prey, such as murid rodents, may be more abundant in these peripheral
+                                           areas [44].
+
+Table 2. Forest cover (in hectares) and forest loss (in hectares and as a percentage change) in four study areas prior to camera trap survey I in 2010–11 and survey
+II in 2014–16.
+               Year                                                                Study area
+                                             Bungo                     Sipurak                     RKE                        Ipuh
+Forest cover (hectares)
+2005                                        112,876.2                 115,307.4                  109,931.2                  115,721.4
+2009                                        109,608.6                 110,838.9                  108,728.5                  113,609.1
+2010                                        109,182.3                 110,270.4                  108,506.1                  113,142.2
+2014                                        106,221.6                 105,972.6                  107,190.7                  109,481.2
+Forest loss, hectares (%)
+2005–2009 annual average                  -817.9 (-0.7%)            -1,117.1 (-1.0%)           -301.7 (-0.3%)             -528.1 (-0.5%)
+2005–2009 total area                     -3,267.6 (-2.9%)           -4,468.5 (-3.9%)          -1,202.7 (-1.1%)           -2,112.3 (-1.8%)
+2010–2014 annual average                  -740.2 (-0.7%)            -1,074.4 (-1.0%)           -685.1 (-0.6%)            -1,560.1 (-1.4%)
+2010–2014 total area                     -2,960.7 (-2.7%)           -4,297.7 (-3.9%)          -2,740.5 (-2.5%)           -6,240.2 (-.5.5%)
+
+Deforestation data from 2005 to 2009 were clustered as an initial deforestation rate in the first study period. Similarly, deforestation data between 2010 and 2014 were
+clustered for the deforestation calculation over study period II.
+
+https://doi.org/10.1371/journal.pone.0236144.t002
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0236144 August 12, 2020                                                                 8 / 13

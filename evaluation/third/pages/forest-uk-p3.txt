@@ -1,0 +1,25 @@
+Woodland area
+3,286,000UheKcwtaoreosdolafnd
+
+Public sector (000 ha)
+England                   144        71         214
+Wales                      89        26         115
+Scotland                  410        58        468
+Northern Ireland           53         9         62
+UK                        697       163        860
+Private sector (000 ha)
+England                   162       968        1130
+Wales                      50       148         198
+Scotland                  658       383        1041
+Northern Ireland            9        48         57
+UK                        879      1547       2427
+All woodland (000 ha)
+England                   306      1039        1345
+Wales                     139       174         313
+Scotland                 1068       441        1510
+Northern Ireland           62        56         119
+UK                        1576      1710      3286
+
+Areas as at 31 March 2025.
+
+                                                 01

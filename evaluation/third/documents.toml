@@ -1,0 +1,113 @@
+# The reports that the labels are from. "pages" holds the text of the labelled pages, as the
+# engine reads it, copied under the licence of each report.
+
+[air-xian]
+country = "CN"
+title = "Estimating PM2.5 Concentrations in Xi'an City Using a Generalized Additive Model with Multi-Source Monitoring Data"
+author = "Song and others (2015), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0142149"
+licence = "CC BY 4.0"
+sha256 = "a41f6bf1cd1de9680df92cd77eb053222b5450fc438669cb0087517fcf4a6fa9"
+
+[energy-trends]
+country = "GB"
+title = "Energy Trends, December 2026"
+author = "Department for Energy Security and Net Zero, United Kingdom"
+url = "https://assets.publishing.service.gov.uk/media/6b2177901be320b21c290e78/Energy_Trends_December_2026.pdf"
+licence = "Open Government Licence 3.0"
+sha256 = "7827bb20090a9fcef7df5a40300dc47b53fa938d2e139bdfd3dcfeb76c3d4407"
+
+[env-ni]
+country = "GB"
+title = "Northern Ireland Environmental Statistics Report, May 2026"
+author = "Department of Agriculture, Environment and Rural Affairs, Northern Ireland"
+url = "https://www.daera-ni.gov.uk/system/files/2026-05/NI%20Environmental%20Statistics%20Report%202026.pdf"
+licence = "Open Government Licence: https://www.daera-ni.gov.uk/crown-copyright"
+sha256 = "cb6ca0b8a064c15bc2e56212f6fdd00177394223aad0e5bc14cdf2c960f69187"
+
+[forest-alemsaga]
+country = "ET"
+title = "Mapping forest cover change and estimating carbon stock using satellite-derived vegetation indices in Alemsaga forest, Ethiopia"
+author = "Tigabu and others (2025), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0310780"
+licence = "CC BY 4.0"
+sha256 = "e89ba49a8216a6b21be1b551e7e0756c843a96c124131f63670df8d0f103601e"
+
+[forest-uk]
+country = "GB"
+title = "Forestry Facts and Figures 2025"
+author = "Forest Research, United Kingdom"
+url = "https://cdn.forestresearch.gov.uk/2025/09/FFF2025_acc.pdf"
+licence = "Open Government Licence 3.0"
+sha256 = "df91fe33f8da915d3d74b54fa7768964bb3271e2041b8ccea4b49f029aaa000a"
+
+[ghg-local]
+country = "GB"
+title = "2023 local and regional greenhouse gas emissions statistics"
+author = "Department for Energy Security and Net Zero, United Kingdom"
+url = "https://assets.publishing.service.gov.uk/media/686538ace6c3cc924228943a/2023-local-and-regional-greenhouse-gas-emissions-statistics-statistical-release.pdf"
+licence = "Open Government Licence 3.0"
+sha256 = "2f0b587cd312d6755e2648c79338b8ce3e14b72395242d4f7d7188347bea2be9"
+
+[ghg-uk]
+country = "GB"
+title = "2024 provisional greenhouse gas emissions statistics"
+author = "Department for Energy Security and Net Zero, United Kingdom"
+url = "https://assets.publishing.service.gov.uk/media/67e4060df356a2dc0e39b4cd/2024-provisional-greenhouse-gas-emissions-statistics-statistical-release.pdf"
+licence = "Open Government Licence 3.0"
+sha256 = "458984350f6e3915a8b0ad6608f390a495a0acee991496d5c698f09303910efb"
+
+[rain-ethiopia]
+country = "ET"
+title = "Observed and CMIP6 projected rainfall variability and change in drylands of southern Ethiopia"
+author = "Chinasho and others (2026), PLOS Climate"
+url = "https://doi.org/10.1371/journal.pclm.0000800"
+licence = "CC BY 4.0"
+sha256 = "4599d6d9dcf1fa27ef23edf759c73d51f69f2e76fe75177ae44c8a2290cc8675"
+
+[rain-malaysia]
+country = "MY"
+title = "Weather types and rainfall variability during the Northeast Monsoon over Malaysia"
+author = "New and others (2026), PLOS Climate"
+url = "https://doi.org/10.1371/journal.pclm.0000847"
+licence = "CC BY 4.0"
+sha256 = "6ce7d0f74e26f5e0530584c551d867c47c8be7e5406464f84292633037782f86"
+
+[rain-mara]
+title = "Rainfall trends and variation in the Maasai Mara ecosystem and their implications for animal population and biodiversity dynamics"
+author = "Bartzke and others (2018), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0202814"
+licence = "CC BY 4.0"
+sha256 = "190c6fc74a76cc78c9cf8e88a381279d09a06994f98f1644e0702586f7d3865e"
+
+[waste-uk]
+country = "GB"
+title = "Digest of Waste and Resource Statistics, 2017 (revised)"
+author = "Department for Environment, Food and Rural Affairs, United Kingdom"
+url = "https://assets.publishing.service.gov.uk/media/5a821c7ae5274a2e87dc132e/Digest_of_Waste_and_Resource_Statistics__2017_rev.pdf"
+licence = "Open Government Licence 3.0"
+sha256 = "9f19f1212ec0f67b75b9e369bf054ee9d0081bbe732c399fcc0ad88df195d3a7"
+
+[waste-wales]
+country = "GB"
+title = "Local authority municipal waste management, April 2023 to March 2024"
+author = "Welsh Government"
+url = "https://gov.wales/sites/default/files/statistics-and-research/2024-10/local-authority-municipal-waste-management-april-2023-march-2024-641.pdf"
+licence = "Open Government Licence 3.0"
+sha256 = "80d5271b3c9db11b93a975036050a84c6d52f2f93290cd32a50a3c3ba1b9c5f4"
+
+[water-aha]
+country = "CN"
+title = "Seasonal and spatial variations in eutrophication and water quality of Lake Aha, Guiyang city, China"
+author = "Su and others (2025), PLOS ONE"
+url = "https://doi.org/10.1371/journal.pone.0321562"
+licence = "CC BY 4.0"
+sha256 = "af53ce5ee06a2a57cab66938f428a221b050b99abd061229de5486e025ffc9d7"
+
+[water-tana]
+country = "ET"
+title = "Seasonal assessment of microbiological and physicochemical water quality in Lake Tana: Implications for drinking water in island communities"
+author = "Nigatu and others (2026), PLOS Water"
+url = "https://doi.org/10.1371/journal.pwat.0000483"
+licence = "CC BY 4.0"
+sha256 = "6cdde72b3744dd83858e651bfca83a6279ad0111d12c4706982d3dc1eab7293f"

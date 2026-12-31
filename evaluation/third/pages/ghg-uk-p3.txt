@@ -1,0 +1,52 @@
+2024 UK Greenhouse Gas Emissions, Provisional Figures
+Introduction
+
+This publication provides provisional annual and quarterly estimates of UK territorial
+greenhouse gas emissions for 2024, including estimates of carbon dioxide and total emissions
+by source sector. It also provides estimates of temperature adjusted emissions, which give an
+idea of overall trends in emissions without fluctuations due to changes in external temperature,
+and UK-based international aviation and shipping emissions. More information about the
+underlying methodology for the provisional emissions statistics can be found in the
+methodology summary published alongside this statistical release.
+
+Data for 1990-2023 are consistent with the annual emissions presented in the 2023 final UK
+greenhouse gas emissions statistics publication. Data for 2024 emissions are provisional and
+do not follow the full methodology used for 1990-2023. Energy use accounts for a large
+majority of UK emissions. Most of these emissions are estimated based on provisional energy
+statistics published at the same time as this statistical release by the Department for Energy
+Security and Net Zero (DESNZ) in the quarterly Energy Trends publication. A small proportion
+of emissions related to energy use are assumed to remain the same as in 2023 as data from
+which to produce estimates for them is not available at the time of publication.
+
+Most non-energy use emissions are based on a simple approach which assumes that the
+changes in emissions for each gas in each category between 2023 and 2024 were in line with
+the corresponding percentage change in emissions from 2023 to 2024 in the Energy and
+Emissions Projections: 2023 to 2050 published by DESNZ. Like the energy use emissions, a
+small number of non-energy use emissions are held constant from the previous year in the
+provisional estimates. This is because these emissions are not separated from energy use
+emissions in the proxy projections.
+
+Energy use emissions are allocated to individual quarters within each year in proportion to the
+quarterly energy statistics. Otherwise, emissions are assumed to be spread evenly over the
+year.
+
+There are uncertainties associated with all estimates of emissions. Although for any given year
+considerable uncertainties may surround the emissions estimates for a gas, trends over time
+are likely to be much more reliable. For more information on uncertainties in emissions
+estimates, see Annex 1 published alongside the 2023 final UK greenhouse gas emissions
+statistics.
+
+The estimates present emissions on a “territorial” basis, so only include emissions which occur
+within UK borders. They therefore exclude emissions from UK businesses and residents that
+occur abroad, including from international aviation and shipping (although these are reported
+separately), and any emissions embedded within the supply chain of manufactured goods and
+services imported into the UK (while including emissions that occur in the UK resulting from
+exported goods and services). When emissions are measured on this basis, UK emissions
+account for around 1% of the global total, based on a range of estimates produced by the UN,
+the International Energy Agency and the World Resources Institute amongst others.
+
+Two additional approaches to estimating UK emissions are also published and the Office for
+National Statistics (ONS) has published an article that compares these different measures of
+UK emissions in more detail. The alternative measures are:
+
+                                                                           3

@@ -1,0 +1,52 @@
+PLOS ONE                                                                                              Estimating forest carbon stock
+
+Table 3. LULC 1992–2022 Statistical Information.
+LULC Types                    1992                       2003                       2013                       2022
+                   A (ha)        %            A (ha)        %            A (ha)        %            A (ha)        %
+Dense forest       111.51        12.56        356.58        40.15        380.34        42.83        428.05        48.25
+Sparse forest      309.69        34.87        163.53        18.42        111.15        12.52        225.63        25.43
+Bush lands         203.31        22.89        246.51        27.76        228.6         25.74        139.28        15.69
+Grasslands         263.52        29.68        121.41        13.67        167.94        18.91        94.274        10.63
+Total              888.03        100          888.03        100          888.03        100          888.03        100
+https://doi.org/10.1371/journal.pone.0310780.t003
+
+                                       the LULC classification results and related accuracies were demonstrated [47]. Second, the
+                                       spatiotemporal change of the land use dynamics (the area (A) can be expressed in hectare (ha)
+                                       and percent (%)) in the study area were shown (Table 3). Overall accuracy and kappa coeffi-
+                                       cient of image classification were 80% & 0.73, 81% & 0.75, 84% & 0.79, 88% & 0.84 for the year
+                                       1992, 2003, 2013 and 2022, respectively.
+                                         In 1992, an analysis of land cover revealed that sparse forest was the dominant vegetation
+                                       type, covering over 309.69 hectares (34.87%) of the study area. Grasslands followed in extent,
+                                       at nearly 263.53 hectares (29.68%). Bush lands occupied a smaller area of roughly 203.31 hect-
+                                       ares (22.89%), while dense forest was the least common cover type, at only 111 hectares
+                                       (12.56%) (Table 3). Sparse forest dominated the central region, while bush lands were clustered
+                                       in the northwest, north, and east. Dense forest appeared in patches across central, eastern, and
+                                       northeastern areas. However, the limited extent of dense forest compared to other land cover
+                                       types suggests significant deforestation for settlements, grazing, and farming activities at that
+                                       time.
+                                         Land cover data from 2003 (Table 3) indicates a notable increase in dense forest cover
+                                       356.58 ha (40.15%) compared to 1992. This suggests potential improvements in forest protec-
+                                       tion. Bush lands (246.51 ha, 27.76%) remained the second most prevalent cover type. Sparse
+                                       forest (18.42%) and grasslands (13.67%) showed a decrease in area, possibly due to the expan-
+                                       sion of forested areas. It is implied in the text that conservation efforts may have made it easier
+                                       for grasslands to change into various types of forests and shrub lands (Fig 7).
+                                         The LULC for 2013 (Fig 4) revealed that dense forests and bush lands covered the majority
+                                       of the research region were 42.83% and 25.74%, respectively. During this time, spare forests
+                                       made up the fourth land use cover, accounting for roughly 12.52%. This represents a loss of
+                                       more than 5% from the preceding period. Here, grasslands make up the third land use cover
+                                       (18.91%), however their share has grown significantly from 13.67 to 18.91%. As was already
+                                       established, by enclosing the sparse forests, the dense forests were widely spread throughout
+                                       the entire region. Grasslands are found on the peripheral or surrounding the forest region.
+                                         Similarly, as Fig 7 illustrates, in 2022, dense forest covered about 428.05 hectares (48.25%)
+                                       of the total area. Sparse forest covered 225.63 ha (25.43%) of the entire area, up from 111.51 ha
+                                       (12.56%) previously. Bush lands followed at 139.82 ha (16.69%) and grassland at 94.27 ha
+                                       (10.63%). Hence, dense forest had the greatest area coverage in this year (2022) while grass-
+                                       lands had the smallest, indicating a decline in grasslands and an increase in dense forest from
+                                       the start to the end of the period (1992–2022).
+                                         Finally, Fig 7 showed that all of the study area’s periphery is covered with grasslands, while
+                                       the study area’s centre is entirely covered with dense forest. The middle section is covered with
+                                       a variety of tree species and is unaffected by external attackers (like humans and livestock),
+                                       despite the periphery being covered in grassland due to external attackers that affect the tree
+                                       species.
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0310780 February 6, 2025                                                 11 / 24

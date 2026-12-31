@@ -1,0 +1,86 @@
+PLOS ONE
+
+   OPEN ACCESS
+
+Citation: Yuh YG, N’Goran KP, Kross A, Heurich M,
+Matthews HD, Turner SE (2024) Monitoring forest
+cover and land use change in the Congo Basin
+under IPCC climate change scenarios. PLoS ONE
+19(12): e0311816.https://doi.org/10.1371/journal.
+pone.0311816
+
+Editor: Long Chu, The Australian National
+University, AUSTRALIA
+
+Received: June 11, 2024
+
+Accepted: September 25, 2024
+
+Published: December 2, 2024
+
+Copyright: © 2024 Yuh et al. This is an open
+access article distributed under the terms of the
+Creative CommonsAttribution License, which
+permits unrestricted use, distribution, and
+reproduction in any medium, provided the original
+author and source are credited.
+
+Data Availability Statement: All datasets used and
+reported in this study have been made available
+within the Mendeley Data repository, and are freely
+accessible with the following DOI: 10.17632/
+7gskp92yx6.1, and web link: https://dx.doi.org/10.
+17632/7gskp92yx6.1.
+
+Funding: “Funding for this research was obtained
+from the Canadian MITACS Accelerate research
+award (Grant number: IT26262), the German
+Academic Exchange (DAAD) short term research
+award (Grant number: 91820597), and the British
+
+RESEARCH ARTICLE
+Monitoring forest cover and land use change
+in the Congo Basin under IPCC climate change
+scenarios
+
+                 1,2                        2
+Yisa Ginath Yuh    *, Kouame´ Paul N’Goran   , Angela Kross¹, Marco Heurich³,⁴, H.
+Damon Matthews¹‡, Sarah E. Turner¹‡
+
+1 Departmentof Geography, Planningand Environment, University of Concordia, Montreal, Canada,
+2 World Wide Fund for Nature, RegionalOffice for Africa/Cameroon Country Program Office, Yaounde´,
+Republicof Cameroon, 3 Faculty of Environment and Natural Resource, University of Freiburg, Freiburg,
+Germany, 4 Institute for Forest and Wildlife Management, Inland Norway University of Applied Sciences,
+Koppang,Norway
+
+‡ HDM and SET are joint senior authors and contributed equallyto this work.
+* [address left out], [address left out], [address left out]
+
+Abstract
+
+The Congo Basin tropical forests are home to many endemic and endangered species, and
+a global hotspot for forest fragmentation and loss. Yet, little has been done to document the
+region’s rapid deforestation, assess its effects and consequences, or project future forest
+cover loss to aid in effective planning. Here we applied the Random Forest (RF) supervised
+classification algorithm in Google Earth Engine (GEE) to map and quantify decadal changes
+in forest cover and land use (LCLU) in the Congo Basin between 1990 and 2020. We cross-
+validated our LCLU maps with existing global land cover products, and projected our vali-
+dated results to 2050 under three climate change scenarios, using the Multiperceptron Artifi-
+cial Neural Network and Markov chain algorithms of the Idrissi Land Change modeller from
+TerrSet. We found that, over 5.2% (215,938 km²), 1.2% (50,046 km²), and a 2.1% (86,658
+km²) of dense forest cover were lost in the Congo Basin between 1990–2000, 2000–2010,
+and 2010–2020, totaling approximately 8.5% (352,642 km²) loss estimated between 1990–
+2020. For the period 2020–2050, we estimated a projected 3.7–4.0% (174,860–204,161
+km²) loss in dense forest cover under all three climate change scenarios (i.e., 174,860 km²
+loss projected for SSP1-2.6, 199,608 km² for SSP2-4.5, and 204,161 km² for SSP5-8.5),
+suggesting that approximately 12.3–12.6% (527,502 km²–556,803 km²) of dense forest
+cover could be lost over a 60-year period (1990–2050). Our study represents a novel appli-
+cation of spatial modeling tools and Machine Learning algorithms for assessing long-term
+deforestation and forest degradation within the Congo Basin, under human population
+growth and IPCC climate change scenarios. We provide spatial and quantitative results
+required for supporting long-term deforestation and forest degradation monitoring within
+Congo Basin countries, especially under the United Nations Framework Convention on Cli-
+mate Change (UNFCCC) REDD+ (Reduce Emissions from Deforestation and Forest Deg-
+radation) program.
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0311816 December 2, 2024                                             1 / 43

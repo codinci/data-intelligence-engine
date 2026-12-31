@@ -1,0 +1,47 @@
+  Table 2 comparison between observed physicochemical parameters of Halda River water and WHO recommended
+drinking water standards. From the table, it can be concluded that some of the parameters such as turbidity, BOD₅, COD,
+ammonia, and TSS were found in higher concentrations than the recommended standards, especially in the dry season
+[41].
+  2.3.1 Quality control and instrument calibration. All field and laboratory measurements were conducted following
+standardized quality control protocols to ensure data accuracy and consistency. Prior to each sampling campaign, the
+relevant instruments were calibrated. Two-point calibration with zero-oxygen and air-saturated water standards was used
+to standardize the dissolved oxygen (DO) meter (SD 400 Oxi L, Germany) and the Formazin main standards (range
+0–1000 NTU) to standardize the turbidity meter (Hach 2100Q). The pH meter (Hanna HI 9811−5) was standardized
+by using buffer solutions with pH 4.0, 7.0 and 9.0, while for the calibration of electrical conductivity (EC) 1413 µS/cm
+potassium chloride (KCl) solution was used. Blanks and duplicate samples (for every ten observations) were used to
+check the analytical precision in COD and BOD assays. Prior to utilization, all glassware endured acid washing and then
+rinsed with distilled water. Triplicate analyses were performed to ensure precision, and blanks were employed to check the
+contamination (if any). Paired sample correlation analysis was performed for cross-validation of seasonal datasets which
+help to confirm internal consistency and reliability of the findings.
+
+2.4 Different Water Quality Index (WQI) applications
+International community adopted a variety of WQIs to assess the suitability of surface and groundwater for multipurpose
+uses including agriculture, drinking, and processing [42]. These indices paint a comprehensive picture of water quality by
+combining numerous physicochemical factors into a single composite score.
+  The most well-known water quality indices include the following: the Weighted Arithmetic Water Quality Index (WAWQI)
+(28 points), the BCWQI (30 points), the CWQI (29 points) (CCME, 2001), the Assigned AWQI (32 points), the MWQI (31
+points) (Malaysia), the OWQI (33 points) (Oregon), and the RPI (55 points). To measure the degree of water pollution
+and its potential impacts on the aquatic environment, each index is based on a different scientific method developed in
+different climatic and regulatory contexts. When evaluating the Halda River’s overall water quality, this study used seven
+well-established indices: WAWQI, BCWQI, CWQI, AWQI, MWQI, OWQI, and RPI. To further improve the assessment and
+validation processes, a data-driven tool called the Method of the Removal Effects of Criteria Water Quality Index (MEREC-
+WQI) was used. The following sections detail the computational methodologies and methodological formulations used by
+each index.
+
+Table 2. Comparison of Observed Water Quality Parameters with WHO Standards.
+Parameters                         Unit          Observed Range       WHO Permissible Limit      Status
+Temperature                        °C            32.8–35.9            ≤ 30                       Above limit
+pH                                 –             7.2–8.8              6.5–8.5                    Slightly above
+Dissolved Oxygen (DO)              mg/L          2.2–5.9              ≥ 5                        Below standard
+Biochemical Oxygen Demand (BOD₅)   mg/L          3.29–18.5            ≤ 3                        Exceeds limit
+Chemical Oxygen Demand (COD)       mg/L          8.5–40.96            ≤ 10                       Exceeds limit
+Turbidity                          NTU           75.4–166.5           ≤ 5                        Highly above
+Electrical Conductivity (EC)       µS/cm         109–184.55           ≤ 300                      Within limit
+Total Dissolved Solids (TDS)       mg/L          35.01–94.67          ≤ 500                      Within limit
+Total Suspended Solids (TSS)       mg/L          69.08–165.38         ≤ 50                       Above limit
+Ammonia (NH₃-N)                    mg/L          0.05–2.50            ≤ 0.5                      Above limit
+Chloride                           mg/L          8.4–65.89            ≤ 250                      Within limit
+Calcium                            mg/L          45.77–66.17          ≤ 75                       Within limit
+https://doi.org/10.1371/journal.pone.0350672.t002
+
+PLOS One | https://doi.org/10.1371/journal.pone.0350672 June 18, 2026                                   6 / 30

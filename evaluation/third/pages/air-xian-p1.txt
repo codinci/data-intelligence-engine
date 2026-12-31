@@ -1,0 +1,82 @@
+   OPEN ACCESS
+
+Citation: Song Y-Z, Yang H-L, Peng J-H, Song Y-R,
+Sun Q, Li Y (2015) Estimating PM₂.₅ Concentrations
+in Xi'an City Using a Generalized Additive Model with
+Multi-Source Monitoring Data. PLoS ONE 10(11):
+e0142149. doi:10.1371/journal.pone.0142149
+
+Editor: Qinghua Sun, The Ohio State University,
+UNITED STATES
+
+Received: February 22, 2015
+
+Accepted: October 19, 2015
+
+Published: November 5, 2015
+
+Copyright: © 2015 Song et al. This is an open
+access article distributed under the terms of the
+Creative Commons Attribution License, which permits
+unrestricted use, distribution, and reproduction in any
+medium, provided the original author and source are
+credited.
+
+Data Availability Statement: All relevant data are
+within the paper and its Supporting Information files.
+
+Funding: This work was supported by the following
+research projects: the National Natural Science
+Foundation of China (41304012, 61427802,
+41330634, 41374016); the National High-tech R&D
+Program of China (SS2012AA120804); the Doctoral
+Fund of Ministry of Education of China
+(20100022110008); the Open Research Fund of Key
+Laboratory of Digital Earth Science, Center for Earth
+Observation and Digital Earth, Chinese Academy of
+Sciences (2010LDE002); the Fundamental Research
+Funds for the Central Universities (2652015180). The
+
+RESEARCH ARTICLE
+Estimating PM₂.₅ Concentrations in Xi'an City
+Using a Generalized Additive Model with
+Multi-Source Monitoring Data
+
+Yong-Ze Song¹, Hong-Lei Yang¹*, Jun-Huan Peng¹, Yi-Rong Song², Qian Sun³, Yuan Li⁴
+
+1 School of Land Science and Technology, China University of Geosciences, Beijing, China, 2 Department
+of Geological Engineering, Qinghai University, Xining, Qinghai Province, China, 3 School of Water
+Resources and Environment, China University of Geosciences, Beijing, China, 4 School of Geophysics and
+Information Technology, China University of Geosciences, Beijing, China
+
+* [address left out]
+
+Abstract
+
+Particulate matter with an aerodynamic diameter <2.5 μm (PM₂.₅) represents a severe envi-
+ronmental problem and is of negative impact on human health. Xi'an City, with a population
+of 6.5 million, is among the highest concentrations of PM₂.₅ in China. In 2013, in total, there
+were 191 days in Xi’an City on which PM₂.₅ concentrations were greater than 100 μg/m³.
+Recently, a few studies have explored the potential causes of high PM₂.₅ concentration
+using remote sensing data such as the MODIS aerosol optical thickness (AOT) product.
+Linear regression is a commonly used method to find statistical relationships among PM₂.₅
+concentrations and other pollutants, including CO, NO₂, SO₂, and O₃, which can be indica-
+tive of emission sources. The relationships of these variables, however, are usually compli-
+cated and non-linear. Therefore, a generalized additive model (GAM) is used to estimate
+the statistical relationships between potential variables and PM₂.₅ concentrations. This
+model contains linear functions of SO₂ and CO, univariate smoothing non-linear functions
+of NO₂, O₃, AOT and temperature, and bivariate smoothing non-linear functions of location
+and wind variables. The model can explain 69.50% of PM₂.₅ concentrations, with R² =
+0.691, which improves the result of a stepwise linear regression (R² = 0.582) by 18.73%.
+The two most significant variables, CO concentration and AOT, represent 20.65% and
+19.54% of the deviance, respectively, while the three other gas-phase concentrations, SO₂,
+NO₂, and O₃ account for 10.88% of the total deviance. These results show that in Xi'an City,
+the traffic and other industrial emissions are the primary source of PM₂.₅. Temperature,
+location, and wind variables also non-linearly related with PM₂.₅.
+
+Introduction
+Particulate matter with an aerodynamic diameter less than 2.5 μm, termed PM₂.₅, is a mixture
+of various gaseous and particulate components, and the primary source of PM2.5 is believed to
+be anthropogenic emission such as combustion process [1]. The monitoring and study of
+
+PLOS ONE | DOI:10.1371/journal.pone.0142149 November 5, 2015                                                                      1 / 22

@@ -1,0 +1,48 @@
+3. Results and discussion
+3.1. Rainfall trends and variability
+  3.1.1. Rainfall variability. The mean, minimum and maximum rainfall during the observation periods are indicated in
+Table 2.
+  The mean annual rainfall of the study area during the study period was 1493.03mm, with a standard deviation of
+130.6and a CV of 8.8%. The lowest and highest recorded rainfall amounts per year were 1274.7 mm (in 1984, which is
+the well-known drought year in the country) and 1752.4 mm in 1998, respectively. This showed rainfall in the study area
+is above the Amhara region, with a mean annual rainfall of 1165.2mm [20]. As reported by agricultural extension experts,
+in the study area, a shortage of rainfall is not a problem for agriculture; rather a long rainy season that results in sprout-
+ing and fungal attacks of widely growing crops (e.g., bread wheat variety) [28]. Therefore, this problem is related with the
+increased nature of rainfall in the district. Moreover, the increased rainfall in the belg season mostly affects the production
+of livestock, specifically by spoiling the crop residues that will be used as forage.
+  Kiremt is the main rainy (growing season) in the study area, which accounts for approximately 72.62% of the over-
+all precipitation. Specifically, a significant portion, nearly 43%, falls during July and August, while June and September
+contribute 16.11% and 13.51% of the kiremt rainfall, respectively. Additionally, there is a shorter rainy season, known as
+belg, which contributes an important portion, approximately 15.69%, of the total rainfall in the study area. Farmers in the
+study area are dependent on belg rainfall for safe transitions to kiremt season, especially for livestock production and land
+preparation for the cropping season.
+  CV for annual rainfall (8.8%) revealed less inter-annual rainfall variability Table 2. Similarly, [36,37] resulted in low
+inter-annual rainfall variability in their studies in southern and central highlands of Ethiopia. However, the CV for the dis-
+trict is significantly lower than the CV observed in most weather stations in north-eastern Ethiopia, showing the region has
+high inter-annual rainfall variability [38].
+  Variability of rainfall was higher in the belg (MAM) than kiremt (JJAS) and annual total rainfall (Table 3). High variabil-
+ity in the belg than kiremt rainfall was reported by [18,39]. The variability in rainfall levels across seasons and years may
+hinder farmers’ capacity to address the adverse effects of climate change and variability [20]. For instance, farmers in
+
+Table 2. Descriptive statistics of annual rainfall in Bure Zuria district (1983–2024).
+Number of years  Minimum (mm)  Observation year  Maximum (mm)  Observation year  Mean (mm)  SD     CV    PCI
+42              1274.7         1984             1752.4         1998             1493.03     130.6  8.8   16.5
+
+Note: SD = Standard deviation; CV = Coefficient of Variation
+https://doi.org/10.1371/journal.pclm.0000700.t002
+
+Table 3. Descriptive statistics of seasonal rainfall in Bure
+Zuria district (1983–2024).
+Rainfall level          Belg           Kiremt
+Minimum                 54.0           793.2
+Maximum                 473.0          1368.3
+Mean                    234.19         1084.16
+SD                      100.70         125.53
+CV                      43             12
+PCI                     18             9
+% of rainfall contribution  15.69      72.62
+
+Note: SD = Standard deviation; CV = Coefficient of Variation
+https://doi.org/10.1371/journal.pclm.0000700.t003
+
+PLOS Climate | https://doi.org/10.1371/journal.pclm.0000700 November 14, 2025                           7 / 18

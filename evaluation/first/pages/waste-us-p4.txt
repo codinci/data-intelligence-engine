@@ -1,0 +1,42 @@
+        Table 1. Generation, Recycling, Composting, Other Food Management Pathways, Combustion with Energy Recovery and Landfilling of Materials in
+                                                                               MSW, 2018*
+                                                    (in millions of tons and percent of generation of each material)
+
+                                                                                                                                           Other Food
+                                                                   Weight Other     Weight                                                               Combustion   Landfilling
+                                                                                                              Recycling   Composting as   Management
+                               Weight     Weight       Weight         Food         Combusted      Weight                                                  as Percent  as Percent
+         Material                                                                                           as Percent of   Percent of     Pathways as
+                             Generated    Recycled   Composted     Management     with Energy    Landfilled                                                  of           of
+                                                                                                             Generation     Generation      Percent of
+                                                                    Pathways¥      Recovery                                                              Generation   Generation
+                                                                                                                                           Generation
+Paper and paperboard           67.39       45.97          -             -            4.20         17.22        68.2%            -              -            6.2%        25.6%
+Glass                          12.25       3.06           -             -            1.64          7.55        25.0%            -              -           13.4%        61.6%
+Metals
+Steel                          19.20       6.36           -             -            2.31         10.53        33.1%            -              -           12.0%        54.9%
+Aluminum                        3.89       0.67           -             -            0.56          2.66        17.2%            -              -           14.4%        68.4%
+Other nonferrous metals†        2.51       1.69           -             -            0.08          0.74        67.3%            -              -            3.2%        29.5%
+Total metals                   25.60       8.72           -             -            2.95         13.93        34.1%            -              -           11.5%        54.4%
+Plastics                       35.68       3.09           -             -            5.62         26.97         8.7%            -              -           15.8%        75.5%
+Rubber and leather              9.16       1.67           -             -            2.50          4.99        18.2%            -              -           27.3%        54.5%
+Textiles                       17.03       2.51           -             -            3.22         11.30        14.7%            -              -           18.9%        66.4%
+Wood                           18.09       3.10           -             -            2.84         12.15        17.1%            -              -           15.7%        67.2%
+Other materials                 4.56       0.97           -             -            0.66          2.93        21.3%            -              -           14.4%        64.3%
+Total materials in products    189.76      69.09          -             -            23.63        97.04        36.4%            -              -           12.5%        51.1%
+Other wastes
+Food, other‡                   63.13         -          2.59          17.71          7.55         35.28          -            4.1%           28.1%         11.9%        55.9%
+Yard trimmings                 35.40         -          22.30           -            2.57         10.53          -            63.0%            -            7.3%        29.7%
+Miscellaneous inorganic wastes  4.07         -            -             -            0.80          3.27          -              -              -           19.7%        80.3%
+Total other wastes             102.60        -          24.89         17.71          10.92        49.08          -            24.3%          17.3%         10.6%        47.8%
+Total municipal solid waste    292.36      69.09        24.89         17.71          34.55        146.12       23.6%          8.5%            6.1%         11.8%        50.0%
+      * Includes waste from residential, commercial and institutional sources.
+                                                                                                                         Details might not add to totals due to rounding.
+      ¥ Animal feed, bio-based materials/biochemical processing, codigestion/anaerobic
+                                                                                                                         Negligible = Less than 5,000 tons or 0.05 percent.
+         digestion, donation, land application, sewer/wastewater treatment.
+                                                                                                                         A dash in the table means that data are not available.
+      † Includes lead from lead-acid batteries.
+      ‡ Includes collection of other MSW organics for composting.
+
+                                                                                     4

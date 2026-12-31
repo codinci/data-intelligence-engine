@@ -1,0 +1,53 @@
+UK local and regional greenhouse gas emissions statistics, 2005-2023
+Introduction
+
+This Accredited Official Statistics publication provides the latest estimates of territorial
+emissions for local authority and Protected Landscape areas in the UK for 2005 to 2023. This
+report explains the background to the estimates, summarises the key results, and discusses
+some of the issues which need to be considered when using the data. Full details of the results
+and methodology are available in the accompanying tables and the technical report¹.
+
+These statistics cover emissions of carbon dioxide (CO2), methane (CH4) and nitrous oxide
+(N2O) within UK borders. Emissions of fluorinated gases are not available at a local authority
+level so are excluded from these statistics. In our latest UK-level territorial emission statistics
+for 2023 they accounted for 2% of total emissions². Note that a significant proportion of landfill
+methane emissions in England in 2005-2009 could not be allocated to local areas so the
+landfill emissions estimates shown will be underestimates for some areas in the early part of
+the time series.
+
+In accordance with international reporting, emissions from each gas are weighted by its global
+warming potential (GWP)³, so that total greenhouse gas emissions can be reported on a
+consistent basis. The GWP for each gas is defined as its warming influence in relation to that
+of carbon dioxide over a 100-year period. Emissions are then presented in carbon dioxide
+equivalent (CO2e) units.
+
+Emissions have been assigned to all 361 local authority areas in the UK. There are 296 local
+authorities in England, 32 in Scotland, 22 in Wales and 11 in Northern Ireland⁴. Estimates are
+also shown for the Protected Landscapes, covering 15 National Parks within Great Britain, the
+38 National Landscapes in England and Wales, and the 8 Areas of Outstanding Natural Beauty
+(AONBs) in Northern Ireland.
+
+In the statistics, most emissions are allocated to sectors and locations based on the point
+where the emission occurred, other than for emissions related to energy supply and waste.
+Energy supply emissions, e.g. from power stations and refineries, are allocated on an “end-
+user” basis where emissions are distributed to sectors and locations based on where the “end-
+use” of the energy occurred. Emissions from waste have been spatially distributed using an
+approach analogous to the fuel end-user basis, distributing UK total emissions from waste
+proportionally to the waste arising in each local area, rather than to the location of waste
+management facilities. For example, emissions from landfills are distributed based on
+estimates of biogenic waste arising in each area.
+
+Except for the energy industry, emissions from the production of goods are assigned to where
+the production takes place. Therefore, emissions from the production of goods which are
+
+¹ UK local authority and regional greenhouse gas emissions statistics, 2005 to 2023:
+https://www.gov.uk/government/statistics/uk-local-authority-and-regional-greenhouse-gas-emissions-statistics-
+2005-to-2023
+² Final UK greenhouse gas emissions statistics, 1990 to 2023: https://www.gov.uk/government/statistics/final-uk-
+greenhouse-gas-emissions-statistics-1990-to-2023
+³ The global warming potentials (GWPs) used are from Working Group 1 of the IPCC Fifth Assessment Report:
+Climate Change 2013 and shown in table 6.4 in our Final UK greenhouse gas emissions statistics, 1990 to 2023:
+https://www.gov.uk/government/statistics/final-uk-greenhouse-gas-emissions-statistics-1990-to-2023
+⁴ The local authority areas shown in this publication are based on administrative boundaries as of 31 December
+2024.
+                                                                                   4

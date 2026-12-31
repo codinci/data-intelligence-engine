@@ -1,0 +1,51 @@
+PLOS ONE                                                             PM₂.₅ concentration assessment from 2015 to 2020 in Xinjiang, China
+
+                                      model is selected for PM₂.₅ inversion, and its spatiotemporal distribution characteristics and
+                                      meteorological impact factors are analyzed to provide some reference for the monitoring and
+                                      improvement of atmospheric environment quality in Xinjiang.
+
+                                      Overview of the research area
+                                      Xinjiang is located in the center of the Eurasian continent, with an area of 166×10⁴ km². Influ-
+                                      enced by complex topography and temperate continental climate, the region has scarce precip-
+                                      itation and serious land desertification. The Gurbantunggut and Taklamakan Deserts located
+                                      in the northern and southern Tianshan Mountains have frequent sand and dust storms under
+                                      the influence of high winds and serious particulate pollution [25]. In recent years, a series of
+                                      aid policies such as the national western development strategy have promoted the economic
+                                      development of Xinjiang, and the regional gross domestic product (GDP) of Xinjiang grew
+                                      from 932.480 billion yuan to 137.978 billion yuan from 2015 to 2020, but it also brought chal-
+                                      lenges to the air quality in the region. According to the Xinjiang Ecological Environment Bul-
+                                      letin, only four of the 14 cities in Xinjiang will have air quality meeting the national secondary
+                                      standard (35μg/m³) by 2020, with 71% of the cities exceeding the pollution standard, and the
+                                      annual average value of the primary pollutant PM₂.₅ is 47μg/m³, which is 1.3 times higher than
+                                      the national secondary standard. In particular, on February 5, 2022, the cities of Wujiaqu, Shi-
+                                      hezi, Urumqi and Changji in Xinjiang ranked among the top four worst air quality cities in the
+                                      country, reaching severe pollution levels.
+                                         In summary, under the combined influence of sand and dust and human activities, the
+                                      PM₂.₅ pollution situation in Xinjiang is severe, and the task of timely assessment of air pollu-
+                                      tion remediation and long-term monitoring of PM₂.₅ spatial and temporal distribution is
+                                      imminent. The geographical distribution of environmental monitoring stations in Xinjiang
+                                      are shown in (Fig 1).
+
+                                      Data and method
+                                      PM₂.₅ data
+                                      The PM₂.₅ data used in this study is the hourly PM₂.₅ data from the national air quality real-
+                                      time publishing platform of the China National Environmental Monitoring Station (http://
+                                      www.cnemc.cn/). There were 35 original sites, and two monitoring sites in Kashgar region
+                                      (located in southwestern Xinjiang) had more missing data and invalid values and were there-
+                                      fore eliminated, and the elimination principles are detailed in the cited literature [26]. Finally,
+                                      33 monitoring data sites available in Xinjiang from 2015 to 2020 are selected, and the location
+                                      of the sites is shown in Fig 1. To match the AOD data in time and space, the average PM₂.₅
+                                      value of each station one hour before and after the satellite transit is calculated to determine
+                                      the daily, monthly, quarterly, and annual averages of each station in Xinjiang from 2015 to
+                                      2020, excluding the missing and abnormal values of PM₂.₅ concentration.
+
+                                      AOD data
+                                      This article has downloaded 1296 AOD data of MCD19A2 from the first, 15th, and 30th of
+                                      each month in Xinjiang from 2015 to 2020. The data are obtained from National Aeronautics
+                                      and Space Administration (NASA) with a 1 km resolution and the data band used in the study
+                                      is 550 nm [27]. Moreover, the accuracy of this data has been verified by many scholars, such as
+                                      Bilal et al [28] and Filonchyk et al [29]. The batch processing of QA value screening, reprojec-
+                                      tion and mosaic is completed through IDL code programming, and the AOD daily mean data
+                                      of sinusoidal projection are obtained. The reproject raster tool is used in ENVI 5.3 to reproject
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0285610 May 11, 2023                                                   3 / 25

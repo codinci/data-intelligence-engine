@@ -1,0 +1,58 @@
+Agreement No. 641918. The funders had no role in
+study design, data collection and analysis, decision
+to publish, or preparation of the manuscript.
+
+Competing interests: The authors have declared
+that no competing interests exist.
+
+                                         Rainfall trends and variation in the Maasai Mara ecosystem
+
+Introduction
+A better understanding of rainfall dynamics is indispensable for developing biodiversity con-
+servation measures likely to be effective under climate change [1]. Such understanding
+requires carefully verified observational data to ensure accuracy and reliability. This is espe-
+cially pertinent for Africa where high-quality observational rainfall datasets with sufficiently
+high spatial and temporal resolutions are rare [2] and noteworthy discrepancies often exist
+between digital datasets and original weather records [3] even for the same weather stations
+[4].
+   Here, we use carefully verified station rainfall data for the Maasai Mara ecosystem to answer
+the following questions. (1) Are there temporal trends in the monthly, annual and seasonal
+rainfall components? (2) Are there shifts in rainfall seasonality? (3) What are the dominant
+cycle periods of oscillations in the rainfall components and are the periods changing? (4) Are
+severe droughts and floods becoming more frequent and severe and do they persist over multi-
+ple years? (5) How might the changing rainfall patterns affect animal population and biodiver-
+sity dynamics based on known responses of animal abundance, reproduction, survival, disease
+susceptibility and migration to rainfall?
+   Rainfall is the principal driver of the population dynamics of savanna herbivores [5,6]
+because it controls plant biomass production [7,8] and plant nutrient concentration [9], which
+affect herbivore birth [6] and survival [10] rates, susceptibility to predation [11] and, ulti-
+mately, biomass [12,13]. Not surprisingly, oscillatory dynamics in ungulate population size [5]
+and ungulate fecundity [14] are coupled with inter-annual and seasonal rainfall oscillations in
+African savannas, respectively.
+   Droughts can cause substantial herbivore mortality and often regulate population size [15].
+For example, 75% of wildebeest (Connochaetes taurinus mearnsi (Burchell)) deaths in Serengeti
+were caused by undernutrition and rainfall was the most important factor determining food
+supply [16]. Concentrations of herbivores around water points during droughts [17] can ele-
+vate vegetation damage [18], and result in increased competition and predation [19].
+   Droughts and floods also facilitate infestations by parasites [20] and diseases such as the
+canine distemper virus outbreak among Serengeti lions following a severe drought in 1993
+[21]. Excessive rainfall can adversely affect small herbivores that require high-quality forage
+through diluting plant nutrient concentration [22]. High rainfall also promotes fires because it
+increases fuel loads in grasslands [23]. But low rainfall can lead to more destructive and exten-
+sive fires in savanna woodlands and forests [24].
+   Rainfall distribution and seasonality principally drives animal migration [25] and dispersal
+[26] in savannas. Consequently, animals may alter both their migratory [25] and short-term
+movements rapidly in response to localised rainfall patterns. During low rainfall years, animals
+are forced to travel longer distances between water and foraging grounds, making their off-
+spring more vulnerable to predation [27].
+   Temperatures have risen in recent decades in most parts of the eastern African region
+[2,28–30] but the contemporaneous changes in rainfall seem subtle and largely unpredictable
+[2]. Rainfall increased in parts of East Africa during 1951–2001 [31] and during 1979–2010
+[2]. Thus, rainfall trends around Lake Victoria were predominantly positive over the 20th cen-
+tury [32]. Likewise, General Circulation Models project increasing rainfall [33–36], more
+intense wet seasons and less severe droughts for most of East Africa [37]. Climate models also
+project strengthening of the El Niño Southern Oscillation (ENSO) and more frequent occur-
+rences of the positive phase of the Indian Ocean Dipole [38,39] as temperatures rise, although
+evidence for the strengthening of the ENSO phenomenon remains controversial [40,41]. Such
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0202814 September 19, 2018                                                2 / 30

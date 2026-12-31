@@ -1,0 +1,32 @@
+PLOS ONE                                       Elemental composition and health risk assessment of PM₁₀, PM₂.₅, at different microenvironments
+
+        Fig 2. The level of PM₂.₅ and PM₁₀ at different microenvironments (CS, IS, TS, EF, CF, KF, LR and RS).
+        https://doi.org/10.1371/journal.pone.0309995.g002
+
+                                      (kitchen during cooking Wot using electricity fuel), KF (kitchen during cooking Wot using
+                                      kerosene fuel), CS (kitchen during cooking Wot using charcoal fuel), RS (roadside during
+                                      commuting), CF (baking Injera using a clean stove), IS (baking Injera using an improved
+                                      stove) and TS (baking Injera using a traditional stove). The geometric mean of PM₂.₅ was
+                                      found to range from 17.0 (LR) to 190 (TS) in the following order: LR < EF < RS < KF <
+                                      CS < VF < IS < TS. The PM₁₀ concentration ranged from 77.6% (LR) to 547% (TS) in the fol-
+                                      lowing order: LR < EF < KF < CS < CF < RS < IS < TS. The highest amount was recorded
+                                      at ME using the traditional stove for baking Injera due to the smoke coming from incomplete
+                                      combustion of biomass [38]. Similar results were observed in previously studies that tradi-
+                                      tional stove has released more pollutants than improved and clean stove [39,40].
+
+                                      The ADD and total exposure level at combined microenvironments
+                                      The ADD, total exposure level and health risk estimation of the inhabitants were carried out
+                                      based on two scenarios. (1) When an adult spends her daily time baking Injera, cooking Wot,
+                                      seating a living room and commuting (A, B, C, D, E, F, G, H and I MEs) and (2) when an adult
+                                      spends her/his time in the same activity as in scenario 1, excluding baking Injera (AA, BB and
+                                      CC MEs). The daily average time spent by an adult in each MEs was calculated, and the
+                                      obtained results showed that an adult spent 10.1, 10.3, 10.5, 10.0, 10.3, 10.5, 10.0, 10.3, and 10.5
+                                      h in A, B, C, D, E, F, G, H and I MEs, respectively. The results confirmed that 42.0 to 44.0% of
+                                      adults’ daily life was lost in these MEs. The total exposure levels of PM₂.₅ and PM₁₀ in the A, B,
+                                      C, D, E, F, G, H and I MEs were calculated based on the inhabitants’ exposure times, which
+                                      ranged from 10.6 to 119 and 128 to 185 μg m⁻³, respectively. The highest value was observed in
+                                      ME I, possibly due to the use of a large amount of biomass fuel for baking Injera and charcoal
+                                      for cooking Wot. Similar result was reported in Kenya by [41], stating that traditional stoves
+                                      have released large amounts of pollutant.
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0309995 October 25, 2024                                               8 / 19

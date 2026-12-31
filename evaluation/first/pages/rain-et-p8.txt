@@ -1,0 +1,36 @@
+the study area rely on belg rainfall to ensure a smooth transition into the kiremt season, particularly for livestock manage-
+ment and land preparation for the upcoming cropping season. Therefore, a high irregularity (variability) in the belg rainfall
+affects the agricultural activities by complicating the early planting and harvesting decisions.
+   June, July, August and September month had less rainfall variability (10 < CV < 30). The remaining months had coeffi-
+cients of variation greater than 30%, indicating higher rainfall variability (Table 4).
+   The PCI value ranged from the lowest of 12.9 in 2014 to the highest of 21.2 in 1990, indicating no year with uniform
+rainfall distribution for the whole period of years under observation; precipitation concentrated for a few months rather
+than being uniformly distributed across the year (Fig 3). High rainfall concentrations in a few months of the year have
+been reported by [36]. The PCI values indicate rainfall distribution, which has substantial effects on agriculture and water
+availability. A PCI value less than 10 indicates a uniform distribution of rainfall throughout the year, reduces water demand
+for irrigation, allowing farmers to adjust planting and harvesting dates more assertively. A PCI value between 10 and 15
+reveals moderate rainfall concentration, which implying rainfall is more concentrated in specific months, resulting in dry
+and rainy seasons. This condition imposes careful selection of crops and planting date depending on the rainfall in the
+
+Table 4. Descriptive statistics of monthly rainfall in Bure Zuria district (1983–2024).
+Month                 Min.               Max.              Mean                %                 SD                 CV (%)
+January               0.0                14.4              3.243               0.22              4.68               144
+February              0.0                57.6              6.455               0.43              11.06              171
+March                 0.0                161.8             36.269              2.43              32.30              89
+April                 0.0                167.0             52.21               3.5               38.68              74
+May                   2.9                296.1             145.71              9.76              68.60              47
+June                  132.8              316.8             240.53              16.11             40.47              17
+July                  231.6              483.1             339.26              22.72             54.85              16
+August                151.3              447.8             302.67              20.72             61.40              20
+September             73.0               290.9             201.70              13.51             51.43              25
+October               0.0                314.3             106.96              7.16              65.71              61
+November              0.0                134.2             44.99               3.01              33.45              74
+December              0.0                50.0              13.04               0.87              14.12              108
+
+Note: SD = Standard deviation; CV = Coefficient of Variation; PCI = Precipitation concentration Index
+https://doi.org/10.1371/journal.pclm.0000700.t004
+
+Fig 3. Annual precipitation concentration index at Bure Zuria district (1983–2024).
+https://doi.org/10.1371/journal.pclm.0000700.g003
+
+PLOS Climate | https://doi.org/10.1371/journal.pclm.0000700 November 14, 2025                                        8 / 18

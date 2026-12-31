@@ -1,0 +1,78 @@
+   OPEN ACCESS
+
+Citation: Chinasho A, Tesfaye H, Yirgu Z,
+Shanka D (2026) Observed and CMIP6
+projected rainfall variability and change in
+drylands of southern Ethiopia. PLOS Clim 5(1):
+e0000800. https://doi.org/10.1371/journal.
+pclm.0000800
+
+Editor: Ahmed Kenawy, Mansoura University,
+EGYPT
+
+Received: June 16, 2025
+
+Accepted: December 12, 2025
+
+Published: January 5, 2026
+
+Copyright: © 2026 Chinasho et al. This is an
+open access article distributed under the terms
+of the Creative Commons Attribution License,
+which permits unrestricted use, distribution,
+and reproduction in any medium, provided the
+original author and source are credited.
+
+Data availability statement: The datasets used
+and/or analyzed during the current study are
+submitted as supplementary materials.
+
+Funding: This research was fully funded by
+Wolaita Sodo University. A total of 150,000
+Ethiopian Birr was provided to the four
+authors—AC, HT, ZY, and DS—to support the
+
+RESEARCH ARTICLE
+Observed and CMIP6 projected rainfall variability
+and change in drylands of southern Ethiopia
+
+                 1
+Alefu Chinasho   *, Haymanot Tesfaye¹, Zenebe Yirgu¹, Dereje Shanka²
+
+1 Department of Environmental Science, College of Natural and Computational Sciences, Wolaita Sodo
+University, Wolaita Sodo, Ethiopia, 2 Department of Plant Sciences, College of Agriculture, Wolaita Sodo
+University, Wolaita Sodo, Ethiopia
+
+* [address left out]
+
+Abstract
+
+Rainfall variability and change are critical drivers of food production in tropical
+regions. This study analyzed rainfall trends and variability in the drylands of Wolaita
+Zone (DLWZ), southern Ethiopia. It used observed rainfall data (1990–2022) and
+projections for 2026–2075 under two shared socioeconomic pathways (SSP2-4.5 and
+SSP5-8.5). Rainfall variability was assessed using the coefficient of variation, while
+trends were examined with the modified Mann–Kendall test and Sen’s slope. Results
+show extremely high (>30%) to high (20–30%) seasonal and inter-annual variability
+during 1990–2022, with decreasing rainfall trends except for winter, which showed a
+non-significant increase. Projections indicate medium (10–20%) to high variability in
+annual rainfall and high to extremely high variability in seasonal rainfall. Significant
+decreases are expected in spring rainfall, while summer and winter rainfall are pro-
+jected to increase, particularly in 2051–2075. These findings suggest that persistent
+variability and declining rainfall during critical seasons may intensify risks to agricul-
+tural production in southern Ethiopia. The dataset provides a valuable basis for future
+studies on the impacts of rainfall change on crop and livestock systems.
+
+1. Introduction
+Agricultural production systems in developing countries, including Ethiopia, are
+highly sensitive to climate change and variability because of their strong dependence
+on rain-fed farming [1,2]. Rainfall is naturally intermittent, showing marked spatio-
+temporal variation and irregular trends across regions and timescales. According to
+the EPA [3], global annual precipitation increased non-significantly by about 1.02 mm
+per decade during 1901–2021. However, regional patterns differ, with some areas
+experiencing intensification of rainfall and others severe declines, underscoring the
+need for localized studies. Timely and reliable information on rainfall change and vari-
+ability is therefore crucial for guiding adaptation strategies in agriculture and enhanc-
+ing food security.
+
+PLOS Climate | https://doi.org/10.1371/journal.pclm.0000800 January 5, 2026                                          1 / 20

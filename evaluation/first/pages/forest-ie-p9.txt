@@ -1,0 +1,60 @@
+Department of Agriculture, Food & the Marine
+
+2022, over a five-fold increase. Over the same period, the State-owned forest area has also
+significantly increased from 242,056 ha to 396,168 ha. The 808,848 ha of forest in Ireland in 2022
+represents 11.6% of the total land area (Figure 3).
+
+Table 1: Development of forest area in Ireland
+                     Year         Area (ha)        % of Total Land Area
+                    1656⁴           170,000                   2.5
+                    1841⁵           140,000                   2.0
+                    1908⁶           125,200                   1.8
+                    1918⁷           100,717                   1.4
+                    1928⁸            89,000                   1.2
+                    1942⁹            89,403                   1.3
+                    1950¹⁰           98,073                   1.4
+                    1965¹¹          254,350                   3.7
+                    1973¹²          323,654                   4.6
+                    1985¹³          411,529                   5.9
+                    2006¹⁴          697,730                  10.1
+                    2012¹⁵          731,650                  10.5
+                    2017¹⁶          770,020                  11.0
+                    2022¹⁷          808,848                  11.6
+
+A number of studies have aimed to map preindustrial anthropogenic land use and have addressed
+land cover change based the recent past or relied on extrapolations of present-day land use
+patterns to map past conditions. In a study by Kaplan et al. (2009)¹⁸ a high resolution, annually
+resolved time series of anthropogenic deforestation in Europe over the past three millennia was
+created based upon digitizing and synthesizing a database of population, developing a model to
+simulate anthropogenic deforestation based on population density and applying this model to a
+dataset of land suitability for agriculture and pasture. Forest covers were created using estimates
+of the percent of usable land (land available for clearing for agriculture) at 30% for Ireland.
+Estimates for forest area on usable land in Ireland since 1000 BC to AD 1850 are presented in
+Table 2.
+
+Table 2: Percent of forest cover on usable land (30%) over time from Kaplan et al. (2009)
+ Year             1000 BC  500 BC    AD 1   AD 500   AD 1000  AD 1350   AD 1400  AD 1850
+ % Forest cover     64.5%   68.4%   69.7%    50.6%    38.0%     13.0%     19.0%     0.9%
+
+⁴ Rackham, O., 1986. The History of the Countryside. Dent & Sons Ltd., London.
+⁵ Aalen, F. H. A., Whelan K. and Stout M. (Eds). 1997. Atlas of the Irish Rural Landscape. Cork University Press
+⁶ Dept. of Agri. & Technical Instruction. 1908. Report of the Departmental Committee on Irish Forestry. A. Thom &
+Co.
+7
+ Dept. of Agriculture, 1926. Forest Lands and Timber Supply in the Irish Free State. Proceedings of the First
+International Congress on Sylviculture, Rome, 1926.
+⁸ Minister for Lands & Agriculture. Dail Eireann, Volume 23, 3rd May 1928.
+⁹ Report on Forestry Mission to Ireland, 15th February 1951. Published by Food and Agriculture Organisation.
+¹⁰ Report on Forestry Mission to Ireland, 15th February 1951. Published by Food and Agriculture Organisation.
+¹¹ Estimate generated from Annual Report of the Department of Agriculture, 1964/65.
+12
+  Estimate generated from Purcell, T.J, 1973. Inventory of Private Forests -1973. Department of Fisheries and
+Forestry and Annual Report of the Department of Agriculture 1972/73.
+¹³ Estimate generated from Annual Report of the Department of Agriculture, 1985.
+¹⁴ National Forest Inventory Republic of Ireland Results. 2007. Dept. of Agriculture, Fisheries and Food.
+¹⁵ National Forest Inventory Republic of Ireland Results. 2013. Dept. of Agriculture, Food and the Marine.
+¹⁶ National Forest Inventory Republic of Ireland Results. 2017. Dept. of Agriculture, Food and the Marine.
+¹⁷ National Forest Inventory Republic of Ireland Results. 2022. Dept. of Agriculture, Food and the Marine.
+¹⁸ Kaplan, J. O., Krumhardt, K. M. & Zimmmermann, N. (2009). The prehistoric and preindustrial deforestation of
+Europe. Quat. Sci. Rev. 28, 3016–3034
+                                            3

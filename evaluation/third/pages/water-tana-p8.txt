@@ -1,0 +1,49 @@
+3.2. Physicochemical water quality characteristics
+The summary of selected physicochemical parameters of the study area is presented in Table 4.
+  The mean values for the in-situ analyzed parameters during the wet season were 7.52 for pH, 155 µs/cm for EC, 78.11
+mg/L for TDS, and 22.42 °C for temperature, whereas the dry season mean values were 7.89 for pH, 165.12 µs/cm for
+EC, 82.29 mg/L for TDS, and 21.52 °C for temperature. These results align with previous findings on Lake Tana [26,48].
+The analysis of in-situ physicochemical parameters indicated that all these parameters were within acceptable drinking
+water standards during both the rainy and dry seasons [30,31], except for one temperature sample measured near Bahir
+Dar (MI) during the wet season. The maximum temperature was higher in the wet season compared to the dry season,
+which contradicts findings from other studies, such as those by [49] and [36]. This discrepancy may be attributed to the
+timing of the analyses; the wet season temperature analysis was conducted at midday, when ambient temperatures are
+typically higher, whereas the dry season analysis was conducted in the morning, when ambient temperatures are rela-
+tively lower. Water temperature is influenced by the warming and cooling of the earth along with ambient temperature [50].
+The Mann-Whitney U test indicated no significant difference between the dry and wet seasons for EC, TDS, and tempera-
+ture (p-value > 0.5) but revealed significant seasonal variation for pH (p-value < 0.05). Conversely, Kruskal-Wallis analysis
+confirmed no significant difference for all in-situ measured parameters based on the location of sampling (p-value > 0.05).
+  The minimum turbidity value in the wet season was 5.26 NTU, found near Bahir Dar Munlight (MU), while the maximum
+was 92.7 NTU at Tana Qirqos (QI). During the dry season, the minimum turbidity value was 4.11 NTU near Bahir Dar
+Munlight (MU), and the maximum was 30.7 NTU at Tana Qirqos (QI) (Table 4). The entrance of the Gumara River, one of
+the tributaries of Lake Tana, near Tana Qirqos Island, might play a significant role in maximizing turbidity in both seasons
+at this location. According to statistical analysis, there was a significant difference in turbidity values between the dry and
+wet seasons (Mann-Whitney p-value < 0.05), whereas Kruskal-Wallis analysis revealed no significant difference in turbidity
+based on sampling locations (p-value > 0.05). Due to runoff entering the lake [51], turbidity values during the rainy season
+were comparatively higher than those in the dry season (Fig 3). The maximum turbidity recorded in Lake Tana by [52]
+
+Table 4. The range and mean of physicochemical water quality parameters taken from different locations (n = 17 per season).
+                                            Season
+Parameter             unit                  Wet                     Dry                     Guideline value [30,31]
+pH                    –                     6.87-7.88 (7.52)        7.07-8.36 (7.89)        6.5-8.5
+EC                    µS/cm                 110-220 (155)           151-204 (165.12)        <1500
+TDS                   mg/L                  55-110 (78.11)          76-102 (82.29)          <1000
+Temperature           o C                   19-25.8 (22.42)         18.7-24.8 (21.52)       <25
+Turbidity             NTU                   5.26-92.7 (34.32)       4.11-30.7 (14.43)       <5
+Phosphate             mg/L,                 0.06-0.54 (0.19)        0-0.18 (0.08)           <1
+                      PO₄
+Nitrate               mg/L,                 0.24-1.78 (1.02)        0.26-0.94 (0.62)        <50
+                      NO₃
+Ammonia               mg/L,                 0.01-0.24 (0.08)        0.03-0.23 (0.09)        <1.5
+                      NH₄
+Sulfate               mg/L,                 0-8 (2.88)              0-3 (0.82)              <250
+                      SO₄
+Fluoride              mg/L,                 0-0.11 (0.01)           0-0.11 (0.03)           <1.5
+                      F⁻
+Total Hardness        mg/L, CaCO₃           30-95 (61.17)           50-100 (69.41)          <300
+Total Alkalinity      mg/L, CaCO₃           20-100 (57.64)          25-80 (61.18)           <200
+
+Note: The mean value is indicated in bracket; EC-Electrical conductivity, TDS-Total dissolved solid, NTU-Nephelometric turbidity units
+https://doi.org/10.1371/journal.pwat.0000483.t004
+
+PLOS Water | https://doi.org/10.1371/journal.pwat.0000483 May 21, 2026                                  8 / 15

@@ -1,0 +1,81 @@
+PLOS ONE
+
+   OPEN ACCESS
+
+Citation: Tigabu A, Gessesse AA (2025) Mapping
+forest cover change and estimating carbon stock
+using satellite-derived vegetation indices in
+Alemsaga forest, Ethiopia. PLoS ONE 20(2):
+e0310780. https://doi.org/10.1371/journal.
+pone.0310780
+
+Editor: Bijeesh Kozhikkodan Veettil, Van Lang
+University: Truong Dai hoc Van Lang, VIET NAM
+
+Received: April 30, 2024
+
+Accepted: September 4, 2024
+
+Published: February 6, 2025
+
+Copyright: © 2025 Tigabu, Gessesse. This is an
+open access article distributed under the terms of
+the Creative Commons Attribution License, which
+permits unrestricted use, distribution, and
+reproduction in any medium, provided the original
+author and source are credited.
+
+Data Availability Statement: All relevant data are
+within the paper and its Supporting Information
+files.
+
+Funding: The author(s) received no specific
+funding for this work.
+
+Competing interests: The authors have declared
+that no competing interests exist.
+
+RESEARCH ARTICLE
+Mapping forest cover change and estimating
+carbon stock using satellite-derived
+vegetation indices in Alemsaga forest,
+Ethiopia
+
+                                          1,3
+Anbaw Tigabu¹,², Agenagnew A. Gessesse      *
+
+1 Departmentof Geography and Environmental Studies, GIS and Remote Sensing, Collegeof Social
+Sciences and Humanities, University of Gondar, Gondar, Ethiopia, 2 Department of Geography and
+Environmental Studies, College of Social Sciences and Humanities,Kabri Dahar University, Kabri Dahar,
+Ethiopia, 3 Department of Remote Sensing Research and Development, Space Science and Geospatial
+Institute, Addis Ababa, Ethiopia
+
+* [address left out]
+
+Abstract
+
+Deforestation and forest degradation are significant threats, leading to a decline in forest
+cover change, biomass and carbon storage, a crucial factor in mitigating climate change.
+Remote sensing techniques using satellite imagery offer a valuable tool for efficiently moni-
+toring forest cover and biomass over different areas. This study aimed to map and quantify
+the forest cover change, biomass and carbon stored in the Alemsaga forest, Ethiopia. The
+study employed Landsat satellite images from four different periods (1992, 2003, 2013, and
+2022) to track changes in forest cover and construct carbon storage maps for the Alemsaga
+forest. The findings from this study can be used to develop better forest conservation and
+management strategies. The study revealed a significant increase in dense forest cover in
+Alemsaga (35.34%) between 1992 and 2022, now encompassing 48.25% of the total forest
+area. Notably, satellite-derived vegetation indices (NDVI & DVI) exhibited a strong correla-
+tion with ground observations (R² = 0.80), and statistical analysis confirmed this relation
+with above-ground carbon levels (R² = 0.84). This enabled the creation of carbon storage
+maps, revealing a substantial increase from 159.31 t/ha in 1992 to 323.84 t/ha by 2022. It’s
+important to acknowledge that while NDVI/DVI proved effective, other factors might influ-
+ence carbon storage. However, the study clearly shows that satellite imaging has the capac-
+ity to map forest cover change, biomass and estimating carbon stock accurately, which is an
+important first step toward a better understanding of how forests contribute to climate
+change.
+
+Introduction
+All living things include carbon, which is essential for life on Earth [1, 2]. Above-ground bio-
+mass (AGB) is a significant carbon store in forests (70–90%) and an important indicator of
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0310780 February 6, 2025                                             1 / 24

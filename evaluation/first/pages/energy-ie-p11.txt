@@ -1,0 +1,38 @@
+Energy in Ireland                                                                         10
+
+1   Key Trends in Ireland’s Energy in 2023 and 2024
+
+SEAI’s Energy in Ireland 2024 report provides a definitive record on the supply, transformation, and end-user
+demand of energy in Ireland. Section 1 of the report identifies key trends in Ireland’s energy and related-
+emissions to 2023, as well as provisional data from the first 9-months of 2024, to provide insights on:
+•  Energy-related emissions.
+•  Ireland’s EU energy targets.
+•  Transport demand and biofuel use.
+•  Electricity demand and supply.
+•  Heat demand and residential energy demand.
+
+Sections 2 to 11 of the report provide more detailed quantitative descriptions of Ireland’s primary energy,
+energy transformations, final energy demand, energy-related emissions, as well as technical details on active
+energy targets and policy.
+
+Quantifying and understanding Ireland’s energy ecosystem and its related emissions has never been more
+important. New data and new targets set in 2024 bring strong clarity on the increased level of ambition
+needed to support Ireland’s journey towards a sustainable energy future:
+1.  In February 2024, the Government approved Ireland’s Article 4 target under the EU’s Energy Efficiency
+   Directive (EED), which requires Ireland to make sincere cooperative efforts to limit 2030’s total final
+   energy consumption to 121.55 TWh (10.451 Mtoe) – a reduction of 13% on current levels.
+
+2.  In July 2024, Ireland published it's updated National Energy and Climate Plan (NECP), increasing Ireland's
+   overall renewable energy share in 2030 from 34.1% to 43.0%, as per the requirements of the third
+   iteration of the Renewable Energy Directive (RED-III).
+
+3.  At the conclusion of 2024, Ireland will be 80% through the 5-year period of its first National Carbon
+   Budget (2021-2025) with its progress against sectoral emissions ceilings (SECs) becoming clearer.
+
+In this year's Energy in Ireland report, SEAI has moved its energy-related emission reporting from mega
+tonnes of carbon dioxide (MtCO₂) to mega tonnes of carbon dioxide equivalent (MtCO₂eq). This
+methodology update better aligns SEAI’s reporting of energy-related emissions to those in the national
+carbon budgets, and to the EPA’s Greenhouse Gas (GHG) Emissions Inventory, compiled in accordance with
+IPCC guidelines. Emissions quantified in units of MtCO₂eq provide a fuller assessment of global warming
+potential, because they capture the impact of methane and nitrous oxide, as well as those from carbon
+dioxide.

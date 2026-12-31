@@ -1,0 +1,166 @@
+document,page,measure,value,period,place,note
+forest-ie,8,forest_cover.area,808848,2022,IE,
+forest-ie,8,forest_cover.share,11.6,2022,IE,
+forest-ie,9,forest_cover.area,808848,2022,IE,
+forest-ie,9,forest_cover.share,11.6,2022,IE,
+forest-ie,8,forest_cover.area,15000,1905,IE-U,
+forest-ie,8,forest_cover.share,1.4,,IE,"optional: ""since the foundation of the State"" is no date"
+forest-ie,8,forest_cover.share,80,,IE,"optional: ""once"", no date"
+forest-ie,9,forest_cover.area,170000,1656,?island,the whole island: see page 8
+forest-ie,9,forest_cover.share,2.5,1656,?island,the whole island: see page 8
+forest-ie,9,forest_cover.area,140000,1841,?island,the whole island: see page 8
+forest-ie,9,forest_cover.share,2,1841,?island,the whole island: see page 8
+forest-ie,9,forest_cover.area,125200,1908,?island,the whole island: see page 8
+forest-ie,9,forest_cover.share,1.8,1908,?island,the whole island: see page 8
+forest-ie,9,forest_cover.area,100717,1918,IE,
+forest-ie,9,forest_cover.share,1.4,1918,IE,
+forest-ie,9,forest_cover.area,89000,1928,IE,
+forest-ie,9,forest_cover.share,1.2,1928,IE,
+forest-ie,9,forest_cover.area,89403,1942,IE,
+forest-ie,9,forest_cover.share,1.3,1942,IE,
+forest-ie,9,forest_cover.area,98073,1950,IE,
+forest-ie,9,forest_cover.share,1.4,1950,IE,
+forest-ie,9,forest_cover.area,254350,1965,IE,
+forest-ie,9,forest_cover.share,3.7,1965,IE,
+forest-ie,9,forest_cover.area,323654,1973,IE,
+forest-ie,9,forest_cover.share,4.6,1973,IE,
+forest-ie,9,forest_cover.area,411529,1985,IE,
+forest-ie,9,forest_cover.share,5.9,1985,IE,
+forest-ie,9,forest_cover.area,697730,2006,IE,
+forest-ie,9,forest_cover.share,10.1,2006,IE,
+forest-ie,9,forest_cover.area,731650,2012,IE,
+forest-ie,9,forest_cover.share,10.5,2012,IE,
+forest-ie,9,forest_cover.area,770020,2017,IE,
+forest-ie,9,forest_cover.share,11,2017,IE,
+forest-ie,12,forest_cover.area,8803,2022,IE-CW,
+forest-ie,12,forest_cover.share,9.8,2022,IE-CW,
+forest-ie,12,forest_cover.area,19635,2022,IE-CN,
+forest-ie,12,forest_cover.share,10.1,2022,IE-CN,
+forest-ie,12,forest_cover.area,57447,2022,IE-CE,
+forest-ie,12,forest_cover.share,18,2022,IE-CE,
+forest-ie,12,forest_cover.area,92471,2022,IE-CO,
+forest-ie,12,forest_cover.share,12.4,2022,IE-CO,
+forest-ie,12,forest_cover.area,57155,2022,IE-DL,
+forest-ie,12,forest_cover.share,11.8,2022,IE-DL,
+forest-ie,12,forest_cover.area,6011,2022,IE-D,
+forest-ie,12,forest_cover.share,6.5,2022,IE-D,
+forest-ie,12,forest_cover.area,63795,2022,IE-G,
+forest-ie,12,forest_cover.share,10.4,2022,IE-G,
+forest-ie,12,forest_cover.area,57540,2022,IE-KY,
+forest-ie,12,forest_cover.share,12.1,2022,IE-KY,
+forest-ie,12,forest_cover.area,11196,2022,IE-KE,
+forest-ie,12,forest_cover.share,6.6,2022,IE-KE,
+forest-ie,12,forest_cover.area,20634,2022,IE-KK,
+forest-ie,12,forest_cover.share,10,2022,IE-KK,
+forest-ie,12,forest_cover.area,28466,2022,IE-LS,
+forest-ie,12,forest_cover.share,16.6,2022,IE-LS,
+forest-ie,12,forest_cover.area,32039,2022,IE-LM,
+forest-ie,12,forest_cover.share,20.1,2022,IE-LM,
+forest-ie,12,forest_cover.area,28332,2022,IE-LK,
+forest-ie,12,forest_cover.share,10.5,2022,IE-LK,
+forest-ie,12,forest_cover.area,10355,2022,IE-LD,
+forest-ie,12,forest_cover.share,9.5,2022,IE-LD,
+forest-ie,12,forest_cover.area,2428,2022,IE-LH,
+forest-ie,12,forest_cover.share,2.9,2022,IE-LH,
+forest-ie,12,forest_cover.area,55736,2022,IE-MO,
+forest-ie,12,forest_cover.share,10,2022,IE-MO,
+forest-ie,12,forest_cover.area,13729,2022,IE-MH,
+forest-ie,12,forest_cover.share,5.9,2022,IE-MH,
+forest-ie,12,forest_cover.area,5997,2022,IE-MN,
+forest-ie,12,forest_cover.share,4.6,2022,IE-MN,
+forest-ie,12,forest_cover.area,33351,2022,IE-OY,
+forest-ie,12,forest_cover.share,16.7,2022,IE-OY,
+forest-ie,12,forest_cover.area,31547,2022,IE-RN,
+forest-ie,12,forest_cover.share,12.4,2022,IE-RN,
+forest-ie,12,forest_cover.area,22167,2022,IE-SO,
+forest-ie,12,forest_cover.share,12.1,2022,IE-SO,
+forest-ie,12,forest_cover.area,52235,2022,IE-TA,
+forest-ie,12,forest_cover.share,12.3,2022,IE-TA,
+forest-ie,12,forest_cover.area,27351,2022,IE-WD,
+forest-ie,12,forest_cover.share,14.9,2022,IE-WD,
+forest-ie,12,forest_cover.area,16759,2022,IE-WH,
+forest-ie,12,forest_cover.share,9.1,2022,IE-WH,
+forest-ie,12,forest_cover.area,16200,2022,IE-WX,
+forest-ie,12,forest_cover.share,6.9,2022,IE-WX,
+forest-ie,12,forest_cover.area,37470,2022,IE-WW,
+forest-ie,12,forest_cover.share,18.5,2022,IE-WW,
+forest-ie,12,forest_cover.area,808848,2022,IE,
+forest-ie,13,forest_cover.area,808848,2022,IE,
+forest-ie,13,forest_cover.share,11.6,,IE,
+waste-us,2,waste_generation.municipal,264897944.08,2018,US,U.S. short tons
+waste-us,4,waste_generation.municipal,265224530.5864,2018,US,U.S. short tons
+waste-us,6,waste_generation.municipal,79922975.594,1960,US,U.S. short tons
+waste-us,6,waste_generation.municipal,109860072.014,1970,US,U.S. short tons
+waste-us,6,waste_generation.municipal,137529206.584,1980,US,U.S. short tons
+waste-us,6,waste_generation.municipal,188966581.342,1990,US,U.S. short tons
+waste-us,6,waste_generation.municipal,220899484.19,2000,US,U.S. short tons
+waste-us,6,waste_generation.municipal,230152768.538,2005,US,U.S. short tons
+waste-us,6,waste_generation.municipal,227794088.214,2010,US,U.S. short tons
+waste-us,6,waste_generation.municipal,237773120.354,2015,US,U.S. short tons
+waste-us,6,waste_generation.municipal,243760539.638,2017,US,U.S. short tons
+waste-us,6,waste_generation.municipal,265260817.976,2018,US,U.S. short tons
+ghg-ie,6,carbon_emissions.greenhouse_gases,53930000,2024,IE,
+ghg-ie,10,carbon_emissions.greenhouse_gases,53930000,2024,IE,
+ghg-ie,10,carbon_emissions.greenhouse_gases,54990000,2023,IE,
+ghg-ie,10,carbon_emissions.greenhouse_gases,56450000,2024,IE,with land use
+ghg-ie,7,carbon_emissions.greenhouse_gases,239000000,2021/2024,IE,optional: part of a budget that is used
+ghg-ie,6,renewable_energy_generation.share_of_electricity,41,2023,IE,
+ghg-ie,6,renewable_energy_generation.share_of_electricity,40,2024,IE,
+rain-et,7,rainfall.total,1493.03,1983/2024,?Bure Zuria|study area,
+rain-et,7,rainfall.total,1274.7,1984,?Bure Zuria|study area,
+rain-et,7,rainfall.total,1752.4,1998,?Bure Zuria|study area,
+rain-et,7,rainfall.total,1165.2,,?Amhara,
+water-np,3,rainfall.total,2448,,?Damak,
+water-np,5,water_quality.ph,7.4,,?Ratuwa,
+water-np,5,water_quality.dissolved_oxygen,5.42,,?Ratuwa,
+water-np,5,water_quality.turbidity,5.67,,?Ratuwa,
+water-np,6,water_quality.turbidity,11,,?Chapeti,
+water-np,6,water_quality.turbidity,9.8,,?Setumari,
+water-bd,5,water_quality.dissolved_oxygen,5.84,,?Halda,"site 1, dry season"
+water-bd,5,water_quality.dissolved_oxygen,5.85,,?Halda,"site 2, dry season"
+water-bd,5,water_quality.dissolved_oxygen,5.94,,?Halda,"site 3, dry season"
+water-bd,5,water_quality.dissolved_oxygen,4.7,,?Halda,"site 4, dry season"
+water-bd,5,water_quality.dissolved_oxygen,4.1,,?Halda,"site 5, dry season"
+water-bd,5,water_quality.dissolved_oxygen,4.16,,?Halda,"site 6, dry season"
+water-bd,5,water_quality.dissolved_oxygen,3.9,,?Halda,"site 1, wet season"
+water-bd,5,water_quality.dissolved_oxygen,3.5,,?Halda,"site 2, wet season"
+water-bd,5,water_quality.dissolved_oxygen,3.45,,?Halda,"site 3, wet season"
+water-bd,5,water_quality.dissolved_oxygen,3.45,,?Halda,"site 4, wet season"
+water-bd,5,water_quality.dissolved_oxygen,3.1,,?Halda,"site 5, wet season"
+water-bd,5,water_quality.dissolved_oxygen,2.2,,?Halda,"site 6, wet season"
+water-bd,5,water_quality.ph,7.33,,?Halda,"site 1, dry season"
+water-bd,5,water_quality.ph,8.79,,?Halda,"site 2, dry season"
+water-bd,5,water_quality.ph,7.87,,?Halda,"site 3, dry season"
+water-bd,5,water_quality.ph,7.86,,?Halda,"site 4, dry season"
+water-bd,5,water_quality.ph,8.8,,?Halda,"site 5, dry season"
+water-bd,5,water_quality.ph,8.79,,?Halda,"site 6, dry season"
+water-bd,5,water_quality.ph,7.2,,?Halda,"site 1, wet season"
+water-bd,5,water_quality.ph,8.6,,?Halda,"site 2, wet season"
+water-bd,5,water_quality.ph,8,,?Halda,"site 3, wet season"
+water-bd,5,water_quality.ph,7.9,,?Halda,"site 4, wet season"
+water-bd,5,water_quality.ph,8.6,,?Halda,"site 5, wet season"
+water-bd,5,water_quality.ph,8.65,,?Halda,"site 6, wet season"
+water-bd,5,water_quality.turbidity,82.33,,?Halda,"site 1, dry season"
+water-bd,5,water_quality.turbidity,152.94,,?Halda,"site 2, dry season"
+water-bd,5,water_quality.turbidity,132,,?Halda,"site 3, dry season"
+water-bd,5,water_quality.turbidity,161.35,,?Halda,"site 4, dry season"
+water-bd,5,water_quality.turbidity,166.5,,?Halda,"site 5, dry season"
+water-bd,5,water_quality.turbidity,157.01,,?Halda,"site 6, dry season"
+water-bd,5,water_quality.turbidity,75.43,,?Halda,"site 1, wet season"
+water-bd,5,water_quality.turbidity,125.49,,?Halda,"site 2, wet season"
+water-bd,5,water_quality.turbidity,78.12,,?Halda,"site 3, wet season"
+water-bd,5,water_quality.turbidity,101.5,,?Halda,"site 4, wet season"
+water-bd,5,water_quality.turbidity,78.17,,?Halda,"site 5, wet season"
+water-bd,5,water_quality.turbidity,130.4,,?Halda,"site 6, wet season"
+water-bd,5,water_quality.biochemical_oxygen_demand,6.2,,?Halda,"site 1, dry season"
+water-bd,5,water_quality.biochemical_oxygen_demand,7.6,,?Halda,"site 2, dry season"
+water-bd,5,water_quality.biochemical_oxygen_demand,15.1,,?Halda,"site 3, dry season"
+water-bd,5,water_quality.biochemical_oxygen_demand,13.4,,?Halda,"site 4, dry season"
+water-bd,5,water_quality.biochemical_oxygen_demand,18.5,,?Halda,"site 5, dry season"
+water-bd,5,water_quality.biochemical_oxygen_demand,15,,?Halda,"site 6, dry season"
+water-bd,5,water_quality.biochemical_oxygen_demand,3.29,,?Halda,"site 1, wet season"
+water-bd,5,water_quality.biochemical_oxygen_demand,5.16,,?Halda,"site 2, wet season"
+water-bd,5,water_quality.biochemical_oxygen_demand,8.25,,?Halda,"site 3, wet season"
+water-bd,5,water_quality.biochemical_oxygen_demand,9.55,,?Halda,"site 4, wet season"
+water-bd,5,water_quality.biochemical_oxygen_demand,11.41,,?Halda,"site 5, wet season"
+water-bd,5,water_quality.biochemical_oxygen_demand,11.21,,?Halda,"site 6, wet season"

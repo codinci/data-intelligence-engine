@@ -49,6 +49,8 @@ Sending a retryable revision again starts a new job.
 sh scripts/test.sh    # lint, types, migrations and tests, with a real PostgreSQL and Redis
 ```
 
+[evaluation/](evaluation/README.md) says how many figures in real reports the finder gets right. After changing the finder, write its results anew: `python -m evaluation.measure > evaluation/results.md`.
+
 After changing a dependency in `pyproject.toml`, run `uv lock`. After changing `models.py`, add a migration; the checks fail if the two differ.
 
 ## Licence

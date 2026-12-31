@@ -1,0 +1,20 @@
+Borneo region, with rainfall increases up to 20%–25% in southeastern Peninsular Malaysia. Hence, the occurrence of
+the Borneo Vortex enhances rainfall over both Borneo and Peninsular Malaysia. The findings in this study, which show
+an extension of increased rainfall further south along the east coast of Malaysia, are consistent with these observations.
+Besides that, the heaviest daily rainfall in WT1 aligns with areas of strong shear vorticity, high convergence, and a posi-
+tive convective index, when a cold surge and the Borneo Vortex occur together in other studies such as Chang et al. [16]
+and Chen et al. [18]. For extreme 99th percentile rainfall events (Fig 10a), the simultaneous occurrence of a cold surge
+and Borneo Vortex produces intense precipitation along the east coast of Peninsular Malaysia, extending from northern
+Malaysia into southern Thailand and further southward to southern Malaysia. The highest extreme rainfall is observed in
+Terengganu, Malaysia. The other regions experiencing extreme precipitation include the westernmost and northeastern
+coastal areas of Borneo.
+  WT2 (Fig 3b) represents a single cold surge event, but it illustrates a weakened surge that does not fully capture the
+typical rainfall distribution associated with a strong cold surge. The results suggest that during a weakening cold surge,
+rainfall is primarily confined to the upper east coast of Peninsular Malaysia, rather than extending further south (Fig 8b).
+
+Fig 10. Mean 99th percentile daily precipitation over Malaysia region for each WT. The base map of Malaysia, including administrative boundaries
+and the study area, was produced in GrADS using publicly available high resolution (hires) land-ocean polygon datasets from ftp://grads.iges.org/grads/
+scripts/lpoly_hires.asc and ftp://grads.iges.org/grads/scripts/opoly_hires.asc.
+https://doi.org/10.1371/journal.pclm.0000847.g010
+
+PLOS Climate | https://doi.org/10.1371/journal.pclm.0000847 June 29, 2026                              15 / 21

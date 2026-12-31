@@ -1,0 +1,29 @@
+                                                                                            Drought and rainfall trend analysis in Southeast Florida
+
+      Fig 2. (a) Monthly rainfall distribution in Southeast Florida from 1906–2016, (b) Histogram and cumulative rainfall monthly rainfall of Southeast Florida (1906–
+      2016), C) Monthly composite air temperature, and d) potential evapotranspiration. Monthly composite data for air temperature and ETP are collected from S331W
+      climatological measurement station of the South Florida Water Management District.
+      https://doi.org/10.1371/journal.pone.0212008.g002
+
+                                           rainfall systems [18]. Its topography, geographic location adjacent to the ocean, and degree of
+                                           urbanization has significant effect on the spatial and temporal distribution of rainfall. A wide
+                                           range of precipitation intensity characterizes the warm and humid summer season. There is a
+                                           high range of variation in local long-term rainfall between months within a year. Likewise, spe-
+                                           cific months show a wide range of rainfall variation across different years (Table 1). Overall,
+                                           the hydrologic regime in the area is divided into dry (November through April) and wet sea-
+                                           sons (May through October) (Fig 2).
+                                              Around 75% of the total precipitation falls in the wet season, which comes from convective
+                                           rainfall and tropical systems. The dry season rainfall is from frontal systems. Discharge from
+                                           regional groundwater circulation and controlled release from upstream canals provid a consid-
+                                           erable volume of freshwater input to the water balance in the area [1].
+
+Table 1. Descriptive statistics of mean monthly rainfall record from 1906 to 2016; where, STDEV and CV stand for the standard deviation and coefficient of varia-
+tion, respectively.
+           Description                           Dry                                                        Wet
+               Month        Nov      Dec       Jan      Feb      Mar       Apr       May        Jun        Jul      Aug        Sep       Oct
+    Mean Rainfall (mm)     77.2      46.9     52.0      48.9     60.5       85      160.8       217      157.4      186      220.4      194.6
+          STDEV (mm)       75.1      45.9     45.2      39.1     54.4      73.3     106.3      125.3      69.2      84.8     113.1      145.3
+               CV (%)      97.3      97.8     86.6       80        90      86.2      66.1       57.7        44      45.6      51.3       74.7
+https://doi.org/10.1371/journal.pone.0212008.t001
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0212008 February 12, 2019                                                               4 / 20

@@ -1,0 +1,19 @@
+Fig 1. Location map of meteorological stations in the drylands of Wolaita Zone, southern Ethiopia. The map was prepared using ArcGIS software
+(version 10.7), with shapefiles obtained from the Ethiopia Mapping Agency [22].
+https://doi.org/10.1371/journal.pclm.0000800.g001
+
+of Wolaita, facing the Bilate River and the Central Rift Valley, which strongly influences its hydro-climate and land-use
+dynamics. The district seat, Bitena, is about 42 km east of Wolaita Sodo and 300 km south of Addis Ababa by road. Within
+this district lies the Bilate meteorological station (6.822° N, 38.088° E; 1,361 m a.s.l.), located approximately 251 km
+south–southwest of Addis Ababa and 36 km east of Wolaita Sodo.
+  Ofa district, on the southwestern flank of Wolaita, borders Kindo Koysha and Kindo Didaye districts. Its administrative
+seat is Gessuba, where the Gessuba station is located. The Gessuba station (6.729° N, 37.563° E; 1,552 m a.s.l.) is
+situated 26 km west–southwest of Wolaita Sodo and 283 km south–southwest of Addis Ababa. Humbo district stretches
+across Rift Valley lowlands and mid-altitude uplands, it offers diverse ecological conditions. The district seat, Tebela, hosts
+the Humbo station (6.703° N, 37.766° E; 1,618 m a.s.l.). This station is roughly 276 km south–southwest of Addis Ababa
+and 17 km south of Wolaita Sodo.
+  2.1.2. Climate, geology, and soil. The monthly average rainfall of the drylands of the Wolaita Zone (DLWZ) follows
+a bimodal pattern [23]. As shown in Fig 2, the mean monthly rainfall over the past 33 years (1990–2022) ranged
+from 24.2 mm to 140.6 mm. Corresponding average monthly temperatures ranged from 12.4–15.3 °C at night and
+
+PLOS Climate | https://doi.org/10.1371/journal.pclm.0000800 January 5, 2026                             3 / 20

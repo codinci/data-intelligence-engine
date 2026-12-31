@@ -1,0 +1,22 @@
+PLOS ONE                                                                       Monitoring forest cover and land use change in the Congo Basin
+
+                                        Fig 2. Land cover classification maps for the Congo Basin, for the years 1990, 2000, 2010, 2020, and 2050
+                                        (projected under three human population change and climate change scenarios: SSP1-2.6, SSP2-4.5, SSP5-8.5).
+                                        Map generated with the RF Machine learning model, using the UUSGS Landsat 5 and 7 Collection 2 Level 2 data,
+                                        freely available for public use with no data restrictions, nor permissions required: https://www.usgs.gov/faqs/are-there-
+                                        any-restrictions-use-or-redistribution-landsat-data.
+                                        https://doi.org/10.1371/journal.pone.0311816.g002
+
+                                        These LULC categories provide important spatial information that guides our understanding
+                                        of trends in forest cover dynamics, agricultural land use dynamics, and changes in infrastruc-
+                                        tural development: information highly important for proper land use planning, and the sus-
+                                        tainable management of forest ecosystems and forest resources. For these classes, we present
+                                        quantified areas and hotspot maps of losses and gains (or expansions) in areas covered by each
+                                        class for each change period.
+                                           3.2.1. Forest cover dynamics. (a) Dense forest cover. Our results (Tables 10 and 11, and
+                                        Fig 7A and 7B) show that dense forest in the Congo Basin declined from 56.9% (2,342,580
+                                        km²) in the year 1990 to 51.7% (2,126,641 km²) in the year 2000, accounting for over 5.2 per-
+                                        centage points (pp) (215,938 km²) net loss in the Congo Basin’s dense forest cover over the
+                                        10-year period. From 2000–2010, dense forest further declined by 1.2 pp (50,046 km²)–i.e.,
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0311816 December 2, 2024                                                       12 / 43

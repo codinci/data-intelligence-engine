@@ -1,0 +1,51 @@
+UK local and regional greenhouse gas emissions statistics, 2005-2023
+
+There are some important limitations that users of these estimates should be aware of. These
+include:
+
+   •  Unallocated electricity and landfill emissions, where electricity sales and waste sent to
+     landfill within the sub-national dataset cannot be successfully allocated to specific local
+     areas due to lack of information.
+   •  A significant proportion of landfill methane emissions in England in 2005-2009 could not
+     be allocated to local areas so the landfill emissions estimates shown will be
+     underestimates for some areas in the early part of the time series.
+   •  Road transport emission estimates rely on national road traffic estimates, and
+     distribution of traffic on minor roads has had to be imputed at local level from regional
+     level data.
+   •  The local distribution of emissions from smaller emission sources are largely estimated
+     from proxy information such as population or employment data.
+   •  Some of the key sources used for mapping emissions do not cover the whole of the UK,
+     and therefore alternative methods have had to be used for areas in Northern Ireland.
+
+Further details on data quality and the methods used are available in the supplementary
+reports published alongside this statistical release.
+2023 emissions
+
+Emissions estimates for local authority areas and Protected Landscapes are categorised into
+the following broad source categories:
+
+   •  Industry (including electricity-related emissions)
+   •  Commercial (including electricity-related emissions)
+   •  Public (including electricity-related emissions)
+   •  Domestic (including electricity-related emissions)
+   •  Transport
+   •  Land use, land use change and forestry (LULUCF) (including removals of carbon
+     dioxide from the atmosphere, so that net emissions from this sector can sometimes be
+     negative)
+   •  Agriculture (including electricity-related emissions)
+   •  Waste (distributed based on the waste arising in each local area)
+
+The level of sectoral detail available is constrained by the data available for local electricity and
+gas use. To estimate a more detailed breakdown would involve further general assumptions
+about energy use for different sectors, since local data is not available. However, further details
+- mostly in terms of fuel types - are shown in the accompanying technical report to provide
+additional insight into how the estimates are constructed.
+
+2023 emissions by region
+
+Between 2022 and 2023, greenhouse gas emissions allocated to local authorities in the UK fell
+by 4%. Most of this decrease is the result of reduced emissions from electricity supply,
+reflective of higher electricity imports from France (unlike 2022 when the UK had higher than
+usual exports), a continued decrease in electricity demand, and an increased share of
+
+                                                                           6

@@ -1,0 +1,76 @@
+   OPEN ACCESS
+
+Citation: Zazouli M-A, Gholami Z, Hashempour
+Y, Babanezhad E, Fendereski A (2025) Exploring
+dissolved organic matter diversity and water
+quality in the Tajan River using PARAFAC
+techniques. PLoS One 20(8): e0324097.
+https://doi.org/10.1371/journal.pone.0324097
+
+Editor: Muammar Qadafi, National Research
+and Innovation Agency, INDONESIA
+
+Received: March 4, 2025
+
+Accepted: April 16, 2025
+
+Published: August 5, 2025
+
+Copyright: © 2025 Zazouli et al. This is an open
+access article distributed under the terms of
+the Creative Commons Attribution License,
+which permits unrestricted use, distribution,
+and reproduction in any medium, provided the
+original author and source are credited.
+
+Data availability statement: “All relevant
+data are within the paper and its Supporting
+Information files.”
+
+Funding: The author(s) received no specific
+funding for this work.
+
+RESEARCH ARTICLE
+Exploring dissolved organic matter diversity
+and water quality in the Tajan River using
+PARAFAC techniques
+
+                                                             1
+Mohammad-Ali Zazouli¹, Zeinab Gholami¹, Yalda Hashempour     *, Esmaeil Babanezhad¹,
+Afsaneh Fendereski²
+
+1 Department of Environmental Health Engineering, School of Health, Mazandaran University of Medical
+Sciences, Sari, Iran, 2 Department of Statistical, School of Health, Mazandaran University of Medical
+Sciences, Sari, Iran
+
+* [address left out], [address left out]
+
+Abstract
+
+Rivers carry dissolved organic matter (DOM), which influences nutrient cycling, pollut-
+ant transport, and the distribution of microbial communities within aquatic ecosystems.
+This research investigates dissolved organic carbon (DOC) diversity and its impact on
+water quality within the Tajan River watershed. Sampling was conducted from March
+2023 to February 2024 at ten stations, where key parameters including tempera-
+ture, dissolved oxygen (DO), turbidity, electrical conductivity (EC), chemical oxygen
+demand (COD), DOC, total phosphorus (TP), total nitrogen (TN), and chlorophyll-a
+were measured using standard methods. Fluorescence was measured in the spectral
+range 200–550 nm excitation and 200–450 nm emission. Seasonal analysis revealed
+that EC, temperature, turbidity, TP, and specific ultraviolet absorbance (SUVA) were
+lower in winter; while COD and DOC concentrations were lowest in spring. The
+highest levels of TN and chlorophyll-a occurred in spring. Station 7 showed elevated
+concentration of EC, temperature, DOC, COD, and TP compared to other sites. Using
+the PARAFAC technique, seven fluorescence component (C1-C7) were identified, with
+C1 representing visible humic substances. C1 exhibited strong positive relationships
+with temperature, chlorophyll-a, TN, TP, UV₂₅₄, and COD. The EEM-PARAFAC method
+effectively evaluates the link between the fluorescent components of DOM and water
+quality parameters, demonstrating its potential for surface water quality monitoring.
+
+1. Introduction
+Rivers are vital ecosystems that sustain biodiversity, support human livelihoods, and
+regulate hydrological and biogeochemical cycles globally [1] These dynamic systems
+support approximately 40% of global fish species and provide water for agricultural
+irrigation, industrial processes, and domestic use for billions of people [2]. However,
+However, in the Anthropocene era, riverine ecosystems face unprecedented threats
+
+PLOS One | https://doi.org/10.1371/journal.pone.0324097 August 5, 2025                                               1 / 18

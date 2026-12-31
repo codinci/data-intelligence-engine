@@ -1,0 +1,74 @@
+Table 2. Generation, Recycling, Composting, Other Food Management Pathways, Combustion with Energy
+                   Recovery and Landfilling of MSW, 1960 to 2018 (in millions of tons)
+
+Activity            1960      1970      1980     1990    2000    2005    2010    2015    2017    2018
+
+Generation          88.1      121.1     151.6    208.3  243.5   253.7   251.1   262.1   268.7   292.4
+
+Recycling            5.6       8.0      14.5     29.0    53.0    59.2    65.3    67.6    67.0    69.1
+Composting*         neg.       neg.      neg.     4.2    16.5    20.6    20.2    23.4    27.0    24.9
+Other Food
+                      -         -         -        -       -       -       -      -       -      17.7
+Management**
+Combustion with
+                     0.0       0.5       2.8     29.8    33.7    31.7    29.3    33.5    34.2    34.6
+energy recovery†
+Landfilling and
+
+82.5      112.6     134.3   145.3   140.3   142.2   136.3   137.6   140.5   146.1
+
+other disposal‡
+*  Composting of yard trimmings, food and other MSW
+   organic material. Does not include backyard composting.
+** Other food management pathways include animal feed,
+   bio-based materials/biochemical processing,
+   codigestion/anaerobic digestion, donation, land
+   application and sewer/wastewater treatment.
+   Details might not add to totals due to rounding.
+   neg. (negligible) = less than 5,000 tons or 0.05 percent.
+    A dash in the table means that data are not available.
+
+† Includes combustion of MSW in mass burn or refuse-
+   derived fuel form, and combustion with energy
+   recovery of source separated materials in MSW (e.g.,
+   wood pallets, tire-derived fuel).
+‡ Landfilling is what remains after recycling, composting,
+   other food management and combustion with energy
+   recovery are accounted for. Landfilling includes other
+   disposal methods such as combustion without energy
+   recovery.
+
+Table 3. Generation, Recycling, Composting, Other Food Management Pathways, Combustion with Energy
+             Recovery and Landfilling of MSW, 1960 to 2018 (in pounds per person per day)
+
+       Activity         1960    1970    1980    1990    2000    2005    2010    2015    2017    2018
+Generation               2.7     3.3     3.7     4.6     4.7     4.7     4.4     4.5     4.5     4.9
+Recycling                0.2     0.2     0.4     0.6     1.0     1.1     1.1     1.2     1.1     1.2
+Composting*             neg.     neg.   neg.     0.1     0.3     0.4     0.4     0.4     0.5     0.4
+Other Food
+                          -       -       -       -       -       -       -       -       -      0.3
+Management**
+Combustion with
+                         0.0    neg.     0.1     0.7     0.7     0.6     0.5     0.6     0.6     0.6
+energy recovery†
+Landfilling and other
+                         2.5     3.1     3.2     3.2     2.7     2.6     2.4     2.3     2.4     2.4
+disposal‡
+Population (In
+                        180.0   204.0   227.3   249.9   281.4   296.4   309.1   320.9   325.1   327.2
+millions)
+*  Composting of yard trimmings, food and other MSW   † Includes combustion of MSW in mass burn or refuse-
+   organic material. Does not include backyard composting.
+                                                        derived fuel form, and combustion with energy
+** Other food management pathways include animal feed,  recovery of source separated materials in MSW (e.g.,
+   bio-based materials/biochemical processing,          wood pallets, tire-derived fuel).
+   codigestion/anaerobic digestion, donation, land
+                                                      ‡ Landfilling is what remains after recycling, composting,
+   application and sewer/wastewater treatment.
+                                                        other food management and combustion with energy
+   Details might not add to totals due to rounding.     recovery are accounted for. Landfilling includes other
+   neg. (negligible) = less than 5,000 tons or 0.05 percent.  disposal methods such as combustion without energy
+   A dash in the table means that data are not available.
+                                                        recovery.
+
+                                                  6

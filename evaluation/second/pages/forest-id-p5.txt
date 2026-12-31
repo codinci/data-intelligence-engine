@@ -1,0 +1,59 @@
+PLOS ONE                                                                                   Assessing felid occupancytrends in Sumatra
+
+Table 1. Summary of survey effort and characteristics of the study areas over two sampling periods: 2009–11 (I) and 2014–15 (II).
+
+Feature                                    Bungo                 Sipurak                  RKE                    Ipuh
+                                       I          II          I           II          I          II          I          II
+Main forest type                       Hill-submontane        Hill-submontane          Hill-montane           Low land-hill
+
+Mean elevation (min-max) in meter asl  753 (389–  627 (307–  883 (700–  811 (575–  1264 (593–  1198 (489–  512 (145–  427 (263–
+                                     1355)       1116)       1253)      1069)       1985)      1992)       1032)       649)
+
+Annual deforestation 2004–2014 in 15 km  0.60% (6.38%)         0.88% (8.43%)          0.26% (2.59%)           0.61% (5.91%)
+buffer (percentage forest loss)
+# camera locations                     21         40          21         40          23          40         21          40
+
+Trapping area (km2)                   76.5       63.9        71.8        62.5       91.9        63.2       140.8       60.6
+Trapping dates (dd/mm/yy)          13/04/10 to  11/06/14 to  24/12/09 to  24/11/14 to  28/07/10 to  25/04/15 to  28/11/10 to  06/09/15 to
+                                    16/07/10    11/11/14   26/03/10    08/04/15    27/10/10   10/08/15    03/03/11   24/12/15
+# Trap nights                         1886       4247        1715       3504        2021        3090       1893        3183
+
+https://doi.org/10.1371/journal.pone.0236144.t001
+
+                                      Occupancy changes
+                                                                     ^
+                                      The constant model occupancy (c) for clouded leopard in all study areas combined was 0.24
+                                      in survey I and 0.33 in survey II, while for the sympatric golden cat it was 0.27 and 0.36, and
+                                      for marbled cat it was 0.13 and 0.27 (S2–S4 Tables). The top-ranked model predictions
+                                        ^
+                                      ðcÞ(±SE) for all study areas combined over the two survey periods were: clouded leopard = 0.24
+                                      (±0.05) and 0.33 (±0.04), with respective detection probabilities (^p) of 0.39 and 0.22; Asiatic
+                                      golden cat = 0.27 (±0.06) and 0.36 (±0.05), with respective detection probabilities of (^p) 0.31
+                                      and 0.14; and, marbled cat = 0.13 (±0.04) and 0.28 (±0.04) with respective detection probabili-
+                                      ties of (^p) 0.31 and 0.11 (Fig 1 and S2–S4 Tables). For clouded leopard and golden cat, distance
+                                      to forest edge was the single most frequently occurring covariate in the top ranked model or
+                                      candidate models within two ΔAICc units of the top model. The constant model remained the
+                                      top candidate model for marbled cat in both surveys (S2–S4 Tables).
+                                         The general trends shared across the three cat species were: i) occupancy estimates were
+                                      lower in lowland forest and increased to their highest values between 700 and 1000 m above
+                                      sea level (mainly hill forest type), where they declined thereafter, except for clouded leopard in
+                                      survey II; ii) occupancy increased further from the forest edge, except for clouded leopard and
+                                      golden cat in survey II where there was a non-significant change, instead showing that they
+                                      have slightly higher occupancy near forest edge; iii) occupancy was positively correlated with
+                                      distance to river, exhibiting a linear relationship, except for golden cat in survey II where the
+                                      relationship was negative; and, iv) occupancy increased further from active deforestation espe-
+                                      cially for clouded leopard in survey II (see Fig 2 for more details).
+                                         Comparing the occupancy estimates and their associated confidence intervals, Tukey’s test
+                                      indicated non-significant occupancy increases (Pr(>|z|) >0.05) for clouded leopard and
+                                      golden cat, whereas marbled cat had a significant increase of 77.2% (Pr(>|z|) < 0.05) from the
+                                      first survey (S2 Table–S4 Table for details of changes of occupancy values).
+
+                                      Deforestation patterns
+                                      From 2005–2014, our remote sensing analysis recorded forest area baselines and annual rates
+                                      of forest loss in Sipurak (baseline = 115,307 ha; mean annual forest loss of 0.93%; 1037 ha lost/
+                                      year), Bungo (baseline = 112,876 ha; 0.67%; 739 ha/year), Ipuh (baseline = 115,721 ha; 0.61%;
+                                      693 ha/year) and RKE (baseline = 110,038 ha; 0.28%; 304 ha/year; Fig 3, Table 2). Forest loss
+                                      trends from the different study areas showed wide year-over-year fluctuations, but the overall
+                                      net value of forest change across all study areas combined from 2005–2014 was -24,970
+
+PLOS ONE | https://doi.org/10.1371/journal.pone.0236144 August 12, 2020                                                   5 / 13
