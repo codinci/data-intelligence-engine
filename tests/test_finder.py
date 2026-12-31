@@ -730,6 +730,9 @@ def test_a_group_holds_until_the_table_ends():
         "Values in 10^3 ha,,",
         '"Scale factor,1000",,',
         '"Units,1,000 ha",,',
+        '"Table 2,1000 ha",,',
+        '"Units for 2020–2021,1000 ha",,',
+        '"Units for 2020–2021,1,000 ha",,',
     ],
 )
 def test_a_scale_holds_for_all_groups_below(row):
@@ -739,7 +742,7 @@ def test_a_scale_holds_for_all_groups_below(row):
     assert not any(o.is_certain for o in found)
 
 
-@pytest.mark.parametrize("number", ["1,000,5", "3,1000", "2.1000", "1,000.05", "21000", "5,000"])
+@pytest.mark.parametrize("number", ["1,000,5", "1,000.05", "21000", "5,000", "11,000"])
 def test_a_long_number_is_no_scale(number):
     assert QUALIFIER.search(number) is None
 
