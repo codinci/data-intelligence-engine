@@ -592,7 +592,7 @@ def test_notes_on_a_page_are_about_the_whole_table():
         "\n4.2 Water quality",
         "6",
         "Source: FAO\n\nForests in both of these countries are projected to grow again.",
-        "Table 2: Projected rainfall\n\nNote: other values are projected.",
+        "Table 2: Projected rainfall",
     ]:
         assert all(o.is_certain for o in read(f"{page}{note}\n")), note
 
@@ -682,6 +682,43 @@ def test_a_heading_can_say_that_nothing_was_measured(heading):
     page += "Kenya      2020    500\nUganda     2021    600\n"
     assert doubts_about(page) is None
     assert doubts_about(f"{heading}\n\n{page}") == ["title_not_understood"]
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "The following figures are projections.",
+        "All values are in thousands.",
+        "The figures refer to 2019.",
+        "All figures exclude plantations.",
+        "This section gives targets for 2020.",
+        "If this goes on, the following would be reached.",
+    ],
+)
+def test_a_sentence_can_be_about_all_figures(statement):
+    sentence = "Forest area in Kenya was 500 ha in 2020."
+    assert doubts_about(f"{statement}\n{sentence}") == ["title_not_understood"]
+    assert doubts_about(f"{sentence}\n{statement}") == ["title_not_understood"]
+    assert doubts_about(f"The data were collected by the ministry.\n{sentence}") is None
+
+
+def test_a_group_holds_until_the_table_ends():
+    rows = ["Kenya,2020,500", "Projected values,,", "2021,,", "Uganda,2021,600", "2022,,"]
+    found = table("Country,Year,Forest area (ha)", *rows, "Nepal,2022,700")
+    assert [o.is_certain for o in found] == [True, False, False]
+    page = f"{COLUMNS}\nKenya      2020    500\nProjected values\nAfrica\nUganda     2021    600\n"
+    after = "\n\nForest area in Nepal was 600 ha in 2021."
+    assert not any(o.is_certain for o in read(page + after))
+    first, _, last = read(page.replace("Projected values\n", "") + after)
+    assert first.is_certain
+    assert last.is_certain
+
+
+def test_blank_records_between_a_note_and_a_header():
+    header = "Country,Year,Forest area (ha)"
+    rows = ["Kenya,2020,500", "FAO,Values in thousands,", ",,", ",,", ",,", header]
+    first, _ = table(header, *rows, "Uganda,2021,600")
+    assert not first.is_certain
 
 
 def test_a_heading_of_a_word_file_can_say_that_nothing_was_measured():
@@ -829,6 +866,12 @@ WIDE = {
     "units": "A," * 20_000 + "Value\n" + "Unit\n" * 20_000 + "Kenya,500\n",
     "headers": "Country,2020\n" * 15_000,
     "marks": "Q," * 49_000 + "Value\n" + "X," * 49_000 + "5\n",
+    "many units": "Country,"
+    + "," * 34_775
+    + "Value\nKenya,"
+    + ",".join(map(" ".join, itertools.product(["ha", "t", "mm", "kt", "Mt", "Gt"], repeat=5)))
+    + ",1" * 27_000
+    + "\n",
     "many labels": "Country,"
     + "," * 54_998
     + "Value\nKenya,"

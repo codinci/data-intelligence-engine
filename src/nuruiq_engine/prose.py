@@ -179,14 +179,39 @@ PLAIN = re.compile(
 LISTED = re.compile(r"\s*(?:,|/|–|&|,?\s*(?:and|or))\s*(?:(?:in|for|of) )?(?:the )?")
 
 
-# A heading with such a word says that what follows is not measured, or not all of it.
-QUALIFIER = re.compile(
+# What such a word is about was not measured.
+UNMEASURED = re.compile(
     r"(?i:\b(?:project(?:ed|ions?)|forecast(?:s|ed)?|predict(?:ed|ions?)|scenarios?|targets?"
     r"|planned|goals?|expected|assum(?:ed|ptions?)|modell?ed|simulat(?:ed|ions?)|hypothetical"
     r"|outlook|BAU|business[- ]as[- ]usual|commitments?|future|potential"
-    r"|thousands?|millions?|billions?|excluding|without)\b)"
+    r"|ambitions?|illustrative|fictitious|dummy|model)\b)"
+)
+# A heading with such a word says that what follows is not measured, or not all of it.
+QUALIFIER = re.compile(
+    rf"{UNMEASURED.pattern}|(?i:\b(?:thousands?|millions?|billions?|excluding|without"
+    r"|per capita|10{3,}|would)\b)"
 )
 MAX_HEADING_WORDS = 12
+# "All values are in thousands", which can be about the figures before it as well.
+STATEMENT = re.compile(
+    r"(?:\A\W*these|\b(?:figures|values|numbers|data|estimates|amounts|quantities|units|results"
+    r"|following|section|chapter|table))\b[^.;]{0,60}?"
+    r"\b(?:are|were|is|was|be|in|refer|represent|shows?|gives?|include|exclude)\b",
+    re.IGNORECASE,
+)
+# The same without such a word, if the figures are what the sentence is about: "The figures
+# refer to 2019". It counts unless it only says where they are from.
+ABOUT_FIGURES = re.compile(
+    r"\W*(?:Notes?:?\s+)?(?:(?:all|the|these|our|both)\s+)?(?:of the\s+)?(?:\w+\s+)?"
+    r"(?:figures|values|numbers|estimates|amounts|data)\s+(?:\w+\s+){0,3}?"
+    r"(?:are|were|is|was|refers?|excludes?|includes?|represents?|covers?|relates?)\b"
+    r"(?!\s+(?:\w+\s+){0,2}?(?:collected|obtained|taken|analy[sz]ed|available|provided|based"
+    r"|from|sourced|presented|shown|given|rounded|described|listed|published|compiled"
+    r"|calculated|recorded|gathered|used|expressed|reported|checked|compared)\b)",
+    re.IGNORECASE,
+)
+MAX_ABOUT_WORDS = 14
+MAX_STATEMENT_WORDS = 30
 CAPTION = re.compile(r"\s*(?:Table|Tab\.|Figure|Fig\.|Chart|Graph|Map)\s", re.IGNORECASE)
 
 
@@ -251,15 +276,24 @@ def _without(content: str, skip: Sequence[tuple[int, int]]) -> tuple[Folded, str
 def find_qualifier(content: str, skip: Sequence[tuple[int, int]] = ()) -> int | None:
     """Where the first heading ends that says that what follows was not measured.
 
-    Nothing says where the part below it ends, so it holds for the rest of the section.
+    Nothing says where the part below it ends, so it holds for the rest of the section. A
+    sentence about all figures holds for the whole section.
     """
     folded, text = _without(content, skip)
-    if not QUALIFIER.search(text):
-        return None
+    first: int | None = None
     for start, end in sentences(text):
-        if _is_heading(text[start:end]) and QUALIFIER.search(text[start:end]):
-            return folded.span(start, end)[1]
-    return None
+        if end - start > MAX_SENTENCE:
+            continue
+        part = text[start:end]
+        if ABOUT_FIGURES.match(part) and len(part.split()) <= MAX_ABOUT_WORDS:
+            return 0
+        if not QUALIFIER.search(part):
+            continue
+        if len(part.split()) <= MAX_STATEMENT_WORDS and STATEMENT.search(part):
+            return 0
+        if first is None and _is_heading(part):
+            first = folded.span(start, end)[1]
+    return first
 
 
 def observe_text(

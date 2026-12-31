@@ -26,6 +26,7 @@ from nuruiq_engine.finder import (
 )
 from nuruiq_engine.folding import fold
 from nuruiq_engine.places import Place, find_places, from_code, from_name
+from nuruiq_engine.prose import UNMEASURED
 from nuruiq_engine.reading import (
     CELL,
     MONTH,
@@ -210,7 +211,7 @@ class Row:
     group: str = ""
     # A text below the row. It may belong to its label, or begin something new.
     below: str = ""
-    # What stands to the right of the numbers.
+    # What stands to the right of the numbers, or far above them. It can be about them.
     beside: str = ""
 
 
@@ -228,10 +229,15 @@ class Around:
 
     def __init__(self, labels: Sequence[Label], headers: Sequence[Label], items: set[str]) -> None:
         self.targets = tuple(dict.fromkeys(label.targets for label in labels if label.targets))
+        self.named = {target for targets in self.targets for target in targets}
+        self._fitting: dict[str | None, tuple[Target, ...]] = {}
         self.others = {target for label in labels for target in label.others}
-        self.units = tuple(dict.fromkeys(label.units for label in labels if label.units))
-        # Those above the labels say nothing certain about the numbers, but may contradict.
-        self.more_units = {label.units for label in headers if label.units}
+        # Those of the first label that has any.
+        self.units = next((label.units for label in labels if label.units), ())
+        # What all of them name. Those above the labels say nothing certain about the numbers, but
+        # may contradict.
+        stated = {label.units for label in (*labels, *headers) if label.units}
+        self.agreed = set.intersection(*map(set, stated)) if stated else None
         self.period = next((label for label in labels if label.period), None)
         self.place = next((label for label in labels if label.place), None)
         self.days = {(p.first, p.until) for label in labels if (p := label.period)}
@@ -242,6 +248,13 @@ class Around:
         self.marks = "".join({mark for label in labels for mark in label.marks})
         # Whether one of them is a part of the title, if that is a list.
         self.is_listed = any(label.text.strip().lower() in items for label in labels)
+
+    def fitting(self, base: str | None) -> tuple[Target, ...]:
+        """What the nearest label names that a number with this unit can be."""
+        if base not in self._fitting:
+            fitting = (tuple(t for t in targets if t.fits(base)) for targets in self.targets)
+            self._fitting[base] = next(filter(None, fitting), ())
+        return self._fitting[base]
 
 
 class TableReader:
@@ -563,10 +576,8 @@ class TableReader:
         items: set[str],
     ) -> tuple[Target, Amount, Reading] | None:
         """What a number says. "items" are the parts of the title, if it is a list."""
-        stated = [u for u in (header.units, *around.units, caption.units) if u]
-        units = stated[0] if stated else ()
-        names = [header.targets, *around.targets, caption.targets]
-        named = {target for targets in names for target in targets}
+        units = header.units or around.units or caption.units
+        named = {*header.targets, *around.named, *caption.targets}
         # "In millions of tonnes and percent": the first that a measure can have.
         unit = next(
             (u for u in units if any(t.fits(u[2]) for t in named)), units[-1:] and units[-1]
@@ -575,13 +586,10 @@ class TableReader:
             unit = ("%", None, "%")
 
         # The nearest label that names a measure decides.
-        targets: tuple[Target, ...] = ()
-        named_near = False
-        for i, candidates in enumerate(names):
-            fitting = tuple(t for t in candidates if t.fits(unit[2] if unit else None))
-            if fitting:
-                targets, named_near = fitting, i < len(names) - 1
-                break
+        base = unit[2] if unit else None
+        targets = tuple(t for t in header.targets if t.fits(base)) or around.fitting(base)
+        named_near = bool(targets)
+        targets = targets or tuple(t for t in caption.targets if t.fits(base))
         targets = tuple(t for t in targets if t not in header.others and t not in around.others)
         whole = tuple(t for t in targets if t not in caption.others)
         listed = around.is_listed or header.text.strip().lower() in items
@@ -598,7 +606,9 @@ class TableReader:
                 # Only the caption names the measure, so this is a part of it.
                 return None
             doubts.append("label_not_understood")
-        if not percent and any(unit not in units for units in (*stated, *around.more_units)):
+        is_agreed = around.agreed is None or unit in around.agreed
+        is_agreed &= all(unit in units for units in (header.units, caption.units) if units)
+        if not percent and not is_agreed:
             # The title says "thousand ha", and the column "ha".
             doubts.append("label_not_understood")
         if NO_VALUES.search(caption.text) or caption.title:
@@ -634,10 +644,11 @@ class TableReader:
                 doubts.append(what)
 
         symbol, scale, _ = unit or (None, None, None)
-        base = None
+        converted = None
         if symbol:
-            value, base = self.vocabulary.units.convert(value, scale, symbol)
-        amount = Amount("", 0, 0, value, " ".join(filter(None, (scale, symbol))) or None, base)
+            value, converted = self.vocabulary.units.convert(value, scale, symbol)
+        text = " ".join(filter(None, (scale, symbol))) or None
+        amount = Amount("", 0, 0, value, text, converted)
         return (
             targets[0],
             amount,
@@ -1084,6 +1095,18 @@ NOTE_BETWEEN = re.compile(
 )
 
 
+def carry(before: str, group: str, has_rows: bool) -> str:
+    """What still holds for the rows below when another group begins.
+
+    "Projected values" stands above "2021", and nothing says where it ends. So does a line that
+    has no rows of its own, if it may say something about the numbers.
+    """
+    is_lasting = UNMEASURED.search(group) or NO_VALUES.search(group)
+    if is_lasting or (not has_rows and (ABOUT_NEXT.search(group) or NOTE_BETWEEN.match(group))):
+        return f"{before} {group}".strip()[: MAX_LABEL + 1]
+    return before
+
+
 def _is_rest(text: str, label: str) -> bool:
     """Whether a line is the end of the label above: "Oxygen (in %" and "saturation)"."""
     open_ = label.count("(") > label.count(")")
@@ -1100,7 +1123,8 @@ def _rows(
     notes: list[str],
 ) -> Iterator[Row]:
     """The rows of a table. Whatever between them may be about the rows above goes to "notes"."""
-    group = ""
+    group = carried = ""
+    has_rows = False
     # The line that would be the group, if no row has followed it.
     waiting = ""
     used: set[int] = set()
@@ -1128,7 +1152,8 @@ def _rows(
             over = [token for token in rows[i] if token.start <= columns.middles[-1]]
             text = " ".join(token.text for token in over)
             if text and (i not in used or over[-1].end > columns.left):
-                group = text
+                carried = carry(carried, group, has_rows)
+                group, has_rows = text, False
             continue
         waiting = ""
         placed = columns.place(rows[i])
@@ -1152,11 +1177,13 @@ def _rows(
             used |= {i - 1, i + 1}
             if above and group == above:
                 group = ""
+        has_rows = True
+        beside = [t.text for t in rows[i] if not t.is_number and t.start >= start]
         yield Row(
             None,
             {0: label, **{column + 1: token.text for column, token in placed.items()}},
             {column + 1: offsets[i] + token.start for column, token in placed.items()},
             group,
             below,
-            " ".join(t.text for t in rows[i] if not t.is_number and t.start >= start),
+            " ".join(filter(None, (carried, *beside))),
         )

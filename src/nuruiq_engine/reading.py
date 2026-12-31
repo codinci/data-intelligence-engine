@@ -196,7 +196,9 @@ class Units:
     def __init__(self, pack: Pack, country: str | None = None) -> None:
         self.pack = pack
         self._symbols: dict[str, str] = {}
-        patterns = []
+        # By their first letter, because looking at that first saves most of the time. The longest
+        # come first, and spellings that begin with different letters do not compete.
+        patterns: dict[str, list[str]] = {}
         spellings = [(fold(s), unit.symbol) for unit in pack.units for s in unit.written(country)]
         for spelling, symbol in sorted(spellings, key=lambda s: len(s[0]), reverse=True):
             name = f"u{len(self._symbols)}"
@@ -204,13 +206,16 @@ class Units:
             # "t CO2e" also stands for "tCO2e", "t-CO2e" and "t of CO2e".
             words = re.split(r"[\s-]+(?!\d)", spelling)
             pattern = r"[\s-]{0,9}(?:of[\s-]{1,9})?".join(map(re.escape, words))
-            patterns.append(f"(?P<{name}>{pattern if is_exact(spelling) else f'(?i:{pattern})'})")
-        # Looking at one letter first saves most of the time.
-        letters = {c for spelling, _ in spellings for c in (spelling[0], spelling[0].swapcase())}
-        first = f"(?=[{re.escape(''.join(sorted(letters)))}])" if letters else "(?!)"
+            patterns.setdefault(spelling[0].lower(), []).append(
+                f"(?P<{name}>{pattern if is_exact(spelling) else f'(?i:{pattern})'})"
+            )
+        groups = "|".join(
+            f"(?=[{re.escape(letter + letter.upper())}])(?:{'|'.join(group)})"
+            for letter, group in patterns.items()
+        )
         # Not in a word. What is longer than a unit that we know is not cut: "t CO2e/ha" must
         # not become "t".
-        unit = rf"(?>{first}(?:{'|'.join(patterns)})(?![\w-]))"
+        unit = rf"(?>(?:{groups or '(?!)'})(?![\w-]))"
         self._amount = re.compile(
             rf"(?<!\d')(?<![\w.,·^$£€{MARK}/\u2044+×<>≤≥–—-])(?P<number>-?(?:{NUMBER}))(?![\d^{MARK}])"
             rf"(?:\s{{0,9}}(?:±|\+/-)\s{{0,9}}(?:{NUMBER}))?"
@@ -222,7 +227,8 @@ class Units:
         )
 
     def _symbol(self, match: re.Match[str]) -> str:
-        return next(self._symbols[k] for k, v in match.groupdict().items() if v and k[0] == "u")
+        # The unit is the last group in both patterns.
+        return self._symbols[str(match.lastgroup)]
 
     def convert(self, value: Decimal, scale: str | None, symbol: str) -> tuple[Decimal, str]:
         base, factor = self.pack.conversions[symbol]

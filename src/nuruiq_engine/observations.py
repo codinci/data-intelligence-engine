@@ -31,6 +31,7 @@ from nuruiq_engine.tables import (
     Grid,
     Row,
     TableReader,
+    carry,
     find_grids,
     find_header,
     footnotes,
@@ -50,6 +51,8 @@ class Finder:
         self._title = ""
         self._columns: dict[int, str] = {}
         self._group = ""
+        # What groups above it said that still holds, and whether it has rows.
+        self._carried, self._has_rows = "", False
         # The block of the table that is being read. A CSV file is one table.
         self._table: tuple[int | None, int] | None = None
         self._before = ""
@@ -77,13 +80,17 @@ class Finder:
         qualified = find_qualifier(section.content, skip)
         if any(map(QUALIFIER.search, section.headings)):
             qualified = 0
-        for grid, (start, _) in grids:
+        for grid, (start, end) in grids:
+            says = (*grid.notes, *(text for row in grid.rows for text in (row.group, row.beside)))
             for figure in self.tables.read(grid):
                 found = figure
                 is_qualified = qualified is not None and start >= qualified
                 if is_qualified and "title_not_understood" not in found.doubts:
                     found = replace(found, doubts=[*found.doubts, "title_not_understood"])
                 yield found
+            if any(map(QUALIFIER.search, says)):
+                # The text below a table with projections is perhaps about them.
+                qualified = end if qualified is None else min(qualified, end)
         if self.context.is_english:
             yield from observe_text(section.content, self.vocabulary, self.context, skip, qualified)
         self._before = section.content
@@ -106,7 +113,7 @@ class Finder:
             headings += section.headings[-1:]
             self._title = " ".join([*headings, self._last_line(section), *titles])
             self._columns = _join([*(row for row in above if _filled(row) > 1), *rows[start:][:1]])
-            self._group = ""
+            self._group = self._carried = ""
             self._since, self._note = section.ordinal, []
             start += 1
             is_below_header = True
@@ -117,6 +124,10 @@ class Finder:
         notes: list[str] = []
         # What stands below the last number is perhaps a note about all of them.
         below: list[str] = []
+        # The next record with something in it, for each of them.
+        following: list[list[str] | None] = [None] * len(rows)
+        for i in range(len(rows) - 2, -1, -1):
+            following[i] = rows[i + 1] if _filled(rows[i + 1]) else following[i + 1]
         last = max((i for i, row in enumerate(rows) if any(map(_is_value, row))), default=0)
         for i, row in enumerate(rows[start:], start):
             text = " ".join(filter(None, map(str.strip, row)))[: MAX_LABEL + 1]
@@ -137,7 +148,7 @@ class Finder:
                 notes.append(text)
                 continue
             is_note = NOTE.match(text) and not any(map(_is_value, row))
-            is_note = is_note or self._is_note_over_header(rows, i)
+            is_note = is_note or self._is_note_over_header(row, following[i])
             if is_note or NOTE_RECORD.match(text) or NOTE_CELL.fullmatch(first_cell):
                 notes.append(text)
             elif is_header := _is_header(row, self._columns):
@@ -151,30 +162,38 @@ class Finder:
                 columns = _join([row])
                 if columns != self._columns:
                     self._since, self._note = section.ordinal, []
-                self._columns, self._group = columns, self._group or " "
+                self._begin(self._group or " ")
+                self._columns = columns
             elif is_header is None:
                 # Numbers like years, and nothing says which of both they are.
-                self._group = text
+                self._begin(text)
             elif _filled(row) == 1 and _is_group(row, self._columns):
                 # "Africa", "2020" or the title of what follows. It holds for the rows below.
-                self._group = text
+                self._begin(text)
                 below.append(text)
             elif not any(map(_is_value, row)):
                 # "Kenya, projected"
-                self._group = text
+                self._begin(text)
                 below.append(text)
             else:
-                found.append(Row(first + i, dict(enumerate(row)), group=self._group))
+                cells = dict(enumerate(row))
+                found.append(Row(first + i, cells, group=self._group, beside=self._carried))
+                self._has_rows = True
                 below = []
         self._add_notes(notes + below)
         yield from self.tables.read(Grid(self._title, self._columns, found, self._note))
 
-    def _is_note_over_header(self, rows: list[list[str]], at: int) -> bool:
+    def _begin(self, group: str) -> None:
+        """Another group of rows."""
+        if group != self._group:
+            self._carried = carry(self._carried, self._group, self._has_rows)
+        self._group, self._has_rows = group, False
+
+    def _is_note_over_header(self, row: list[str], following: list[str] | None) -> bool:
         """Whether a record without numbers is a note and no header, because one follows it."""
-        text = " ".join(rows[at])
-        if any(map(_is_value, rows[at])) or not (FOOTNOTE.match(text) or ABOUT_NEXT.search(text)):
+        text = " ".join(row)
+        if any(map(_is_value, row)) or not (FOOTNOTE.match(text) or ABOUT_NEXT.search(text)):
             return False
-        following = next((row for row in rows[at + 1 : at + 3] if _filled(row)), None)
         return following is not None and _is_header(following, self._columns) is True
 
     def _is_marked_note(self, row: list[str]) -> bool:
