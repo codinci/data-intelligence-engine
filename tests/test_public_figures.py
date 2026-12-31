@@ -2,9 +2,11 @@
 
 import json
 import uuid
+from datetime import date
 
 import pytest
 from sqlalchemy import text, update
+from sqlalchemy.dialects.postgresql import Range
 
 from nuruiq_engine import public_figures
 from nuruiq_engine.models import Observation
@@ -236,6 +238,15 @@ def test_the_newest_figures_of_each_place(cms, portal):
     answer = ask(portal, newest=True, places=["UG"])
     assert answer["total"] == 1
     assert {one["key"]: one["count"] for one in answer["places"]} == {"KE": 2, "UG": 1}
+
+
+def test_a_long_period_is_not_newer_than_a_year_in_it(cms, portal, session):
+    publish(cms, table("Kenya,2024,400", "Kenya,2023,500"))
+    long = update(Observation).where(Observation.value == 400)
+    session.execute(long.values(period=Range(date(1990, 1, 1), date(2025, 1, 1))))
+    session.commit()
+    assert values(portal) == ["500", "400"]
+    assert values(portal, newest=True) == ["500"]
 
 
 def test_a_newer_figure_that_is_not_public_does_not_replace_one(cms, portal):

@@ -28,6 +28,11 @@ Year = Annotated[int, Field(ge=1, le=9998)]
 TIMEOUT_MS = 5_000
 MEASURE = Observation.indicator_key + "." + Observation.measure_key
 Chosen = list[ColumnExpressionArgument[bool]]
+# The start counts, so "2023" is newer than an average of "1990 to 2024".
+NEWEST_FIRST = (
+    func.lower(Observation.period).desc().nulls_last(),
+    func.upper(Observation.period).desc().nulls_last(),
+)
 
 
 class FiguresIn(BaseModel):
@@ -245,11 +250,7 @@ def _public[S: Select[*tuple[Any, ...]]](
                 Observation.measure_key,
                 Observation.place_code,
             ),
-            # Of "1990 to 2024" and "2024", the second is about now.
-            order_by=(
-                func.upper(Observation.period).desc(),
-                func.lower(Observation.period).desc(),
-            ),
+            order_by=NEWEST_FIRST,
         )
         ranked = _public(
             select(Observation.id, rank.label("rank")),
@@ -270,7 +271,7 @@ def _order(query: FiguresIn) -> list[ColumnExpressionArgument[Any]]:
         Observation.indicator_key,
         Observation.measure_key,
         Observation.place_code.asc().nulls_last(),
-        func.lower(Observation.period).desc().nulls_last(),
+        *NEWEST_FIRST,
         Observation.id,
     ]
 
