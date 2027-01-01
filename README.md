@@ -2,7 +2,7 @@
 
 Receives published documents from the CMS and turns them into text with a known source. Finds figures in it and makes it searchable. Python 3.13, FastAPI, Celery, PostgreSQL, Redis and OpenSearch.
 
-**Today:** signed registration and removal, extraction of CSV, DOCX and PDF, figures with their review, and search in public documents. AI comes later.
+**Today:** signed registration and removal, extraction of CSV, DOCX and PDF, figures with their review, and search in what a reader may see. AI comes later.
 
 Start it through `data-intelligence-infrastructure`. The variables are in [.env.example](.env.example).
 
@@ -22,7 +22,8 @@ Start it through `data-intelligence-infrastructure`. The variables are in [.env.
 | `domains/`, `reading.py`, `places.py` | Domain packs, and how numbers, units, periods and places are read |
 | `observations.py`, `prose.py`, `tables.py`, `finder.py` | Figures in the text, with every reason to doubt them |
 | `observation_store.py` | Stored figures, decisions of people, conflicts |
-| `public_figures.py` | The figures that anyone may see, for the portal |
+| `portal_figures.py` | The figures that the portal shows a reader |
+| `readers.py` | Who asks, and the one rule about what that person may read |
 | `search_index.py` | Keeps the search index up to date, and builds it anew |
 | `search.py` | The question to the index, with who may see what, and the answer |
 | `files.py` | Files stored under their SHA-256 |

@@ -1,0 +1,9 @@
+{
+  "secret": "00112233445566778899aabbccddeeff",
+  "content": {
+    "reader": "7f1c0a52-6d0e-4b7e-9a51-0d6f3c1b2a90",
+    "restricted": "own",
+    "expires": 1767225720
+  },
+  "pass": "eyJyZWFkZXIiOiI3ZjFjMGE1Mi02ZDBlLTRiN2UtOWE1MS0wZDZmM2MxYjJhOTAiLCJyZXN0cmljdGVkIjoib3duIiwiZXhwaXJlcyI6MTc2NzIyNTcyMH0.9e91b395420b1dd6a0568678c38f2ee37ec005b8fbcae6001b96b5f741a658ab"
+}

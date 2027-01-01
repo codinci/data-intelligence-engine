@@ -89,6 +89,7 @@ STRUCTURE: dict[str, Any] = {
         "properties": {
             "document_uuid": KEYWORD,
             "access_level": KEYWORD,
+            "owner": KEYWORD,
             "title": STORED,
             "source_url": STORED,
             "licence": STORED,
@@ -432,7 +433,7 @@ def entry(session: Session, document_id: uuid.UUID) -> dict[str, Any] | None:
     # All parts are from the same moment.
     session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
     row = session.execute(
-        select(Document.access_level, DocumentVersion)
+        select(Document.access_level, Document.owner, DocumentVersion)
         .join(DocumentVersion)
         .where(
             Document.id == document_id,
@@ -441,7 +442,7 @@ def entry(session: Session, document_id: uuid.UUID) -> dict[str, Any] | None:
     ).one_or_none()
     if row is None:
         return None
-    access_level, version = row
+    access_level, owner, version = row
     meta = version.meta
     published = meta.get("publication_date")
     countries = meta.get("countries") or []
@@ -464,6 +465,7 @@ def entry(session: Session, document_id: uuid.UUID) -> dict[str, Any] | None:
     return {
         "document_uuid": str(document_id),
         "access_level": access_level,
+        "owner": str(owner) if owner else None,
         "title": meta["title"],
         "source_url": meta.get("source_url"),
         "licence": meta.get("licence"),

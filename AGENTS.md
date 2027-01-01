@@ -17,6 +17,8 @@
 - Raise `ExtractionError` when the file is at fault, and let everything else be retried.
 - Extraction never guesses silently. Keep the value as written, record a warning, and set `needs_review` if the reading could be wrong.
 - `tests/fixtures/signature_vector.json` is identical in the CMS repository. Change both, with the contract.
+- `tests/fixtures/reader_vector.json` too.
+- Whatever the portal asks goes through `may_read()` or `may_find()` in `readers.py`. Without a pass from the CMS, only public documents exist.
 - Never delete a `document` row: its `removed_revision_id` keeps a late request from bringing back what was withdrawn.
 - Add and delete stored files only through `FileStore`, inside the transaction that changes the versions. Its lock keeps a file from being deleted while a new version arrives.
 - Whoever changes what a search can find calls `note_change()` in the same transaction. Without it, a restricted document could stay in the results.

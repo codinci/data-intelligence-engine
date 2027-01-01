@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     ingestion_keys: SecretStr
     # In the same form. They can search and nothing else.
     portal_keys: SecretStr = SecretStr("")
+    # In the same form. With one of them, the CMS signs who a reader of the portal is.
+    reader_keys: SecretStr = SecretStr("")
     # Without it there is no search. Changes are kept until there is one.
     search_url: str | None = None
     log_level: str = "INFO"
@@ -44,10 +46,10 @@ class Settings(BaseSettings):
         # Compose can only set a variable to nothing.
         return value or None
 
-    @field_validator("ingestion_keys", "portal_keys")
+    @field_validator("ingestion_keys", "portal_keys", "reader_keys")
     @classmethod
     def _keys_are_usable(cls, value: SecretStr, info: ValidationInfo) -> SecretStr:
-        if info.field_name == "portal_keys" and not value.get_secret_value():
+        if info.field_name != "ingestion_keys" and not value.get_secret_value():
             return value
         for pair in value.get_secret_value().split(","):
             key_id, _, secret = pair.strip().partition(":")
@@ -63,6 +65,11 @@ class Settings(BaseSettings):
             if secret and candidate == key_id:
                 return secret.encode()
         return None
+
+    def reader_secrets(self) -> list[bytes]:
+        pairs = self.reader_keys.get_secret_value().split(",")
+        # Without any keys there is one empty pair, which must open nothing.
+        return [secret.encode() for pair in pairs if (secret := pair.strip().partition(":")[2])]
 
 
 @lru_cache

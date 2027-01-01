@@ -5,7 +5,7 @@ import json
 import time
 import uuid
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import date
 from decimal import Decimal
 from itertools import batched, chain, zip_longest
@@ -37,6 +37,7 @@ from nuruiq_engine.models import (
 from nuruiq_engine.observations import Finder
 from nuruiq_engine.places import is_country
 from nuruiq_engine.problems import Problem
+from nuruiq_engine.readers import Reader, may_read
 from nuruiq_engine.schemas import (
     ConflictOut,
     ObservationOut,
@@ -53,6 +54,8 @@ MAX_OBSERVATIONS = 50_000
 # Values that differ by less than 1% are one value that was rounded: 8.8% and 8.83%.
 AGREEMENT = Decimal("0.99")
 MAX_CONFLICTS = 5
+
+IsShown = Callable[[type[Observation]], list[ColumnExpressionArgument[bool]]]
 
 
 class Collector:
@@ -334,10 +337,10 @@ def names_of(indicator_key: str, measure_key: str) -> tuple[str, str]:
     return names.get((key, measure_key), (indicator_key, measure_key))
 
 
-def is_public(one: type[Observation]) -> list[ColumnExpressionArgument[bool]]:
-    """What anyone may see. For a query that joins its version and document."""
+def is_shown(one: type[Observation], reader: Reader | None) -> list[ColumnExpressionArgument[bool]]:
+    """What the portal shows a reader. For a query that joins its version and document."""
     return [
-        Document.access_level == "public",
+        may_read(reader),
         DocumentVersion.revision_id == Document.latest_revision_id,
         one.is_current,
         one.status.in_([ObservationStatus.ACCEPTED, ObservationStatus.CONFIRMED]),
@@ -351,13 +354,13 @@ def plain(value: Decimal) -> str:
 
 
 def conflicts_of(
-    session: Session, ids: Sequence[int], *, public: bool = False
+    session: Session, ids: Sequence[int], shown: IsShown | None = None
 ) -> dict[int, list[ConflictOut]]:
     """Other figures for the same measure, place and period that say something else.
 
-    From all documents, also restricted ones: the CMS decides who may see them. With "public",
-    only what anyone may see. If there are many, the lowest of the lower ones and the highest
-    of the higher ones.
+    From all documents, also restricted ones: the CMS decides who may see them. With "shown",
+    only those for which it is true. If there are many, the lowest of the lower ones and the
+    highest of the higher ones.
     """
     mine, other = aliased(Observation), aliased(Observation)
     ends = (mine.value * AGREEMENT, mine.value / AGREEMENT)
@@ -375,7 +378,7 @@ def conflicts_of(
             # The index has only these, so old revisions cost nothing. The next line decides.
             other.is_current,
             DocumentVersion.revision_id == Document.latest_revision_id,
-            *(is_public(other) if public else ()),
+            *(shown(other) if shown else ()),
         )
         .correlate(mine)
         .limit(MAX_CONFLICTS)

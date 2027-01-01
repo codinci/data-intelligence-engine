@@ -1,7 +1,8 @@
-"""Figures that anyone may see.
+"""The figures that the portal shows a reader.
 
-They stand in the newest revision of a public document, and the engine was certain of them
-or a person confirmed them. Nothing else is counted, listed or named as a contradiction.
+They stand in the newest revision of a document that this reader may see, and the engine was
+certain of them or a person confirmed them. Nothing else is counted, listed or named as a
+contradiction.
 """
 
 import uuid
@@ -15,8 +16,9 @@ from sqlalchemy.orm import Session
 
 from nuruiq_engine.domains import packs
 from nuruiq_engine.models import Document, DocumentVersion, Observation, Section
-from nuruiq_engine.observation_store import conflicts_of, is_public, names_of, plain
+from nuruiq_engine.observation_store import conflicts_of, is_shown, names_of, plain
 from nuruiq_engine.places import name_of
+from nuruiq_engine.readers import Pass, Reader, reader_of
 
 # "environment.forest_cover.area"
 MeasureKey = Annotated[
@@ -50,6 +52,8 @@ class FiguresIn(BaseModel):
     newest: bool = False
     offset: Annotated[int, Field(ge=0, le=10_000)] = 0
     limit: Annotated[int, Field(ge=1, le=5_000)] = 50
+    # Who asks, signed by the CMS. Without it, a visitor.
+    reader: Pass | None = None
 
     @model_validator(mode="after")
     def _years_are_in_order(self) -> Self:
@@ -58,7 +62,7 @@ class FiguresIn(BaseModel):
         return self
 
 
-class PublicConflict(BaseModel):
+class FigureConflict(BaseModel):
     id: int
     document_uuid: uuid.UUID
     value: str
@@ -67,7 +71,7 @@ class PublicConflict(BaseModel):
     row: int | None
 
 
-class PublicFigure(BaseModel):
+class FigureOut(BaseModel):
     id: int
     document_uuid: uuid.UUID
     indicator_key: str
@@ -89,12 +93,14 @@ class PublicFigure(BaseModel):
     row: int | None
     # Otherwise only the engine looked at it.
     is_confirmed: bool
-    conflicts: list[PublicConflict]
+    conflicts: list[FigureConflict]
 
 
 class DocumentName(BaseModel):
     title: str
     bundle: str
+    # Not everybody can see this document.
+    is_restricted: bool
 
 
 class MeasureCount(BaseModel):
@@ -112,7 +118,7 @@ class PlaceCount(BaseModel):
 
 class FiguresOut(BaseModel):
     total: int
-    items: list[PublicFigure]
+    items: list[FigureOut]
     # Every document that is named in the items.
     documents: dict[uuid.UUID, DocumentName]
     # What one can choose, each counted without the choice of its own kind.
@@ -161,6 +167,7 @@ def domains() -> DomainsOut:
 
 
 def find(session: Session, query: FiguresIn) -> FiguresOut:
+    reader = reader_of(query.reader)
     # All parts of the answer are from the same moment.
     session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
     # Anyone can ask, so nobody may keep the database busy. For all queries together. After
@@ -169,10 +176,11 @@ def find(session: Session, query: FiguresIn) -> FiguresOut:
     by_measure: Chosen = [MEASURE.in_(query.measures)] if query.measures else []
     by_place: Chosen = [Observation.place_code.in_(query.places)] if query.places else []
     rows = session.execute(
-        _public(
+        _shown(
             select(Observation, Section.page, Section.block_start, DocumentVersion.document_id)
             .join(Section, Section.id == Observation.section_id),
             query,
+            reader,
             *by_measure,
             *by_place,
         )
@@ -180,12 +188,14 @@ def find(session: Session, query: FiguresIn) -> FiguresOut:
         .offset(query.offset)
         .limit(query.limit)
     ).all()  # fmt: skip
-    conflicts = conflicts_of(session, [one.id for one, *_ in rows], public=True)
+    conflicts = conflicts_of(
+        session, [one.id for one, *_ in rows], lambda other: is_shown(other, reader)
+    )
     items = []
     for one, page, block, document_id in rows:
         indicator, measure = names_of(one.indicator_key, one.measure_key)
         items.append(
-            PublicFigure(
+            FigureOut(
                 id=one.id,
                 document_uuid=document_id,
                 indicator_key=one.indicator_key,
@@ -205,14 +215,14 @@ def find(session: Session, query: FiguresIn) -> FiguresOut:
                 row=one.row,
                 is_confirmed=one.status == "confirmed",
                 conflicts=[
-                    PublicConflict(**other.model_dump(exclude={"status"}))
+                    FigureConflict(**other.model_dump(exclude={"status"}))
                     for other in conflicts[one.id]
                 ],
             )
         )
     return FiguresOut(
         total=session.scalar(
-            _public(select(func.count(Observation.id)), query, *by_measure, *by_place)
+            _shown(select(func.count(Observation.id)), query, reader, *by_measure, *by_place)
         )
         or 0,
         items=items,
@@ -221,19 +231,22 @@ def find(session: Session, query: FiguresIn) -> FiguresOut:
             {one.document_uuid for one in items}
             | {other.document_uuid for one in items for other in one.conflicts},
         ),
-        measures=_measures(session, query, by_place),
-        places=_places(session, query, by_measure),
+        measures=_measures(session, query, reader, by_place),
+        places=_places(session, query, reader, by_measure),
     )
 
 
-def _public[S: Select[*tuple[Any, ...]]](
-    statement: S, query: FiguresIn, *chosen: ColumnExpressionArgument[bool]
+def _shown[S: Select[*tuple[Any, ...]]](
+    statement: S,
+    query: FiguresIn,
+    reader: Reader | None,
+    *chosen: ColumnExpressionArgument[bool],
 ) -> S:
-    """Only what anyone may see, and of that, what the query is about and what was chosen."""
+    """Only what this reader may see, and of that, what the query is about and what was chosen."""
     found = (
         statement.join(DocumentVersion, DocumentVersion.id == Observation.version_id)
         .join(Document, Document.id == DocumentVersion.document_id)
-        .where(*is_public(Observation), *chosen)
+        .where(*is_shown(Observation, reader), *chosen)
     )
     if query.document_uuid:
         found = found.where(Document.id == query.document_uuid)
@@ -252,9 +265,10 @@ def _public[S: Select[*tuple[Any, ...]]](
             ),
             order_by=NEWEST_FIRST,
         )
-        ranked = _public(
+        ranked = _shown(
             select(Observation.id, rank.label("rank")),
             query.model_copy(update={"newest": False}),
+            reader,
             *chosen,
             Observation.place_code.is_not(None),
             # Also none without a period. What is said of the future is not known yet.
@@ -276,10 +290,12 @@ def _order(query: FiguresIn) -> list[ColumnExpressionArgument[Any]]:
     ]
 
 
-def _measures(session: Session, query: FiguresIn, chosen: Chosen) -> list[MeasureCount]:
+def _measures(
+    session: Session, query: FiguresIn, reader: Reader | None, chosen: Chosen
+) -> list[MeasureCount]:
     keys = (Observation.indicator_key, Observation.measure_key)
     rows = session.execute(
-        _public(select(*keys, func.count()).select_from(Observation), query, *chosen)
+        _shown(select(*keys, func.count()).select_from(Observation), query, reader, *chosen)
         .group_by(*keys)
         .order_by(*keys)
     )
@@ -291,12 +307,15 @@ def _measures(session: Session, query: FiguresIn, chosen: Chosen) -> list[Measur
     return found
 
 
-def _places(session: Session, query: FiguresIn, chosen: Chosen) -> list[PlaceCount]:
+def _places(
+    session: Session, query: FiguresIn, reader: Reader | None, chosen: Chosen
+) -> list[PlaceCount]:
     code = func.coalesce(Observation.place_code, "", type_=String)
     rows = session.execute(
-        _public(
+        _shown(
             select(code, func.count()).select_from(Observation),
             query,
+            reader,
             Observation.place_code.is_not(None),
             *chosen,
         ).group_by(code)
@@ -307,8 +326,13 @@ def _places(session: Session, query: FiguresIn, chosen: Chosen) -> list[PlaceCou
 
 def _documents(session: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, DocumentName]:
     rows = session.execute(
-        select(Document.id, DocumentVersion.meta)
+        select(Document.id, Document.access_level, DocumentVersion.meta)
         .join(DocumentVersion)
         .where(Document.id.in_(ids), DocumentVersion.revision_id == Document.latest_revision_id)
     )
-    return {one: DocumentName(title=meta["title"], bundle=meta["bundle"]) for one, meta in rows}
+    return {
+        one: DocumentName(
+            title=meta["title"], bundle=meta["bundle"], is_restricted=level != "public"
+        )
+        for one, level, meta in rows
+    }

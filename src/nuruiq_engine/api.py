@@ -17,15 +17,15 @@ from sqlalchemy.exc import InternalError, OperationalError
 from starlette.datastructures import FormData, UploadFile
 from starlette.formparsers import MultiPartException, MultiPartParser
 
-from nuruiq_engine import jobs, observation_store, public_figures
+from nuruiq_engine import jobs, observation_store, portal_figures
 from nuruiq_engine import search as document_search
 from nuruiq_engine.config import Settings, get_settings
 from nuruiq_engine.db import session_factory
 from nuruiq_engine.files import FileStore
 from nuruiq_engine.logs import configure_logging, correlation_id
 from nuruiq_engine.models import DocumentVersion, JobStatus, ProcessingJob
+from nuruiq_engine.portal_figures import DomainsOut, FiguresIn, FiguresOut
 from nuruiq_engine.problems import Problem, handle_problem, handle_validation, problem_response
-from nuruiq_engine.public_figures import DomainsOut, FiguresIn, FiguresOut
 from nuruiq_engine.schemas import (
     DocumentIn,
     JobOut,
@@ -189,7 +189,7 @@ def review_observations(document_uuid: uuid.UUID, body: Body) -> dict[str, dict[
 
 @app.post("/v1/search")
 def search_documents(body: Annotated[IO[bytes], Depends(verified_portal_body)]) -> SearchOut:
-    """Public documents that match, with the passages and what one can filter by."""
+    """Documents that the reader may see, with the passages that match and possible filters."""
     query = _parsed(SearchIn, body)
     try:
         with session_factory()() as session:
@@ -201,11 +201,11 @@ def search_documents(body: Annotated[IO[bytes], Depends(verified_portal_body)]) 
 
 @app.post("/v1/observations/search")
 def search_figures(body: Annotated[IO[bytes], Depends(verified_portal_body)]) -> FiguresOut:
-    """Figures from public documents that are certain, with where they stand."""
+    """Figures that are certain, from documents that the reader may see."""
     query = _parsed(FiguresIn, body)
     try:
         with session_factory()() as session:
-            return public_figures.find(session, query)
+            return portal_figures.find(session, query)
     except (OperationalError, InternalError) as error:
         log.warning("Figures could not be read", extra={"reason": type(error.orig).__name__})
         raise Problem(503, "figures_unavailable", "Try again later.") from error
@@ -214,7 +214,7 @@ def search_figures(body: Annotated[IO[bytes], Depends(verified_portal_body)]) ->
 @app.get("/v1/domains", dependencies=[Depends(verified_portal_body)])
 def list_domains() -> DomainsOut:
     """The domains, and what a dashboard about each shows."""
-    return public_figures.domains()
+    return portal_figures.domains()
 
 
 def _parsed[T: BaseModel](model: type[T], body: IO[bytes]) -> T:
