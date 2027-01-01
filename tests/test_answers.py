@@ -3,6 +3,7 @@ sends to it, and what it makes of the reply."""
 
 import json
 import threading
+import time
 import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -12,6 +13,7 @@ from nuruiq_engine import answers
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
 from nuruiq_engine.search_index import OpenSearch
+from nuruiq_engine.worker import update_index
 from tests.conftest import reader_pass
 from tests.test_search import publish
 
@@ -157,7 +159,9 @@ OTHER = "PM₂.₅ level in Hebei was long-term 95 µg/m³"
         ("The forest area in 2022 was 808,848 ha", TEXT[0]),
         ("grew by 2% in spite", TEXT[1]),
         (" ".join(TEXT), " ".join(TEXT)),
+        ("Area of forest in 2022: 808848 ha.", TEXT[0]),
         ("The area of forest in 2022 was 808,849 ha.", None),
+        ("It grew by 2 in spite of fires", None),
         ("The area of forest in 2023 was 808,848 ha.", None),
         ("The area of lakes and rivers was 808,848 ha.", None),
         # In the other passage, though the model named this one.
@@ -284,7 +288,8 @@ def test_a_wrong_pass_is_refused(cms, portal, model):
 
 
 @pytest.mark.parametrize("change", ["removed", "restricted", "new revision"])
-def test_a_document_that_changes_meanwhile_is_not_quoted(cms, portal, model, change):
+@pytest.mark.parametrize("is_indexed", [False, True])
+def test_a_document_that_changes_meanwhile_is_not_quoted(cms, portal, model, change, is_indexed):
     publish(cms, REPORT)
 
     def meanwhile():
@@ -294,12 +299,42 @@ def test_a_document_that_changes_meanwhile_is_not_quoted(cms, portal, model, cha
             cms.send(REPORT, revision_id=2, access_level="restricted")
         else:
             cms.send(REPORT + b"Chad,2022,1\n", revision_id=2)
+        if is_indexed:
+            update_index()
 
     model.meanwhile = meanwhile
-    given = send(portal)
+    # A reviewer, who may see whatever is there.
+    given = send(portal, reader=reader_pass(str(uuid.uuid4()), "all"))
     assert given.status_code == 503
     assert given.json()["type"] == "urn:nuruiq:problem:documents_changed"
     assert "5226000" not in given.text
+
+
+def test_a_revision_that_arrives_during_the_search_is_a_change(cms, portal, model, monkeypatch):
+    publish(cms, REPORT)
+    find = answers.find_passages
+
+    def slow(*args):
+        passages = find(*args)
+        cms.send(REPORT + b"Chad,2022,1\n", revision_id=2)
+        update_index()
+        return passages
+
+    monkeypatch.setattr(answers, "find_passages", slow)
+    assert send(portal).json()["type"] == "urn:nuruiq:problem:documents_changed"
+
+
+def test_all_tries_share_the_time(cms, portal, model, monkeypatch):
+    for number in range(3):
+        publish(cms, REPORT, title=f"Forest area of Kenya {number}")
+    monkeypatch.setattr(get_settings(), "model_timeout_seconds", 1)
+    model.status = 400
+    model.changes = {"error": "request exceeds the available context size"}
+    model.meanwhile = lambda: time.sleep(0.6)
+    started = time.monotonic()
+    assert send(portal).json()["type"] == "urn:nuruiq:problem:answers_unavailable"
+    assert time.monotonic() - started < 1.7
+    assert len(model.requests) == 2
 
 
 def test_one_question_at_a_time(cms, portal, model):
@@ -317,8 +352,10 @@ def test_without_a_model_there_is_no_answer(cms, portal, model, monkeypatch):
     publish(cms, REPORT)
     model.status = 500
     assert send(portal).json()["type"] == "urn:nuruiq:problem:answers_unavailable"
-    model.status, model.changes = 200, {"message": None}
-    assert send(portal).json()["type"] == "urn:nuruiq:problem:answers_unavailable"
+    model.status = 200
+    for change in ({"message": None}, {"eval_count": "unknown"}, {"total_duration": None}):
+        model.changes = change
+        assert send(portal).json()["type"] == "urn:nuruiq:problem:answers_unavailable"
     monkeypatch.setattr(get_settings(), "model_url", None)
     assert send(portal).status_code == 503
     # And nothing keeps the next one from it.
@@ -381,12 +418,6 @@ def test_a_long_sentence_is_divided():
     parts = answers.split("word " * 1_000, is_table=False)
     assert max(map(len, parts)) <= answers.SENTENCE_CHARACTERS
     assert " ".join(parts) == ("word " * 1_000).strip()
-
-
-def test_numbers():
-    assert answers._numbers("1,780 of 808,848 ha; 11.6%, 2023-24, 1,23.") == {
-        "1780", "808848", "11.6", "2023", "24", "1,23",
-    }  # fmt: skip
 
 
 def test_the_index_is_asked_only_for_what_the_reader_may_see():

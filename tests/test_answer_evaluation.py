@@ -3,7 +3,16 @@
 import hashlib
 
 import pytest
-from evaluation.answers.measure import HERE, REPORTS, SETS, Question, grade, questions, table
+from evaluation.answers.measure import (
+    HERE,
+    REPORTS,
+    SETS,
+    Question,
+    grade,
+    has,
+    questions,
+    table,
+)
 
 
 def test_the_published_results_are_those_of_the_replies():
@@ -46,3 +55,19 @@ def test_grades(status, quotes, pages, expected):
     statements = [{"page": page, "quote": quote, "text": "5 ha"} for page, quote in quotes]
     question = Question("x", "How much?", pages, ("5 ha",))
     assert grade(question, {"status": status, "statements": statements}) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "answer", "expected"),
+    [
+        ("It was 23 ha.", "23", True),
+        ("It was 23.", "23", True),
+        ("It was 26.3μg/m³.", "26.3", True),
+        ("In 2023", "23", False),
+        ("It was 23.5 ha.", "23", False),
+        ("It was 1,023 ha.", "023", False),
+        ("In xingtai and Handan", "Xingtai", True),
+    ],
+)
+def test_an_answer_is_a_whole_number_or_word(text, answer, expected):
+    assert has(text, answer) is expected

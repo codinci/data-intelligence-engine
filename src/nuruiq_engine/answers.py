@@ -17,7 +17,6 @@ import secrets
 import textwrap
 import threading
 import time
-import unicodedata
 import uuid
 from collections import Counter
 from collections.abc import Sequence
@@ -30,8 +29,9 @@ from sqlalchemy.orm import Session
 
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
+from nuruiq_engine.evidence import supports, words
 from nuruiq_engine.language_model import InvalidReply, LanguageModel, PromptTooLong, Reply
-from nuruiq_engine.models import Document, SearchChange
+from nuruiq_engine.models import Document, DocumentVersion, SearchChange
 from nuruiq_engine.readers import Pass, Reader, may_find, may_read, reader_of
 from nuruiq_engine.search import waiting_documents
 from nuruiq_engine.search_index import ALIAS, OpenSearch, SearchUnavailable
@@ -189,13 +189,17 @@ def answer(question: QuestionIn) -> AnswerOut:
     try:
         started = time.monotonic()
         with session_factory()() as session:
+            # As PostgreSQL was before the search. A revision that arrives during it then counts
+            # as a change, whichever of the two the index had.
+            session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
             passages = find_passages(session, question.question, reader)
-            before = _revisions(session, passages, reader)
+            before = _versions(session, passages, reader)
         # Without a connection to the database, because this takes many seconds.
         with LanguageModel(settings) as model:
-            result = ask(model, question.question, passages)
+            deadline = time.monotonic() + settings.model_timeout_seconds
+            result = ask(model, question.question, passages, deadline)
         with session_factory()() as session:
-            if _revisions(session, passages, reader) != before:
+            if _versions(session, passages, reader) != before:
                 raise Outdated
     finally:
         _working.release()
@@ -306,34 +310,47 @@ def _query(topic: str, reader: Reader | None, hidden: list[str]) -> dict[str, An
     }
 
 
-def _revisions(
+def _versions(
     session: Session, passages: Sequence[Passage], reader: Reader | None
-) -> dict[uuid.UUID, int | None]:
-    """The documents that this reader may still see as they were found."""
+) -> dict[uuid.UUID, int]:
+    """The version of each document, if this reader may see all of them."""
     wanted = {passage.source.document_uuid for passage in passages}
     waiting = select(SearchChange.document_id).where(SearchChange.document_id.in_(wanted))
     found = session.execute(
-        select(Document.id, Document.latest_revision_id).where(
-            Document.id.in_(wanted), Document.id.not_in(waiting), may_read(reader)
+        select(Document.id, DocumentVersion.id)
+        # A document that was withdrawn has a revision, but no version.
+        .join(
+            DocumentVersion,
+            (DocumentVersion.document_id == Document.id)
+            & (DocumentVersion.revision_id == Document.latest_revision_id),
         )
+        .where(Document.id.in_(wanted), Document.id.not_in(waiting), may_read(reader))
     )
-    known: dict[uuid.UUID, int | None] = {row[0]: row[1] for row in found}
+    known: dict[uuid.UUID, int] = {row[0]: row[1] for row in found}
     if known.keys() != wanted:
         raise Outdated
     return known
 
 
-def ask(model: LanguageModel, question: str, passages: Sequence[Passage]) -> Result:
+def ask(
+    model: LanguageModel, question: str, passages: Sequence[Passage], deadline: float
+) -> Result:
+    """The answer. The deadline is for all tries together."""
     if not passages:
         # Or nothing that the model has room for.
         return Result("insufficient", passages, reason="no_passages")
     try:
-        reply = model.reply(INSTRUCTIONS, _prompt(question, passages), SCHEMA)
+        reply = model.reply(INSTRUCTIONS, _prompt(question, passages), SCHEMA, deadline)
     except PromptTooLong:
         # Without the one that fits worst. Tables and some languages need more room than others.
-        return ask(model, question, passages[:-1])
+        return ask(model, question, passages[:-1], deadline)
     except InvalidReply as error:
         return Result("unverified", passages, reason=str(error))
+    return check(reply, passages)
+
+
+def check(reply: Reply, passages: Sequence[Passage]) -> Result:
+    """What the model wrote, if the passages prove it."""
     try:
         drafts = _Drafts.model_validate_json(reply.content)
     except ValidationError:
@@ -365,35 +382,35 @@ def _prompt(question: str, passages: Sequence[Passage]) -> str:
 
 def _checked(draft: _Draft, passages: Sequence[Passage]) -> Statement | str:
     """The statement with the quote of the document, or why it cannot be shown."""
-    if len(_words(draft.quote)) < MIN_WORDS:
+    if len(words(draft.quote)) < MIN_WORDS:
         return "short_quote"
     found = _find(draft, passages)
     if found is None:
         return "quote_not_found"
     source, quote = found
     above = [quote, passages[source].source.title, *passages[source].source.headings]
-    if not _numbers(draft.text) <= _numbers(" ".join(above)):
+    if not supports(" | ".join(above), draft.text):
         return "number_not_in_quote"
     return Statement(text=draft.text, quote=quote, source=source)
 
 
 def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | None:
     """The sentences that the model copied, more or less. The numbers have to be the same."""
-    wanted, numbers = Counter(_words(draft.quote)), _numbers(draft.quote)
+    wanted = Counter(words(draft.quote))
     best: tuple[float, bool, int] | None = None
     found = None
     for index, passage in enumerate(passages):
-        words = [Counter(_words(sentence)) for sentence in passage.sentences]
+        counted = [Counter(words(sentence)) for sentence in passage.sentences]
         for length in range(1, MAX_SENTENCES + 1):
-            for start in range(len(words) - length + 1):
-                there = sum(words[start : start + length], Counter[str]())
+            for start in range(len(counted) - length + 1):
+                there = sum(counted[start : start + length], Counter[str]())
                 shared = (wanted & there).total() / wanted.total()
                 # The best one, if possible in the passage that the model named, and a short one.
                 rank = (round(shared, 1), index == draft.source - 1, -length)
                 if shared < MIN_SHARED or (best and rank <= best):
                     continue
                 quote = " ".join(passage.sentences[start : start + length])
-                if numbers <= _numbers(quote):
+                if supports(quote, draft.quote):
                     best, found = rank, (index, quote)
     return found
 
@@ -424,22 +441,3 @@ def split(text: str, *, is_table: bool) -> list[str]:
             close()
     close()
     return sentences
-
-
-_SAME = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "−": "-", "\u2010": "-"})
-
-
-def _plain(text: str) -> str:
-    """Without what a model may write in another way, and that changes no meaning."""
-    return " ".join(unicodedata.normalize("NFKC", text).translate(_SAME).split())
-
-
-def _words(text: str) -> list[str]:
-    # A word that is divided at the end of a line is one word for a model.
-    return re.findall(r"\w+", re.sub(r"(?<=\w)- ?(?=\w)", "", _plain(text)).casefold())
-
-
-def _numbers(text: str) -> set[str]:
-    found = re.findall(r"\d+(?:[.,]\d+)*", _plain(text))
-    # 808,848 and 808848 are the same.
-    return {re.sub(r",(?=\d{3}(?!\d))", "", number) for number in found}

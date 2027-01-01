@@ -1,10 +1,11 @@
 """The language model, which runs beside the engine and has no way out of its network."""
 
-import json
+import time
 from dataclasses import dataclass
 from typing import Any
 
 import httpx
+from pydantic import BaseModel, Field, ValidationError
 
 from nuruiq_engine.config import Settings
 
@@ -29,6 +30,19 @@ class Reply:
     seconds: float
 
 
+class _Message(BaseModel):
+    content: str
+
+
+class _Given(BaseModel):
+    message: _Message
+    done_reason: str
+    prompt_eval_count: int = Field(ge=0)
+    eval_count: int = Field(ge=0)
+    # In nanoseconds.
+    total_duration: int = Field(ge=0)
+
+
 class LanguageModel:
     """Ollama. Another one needs the same method."""
 
@@ -37,9 +51,7 @@ class LanguageModel:
             raise ModelUnavailable("ENGINE_MODEL_URL is not set.")
         self._settings = settings
         # Never through a proxy of the environment: it would see the documents.
-        self._http = httpx.Client(
-            base_url=settings.model_url, timeout=settings.model_timeout_seconds, trust_env=False
-        )
+        self._http = httpx.Client(base_url=settings.model_url, trust_env=False)
 
     def __enter__(self) -> "LanguageModel":
         return self
@@ -47,7 +59,12 @@ class LanguageModel:
     def __exit__(self, *_: object) -> None:
         self._http.close()
 
-    def reply(self, instructions: str, prompt: str, schema: dict[str, Any]) -> Reply:
+    def reply(
+        self, instructions: str, prompt: str, schema: dict[str, Any], deadline: float
+    ) -> Reply:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise ModelUnavailable("No time is left.")
         settings = self._settings
         request = {
             "model": settings.model_name,
@@ -67,22 +84,20 @@ class LanguageModel:
             },
         }
         try:
-            response = self._http.post("/api/chat", json=request)
+            response = self._http.post("/api/chat", json=request, timeout=left)
             if response.status_code == 400 and "exceeds the available context" in response.text:
                 raise PromptTooLong
             response.raise_for_status()
-            given = response.json()
-            reply = Reply(
-                content=given["message"]["content"],
-                prompt_tokens=int(given["prompt_eval_count"]),
-                reply_tokens=int(given["eval_count"]),
-                seconds=given["total_duration"] / 1e9,
-            )
-            ended = given["done_reason"]
+            given = _Given.model_validate_json(response.content)
         except httpx.HTTPStatusError as error:
             raise ModelUnavailable(f"The model answered {error.response.status_code}.") from error
-        except (httpx.HTTPError, json.JSONDecodeError, KeyError, TypeError) as error:
+        except (httpx.HTTPError, ValidationError) as error:
             raise ModelUnavailable(type(error).__name__) from error
-        if ended != "stop":
+        if given.done_reason != "stop":
             raise InvalidReply("cut_off")
-        return reply
+        return Reply(
+            content=given.message.content,
+            prompt_tokens=given.prompt_eval_count,
+            reply_tokens=given.eval_count,
+            seconds=given.total_duration / 1e9,
+        )

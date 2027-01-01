@@ -1,15 +1,20 @@
 """How good are the answers?
 
     python -m evaluation.answers.measure ask building MODEL   ask what has no reply yet
+    python -m evaluation.answers.measure recheck building MODEL   check its replies again
     python -m evaluation.answers.measure report               print the results
 
-Asking needs PostgreSQL, OpenSearch and the model, and erases the documents of a test database.
+Asking needs PostgreSQL, OpenSearch and the model. Checking again does without the model, after a
+change to the checks of the engine. Both erase the documents of a test database.
 The report needs nothing, and a test checks it: the published numbers are those of the replies.
 """
 
 import csv
 import json
+import re
+import statistics
 import sys
+import time
 import tomllib
 import uuid
 from collections.abc import Iterator
@@ -20,10 +25,10 @@ from typing import Any
 
 from sqlalchemy import text
 
-from nuruiq_engine.answers import INSTRUCTIONS, SCHEMA, ask, find_passages
+from nuruiq_engine.answers import INSTRUCTIONS, SCHEMA, Result, ask, check, find_passages
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
-from nuruiq_engine.language_model import InvalidReply, LanguageModel
+from nuruiq_engine.language_model import InvalidReply, LanguageModel, Reply
 from nuruiq_engine.models import Document, DocumentVersion, JobStatus, ProcessingJob, Section
 from nuruiq_engine.search_index import note_change, rebuild
 
@@ -49,10 +54,18 @@ def questions(name: str) -> list[Question]:
                 row["id"],
                 row["question"],
                 tuple(filter(None, row["pages"].split("|"))),
-                tuple(row["answer"].split("|")),
+                tuple(filter(None, row["answer"].split("|"))),
             )
             for row in csv.DictReader(file)
         ]
+
+
+def has(text: str, answer: str) -> bool:
+    """Not as a part of another number or word."""
+    # A unit can follow a number without a space.
+    end = r"\d|[.,]\d" if answer[-1].isdigit() else r"\w"
+    one = rf"(?<!\w)(?<!\d[.,]){re.escape(answer)}(?!{end})"
+    return re.search(one, text, re.IGNORECASE) is not None
 
 
 def grade(question: Question, reply: dict[str, Any]) -> str:
@@ -65,7 +78,7 @@ def grade(question: Question, reply: dict[str, Any]) -> str:
         return "silent" if question.pages else "right"
     first = reply["statements"][0]
     reports = {page.partition(":")[0] for page in question.pages}
-    is_there = any(answer.casefold() in first["quote"].casefold() for answer in question.answers)
+    is_there = any(has(first["quote"], answer) for answer in question.answers)
     is_right = is_there and first["page"].partition(":")[0] in reports
     return "right" if is_right else "wrong"
 
@@ -79,7 +92,6 @@ def report(name: str, file: Path) -> dict[str, Any]:
     graded = {key: grade(question, replies[key]) for key, question in asked.items()}
     known = [key for key, question in asked.items() if question.pages]
     unknown = [key for key in asked if key not in known]
-    seconds = sorted(reply["seconds"] for reply in replies.values() if reply["seconds"])
     used = [reply for reply in replies.values() if reply["seconds"]]
     return {
         "found": sum(bool({*asked[key].pages} & {*replies[key]["passages"]}) for key in known),
@@ -90,8 +102,8 @@ def report(name: str, file: Path) -> dict[str, Any]:
         "unknown": len(unknown),
         "refused": sum(graded[key] == "right" for key in unknown),
         "unverified": sum(reply["status"] == "unverified" for reply in replies.values()),
-        "median": seconds[len(seconds) // 2],
-        "slowest": seconds[-1],
+        "median": statistics.median(reply["seconds"] for reply in used),
+        "slowest": max(reply["seconds"] for reply in used),
         "prompt": round(sum(reply["prompt_tokens"] for reply in used) / len(used)),
         "reply": round(sum(reply["reply_tokens"] for reply in used) / len(used)),
     }
@@ -181,24 +193,21 @@ def ask_all(name: str) -> Iterator[dict[str, Any]]:
     with LanguageModel(get_settings()) as model:
         # Loading it into memory is not a part of the first answer.
         with suppress(InvalidReply):
-            model.reply(INSTRUCTIONS, "Question: Ready?", SCHEMA)
+            model.reply(INSTRUCTIONS, "Question: Ready?", SCHEMA, _deadline())
         for question in questions(name):
             if question.id in known:
                 continue
             with session_factory()() as session:
                 passages = find_passages(session, question.question, None)
             places = [f"{reports[p.source.document_uuid]}:{p.source.page}" for p in passages]
-            result = ask(model, question.question, passages)
+            result = ask(model, question.question, passages, _deadline())
             reply = result.reply
             yield {
                 "id": question.id,
                 "status": result.status,
                 "reason": result.reason,
                 "passages": places,
-                "statements": [
-                    {"page": places[one.source], "quote": one.quote, "text": one.text}
-                    for one in result.statements
-                ],
+                "statements": _statements(result, places),
                 "reply": reply.content if reply else "",
                 "prompt_tokens": reply.prompt_tokens if reply else 0,
                 "reply_tokens": reply.reply_tokens if reply else 0,
@@ -206,11 +215,44 @@ def ask_all(name: str) -> Iterator[dict[str, Any]]:
             }
 
 
+def _deadline() -> float:
+    return time.monotonic() + get_settings().model_timeout_seconds
+
+
+def recheck(name: str) -> Iterator[dict[str, Any]]:
+    """The same replies of the model, with the checks as they are now."""
+    lines = kept(name, get_settings().model_name).read_text(encoding="utf-8").splitlines()
+    asked = {question.id: question for question in questions(name)}
+    reports = load()
+    for old in map(json.loads, lines):
+        with session_factory()() as session:
+            passages = find_passages(session, asked[old["id"]].question, None)
+        places = [f"{reports[p.source.document_uuid]}:{p.source.page}" for p in passages]
+        if places != old["passages"]:
+            raise SystemExit(f"{old['id']} has other passages now, so it has to be asked again.")
+        if old["reply"]:
+            reply = Reply(old["reply"], old["prompt_tokens"], old["reply_tokens"], old["seconds"])
+            result = check(reply, passages)
+            old |= {
+                "status": result.status,
+                "reason": result.reason,
+                "statements": _statements(result, places),
+            }
+        yield old
+
+
+def _statements(result: Result, places: list[str]) -> list[dict[str, str]]:
+    return [
+        {"page": places[one.source], "quote": one.quote, "text": one.text}
+        for one in result.statements
+    ]
+
+
 def main(arguments: list[str]) -> None:
     match arguments:
-        case ["ask", name, model] if name in SETS:
+        case ["ask" | "recheck" as task, name, model] if name in SETS:
             get_settings().model_name = model
-            for reply in ask_all(name):
+            for reply in ask_all(name) if task == "ask" else recheck(name):
                 print(json.dumps(reply, ensure_ascii=False), flush=True)
         case ["report"]:
             print("\n".join(table()))
