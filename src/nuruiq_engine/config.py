@@ -21,6 +21,14 @@ class Settings(BaseSettings):
     reader_keys: SecretStr = SecretStr("")
     # Without it there is no search. Changes are kept until there is one.
     search_url: str | None = None
+    # Ollama. Without it there are no answers to questions.
+    model_url: str | None = None
+    model_name: str = "granite4.2:3b"
+    # What it reads and writes together, and what it may write at most. With more, a model of this
+    # size does not fit into 4 GB of a graphics card any more, and gets ten times slower.
+    model_context_tokens: int = 4_096
+    model_reply_tokens: int = 400
+    model_timeout_seconds: int = 90
     log_level: str = "INFO"
 
     # The largest file, and the largest request around it.
@@ -40,7 +48,7 @@ class Settings(BaseSettings):
     # A queued job untouched for this long has lost its message.
     stale_after_seconds: int = 600
 
-    @field_validator("search_url")
+    @field_validator("search_url", "model_url")
     @classmethod
     def _empty_is_none(cls, value: str | None) -> str | None:
         # Compose can only set a variable to nothing.

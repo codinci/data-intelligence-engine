@@ -5,7 +5,7 @@ forest-definition,Which minimum area does the Irish National Forest Inventory us
 ghg-ie-2024,What were Ireland's total greenhouse gas emissions in 2024?,ghg-ie:6,53.93
 ghg-ie-capita,What were Ireland's emissions per capita in 2024?,ghg-ie:6,10.0
 power-intensity,How high was the emissions intensity of power generation in Ireland in 2024?,ghg-ie:6,224
-imports-ie,What share of Ireland's electricity supply was imported in 2023?,ghg-ie:6,9.4
+imports-ie,What share of Ireland's electricity supply was imported in 2023?,ghg-ie:6|energy-ie:10,9.4|9.5
 uk-renewable-2024,How much renewable electricity did the UK generate in 2024?,energy-uk:1,143.7
 wales-renewable,How did renewable generation in Wales change in 2024?,energy-uk:1,8.2
 uk-capacity,What was the renewable capacity of the UK at the end of 2024?,energy-uk:1,60.6
