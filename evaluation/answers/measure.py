@@ -1,7 +1,7 @@
 """How good are the answers?
 
-    python -m evaluation.answers.measure ask building MODEL   ask a model, and keep what it replies
-    python -m evaluation.answers.measure report               print results.md from what was kept
+    python -m evaluation.answers.measure ask building MODEL   ask what has no reply yet
+    python -m evaluation.answers.measure report               print the results
 
 Asking needs PostgreSQL, OpenSearch and the model, and erases the documents of a test database.
 The report needs nothing, and a test checks it: the published numbers are those of the replies.
@@ -168,13 +168,23 @@ def load() -> dict[uuid.UUID, str]:
     return names
 
 
+def kept(name: str, model: str) -> Path:
+    return HERE / "replies" / f"{name}-{model.replace(':', '-')}.jsonl"
+
+
 def ask_all(name: str) -> Iterator[dict[str, Any]]:
+    file = kept(name, get_settings().model_name)
+    lines = file.read_text(encoding="utf-8").splitlines() if file.exists() else []
+    # Nothing is asked twice, or one could choose the better reply.
+    known = {json.loads(line)["id"] for line in lines}
     reports = load()
     with LanguageModel(get_settings()) as model:
         # Loading it into memory is not a part of the first answer.
         with suppress(InvalidReply):
             model.reply(INSTRUCTIONS, "Question: Ready?", SCHEMA)
         for question in questions(name):
+            if question.id in known:
+                continue
             with session_factory()() as session:
                 passages = find_passages(session, question.question, None)
             places = [f"{reports[p.source.document_uuid]}:{p.source.page}" for p in passages]

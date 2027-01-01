@@ -2,7 +2,7 @@
 
 Receives published documents from the CMS and turns them into text with a known source. Finds figures in it and makes it searchable. Python 3.13, FastAPI, Celery, PostgreSQL, Redis and OpenSearch.
 
-**Today:** signed registration and removal, extraction of CSV, DOCX and PDF, figures with their review, and search in what a reader may see. AI comes later.
+**Today:** signed registration and removal, extraction of CSV, DOCX and PDF, figures with their review, search in what a reader may see, and answers to questions from a local language model.
 
 Start it through `data-intelligence-infrastructure`. The variables are in [.env.example](.env.example).
 
@@ -26,6 +26,8 @@ Start it through `data-intelligence-infrastructure`. The variables are in [.env.
 | `readers.py` | Who asks, and the one rule about what that person may read |
 | `search_index.py` | Keeps the search index up to date, and builds it anew |
 | `search.py` | The question to the index, with who may see what, and the answer |
+| `answers.py` | Passages for a question, and the check of what the model makes of them |
+| `language_model.py` | The request to the model |
 | `files.py` | Files stored under their SHA-256 |
 | `migrations/` | Alembic; the only way the schema changes |
 
@@ -59,6 +61,12 @@ python -m nuruiq_engine.search_index
 
 Without `ENGINE_SEARCH_URL` everything else works, and a search gets `503`.
 
+## Answers
+
+A language model reads the five passages that fit a question best, and has to copy the sentence that proves its answer. The engine finds that sentence in the document, and checks that all numbers of the answer are in it. Otherwise there is no answer. [How good that is](evaluation/answers/README.md).
+
+Without `ENGINE_MODEL_URL` everything else works, and a question gets `503`.
+
 ## Tests
 
 ```sh
@@ -66,6 +74,8 @@ sh scripts/test.sh    # lint, types, migrations and tests, with a real PostgreSQ
 ```
 
 [evaluation/](evaluation/README.md) says how many figures in real reports the finder gets right. After changing the finder, write its results anew: `python -m evaluation.measure > evaluation/results.md`.
+
+[evaluation/answers/](evaluation/answers/README.md) says the same about answers. Asking needs a model; the tests only need the replies that were kept.
 
 After changing a dependency in `pyproject.toml`, run `uv lock`. After changing `models.py`, add a migration; the checks fail if the two differ.
 
