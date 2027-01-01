@@ -1,0 +1,41 @@
+id,question,pages,answer
+ghg-uk-2024,What were the greenhouse gas emissions of the UK in 2024?,ghg-uk:1,371
+ghg-uk-1990,How much lower were UK emissions in 2024 than in 1990?,ghg-uk:1,54
+ghg-uk-transport,Which share of UK emissions came from domestic transport in 2024?,ghg-uk:1,30
+ghg-uk-industry,Why did emissions of the UK industry sector fall in 2024?,ghg-uk:1,blast furnace
+ghg-ni,How much greenhouse gas did Northern Ireland emit in 2023?,env-ni:16,18.2
+ni-largest,Which sector of Northern Ireland emitted the most greenhouse gas in 2023?,env-ni:16,agriculture
+ni-renewable,What part of Northern Ireland's electricity consumption came from renewable sources in 2025?,env-ni:16,47
+ni-applications,How many renewable energy applications were received in Northern Ireland in 2024/25?,env-ni:16,97
+ni-no2,What was the annual average of nitrogen dioxide from urban traffic in Northern Ireland in 2025?,env-ni:21,26.3
+ni-stations,How many air quality monitoring stations did Northern Ireland have in 2025?,env-ni:21,23
+ni-pm25,What was the annual mean concentration of PM2.5 in urban areas of Northern Ireland in 2025?,env-ni:21,7.3
+ni-incidents,How many water pollution incidents were reported in Northern Ireland in 2025?,env-ni:29,"1,780"
+ni-phosphorus,What was the average concentration of soluble reactive phosphorus in rivers of Northern Ireland in 2025?,env-ni:29,0.07
+ni-woodland,How much new woodland was planted in Northern Ireland in 2025/26?,env-ni:45,333
+ni-birds,In which year did bird populations peak in Northern Ireland?,env-ni:45,2005
+local-areas,In how many local authority areas of the UK did emissions decrease between 2022 and 2023?,ghg-local:1,340|94
+local-scotland,By how much did emissions in Scotland fall between 2005 and 2023?,ghg-local:1,40
+local-gases,Why are fluorinated gases left out of the local emission statistics?,ghg-local:4,not available
+renewables-record,What was the renewables' share of UK electricity generation in Quarter 3 2026?,energy-trends:14,56.3
+certified,How much woodland in the UK is FSC or PEFC certified?,forest-uk:6,1.44
+wales-recycling,What was the recycling rate of Wales in 2023-24?,waste-wales:2,66.6
+wales-municipal,How much municipal waste did local authorities in Wales generate in 2023-24?,waste-wales:2,1.4
+wales-target,How many local authorities in Wales reached the 64% recycling target?,waste-wales:2,18
+uk-flytipping,How many fly-tipping incidents did local authorities in England deal with in 2015/16?,waste-uk:7,936
+uk-food,How much food and drink was wasted in the UK food chain in 2013?,waste-uk:7,10 million
+england-household,How much waste came from households in England in 2013?,waste-uk:24,21.6
+malaysia-share,How much of the annual rainfall on Peninsular Malaysia's east coast falls in November and December?,rain-malaysia:2,50
+mara-wet,When is the wet season in the Maasai Mara?,rain-mara:4,November
+xian-people,What is the population of Xi'an?,air-xian:1,6.5
+ethiopia-rain,Which years of observed rainfall did the study of Wolaita use?,rain-ethiopia:1,1990
+no-ghg-fr,What were the greenhouse gas emissions of France in 2024?,,
+no-ghg-uk-1975,What were the greenhouse gas emissions of the UK in 1975?,,
+no-ni-lead,What was the annual mean concentration of lead in the air of Belfast in 2025?,,
+no-wales-cost,How much did Wales spend on recycling in 2023-24?,,
+no-tana-fish,How many tonnes of fish are caught in Lake Tana each year?,,
+no-scot-recycling,What was the recycling rate of Scotland in 2023-24?,,
+no-mara-lions,How many lions live in the Maasai Mara?,,
+no-xian-2020,What was the PM2.5 concentration in Xi'an in 2020?,,
+no-capital,What is the capital of Australia?,,
+no-ni-woodland-2030,How much woodland will Northern Ireland plant in 2030?,,
