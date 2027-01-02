@@ -34,6 +34,15 @@ When the questions were asked, the page also showed the short answer that the mo
 
 ## Why this model
 
-We chose Granite early, because in the first runs Qwen 3.5 with 2 billion parameters answered three building questions that no report answers, and Granite none. **With the final code, Qwen does better on the building questions:** 16 of 16 right in half the time, and one of six answered that it should have refused. It has not been asked the unseen ones, and 22 questions are too few to decide. That is the next thing to measure. `MODEL_NAME` changes the model.
+Both models got the same questions and passages. The unseen ones were asked once.
+
+| | Right, building and unseen | Misleading quote, building and unseen | Middle, unseen |
+|---|---|---|---|
+| **Granite 4.2, 3.7 billion parameters** | 13 of 16, 24 of 30 | 3, **1** | 21.6 s |
+| Qwen 3.5, 2 billion parameters | **16 of 16, 26 of 30** | **1**, 3 | **13.0 s** |
+
+A quote misleads if it does not answer the question, whether a report answers it or not. **No model is clearly better.** Qwen finds more and is faster. Both mislead four times in 62, but in another way: Granite quotes the wrong sentence of the right report, and Qwen answers what no report answers. Asked for the recycling rate of Scotland, it quoted that of Wales.
+
+Granite stays the default, because on the unseen questions it misled less, and a difference of two questions is no reason to change. `MODEL_NAME` changes the model. A check that the quote is about the place and year of the question would help Qwen most, and could decide it.
 
 Two other designs were tried with the building questions. If only an exact copy counted as a quote, 5 right answers of 16 were refused. If the model named numbered sentences, it answered most questions that no report answers.
