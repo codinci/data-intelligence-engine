@@ -28,6 +28,7 @@ from sqlalchemy import text
 from nuruiq_engine.answers import INSTRUCTIONS, SCHEMA, Result, ask, check, find_passages
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
+from nuruiq_engine.evidence import values
 from nuruiq_engine.language_model import InvalidReply, LanguageModel, Reply
 from nuruiq_engine.models import Document, DocumentVersion, JobStatus, ProcessingJob, Section
 from nuruiq_engine.search_index import note_change, rebuild
@@ -62,10 +63,11 @@ def questions(name: str) -> list[Question]:
 
 def has(text: str, answer: str) -> bool:
     """Not as a part of another number or word."""
-    # A unit can follow a number without a space.
-    end = r"\d|[.,]\d" if answer[-1].isdigit() else r"\w"
-    one = rf"(?<!\w)(?<!\d[.,]){re.escape(answer)}(?!{end})"
-    return re.search(one, text, re.IGNORECASE) is not None
+    if not values(answer) <= values(text):
+        return False
+    is_number = re.fullmatch(r"[\d.,]+", answer) is not None
+    one = rf"(?<!\w){re.escape(answer)}(?!\w)"
+    return is_number or re.search(one, text, re.IGNORECASE) is not None
 
 
 def grade(question: Question, reply: dict[str, Any]) -> str:

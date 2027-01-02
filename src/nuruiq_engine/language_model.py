@@ -40,7 +40,7 @@ class _Given(BaseModel):
     prompt_eval_count: int = Field(ge=0)
     eval_count: int = Field(ge=0)
     # In nanoseconds.
-    total_duration: int = Field(ge=0)
+    total_duration: int = Field(ge=0, lt=2**63)
 
 
 class LanguageModel:

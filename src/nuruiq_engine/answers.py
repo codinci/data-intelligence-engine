@@ -388,8 +388,8 @@ def _checked(draft: _Draft, passages: Sequence[Passage]) -> Statement | str:
     if found is None:
         return "quote_not_found"
     source, quote = found
-    above = [quote, passages[source].source.title, *passages[source].source.headings]
-    if not supports(" | ".join(above), draft.text):
+    above = [passages[source].source.title, *passages[source].source.headings]
+    if not supports(quote, draft.text, above):
         return "number_not_in_quote"
     return Statement(text=draft.text, quote=quote, source=source)
 

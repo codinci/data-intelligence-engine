@@ -353,7 +353,7 @@ def test_without_a_model_there_is_no_answer(cms, portal, model, monkeypatch):
     model.status = 500
     assert send(portal).json()["type"] == "urn:nuruiq:problem:answers_unavailable"
     model.status = 200
-    for change in ({"message": None}, {"eval_count": "unknown"}, {"total_duration": None}):
+    for change in ({"message": None}, {"eval_count": "unknown"}, {"total_duration": 10**350}):
         model.changes = change
         assert send(portal).json()["type"] == "urn:nuruiq:problem:answers_unavailable"
     monkeypatch.setattr(get_settings(), "model_url", None)
