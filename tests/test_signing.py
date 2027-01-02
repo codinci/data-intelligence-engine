@@ -34,8 +34,9 @@ def test_valid_signature_passes(cms):
         {"headers": {"X-Nuruiq-Key-Id": "unknown"}},
         {"headers": {"X-Nuruiq-Nonce": "short"}},
         {"headers": {"X-Nuruiq-Nonce": "0" * 32}},
-        {"timestamp": int(time.time()) - 900},
-        {"timestamp": int(time.time()) + 900},
+        # A day, as the time is taken before the first test, and they can take minutes.
+        {"timestamp": int(time.time()) - 86_400},
+        {"timestamp": int(time.time()) + 86_400},
         {"url": "/v1/documents/00000000-0000-0000-0000-000000000000/status"},
         {"url": "/v1/documents/7f1c0000-0000-0000-0000-000000000000/status?x=1"},
         {"sent": b"another body"},

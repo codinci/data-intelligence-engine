@@ -1,0 +1,23 @@
+id,question,pages,answer
+forest-area-ie,What is the forest area of Ireland?,forest-ie:8,"808,848"
+forest-public-ie,How much of Ireland's forest is in public ownership?,forest-ie:8,"397,364|49.1"
+forest-definition,Which minimum area does the Irish National Forest Inventory use to define a forest?,forest-ie:8,0.1 ha
+ghg-ie-2024,What were Ireland's total greenhouse gas emissions in 2024?,ghg-ie:6,53.93
+ghg-ie-capita,What were Ireland's emissions per capita in 2024?,ghg-ie:6,10.0
+power-intensity,How high was the emissions intensity of power generation in Ireland in 2024?,ghg-ie:6,224
+imports-ie,What share of Ireland's electricity supply was imported in 2023?,ghg-ie:6|energy-ie:10,9.4|9.5
+uk-renewable-2024,How much renewable electricity did the UK generate in 2024?,energy-uk:1,143.7
+wales-renewable,How did renewable generation in Wales change in 2024?,energy-uk:1,8.2
+uk-capacity,What was the renewable capacity of the UK at the end of 2024?,energy-uk:1,60.6
+florida-rain,What is the average annual rainfall of Southeast Florida?,rain-us:3,1507
+congo-area,How large are the tropical forests of the Congo Basin?,forest-cd:2,178
+besisahar,What share of households in Besisahar digs and burns waste in their own garden?,waste-np:7,35.12
+us-paper,How much paper and paperboard was generated in the United States in 2018?,waste-us:4,67.39
+hebei-cities,Which cities in Hebei had more than 95 μg/m³ of PM2.5 in 2015?,air-hebei:8,Xingtai
+necp,What renewable energy share does Ireland plan for 2030?,energy-ie:11,43.0
+no-forest-ke,What is the forest area of Kenya?,,
+no-ghg-ie-2035,What will Ireland's greenhouse gas emissions be in 2035?,,
+no-price,What did a tonne of recycled paper cost in the United States in 2018?,,
+no-minister,Who is the minister for forestry in Ireland?,,
+no-nuclear,How much nuclear electricity did France generate in 2024?,,
+no-salmon,How many salmon were caught in the Halda River?,,

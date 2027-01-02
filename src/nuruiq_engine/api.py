@@ -19,9 +19,11 @@ from starlette.formparsers import MultiPartException, MultiPartParser
 
 from nuruiq_engine import jobs, observation_store, portal_figures
 from nuruiq_engine import search as document_search
+from nuruiq_engine.answers import AnswerOut, Busy, Outdated, QuestionIn, answer
 from nuruiq_engine.config import Settings, get_settings
 from nuruiq_engine.db import session_factory
 from nuruiq_engine.files import FileStore
+from nuruiq_engine.language_model import ModelUnavailable
 from nuruiq_engine.logs import configure_logging, correlation_id
 from nuruiq_engine.models import DocumentVersion, JobStatus, ProcessingJob
 from nuruiq_engine.portal_figures import DomainsOut, FiguresIn, FiguresOut
@@ -197,6 +199,21 @@ def search_documents(body: Annotated[IO[bytes], Depends(verified_portal_body)]) 
     except SearchUnavailable as error:
         log.warning("Search failed", extra={"reason": str(error)})
         raise Problem(503, "search_unavailable", "Try again later.") from error
+
+
+@app.post("/v1/answers")
+def answer_question(body: Annotated[IO[bytes], Depends(verified_portal_body)]) -> AnswerOut:
+    """What the documents that the reader may see say about a question, with quotes."""
+    question = _parsed(QuestionIn, body)
+    try:
+        return answer(question)
+    except Busy as error:
+        raise Problem(503, "model_busy", "Another question is being answered.") from error
+    except Outdated as error:
+        raise Problem(503, "documents_changed", "A document changed. Ask again.") from error
+    except (ModelUnavailable, SearchUnavailable) as error:
+        log.warning("No answer", extra={"reason": str(error)})
+        raise Problem(503, "answers_unavailable", "Try again later.") from error
 
 
 @app.post("/v1/observations/search")

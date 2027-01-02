@@ -109,10 +109,7 @@ def search(session: Session, query: SearchIn) -> SearchOut:
     if url is None:
         raise SearchUnavailable("ENGINE_SEARCH_URL is not set.")
     # Before the index is asked: what is written into it afterwards can only be newer.
-    pending = session.scalars(select(SearchChange.document_id).distinct().limit(MAX_PENDING + 1))
-    hidden = [str(document_id) for document_id in pending]
-    if len(hidden) > MAX_PENDING:
-        raise SearchUnavailable("The index is too far behind.")
+    hidden = waiting_documents(session)
     mark = secrets.token_hex(16)
     with OpenSearch(url, timeout=10) as client:
         # Not in part: a count over half of the index would look like a true one.
@@ -134,6 +131,15 @@ def search(session: Session, query: SearchIn) -> SearchOut:
             for name in FACETS
         },
     )
+
+
+def waiting_documents(session: Session) -> list[str]:
+    """Documents that the index has in an older state. Nobody may find them."""
+    pending = session.scalars(select(SearchChange.document_id).distinct().limit(MAX_PENDING + 1))
+    hidden = [str(document_id) for document_id in pending]
+    if len(hidden) > MAX_PENDING:
+        raise SearchUnavailable("The index is too far behind.")
+    return hidden
 
 
 def question(
