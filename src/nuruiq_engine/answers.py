@@ -1,10 +1,9 @@
 """Answers to questions, from passages that the reader may see.
 
-A language model writes them, and nothing that it writes is taken on trust. It has to copy the
-sentence that proves what it says. Models shorten and repair what they copy, so the engine looks
-for the sentence in the passages, and shows that one: a quote is always from the document. Every
-number that the model writes has to be in it, or in the title or headings above it. Otherwise
-there is no answer.
+A language model only chooses what answers the question. Nothing that it writes is shown, because
+no check can prove that its sentence means what the document says. It has to copy a sentence, and
+models shorten and repair what they copy. So the engine looks for the sentence in the passages, and
+shows that one: an answer is always in the words of the document.
 
 The passages can be hostile. So the model gets no secrets and no tools, and never a passage that
 the reader may not see.
@@ -17,6 +16,7 @@ import secrets
 import textwrap
 import threading
 import time
+import unicodedata
 import uuid
 from collections import Counter
 from collections.abc import Sequence
@@ -29,7 +29,6 @@ from sqlalchemy.orm import Session
 
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
-from nuruiq_engine.evidence import supports, words
 from nuruiq_engine.language_model import InvalidReply, LanguageModel, PromptTooLong, Reply
 from nuruiq_engine.models import Document, DocumentVersion, SearchChange
 from nuruiq_engine.readers import Pass, Reader, may_find, may_read, reader_of
@@ -90,7 +89,6 @@ class Source(BaseModel):
 
 
 class Statement(BaseModel):
-    text: str
     # As the document has it.
     quote: str
     # Its place in "sources", from 0.
@@ -99,7 +97,7 @@ class Statement(BaseModel):
 
 class AnswerOut(BaseModel):
     # "insufficient": the passages do not say it. "unverified": the model replied, but what it
-    # wrote could not be found in the passages.
+    # copied could not be found in the passages, or does not fit what it made of it.
     status: Literal["answered", "insufficient", "unverified"]
     statements: list[Statement]
     sources: list[Source]
@@ -147,6 +145,7 @@ class _Drafts(BaseModel):
 
 
 # For the model, in the order in which it writes: first what it read, then what it makes of it.
+# The reader never sees "text". It tells if the model understood its own quote.
 SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -350,7 +349,7 @@ def ask(
 
 
 def check(reply: Reply, passages: Sequence[Passage]) -> Result:
-    """What the model wrote, if the passages prove it."""
+    """What the document says, where the model pointed to."""
     try:
         drafts = _Drafts.model_validate_json(reply.content)
     except ValidationError:
@@ -382,25 +381,26 @@ def _prompt(question: str, passages: Sequence[Passage]) -> str:
 
 def _checked(draft: _Draft, passages: Sequence[Passage]) -> Statement | str:
     """The statement with the quote of the document, or why it cannot be shown."""
-    if len(words(draft.quote)) < MIN_WORDS:
+    if len(_words(draft.quote)) < MIN_WORDS:
         return "short_quote"
     found = _find(draft, passages)
     if found is None:
         return "quote_not_found"
     source, quote = found
-    above = [passages[source].source.title, *passages[source].source.headings]
-    if not supports(quote, draft.text, above):
+    above = [quote, passages[source].source.title, *passages[source].source.headings]
+    # Then it read something else than it copied. This finds many mistakes, but not all.
+    if not _numbers(draft.text) <= _numbers(" ".join(above)):
         return "number_not_in_quote"
-    return Statement(text=draft.text, quote=quote, source=source)
+    return Statement(quote=quote, source=source)
 
 
 def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | None:
     """The sentences that the model copied, more or less. The numbers have to be the same."""
-    wanted = Counter(words(draft.quote))
+    wanted, numbers = Counter(_words(draft.quote)), _numbers(draft.quote)
     best: tuple[float, bool, int] | None = None
     found = None
     for index, passage in enumerate(passages):
-        counted = [Counter(words(sentence)) for sentence in passage.sentences]
+        counted = [Counter(_words(sentence)) for sentence in passage.sentences]
         for length in range(1, MAX_SENTENCES + 1):
             for start in range(len(counted) - length + 1):
                 there = sum(counted[start : start + length], Counter[str]())
@@ -410,7 +410,7 @@ def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | None:
                 if shared < MIN_SHARED or (best and rank <= best):
                     continue
                 quote = " ".join(passage.sentences[start : start + length])
-                if supports(quote, draft.quote):
+                if numbers <= _numbers(quote):
                     best, found = rank, (index, quote)
     return found
 
@@ -441,3 +441,21 @@ def split(text: str, *, is_table: bool) -> list[str]:
             close()
     close()
     return sentences
+
+
+_SAME = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "−": "-", "\u2010": "-"})
+
+
+def _plain(text: str) -> str:
+    """Without what a model may write in another way, and with 808,848 as 808848."""
+    text = " ".join(unicodedata.normalize("NFKC", text).translate(_SAME).split())
+    return re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text)
+
+
+def _words(text: str) -> list[str]:
+    # A word that is divided at the end of a line is one word for a model.
+    return re.findall(r"\w+", re.sub(r"(?<=\w)- ?(?=\w)", "", _plain(text)).casefold())
+
+
+def _numbers(text: str) -> set[str]:
+    return set(re.findall(r"\d+(?:[.,]\d+)*", _plain(text)))

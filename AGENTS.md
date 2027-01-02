@@ -19,7 +19,7 @@
 - `tests/fixtures/signature_vector.json` is identical in the CMS repository. Change both, with the contract.
 - `tests/fixtures/reader_vector.json` too.
 - Whatever the portal asks goes through `may_read()` or `may_find()` in `readers.py`. Without a pass from the CMS, only public documents exist.
-- A model gets only passages that came through `may_find()`, and nothing that it writes is shown before `_checked()` accepted it.
+- A model gets only passages that came through `may_find()`, and nothing that it writes is ever shown. An answer is in the words of the document.
 - Ask the unseen questions of `evaluation/answers` only once for a version of the code. To improve it, use the building ones; then new unseen ones are needed.
 - Never delete a `document` row: its `removed_revision_id` keeps a late request from bringing back what was withdrawn.
 - Add and delete stored files only through `FileStore`, inside the transaction that changes the versions. Its lock keeps a file from being deleted while a new version arrives.

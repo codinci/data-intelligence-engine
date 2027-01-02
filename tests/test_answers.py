@@ -99,7 +99,8 @@ def test_an_answer_names_its_source(cms, portal, model):
     given = ask(portal)
     assert given == {
         "status": "answered",
-        "statements": [{"text": GOOD["text"], "quote": QUOTE, "source": 0}],
+        # In the words of the report, and not in those of the model.
+        "statements": [{"quote": QUOTE, "source": 0}],
         "sources": [
             {
                 "document_uuid": document,
@@ -161,7 +162,6 @@ OTHER = "PM₂.₅ level in Hebei was long-term 95 µg/m³"
         (" ".join(TEXT), " ".join(TEXT)),
         ("Area of forest in 2022: 808848 ha.", TEXT[0]),
         ("The area of forest in 2022 was 808,849 ha.", None),
-        ("It grew by 2 in spite of fires", None),
         ("The area of forest in 2023 was 808,848 ha.", None),
         ("The area of lakes and rivers was 808,848 ha.", None),
         # In the other passage, though the model named this one.

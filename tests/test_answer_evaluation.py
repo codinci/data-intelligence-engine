@@ -52,7 +52,7 @@ def test_the_unseen_questions_are_as_they_were_before_the_code():
     ],
 )
 def test_grades(status, quotes, pages, expected):
-    statements = [{"page": page, "quote": quote, "text": "5 ha"} for page, quote in quotes]
+    statements = [{"page": page, "quote": quote} for page, quote in quotes]
     question = Question("x", "How much?", pages, ("5 ha",))
     assert grade(question, {"status": status, "statements": statements}) == expected
 
@@ -67,7 +67,7 @@ def test_grades(status, quotes, pages, expected):
         ("It was -23.", "23", False),
         ("It was .23.", "23", False),
         ("It was 1 234.", "234", False),
-        ("It was 808 848 ha.", "808,848", True),
+        ("Wales 13.0 14.1", "14.1", True),
         ("It was 0.1 ha.", "0.1 ha", True),
         ("It was 20.1 ha.", "0.1 ha", False),
         ("It was 23.5 ha.", "23", False),

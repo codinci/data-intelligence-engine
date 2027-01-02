@@ -28,7 +28,6 @@ from sqlalchemy import text
 from nuruiq_engine.answers import INSTRUCTIONS, SCHEMA, Result, ask, check, find_passages
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
-from nuruiq_engine.evidence import values
 from nuruiq_engine.language_model import InvalidReply, LanguageModel, Reply
 from nuruiq_engine.models import Document, DocumentVersion, JobStatus, ProcessingJob, Section
 from nuruiq_engine.search_index import note_change, rebuild
@@ -63,11 +62,12 @@ def questions(name: str) -> list[Question]:
 
 def has(text: str, answer: str) -> bool:
     """Not as a part of another number or word."""
-    if not values(answer) <= values(text):
-        return False
-    is_number = re.fullmatch(r"[\d.,]+", answer) is not None
-    one = rf"(?<!\w){re.escape(answer)}(?!\w)"
-    return is_number or re.search(one, text, re.IGNORECASE) is not None
+    # Neither 2023, 1.23, .23, -23 nor 1 234 has the number 23 or 234. A unit can follow at once.
+    before = r"(?<![\w.])(?<!\w,)(?<![^\w]-)(?<!^-)"
+    if re.match(r"\d{3}(?!\d)", answer):
+        before += r"(?<!\d )"
+    after = r"(?!\d|[.,]\d)" if answer[-1].isdigit() else r"(?!\w)"
+    return re.search(before + re.escape(answer) + after, text, re.IGNORECASE) is not None
 
 
 def grade(question: Question, reply: dict[str, Any]) -> str:
@@ -244,10 +244,7 @@ def recheck(name: str) -> Iterator[dict[str, Any]]:
 
 
 def _statements(result: Result, places: list[str]) -> list[dict[str, str]]:
-    return [
-        {"page": places[one.source], "quote": one.quote, "text": one.text}
-        for one in result.statements
-    ]
+    return [{"page": places[one.source], "quote": one.quote} for one in result.statements]
 
 
 def main(arguments: list[str]) -> None:

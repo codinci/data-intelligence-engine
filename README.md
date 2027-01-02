@@ -63,7 +63,7 @@ Without `ENGINE_SEARCH_URL` everything else works, and a search gets `503`.
 
 ## Answers
 
-A language model reads the five passages that fit a question best, and has to copy the sentence that proves its answer. The engine finds that sentence in the document, and checks that all numbers of the answer are in it. Otherwise there is no answer. [How good that is](evaluation/answers/README.md).
+A language model reads the five passages that fit a question best, and copies the sentence that answers it. The engine finds that sentence in the document and shows it. What the model writes itself is never shown. [How good that is](evaluation/answers/README.md).
 
 Without `ENGINE_MODEL_URL` everything else works, and a question gets `503`.
 
