@@ -409,7 +409,8 @@ def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | str:
     found = (
         exact
         or [one for one in near if _marks(one.quote) == marks]
-        or [one for one in near if marks in _marks(one.quote)]
+        # Only a part, or with other capitals: every sentence with all of its words.
+        or [one for one in near if one.is_whole]
         or near
     )
     best = max(found, key=lambda one: (one.alike, one.index == draft.source - 1))
@@ -428,6 +429,8 @@ class _Near:
     quote: str
     # From 0 to 1. Less, if words are missing or too many, or in another order.
     alike: float
+    # It has all words of the quote.
+    is_whole: bool
 
     def overlaps(self, other: "_Near") -> bool:
         return self.index == other.index and self.start < other.end and other.start < self.end
@@ -455,7 +458,7 @@ def _near(copied: str, passages: Sequence[Passage]) -> Iterator[_Near]:
                 if numbers <= _numbers(quote):
                     pairs = _shared(known_pairs, pairwise(there))
                     alike = (shared + pairs) / (len(wanted) + len(there))
-                    yield _Near(index, start, start + length, quote, alike)
+                    yield _Near(index, start, start + length, quote, alike, shared == len(wanted))
 
 
 def _shared(known: Counter[Any], others: Iterable[Hashable]) -> int:
@@ -495,6 +498,8 @@ _SAME = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-
 
 def _plain(text: str) -> str:
     """Without what a model may write in another way, and with 808,848 as 808848."""
+    # 5¹ is a 5 with a note, or a power, and never 51.
+    text = re.sub(r"(?<=[\d.,])(?=[⁰¹²³⁴⁵⁶⁷⁸⁹])", "^", text)
     text = " ".join(unicodedata.normalize("NFKC", text).translate(_SAME).split())
     # Also "- 5%" as "-5%". In "5 - 10" it is no sign.
     text = re.sub(r"(?<![^\s(])(?<!\d )- (?=[$£€]?\.?\d)", "-", text)
@@ -510,7 +515,7 @@ def _marks(text: str) -> str:
     """All that can change what a sentence says: no commas, but signs, units and capitals."""
     joined = re.sub(r"(?<=[^\W\d])- ?(?=[^\W\d])", "", _bare(text))
     marks = re.findall(r"\.?\d+(?:[.,]\d+)*|[^\W\d]+|[^\w\s.,;:!\"'()\[\]•●▪◦‣*]", joined)
-    return f" {' '.join(marks)} "
+    return " ".join(marks)
 
 
 def _words(text: str) -> list[str]:

@@ -179,6 +179,9 @@ def test_the_quote_is_from_the_document(quote, expected):
     assert (found if expected is None else found[1]) == (expected or "quote_not_found")
 
 
+UNANSWERED = ("quote_not_clear", "quote_not_found")
+
+
 @pytest.mark.parametrize(
     ("one", "other"),
     [
@@ -187,6 +190,11 @@ def test_the_quote_is_from_the_document(quote, expected):
         ("The change was 5%.", "The change was − 5%."),
         ("The cost was $5.", "The cost was $5 million."),
         ("The cost was $ 5.", "The cost was $5 million."),
+        ("The cost was $5.", "In 2022, the cost was $5 million."),
+        ("The total cost was $5.", "The cost was $5 million."),
+        ("The output was 5 MW in 2022.", "The output was 5 mW."),
+        ("There were 5¹ cases.", "There were 51 cases."),
+        ("Kenya | forest area | 5", "Kenya | Forest area | 5%"),
         ("The output was 5 MW.", "The output was 5 mW."),
         (".5 million people applied.", "5 million people applied."),
         ("Kenya | forest | 2022 | 5", "Kenya | forest | 2022 | 5%"),
@@ -195,21 +203,33 @@ def test_the_quote_is_from_the_document(quote, expected):
         ("Waste of Wales | 5 | 7", "Waste of Wales | 7 | 5"),
     ],
 )
-@pytest.mark.parametrize("is_repaired", [False, True])
+@pytest.mark.parametrize(
+    "altered",
+    [
+        None,
+        lambda text: f"{text} indeed",
+        str.lower,
+        str.upper,
+        lambda text: text.rstrip("."),
+        lambda text: text.replace(",", ""),
+        lambda text: text.split(maxsplit=1)[1],
+        lambda text: " ".join(text.split()[:1] + text.split()[2:]),
+    ],
+)
 @pytest.mark.parametrize("named", [1, 2])
-def test_nearly_the_same_sentence_is_not_taken(one, other, is_repaired, named):
+def test_nearly_the_same_sentence_is_not_taken(one, other, altered, named):
     source = answers.Source(
         document_uuid=uuid.uuid4(), title="", bundle="", is_restricted=False, is_doubtful=False
     )
     for wanted, wrong in ((one, other), (other, one)):
-        copied = f"{wanted} indeed" if is_repaired else wanted
+        copied = altered(wanted) if altered else wanted
         for passages in ([[wrong, wanted], ["x"]], [[wanted, wrong], ["x"]], [[wrong], [wanted]]):
             found = answers._find(
                 answers._Draft(source=named, quote=copied, text="x"),
                 [answers.Passage(source, sentences) for sentences in passages],
             )
             # Altered, it may be either of them. Then there is none, and never the wrong one.
-            assert found[1] == wanted or (is_repaired and found == "quote_not_clear")
+            assert found[1] == wanted or (altered and found in UNANSWERED)
 
 
 def test_an_altered_copy_of_one_sentence_is_found_beside_others():
@@ -244,7 +264,7 @@ def test_the_closest_copy_counts_but_not_if_it_could_be_two(quote, expected):
         "• In 2025, there were 1,780 incidents.",
         "There were 1,780 incidents in 2025 and 2024.",
         "Digging and burning in own garden 3454 35.12",
-        "Burning and digging in own garden 12",
+        "Burning in own garden 12",
         "The cost was $5 million.",
         "The cost was $5 billion.",
         "The change was not 5%.",

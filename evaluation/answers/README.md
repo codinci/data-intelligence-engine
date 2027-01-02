@@ -34,6 +34,6 @@ When the questions were asked, the page also showed the short answer that the mo
 
 ## Why this model
 
-We chose Granite early, because in the first runs Qwen 3.5 with 2 billion parameters answered three building questions that no report answers, and Granite none. **With the final code, Qwen does better on the building questions:** 16 of 16 right in half the time, and one of six answered that it should have refused. It has not been asked the unseen ones, and 22 questions are too few to decide. That is the next thing to measure. `MODEL_NAME` changes the model.
+We chose Granite early, because in the first runs Qwen 3.5 with 2 billion parameters answered three building questions that no report answers, and Granite none. **With the final code, Qwen does better on the building questions:** 15 of 16 right in half the time, one without an answer, and one of six answered that it should have refused. It has not been asked the unseen ones, and 22 questions are too few to decide. That is the next thing to measure. `MODEL_NAME` changes the model.
 
 Two other designs were tried with the building questions. If only an exact copy counted as a quote, 5 right answers of 16 were refused. If the model named numbered sentences, it answered most questions that no report answers.
