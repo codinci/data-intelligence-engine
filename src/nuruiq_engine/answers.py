@@ -48,6 +48,10 @@ MAX_STATEMENTS = 3
 # fewer stand nearly everywhere, and prove nothing.
 MAX_SENTENCES = 3
 MIN_SHARED = 0.8
+# And how many of its pairs of neighbours, as long text has most words somewhere.
+MIN_PAIRS = 0.5
+# This much of the letters of an altered one makes another sentence a rival.
+MIN_RIVAL = 0.7
 MIN_WORDS = 3
 # A longer one is divided.
 SENTENCE_CHARACTERS = 600
@@ -412,10 +416,10 @@ def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | str:
         others = found
     elif found := [one for one in near if f" {marks} " in f" {_marks(one.quote)} "]:
         # A part of a sentence, if it is not another whole one with a mistake.
-        others = [*found, *_rivals(draft.quote, passages, is_whole=True)]
+        others = [*found, *_rivals(draft.quote, passages, is_altered=False)]
     else:
         found = near
-        others = [*near, *_rivals(draft.quote, passages, is_whole=False)]
+        others = [*near, *_rivals(draft.quote, passages, is_altered=True)]
     best = max(found, key=lambda one: (one.alike, one.index == draft.source - 1))
     if any(_bare(one.quote) != _bare(best.quote) and not one.overlaps(best) for one in others):
         return "quote_not_clear"
@@ -456,25 +460,30 @@ def _near(copied: str, passages: Sequence[Passage]) -> Iterator[_Near]:
                 if any(shared - _shared(known, chain.from_iterable(rest)) < 2 for rest in edges):
                     continue
                 quote = between.join(passage.sentences[start : start + length])
-                if numbers <= _numbers(quote):
-                    pairs = _shared(known_pairs, pairwise(there))
+                pairs = _shared(known_pairs, pairwise(there))
+                if numbers <= _numbers(quote) and pairs >= MIN_PAIRS * (len(wanted) - 1):
                     alike = (shared + pairs) / (len(wanted) + len(there))
                     yield _Near(index, start, start + length, quote, alike)
 
 
-def _rivals(copied: str, passages: Sequence[Passage], *, is_whole: bool) -> Iterator[_Near]:
+def _rivals(copied: str, passages: Sequence[Passage], *, is_altered: bool) -> Iterator[_Near]:
     """Sentences with most letters of a quote in the same order, however words are divided.
 
-    With `is_whole`, only those that are not much longer.
+    An altered quote can also have got another number. One that is a part of a sentence, word
+    for word, has only rivals with its numbers that are not much longer.
     """
     wanted = _letters(copied)
-    numbers = [_letters(number) for number in _numbers(copied)]
+    numbers = [] if is_altered else [_letters(number) for number in _numbers(copied)]
     matcher = SequenceMatcher(autojunk=False)
     matcher.set_seq2(wanted)
     for index, passage in enumerate(passages):
         for start, sentence in enumerate(passage.sentences):
             there = _letters(sentence)
-            least = MIN_SHARED * (len(wanted) + len(there) if is_whole else 2 * len(wanted)) / 2
+            least = (
+                MIN_RIVAL * len(wanted)
+                if is_altered
+                else MIN_SHARED * (len(wanted) + len(there)) / 2
+            )
             if not all(number in there for number in numbers):
                 continue
             if _shared(Counter(wanted), there) < least:
@@ -552,7 +561,7 @@ def _words(text: str) -> list[str]:
     # A word that is divided at the end of a line is one word for a model.
     joined = re.sub(r"(?<=\w)- ?(?=\w)", "", _plain(text)).casefold()
     # -5 is another word than 5.
-    return re.findall(r"(?:-(?=\d))?\w+", joined)
+    return re.findall(r"(?:-(?=\d))?[^\W_]+", joined)
 
 
 def _numbers(text: str) -> set[str]:
