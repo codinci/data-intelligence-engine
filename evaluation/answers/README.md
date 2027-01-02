@@ -43,6 +43,6 @@ Both models got the same questions and passages. The unseen ones were asked once
 
 A quote misleads if it does not answer the question, whether a report answers it or not. **No model is clearly better.** Qwen finds more and is faster. Both mislead four times in 62, but in another way: Granite quotes the wrong sentence of the right report, and Qwen answers what no report answers. Asked for the recycling rate of Scotland, it quoted that of Wales.
 
-Granite stays the default, because on the unseen questions it misled less, and a difference of two questions is no reason to change. `MODEL_NAME` changes the model. A check that the quote is about the place and year of the question would help Qwen most, and could decide it.
+Granite stays the default, because on the unseen questions it misled less, and a difference of two questions is no reason to change. `MODEL_NAME` changes the model. A check that the quote is about the place and year of the question could help, but it would have stopped only one of the four of Qwen for sure.
 
 Two other designs were tried with the building questions. If only an exact copy counted as a quote, 5 right answers of 16 were refused. If the model named numbered sentences, it answered most questions that no report answers.
