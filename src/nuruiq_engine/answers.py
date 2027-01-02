@@ -382,7 +382,7 @@ def _prompt(question: str, passages: Sequence[Passage]) -> str:
 
 def _checked(draft: _Draft, passages: Sequence[Passage]) -> Statement | str:
     """The statement with the quote of the document, or why it cannot be shown."""
-    if len(_words(draft.quote)) < MIN_WORDS:
+    if sum(word[-1].isalnum() for word in _words(draft.quote)) < MIN_WORDS:
         return "short_quote"
     found = _find(draft, passages)
     if found is None:
@@ -398,14 +398,16 @@ def _checked(draft: _Draft, passages: Sequence[Passage]) -> Statement | str:
 def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | None:
     """The sentences that the model copied, more or less. The numbers have to be the same.
 
-    Sentences can have nearly the same words and say the opposite. So an exact copy comes first,
-    and then the one with the most of the quote, in its order, and the least beside it.
+    Sentences can have nearly the same words and say the opposite. So a whole sentence that is
+    the same comes first, then one that has the copy in it, and then the one with the most of the
+    quote, in its order, and the least beside it.
     """
     wanted, numbers = _words(draft.quote), _numbers(draft.quote)
-    exact = re.compile(
-        rf"(?<![\w.,-]){re.escape(_plain(draft.quote).strip(' .').casefold())}(?!\w|[.,]\d)"
-    )
-    best: tuple[bool, bool, float, float, bool, int] | None = None
+    known, known_pairs = Counter(wanted), Counter(pairwise(wanted))
+    least = MIN_SHARED * len(wanted)
+    copied = _bare(draft.quote)
+    within = re.compile(rf"(?<![\w.,-]){re.escape(copied)}(?!\w|[.,]\d)")
+    best: tuple[float, ...] | None = None
     found = None
     for index, passage in enumerate(passages):
         words = [_words(sentence) for sentence in passage.sentences]
@@ -416,22 +418,23 @@ def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | None:
             for start in range(len(words) - length + 1):
                 window = words[start : start + length]
                 there = list(chain.from_iterable(window))
-                shared = _shared(wanted, there)
-                if shared < MIN_SHARED * len(wanted):
+                if len(there) < least or (shared := _shared(known, there)) < least:
                     continue
                 # A sentence at the edge that only adds a common word was not copied.
                 edges = (window[1:], window[:-1]) if length > 1 else ()
-                if any(shared - _shared(wanted, chain.from_iterable(rest)) < 2 for rest in edges):
+                if any(shared - _shared(known, chain.from_iterable(rest)) < 2 for rest in edges):
                     continue
-                pairs = _shared(pairwise(wanted), pairwise(there))
                 quote = between.join(passage.sentences[start : start + length])
-                is_exact = exact.search(_plain(quote).casefold()) is not None
-                size = len(wanted) + len(there)
+                bare = _bare(quote)
+                is_whole = bare == copied
+                is_within = within.search(bare) is not None
+                alike = shared + _shared(known_pairs, pairwise(there))
                 rank = (
-                    is_exact,
-                    is_exact and is_named,
-                    (shared + pairs) / len(wanted),
-                    (shared + pairs) / size,
+                    is_whole,
+                    is_within,
+                    is_within and is_named,
+                    alike / len(wanted),
+                    alike / (len(wanted) + len(there)),
                     is_named,
                     -length,
                 )
@@ -440,8 +443,8 @@ def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | None:
     return found
 
 
-def _shared(some: Iterable[Hashable], others: Iterable[Hashable]) -> int:
-    return (Counter(some) & Counter(others)).total()
+def _shared(known: Counter[Any], others: Iterable[Hashable]) -> int:
+    return (known & Counter(others)).total()
 
 
 def split(text: str, *, is_table: bool) -> list[str]:
@@ -478,14 +481,21 @@ _SAME = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-
 def _plain(text: str) -> str:
     """Without what a model may write in another way, and with 808,848 as 808848."""
     text = " ".join(unicodedata.normalize("NFKC", text).translate(_SAME).split())
+    # Also "- 5%" as "-5%". In "5 - 10" it is no sign.
+    text = re.sub(r"(?<![^\s(])(?<!\d )- (?=[$£€]?\.?\d)", "-", text)
     return re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text)
+
+
+def _bare(text: str) -> str:
+    """Without what stands around a sentence."""
+    return _plain(text).casefold().strip(" .•●▪◦‣*")
 
 
 def _words(text: str) -> list[str]:
     # A word that is divided at the end of a line is one word for a model.
     joined = re.sub(r"(?<=\w)- ?(?=\w)", "", _plain(text)).casefold()
-    # -5 is another word than 5.
-    return re.findall(r"(?:-(?=\d))?\w+", joined)
+    # -5 is another word than 5, and 5% has one more.
+    return re.findall(r"(?:-(?=[$£€]?\.?\d))?\w+|[%$£€]", joined)
 
 
 def _numbers(text: str) -> set[str]:

@@ -66,7 +66,8 @@ def has(text: str, answer: str) -> bool:
     before = r"(?<![\w.])(?<!\w,)(?<![^\w]-)(?<!^-)"
     if re.match(r"\d{3}(?!\d)", answer):
         before += r"(?<!\d )"
-    text = text.replace("−", "-")
+    # Also with the narrow spaces that divide thousands.
+    text = " ".join(text.replace("−", "-").split())
     after = r"(?!\d|[.,]\d| \d{3}(?!\d))" if answer[-1].isdigit() else r"(?!\w)"
     return re.search(before + re.escape(answer) + after, text, re.IGNORECASE) is not None
 

@@ -184,6 +184,9 @@ def test_the_quote_is_from_the_document(quote, expected):
     [
         ("In 2022, applications were approved.", "In 2022, applications were not approved."),
         ("The change was 5%.", "The change was -5%."),
+        ("The change was 5%.", "The change was − 5%."),
+        ("The cost was $5.", "The cost was $5 million."),
+        ("Kenya | forest | 2022 | 5", "Kenya | forest | 2022 | 5%"),
         ("The rate rose from 5% to 10%.", "The rate rose from 10% to 5%."),
         ("The area was 5 ha in 2022.", "The area was 15 ha in 2022, and 5 ha in 2021."),
         ("Waste of Wales | 5 | 7", "Waste of Wales | 7 | 5"),
@@ -204,6 +207,27 @@ def test_nearly_the_same_sentence_is_not_taken(one, other, is_repaired, named):
             )
             assert found
             assert found[1] == wanted
+
+
+def test_spaces_and_signs_of_a_copy_do_not_matter():
+    source = answers.Source(
+        document_uuid=uuid.uuid4(), title="", bundle="", is_restricted=False, is_doubtful=False
+    )
+    passages = [answers.Passage(source, ["The change was 5%.", "• The change was -5%."])]
+    for quote in ("The change was − 5%.", "the change was –5%"):
+        found = answers._find(answers._Draft(source=1, quote=quote, text="x"), passages)
+        assert found == (0, "• The change was -5%.")
+
+
+def test_a_long_passage_takes_no_long_time():
+    source = answers.Source(
+        document_uuid=uuid.uuid4(), title="", bundle="", is_restricted=False, is_doubtful=False
+    )
+    passage = answers.Passage(source, ["a | 1"] * 1_800)
+    quote = " ".join(f"w{number}" for number in range(300))
+    started = time.perf_counter()
+    answers._find(answers._Draft(source=1, quote=quote, text="x"), [passage] * 5)
+    assert time.perf_counter() - started < 1
 
 
 def test_rows_stay_rows(cms, portal, model):

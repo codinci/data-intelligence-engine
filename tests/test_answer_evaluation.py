@@ -67,6 +67,7 @@ def test_grades(status, quotes, pages, expected):
         ("It was -23.", "23", False),
         ("It was −23.", "23", False),
         ("It was 1 234.", "1", False),
+        ("It was 1\u202f234.", "1", False),
         ("It was .23.", "23", False),
         ("It was 1 234.", "234", False),
         ("Wales 13.0 14.1", "14.1", True),

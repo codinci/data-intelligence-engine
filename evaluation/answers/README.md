@@ -23,7 +23,7 @@ The engine stopped two unseen answers because the model gave a number that its q
 ## Limits
 
 - One developer wrote the code and the questions. They ask for one fact each, in words that are close to those of the reports.
-- The index had only the labelled pages, 115 of them. With more reports it is harder to find the right one.
+- The index had only the labelled pages, 105 of them. With more reports it is harder to find the right one.
 - 30 questions are few. One more or less changes the result by 3 percentage points.
 - The unseen questions were committed before the code ([commit](https://github.com/codinci/data-intelligence-engine/commits/main/evaluation/answers/unseen.csv)), and a test holds their hash. They are about reports that the developer had read.
 - The run stopped after 27 of the 40 questions, because the model server ran out of memory. The other 13 were asked later with the same code. No question was asked twice.
