@@ -21,6 +21,7 @@ import uuid
 from collections import Counter
 from collections.abc import Hashable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from itertools import chain, pairwise
 from typing import Annotated, Any, Literal
 
@@ -398,23 +399,25 @@ def _checked(draft: _Draft, passages: Sequence[Passage]) -> Statement | str:
 def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | str:
     """The sentences that the model copied, or why there are none.
 
-    Two sentences can have nearly the same words and say the opposite. So the closest kind of
-    copy counts, and if that could be either of two sentences, it is none.
+    Two sentences can have nearly the same words and say the opposite. So what is returned has
+    to be much like the copy, and what could be meant instead only a little. If there is such
+    another sentence, and the copy is not exact, there is none.
     """
     near = list(_near(draft.quote, passages))
     if not near:
         return "quote_not_found"
     bare, marks = _bare(draft.quote), _marks(draft.quote)
-    exact = [one for one in near if _bare(one.quote) == bare]
-    found = (
-        exact
-        or [one for one in near if _marks(one.quote) == marks]
-        # Only a part, or with other capitals: every sentence with all of its words.
-        or [one for one in near if one.is_whole]
-        or near
-    )
+    found = [one for one in near if _bare(one.quote) == bare]
+    if found := found or [one for one in near if _marks(one.quote) == marks]:
+        others = found
+    elif found := [one for one in near if f" {marks} " in f" {_marks(one.quote)} "]:
+        # A part of a sentence, if it is not another whole one with a mistake.
+        others = [*found, *_rivals(draft.quote, passages, is_whole=True)]
+    else:
+        found = near
+        others = [*near, *_rivals(draft.quote, passages, is_whole=False)]
     best = max(found, key=lambda one: (one.alike, one.index == draft.source - 1))
-    if any(_bare(one.quote) != _bare(best.quote) and not one.overlaps(best) for one in found):
+    if any(_bare(one.quote) != _bare(best.quote) and not one.overlaps(best) for one in others):
         return "quote_not_clear"
     return best.index, best.quote
 
@@ -429,8 +432,6 @@ class _Near:
     quote: str
     # From 0 to 1. Less, if words are missing or too many, or in another order.
     alike: float
-    # It has all words of the quote.
-    is_whole: bool
 
     def overlaps(self, other: "_Near") -> bool:
         return self.index == other.index and self.start < other.end and other.start < self.end
@@ -458,7 +459,34 @@ def _near(copied: str, passages: Sequence[Passage]) -> Iterator[_Near]:
                 if numbers <= _numbers(quote):
                     pairs = _shared(known_pairs, pairwise(there))
                     alike = (shared + pairs) / (len(wanted) + len(there))
-                    yield _Near(index, start, start + length, quote, alike, shared == len(wanted))
+                    yield _Near(index, start, start + length, quote, alike)
+
+
+def _rivals(copied: str, passages: Sequence[Passage], *, is_whole: bool) -> Iterator[_Near]:
+    """Sentences with most letters of a quote in the same order, however words are divided.
+
+    With `is_whole`, only those that are not much longer.
+    """
+    wanted = _letters(copied)
+    numbers = [_letters(number) for number in _numbers(copied)]
+    matcher = SequenceMatcher(autojunk=False)
+    matcher.set_seq2(wanted)
+    for index, passage in enumerate(passages):
+        for start, sentence in enumerate(passage.sentences):
+            there = _letters(sentence)
+            least = MIN_SHARED * (len(wanted) + len(there) if is_whole else 2 * len(wanted)) / 2
+            if not all(number in there for number in numbers):
+                continue
+            if _shared(Counter(wanted), there) < least:
+                continue
+            matcher.set_seq1(there)
+            same = sum(block.size for block in matcher.get_matching_blocks())
+            if same >= least:
+                yield _Near(index, start, start + 1, sentence, same / len(wanted))
+
+
+def _letters(text: str) -> str:
+    return re.sub(r"[\W_]", "", _plain(text)).casefold()
 
 
 def _shared(known: Counter[Any], others: Iterable[Hashable]) -> int:
@@ -515,7 +543,9 @@ def _marks(text: str) -> str:
     """All that can change what a sentence says: no commas, but signs, units and capitals."""
     joined = re.sub(r"(?<=[^\W\d])- ?(?=[^\W\d])", "", _bare(text))
     marks = re.findall(r"\.?\d+(?:[.,]\d+)*|[^\W\d]+|[^\w\s.,;:!\"'()\[\]•●▪◦‣*]", joined)
-    return " ".join(marks)
+    # A model that leaves out the start of a sentence often changes its first letter.
+    found = " ".join(marks)
+    return found[:1].casefold() + found[1:]
 
 
 def _words(text: str) -> list[str]:

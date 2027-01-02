@@ -2,10 +2,12 @@
 sends to it, and what it makes of the reply."""
 
 import json
+import re
 import threading
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 
 import pytest
 
@@ -191,6 +193,12 @@ UNANSWERED = ("quote_not_clear", "quote_not_found")
         ("The cost was $5.", "The cost was $5 million."),
         ("The cost was $ 5.", "The cost was $5 million."),
         ("The cost was $5.", "In 2022, the cost was $5 million."),
+        ("Project costs were approved.", "The project costs were not approved."),
+        ("The long-term target was met.", "The long term target was not met in 2021."),
+        (
+            "The target of 1 200 households was met.",
+            "The target of 1,200 households was not met.",
+        ),
         ("The total cost was $5.", "The cost was $5 million."),
         ("The output was 5 MW in 2022.", "The output was 5 mW."),
         ("There were 5¹ cases.", "There were 51 cases."),
@@ -213,6 +221,10 @@ UNANSWERED = ("quote_not_clear", "quote_not_found")
         lambda text: text.rstrip("."),
         lambda text: text.replace(",", ""),
         lambda text: text.split(maxsplit=1)[1],
+        lambda text: f"The {text[0].lower()}{text[1:]}",
+        lambda text: text.replace("g-t", "g t"),
+        lambda text: text.replace("1 200", "1,200"),
+        lambda text: text.replace("1,200", "1200"),
         lambda text: " ".join(text.split()[:1] + text.split()[2:]),
     ],
 )
@@ -273,6 +285,48 @@ def test_the_closest_copy_counts_but_not_if_it_could_be_two(quote, expected):
     draft = answers._Draft(source=1, quote=quote, text="x")
     found = answers._find(draft, [answers.Passage(source, sentences)])
     assert (found if isinstance(found, str) else found[1]) == expected
+
+
+@pytest.mark.parametrize(
+    "altered",
+    [
+        str.lower,
+        lambda text: f"The {text[:1].lower()}{text[1:]}",
+        lambda text: text.replace(",", ""),
+        lambda text: re.sub(r"(?<=\d),(?=\d{3})", " ", text),
+        lambda text: re.sub(r"(?<=\w)-(?=\w)", " ", text),
+        lambda text: re.sub(r" \w+", "", text, count=1),
+        lambda text: text.rsplit(" ", 1)[0],
+        lambda text: " ".join(text.split()[: max(4, len(text.split()) // 2)]),
+    ],
+)
+def test_an_altered_copy_from_a_real_report_is_never_another_sentence(altered):
+    source = answers.Source(
+        document_uuid=uuid.uuid4(), title="", bundle="", is_restricted=False, is_doubtful=False
+    )
+    files = sorted(Path("evaluation").glob("*/pages/*.txt"))
+    pages = [answers.split(file.read_text("utf-8")[:1_800], is_table=False) for file in files]
+    found = 0
+    asked = 0
+    for first in range(0, len(pages), 5):
+        passages = [answers.Passage(source, page) for page in pages[first : first + 5]]
+        everything = {answers._bare(one) for passage in passages for one in passage.sentences}
+        for index, passage in enumerate(passages, start=1):
+            for sentence in passage.sentences:
+                quote = altered(sentence)
+                # Some altered copies are another sentence of the page, word for word.
+                if len(answers._words(quote)) < 5 or answers._bare(quote) in everything:
+                    continue
+                asked += 1
+                draft = answers._Draft(source=index, quote=quote, text="x")
+                result = answers._find(draft, passages)
+                if isinstance(result, tuple):
+                    found += 1
+                    assert answers._letters(sentence) in answers._letters(result[1]), quote
+                else:
+                    assert result in UNANSWERED
+    # Most are still found, but none if 1,000 became 1 000. That is a known limit.
+    assert found > asked * 0.7 or altered("1,000") == "1 000"
 
 
 def test_spaces_and_signs_of_a_copy_do_not_matter():
