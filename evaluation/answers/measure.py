@@ -17,7 +17,7 @@ import sys
 import time
 import tomllib
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,7 +25,7 @@ from typing import Any
 
 from sqlalchemy import text
 
-from nuruiq_engine.answers import INSTRUCTIONS, SCHEMA, Result, ask, check, find_passages
+from nuruiq_engine.answers import INSTRUCTIONS, SCHEMA, Passage, Result, ask, check, find_passages
 from nuruiq_engine.config import get_settings
 from nuruiq_engine.db import session_factory
 from nuruiq_engine.language_model import InvalidReply, LanguageModel, Reply
@@ -66,7 +66,8 @@ def has(text: str, answer: str) -> bool:
     before = r"(?<![\w.])(?<!\w,)(?<![^\w]-)(?<!^-)"
     if re.match(r"\d{3}(?!\d)", answer):
         before += r"(?<!\d )"
-    after = r"(?!\d|[.,]\d)" if answer[-1].isdigit() else r"(?!\w)"
+    text = text.replace("−", "-")
+    after = r"(?!\d|[.,]\d| \d{3}(?!\d))" if answer[-1].isdigit() else r"(?!\w)"
     return re.search(before + re.escape(answer) + after, text, re.IGNORECASE) is not None
 
 
@@ -201,9 +202,9 @@ def ask_all(name: str) -> Iterator[dict[str, Any]]:
                 continue
             with session_factory()() as session:
                 passages = find_passages(session, question.question, None)
-            places = [f"{reports[p.source.document_uuid]}:{p.source.page}" for p in passages]
             result = ask(model, question.question, passages, _deadline())
             reply = result.reply
+            places = _places(reports, result.passages)
             yield {
                 "id": question.id,
                 "status": result.status,
@@ -229,7 +230,9 @@ def recheck(name: str) -> Iterator[dict[str, Any]]:
     for old in map(json.loads, lines):
         with session_factory()() as session:
             passages = find_passages(session, asked[old["id"]].question, None)
-        places = [f"{reports[p.source.document_uuid]}:{p.source.page}" for p in passages]
+        # Without those for which the model had no room.
+        passages = passages[: len(old["passages"])]
+        places = _places(reports, passages)
         if places != old["passages"]:
             raise SystemExit(f"{old['id']} has other passages now, so it has to be asked again.")
         if old["reply"]:
@@ -241,6 +244,10 @@ def recheck(name: str) -> Iterator[dict[str, Any]]:
                 "statements": _statements(result, places),
             }
         yield old
+
+
+def _places(reports: dict[uuid.UUID, str], passages: Sequence[Passage]) -> list[str]:
+    return [f"{reports[one.source.document_uuid]}:{one.source.page}" for one in passages]
 
 
 def _statements(result: Result, places: list[str]) -> list[dict[str, str]]:

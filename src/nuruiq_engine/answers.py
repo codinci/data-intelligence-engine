@@ -19,8 +19,9 @@ import time
 import unicodedata
 import uuid
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import dataclass, field
+from itertools import chain, pairwise
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
@@ -395,24 +396,52 @@ def _checked(draft: _Draft, passages: Sequence[Passage]) -> Statement | str:
 
 
 def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | None:
-    """The sentences that the model copied, more or less. The numbers have to be the same."""
-    wanted, numbers = Counter(_words(draft.quote)), _numbers(draft.quote)
-    best: tuple[float, bool, int] | None = None
+    """The sentences that the model copied, more or less. The numbers have to be the same.
+
+    Sentences can have nearly the same words and say the opposite. So an exact copy comes first,
+    and then the one with the most of the quote, in its order, and the least beside it.
+    """
+    wanted, numbers = _words(draft.quote), _numbers(draft.quote)
+    exact = re.compile(
+        rf"(?<![\w.,-]){re.escape(_plain(draft.quote).strip(' .').casefold())}(?!\w|[.,]\d)"
+    )
+    best: tuple[bool, bool, float, float, bool, int] | None = None
     found = None
     for index, passage in enumerate(passages):
-        counted = [Counter(_words(sentence)) for sentence in passage.sentences]
+        words = [_words(sentence) for sentence in passage.sentences]
+        is_named = index == draft.source - 1
+        # The rows of a table stay rows.
+        between = " " if passage.source.row_start is None else "\n"
         for length in range(1, MAX_SENTENCES + 1):
-            for start in range(len(counted) - length + 1):
-                there = sum(counted[start : start + length], Counter[str]())
-                shared = (wanted & there).total() / wanted.total()
-                # The best one, if possible in the passage that the model named, and a short one.
-                rank = (round(shared, 1), index == draft.source - 1, -length)
-                if shared < MIN_SHARED or (best and rank <= best):
+            for start in range(len(words) - length + 1):
+                window = words[start : start + length]
+                there = list(chain.from_iterable(window))
+                shared = _shared(wanted, there)
+                if shared < MIN_SHARED * len(wanted):
                     continue
-                quote = " ".join(passage.sentences[start : start + length])
-                if numbers <= _numbers(quote):
+                # A sentence at the edge that only adds a common word was not copied.
+                edges = (window[1:], window[:-1]) if length > 1 else ()
+                if any(shared - _shared(wanted, chain.from_iterable(rest)) < 2 for rest in edges):
+                    continue
+                pairs = _shared(pairwise(wanted), pairwise(there))
+                quote = between.join(passage.sentences[start : start + length])
+                is_exact = exact.search(_plain(quote).casefold()) is not None
+                size = len(wanted) + len(there)
+                rank = (
+                    is_exact,
+                    is_exact and is_named,
+                    (shared + pairs) / len(wanted),
+                    (shared + pairs) / size,
+                    is_named,
+                    -length,
+                )
+                if (best is None or rank > best) and numbers <= _numbers(quote):
                     best, found = rank, (index, quote)
     return found
+
+
+def _shared(some: Iterable[Hashable], others: Iterable[Hashable]) -> int:
+    return (Counter(some) & Counter(others)).total()
 
 
 def split(text: str, *, is_table: bool) -> list[str]:
@@ -454,7 +483,9 @@ def _plain(text: str) -> str:
 
 def _words(text: str) -> list[str]:
     # A word that is divided at the end of a line is one word for a model.
-    return re.findall(r"\w+", re.sub(r"(?<=\w)- ?(?=\w)", "", _plain(text)).casefold())
+    joined = re.sub(r"(?<=\w)- ?(?=\w)", "", _plain(text)).casefold()
+    # -5 is another word than 5.
+    return re.findall(r"(?:-(?=\d))?\w+", joined)
 
 
 def _numbers(text: str) -> set[str]:

@@ -30,10 +30,10 @@ The engine stopped two unseen answers because the model gave a number that its q
 
 ## What changed afterwards
 
-When the questions were asked, the page also showed the short answer that the model wrote. Reviews found that no check could keep wrong ones out, so now only the sentence of the report is shown. That is what was counted from the start, so the results are the same. `recheck` ran the final code on the same replies.
+When the questions were asked, the page also showed the short answer that the model wrote. Reviews found that no check could keep wrong ones out, so now only the sentence of the report is shown. That is what was counted from the start. The last review found that a copied sentence could be taken for another one with nearly the same words, so that was corrected too. `recheck` ran the final code on the same replies: for Granite, nothing changed.
 
 ## Why this model
 
-Qwen 3.5 with 2 billion parameters needs half the time, and quoted the right sentence for 15 of the 16 building questions. It answered one question that no report answers, and Granite none. In an earlier run it was three, so we chose Granite: no answer is better than one that is not there. 22 questions are too few to say which model is better. `MODEL_NAME` changes it.
+We chose Granite early, because in the first runs Qwen 3.5 with 2 billion parameters answered three building questions that no report answers, and Granite none. **With the final code, Qwen does better on the building questions:** 16 of 16 right in half the time, and one of six answered that it should have refused. It has not been asked the unseen ones, and 22 questions are too few to decide. That is the next thing to measure. `MODEL_NAME` changes the model.
 
 Two other designs were tried with the building questions. If only an exact copy counted as a quote, 5 right answers of 16 were refused. If the model named numbered sentences, it answered most questions that no report answers.

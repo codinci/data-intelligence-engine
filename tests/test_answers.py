@@ -160,6 +160,8 @@ OTHER = "PM₂.₅ level in Hebei was long-term 95 µg/m³"
         ("The forest area in 2022 was 808,848 ha", TEXT[0]),
         ("grew by 2% in spite", TEXT[1]),
         (" ".join(TEXT), " ".join(TEXT)),
+        # "It" alone does not add the second one.
+        ("It was forest: the area in 2022 was 808,848 ha", TEXT[0]),
         ("Area of forest in 2022: 808848 ha.", TEXT[0]),
         ("The area of forest in 2022 was 808,849 ha.", None),
         ("The area of forest in 2023 was 808,848 ha.", None),
@@ -175,6 +177,40 @@ def test_the_quote_is_from_the_document(quote, expected):
     passages = [answers.Passage(source, TEXT), answers.Passage(source, [OTHER])]
     found = answers._find(answers._Draft(source=1, quote=quote, text="x"), passages)
     assert (found and found[1]) == expected
+
+
+@pytest.mark.parametrize(
+    ("one", "other"),
+    [
+        ("In 2022, applications were approved.", "In 2022, applications were not approved."),
+        ("The change was 5%.", "The change was -5%."),
+        ("The rate rose from 5% to 10%.", "The rate rose from 10% to 5%."),
+        ("The area was 5 ha in 2022.", "The area was 15 ha in 2022, and 5 ha in 2021."),
+        ("Waste of Wales | 5 | 7", "Waste of Wales | 7 | 5"),
+    ],
+)
+@pytest.mark.parametrize("is_repaired", [False, True])
+@pytest.mark.parametrize("named", [1, 2])
+def test_nearly_the_same_sentence_is_not_taken(one, other, is_repaired, named):
+    source = answers.Source(
+        document_uuid=uuid.uuid4(), title="", bundle="", is_restricted=False, is_doubtful=False
+    )
+    for wanted, wrong in ((one, other), (other, one)):
+        copied = f"{wanted} indeed" if is_repaired else wanted
+        for passages in ([[wrong, wanted], ["x"]], [[wanted, wrong], ["x"]], [[wrong], [wanted]]):
+            found = answers._find(
+                answers._Draft(source=named, quote=copied, text="x"),
+                [answers.Passage(source, sentences) for sentences in passages],
+            )
+            assert found
+            assert found[1] == wanted
+
+
+def test_rows_stay_rows(cms, portal, model):
+    publish(cms, REPORT)
+    model.statements = [GOOD | {"quote": f"{QUOTE} Uganda | 2022 | 2338000"}]
+    (given,) = ask(portal)["statements"]
+    assert given["quote"] == f"{QUOTE}\nUganda | 2022 | 2338000"
 
 
 def test_the_same_twice_is_said_once(cms, portal, model):
