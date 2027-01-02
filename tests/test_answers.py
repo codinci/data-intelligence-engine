@@ -176,7 +176,7 @@ def test_the_quote_is_from_the_document(quote, expected):
     )
     passages = [answers.Passage(source, TEXT), answers.Passage(source, [OTHER])]
     found = answers._find(answers._Draft(source=1, quote=quote, text="x"), passages)
-    assert (found and found[1]) == expected
+    assert (found if expected is None else found[1]) == (expected or "quote_not_found")
 
 
 @pytest.mark.parametrize(
@@ -186,6 +186,9 @@ def test_the_quote_is_from_the_document(quote, expected):
         ("The change was 5%.", "The change was -5%."),
         ("The change was 5%.", "The change was − 5%."),
         ("The cost was $5.", "The cost was $5 million."),
+        ("The cost was $ 5.", "The cost was $5 million."),
+        ("The output was 5 MW.", "The output was 5 mW."),
+        (".5 million people applied.", "5 million people applied."),
         ("Kenya | forest | 2022 | 5", "Kenya | forest | 2022 | 5%"),
         ("The rate rose from 5% to 10%.", "The rate rose from 10% to 5%."),
         ("The area was 5 ha in 2022.", "The area was 15 ha in 2022, and 5 ha in 2021."),
@@ -205,8 +208,51 @@ def test_nearly_the_same_sentence_is_not_taken(one, other, is_repaired, named):
                 answers._Draft(source=named, quote=copied, text="x"),
                 [answers.Passage(source, sentences) for sentences in passages],
             )
-            assert found
-            assert found[1] == wanted
+            # Altered, it may be either of them. Then there is none, and never the wrong one.
+            assert found[1] == wanted or (is_repaired and found == "quote_not_clear")
+
+
+def test_an_altered_copy_of_one_sentence_is_found_beside_others():
+    source = answers.Source(
+        document_uuid=uuid.uuid4(), title="", bundle="", is_restricted=False, is_doubtful=False
+    )
+    one = "In 2022, the forest area of Ireland was 808,848 ha [3]."
+    others = ["In 2017, the forest area of Ireland was 770,020 ha.", "Rain fell in 2022."]
+    passages = [answers.Passage(source, others), answers.Passage(source, [one]),
+                answers.Passage(source, [*others, one])]  # fmt: skip
+    quote = "In 2022 the forest area of Ireland was 808848 ha"
+    found = answers._find(answers._Draft(source=3, quote=quote, text="x"), passages)
+    # The same sentence in two places is no doubt. Then the model says which one.
+    assert found == (2, one)
+
+
+@pytest.mark.parametrize(
+    ("quote", "expected"),
+    [
+        # Without a comma, and only a part.
+        ("In 2025 there were 1,780 incidents.", "• In 2025, there were 1,780 incidents."),
+        ("Digging and burning in own garden", "Digging and burning in own garden 3454 35.12"),
+        ("The cost was $ 5", "quote_not_clear"),
+        ("The change was 5%.", "quote_not_clear"),
+    ],
+)
+def test_the_closest_copy_counts_but_not_if_it_could_be_two(quote, expected):
+    source = answers.Source(
+        document_uuid=uuid.uuid4(), title="", bundle="", is_restricted=False, is_doubtful=False
+    )
+    sentences = [
+        "• In 2025, there were 1,780 incidents.",
+        "There were 1,780 incidents in 2025 and 2024.",
+        "Digging and burning in own garden 3454 35.12",
+        "Burning and digging in own garden 12",
+        "The cost was $5 million.",
+        "The cost was $5 billion.",
+        "The change was not 5%.",
+        "The change was 5 percent.",
+    ]
+    draft = answers._Draft(source=1, quote=quote, text="x")
+    found = answers._find(draft, [answers.Passage(source, sentences)])
+    assert (found if isinstance(found, str) else found[1]) == expected
 
 
 def test_spaces_and_signs_of_a_copy_do_not_matter():

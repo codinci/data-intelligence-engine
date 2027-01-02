@@ -19,7 +19,7 @@ import time
 import unicodedata
 import uuid
 from collections import Counter
-from collections.abc import Hashable, Iterable, Sequence
+from collections.abc import Hashable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from itertools import chain, pairwise
 from typing import Annotated, Any, Literal
@@ -382,11 +382,11 @@ def _prompt(question: str, passages: Sequence[Passage]) -> str:
 
 def _checked(draft: _Draft, passages: Sequence[Passage]) -> Statement | str:
     """The statement with the quote of the document, or why it cannot be shown."""
-    if sum(word[-1].isalnum() for word in _words(draft.quote)) < MIN_WORDS:
+    if len(_words(draft.quote)) < MIN_WORDS:
         return "short_quote"
     found = _find(draft, passages)
-    if found is None:
-        return "quote_not_found"
+    if isinstance(found, str):
+        return found
     source, quote = found
     above = [quote, passages[source].source.title, *passages[source].source.headings]
     # Then it read something else than it copied. This finds many mistakes, but not all.
@@ -395,23 +395,50 @@ def _checked(draft: _Draft, passages: Sequence[Passage]) -> Statement | str:
     return Statement(quote=quote, source=source)
 
 
-def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | None:
-    """The sentences that the model copied, more or less. The numbers have to be the same.
+def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | str:
+    """The sentences that the model copied, or why there are none.
 
-    Sentences can have nearly the same words and say the opposite. So a whole sentence that is
-    the same comes first, then one that has the copy in it, and then the one with the most of the
-    quote, in its order, and the least beside it.
+    Two sentences can have nearly the same words and say the opposite. So the closest kind of
+    copy counts, and if that could be either of two sentences, it is none.
     """
-    wanted, numbers = _words(draft.quote), _numbers(draft.quote)
+    near = list(_near(draft.quote, passages))
+    if not near:
+        return "quote_not_found"
+    bare, marks = _bare(draft.quote), _marks(draft.quote)
+    exact = [one for one in near if _bare(one.quote) == bare]
+    found = (
+        exact
+        or [one for one in near if _marks(one.quote) == marks]
+        or [one for one in near if marks in _marks(one.quote)]
+        or near
+    )
+    best = max(found, key=lambda one: (one.alike, one.index == draft.source - 1))
+    if any(_bare(one.quote) != _bare(best.quote) and not one.overlaps(best) for one in found):
+        return "quote_not_clear"
+    return best.index, best.quote
+
+
+@dataclass(frozen=True)
+class _Near:
+    """Sentences that share most words with a quote, and all of its numbers."""
+
+    index: int
+    start: int
+    end: int
+    quote: str
+    # From 0 to 1. Less, if words are missing or too many, or in another order.
+    alike: float
+
+    def overlaps(self, other: "_Near") -> bool:
+        return self.index == other.index and self.start < other.end and other.start < self.end
+
+
+def _near(copied: str, passages: Sequence[Passage]) -> Iterator[_Near]:
+    wanted, numbers = _words(copied), _numbers(copied)
     known, known_pairs = Counter(wanted), Counter(pairwise(wanted))
     least = MIN_SHARED * len(wanted)
-    copied = _bare(draft.quote)
-    within = re.compile(rf"(?<![\w.,-]){re.escape(copied)}(?!\w|[.,]\d)")
-    best: tuple[float, ...] | None = None
-    found = None
     for index, passage in enumerate(passages):
         words = [_words(sentence) for sentence in passage.sentences]
-        is_named = index == draft.source - 1
         # The rows of a table stay rows.
         between = " " if passage.source.row_start is None else "\n"
         for length in range(1, MAX_SENTENCES + 1):
@@ -425,22 +452,10 @@ def _find(draft: _Draft, passages: Sequence[Passage]) -> tuple[int, str] | None:
                 if any(shared - _shared(known, chain.from_iterable(rest)) < 2 for rest in edges):
                     continue
                 quote = between.join(passage.sentences[start : start + length])
-                bare = _bare(quote)
-                is_whole = bare == copied
-                is_within = within.search(bare) is not None
-                alike = shared + _shared(known_pairs, pairwise(there))
-                rank = (
-                    is_whole,
-                    is_within,
-                    is_within and is_named,
-                    alike / len(wanted),
-                    alike / (len(wanted) + len(there)),
-                    is_named,
-                    -length,
-                )
-                if (best is None or rank > best) and numbers <= _numbers(quote):
-                    best, found = rank, (index, quote)
-    return found
+                if numbers <= _numbers(quote):
+                    pairs = _shared(known_pairs, pairwise(there))
+                    alike = (shared + pairs) / (len(wanted) + len(there))
+                    yield _Near(index, start, start + length, quote, alike)
 
 
 def _shared(known: Counter[Any], others: Iterable[Hashable]) -> int:
@@ -487,15 +502,22 @@ def _plain(text: str) -> str:
 
 
 def _bare(text: str) -> str:
-    """Without what stands around a sentence."""
-    return _plain(text).casefold().strip(" .•●▪◦‣*")
+    """Without what stands around a sentence. MW and mW stay two things, and so do .5 and 5."""
+    return _plain(text).lstrip(" •●▪◦‣*").rstrip(" .")
+
+
+def _marks(text: str) -> str:
+    """All that can change what a sentence says: no commas, but signs, units and capitals."""
+    joined = re.sub(r"(?<=[^\W\d])- ?(?=[^\W\d])", "", _bare(text))
+    marks = re.findall(r"\.?\d+(?:[.,]\d+)*|[^\W\d]+|[^\w\s.,;:!\"'()\[\]•●▪◦‣*]", joined)
+    return f" {' '.join(marks)} "
 
 
 def _words(text: str) -> list[str]:
     # A word that is divided at the end of a line is one word for a model.
     joined = re.sub(r"(?<=\w)- ?(?=\w)", "", _plain(text)).casefold()
-    # -5 is another word than 5, and 5% has one more.
-    return re.findall(r"(?:-(?=[$£€]?\.?\d))?\w+|[%$£€]", joined)
+    # -5 is another word than 5.
+    return re.findall(r"(?:-(?=\d))?\w+", joined)
 
 
 def _numbers(text: str) -> set[str]:

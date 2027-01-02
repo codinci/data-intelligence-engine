@@ -66,6 +66,7 @@ def test_grades(status, quotes, pages, expected):
         ("In 2023", "23", False),
         ("It was -23.", "23", False),
         ("It was −23.", "23", False),
+        ("It was − 23.", "23", False),
         ("It was 1 234.", "1", False),
         ("It was 1\u202f234.", "1", False),
         ("It was .23.", "23", False),
